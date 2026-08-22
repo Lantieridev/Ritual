@@ -4,6 +4,7 @@ import { useActionState } from 'react'
 import { useFormStatus } from 'react-dom'
 import Link from 'next/link'
 import { login } from '@/src/core/auth/actions'
+import { routes } from '@/src/core/lib/routes'
 
 function SubmitButton() {
     const { pending } = useFormStatus()
@@ -61,11 +62,18 @@ export function LoginForm() {
 
             <SubmitButton />
 
-            <div className="text-center font-label text-xs text-ritual-gray-text pt-4">
-                ¿No tenés talonario?{' '}
-                <Link href="/signup" className="text-ritual-red-hover hover:underline underline-offset-4">
-                    Emitilo acá
-                </Link>
+            <div className="space-y-2 text-center font-label text-xs text-ritual-gray-text pt-4">
+                <div>
+                    <Link href={routes.forgotPassword} className="text-ritual-gray-text hover:text-ritual-bone hover:underline underline-offset-4">
+                        ¿Olvidaste tu contraseña?
+                    </Link>
+                </div>
+                <div>
+                    ¿No tenés talonario?{' '}
+                    <Link href={routes.signup} className="text-ritual-red-hover hover:underline underline-offset-4">
+                        Emitilo acá
+                    </Link>
+                </div>
             </div>
         </form>
     )
