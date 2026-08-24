@@ -9,6 +9,9 @@ import { entrasteAdapter } from './entraste'
 import { fuente-dAdapter } from './fuente-d'
 import { puntoticketAdapter } from './puntoticket'
 import { konexAdapter } from './konex'
+import { pulsoticketsAdapter } from './pulsotickets'
+import { norteticketAdapter } from './norteticket'
+import { entradawebAdapter } from './entradaweb'
 
 export const externalAdapters: ExternalSourceAdapter[] = [
   fuente-fAdapter,
@@ -21,4 +24,7 @@ export const externalAdapters: ExternalSourceAdapter[] = [
   fuente-dAdapter,
   puntoticketAdapter,
   konexAdapter,
+  pulsoticketsAdapter,
+  norteticketAdapter,
+  entradawebAdapter,
 ]
