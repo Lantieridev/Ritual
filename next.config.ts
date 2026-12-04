@@ -37,7 +37,7 @@ const securityHeaders = [
       "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
       "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
       "font-src 'self' https://fonts.gstatic.com",
-      "img-src 'self' data: blob: https://i.scdn.co https://lastfm.freetls.fastly.net https://s1.ticketm.net https://images.sk-static.com https://upload.wikimedia.org https://*.supabase.co",
+      "img-src 'self' data: blob: https://i.scdn.co https://lastfm.freetls.fastly.net https://s1.ticketm.net https://images.sk-static.com https://upload.wikimedia.org https://thumb.wikimedia.org https://cdn-images.dzcdn.net https://live.staticflickr.com https://*.supabase.co",
       `connect-src 'self' ${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''} https://accounts.spotify.com https://api.spotify.com https://*.ingest.sentry.io https://*.sentry.io`,
       "frame-ancestors 'none'",
       "base-uri 'self'",
@@ -84,6 +84,10 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: 'images.sk-static.com' },
       // Wikipedia / Wikimedia placeholders
       { protocol: 'https', hostname: 'upload.wikimedia.org' },
+      { protocol: 'https', hostname: 'thumb.wikimedia.org' },
+      // Deezer artist images (fallback source that needs no API key)
+      { protocol: 'https', hostname: 'cdn-images.dzcdn.net' },
+      { protocol: 'https', hostname: 'live.staticflickr.com' },
       // Supabase Storage (artist photos uploaded manually)
       { protocol: 'https', hostname: '*.supabase.co' },
     ],

@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import Image from 'next/image'
+import { FallbackImage } from '@/src/domains/demo/FallbackImage'
 import type { Metadata } from 'next'
 import { findEventById, getAttendanceForEvent, getEventPhotos } from '@/src/domains/events/service'
 import { groupLineupForDisplay } from '@/src/domains/events/lineup-b2b'
@@ -73,6 +73,7 @@ export async function generateMetadata({ params }: EventDetailPageProps): Promis
   return {
     title: `${title} | RITUAL`,
     description,
+    ...(isDemoId(id) ? { robots: { index: false } } : {}),
     openGraph: {
       title: `${title} | RITUAL`,
       description,
@@ -148,7 +149,8 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
   const review = attendance?.review?.trim() || null
   const reviewVariant = !review ? 'none' : review.length > 220 ? 'long' : 'short'
-  const jsonLd = generateEventJsonLd(event)
+  // Sample shows never happened: nothing about them goes to search engines.
+  const jsonLd = isDemo ? null : generateEventJsonLd(event)
   const expensesDefaultDate = String(event.date).slice(0, 10)
 
   // Modo recital activo — issue #9. La ventana se resuelve contra el rango
@@ -179,17 +181,19 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
   return (
     <main className="min-h-screen bg-ritual-bg text-ritual-bone">
-      <script
-        type="application/ld+json"
-        // JSON.stringify doesn't escape "<" — a stored event/artist/venue name containing
-        // "</script>" would otherwise break out of this tag and inject arbitrary script.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
-      />
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          // JSON.stringify doesn't escape "<" — a stored event/artist/venue name containing
+          // "</script>" would otherwise break out of this tag and inject arbitrary script.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+        />
+      )}
       {/* Hero */}
       <div className="relative h-72 md:h-[28rem] w-full overflow-hidden bg-ritual-panel">
         {heroImage ? (
           <div className="absolute inset-0 ritual-photo">
-            <Image src={heroImage} alt={mainArtist?.name ?? 'Artista'} fill className="object-cover object-top" priority sizes="100vw" />
+            <FallbackImage src={heroImage} alt={mainArtist?.name ?? 'Artista'} fill className={isDemo ? 'object-cover object-center' : 'object-cover object-top'} priority sizes="100vw" />
           </div>
         ) : (
           <div className="absolute inset-0 bg-gradient-to-br from-ritual-panel-2 to-ritual-bg" />
@@ -219,6 +223,12 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
       </div>
 
       <div className="max-w-3xl mx-auto px-6 md:px-8 py-10 space-y-10">
+        {isDemo && (
+          <p className="font-body italic text-sm text-ritual-gray-text">
+            Show de muestra: ni la fecha ni la reseña son reales.
+          </p>
+        )}
+
         {/* Modo recital activo — issue #9. Solo aparece dentro de la ventana. */}
         {userId && <ShowModeBanner window={showMode.window} phaseLabel={showMode.phaseLabel} />}
 

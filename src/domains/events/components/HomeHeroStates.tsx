@@ -7,6 +7,8 @@ import { heroBadgeText, weatherTag, type HomeHeroState } from '@/src/domains/eve
 import type { EventWithAttendance, EventWithRelations } from '@/src/domains/events/service'
 import type { HeroVenueDetails } from '@/src/domains/events/hero-details'
 import { MorningAfterScore } from './MorningAfterScore'
+import { PhotoBackdrop } from '@/src/domains/demo/FallbackImage'
+import { isDemoId } from '@/src/domains/demo/data'
 
 /**
  * Shape of `getFirstTimeSeeds`'s result (`recommendations/seeds.ts`),
@@ -100,12 +102,7 @@ function PhotoHero({
   return (
     <section className="relative h-[472px] md:h-auto md:min-h-screen snap-start overflow-hidden bg-ritual-panel">
       <div className="absolute inset-0 ritual-photo-fallback" />
-      {image && (
-        <div
-          className="absolute inset-0 ritual-photo ritual-photo-bg"
-          style={{ backgroundImage: `url(${image})`, backgroundSize: 'cover', backgroundPosition: position }}
-        />
-      )}
+      {image && <PhotoBackdrop image={image} position={position} />}
       <div className={`absolute inset-0 bg-gradient-to-t ${SCRIMS[scrim]}`} />
       {children}
     </section>
@@ -406,7 +403,9 @@ export function GuestHero({
               <p className="font-subtitle font-black text-[22px] leading-none uppercase text-ritual-gray-light-3 mt-2">{place}</p>
             )}
             <p className="font-body italic text-[14px] text-ritual-gray-text mt-2 max-w-[296px]">
-              Sin sesión te mostramos lo que se viene. Con sesión, lo que es para vos.
+              {isDemoId(event.id)
+                ? 'Show de muestra: esta fecha no existe.'
+                : 'Sin sesión te mostramos lo que se viene. Con sesión, lo que es para vos.'}
             </p>
             <div className="hidden md:flex flex-wrap items-center gap-3 mt-8">
               <Link href={routes.login} className={`inline-flex ${DESKTOP_PRIMARY}`}>
@@ -482,12 +481,7 @@ export function TonightMobileHero({
   return (
     <section className="relative h-[500px] overflow-hidden bg-ritual-panel">
       <div className="absolute inset-0 ritual-photo-fallback" />
-      {image && (
-        <div
-          className="absolute inset-0 ritual-photo ritual-photo-bg"
-          style={{ backgroundImage: `url(${image})`, backgroundSize: 'cover', backgroundPosition: '56% 22%' }}
-        />
-      )}
+      {image && <PhotoBackdrop image={image} position="56% 22%" />}
       <div className={`absolute inset-0 bg-gradient-to-t ${TONIGHT_SCRIM}`} />
       <p className="absolute left-5 top-[104px] z-20 font-label text-[9px] font-bold tracking-[0.26em] uppercase px-[9px] py-[5px] bg-ritual-red text-ritual-white">
         {heroBadgeText(state)}

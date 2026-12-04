@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import { FallbackImage } from '@/src/domains/demo/FallbackImage'
 import Link from 'next/link'
 import { gql } from 'urql'
 import { getClient } from '@/src/graphql/client'
@@ -238,7 +238,7 @@ function ArtistShelf({ title, artists }: { title: string; artists: Array<Collect
                             <div className="relative aspect-square w-full overflow-hidden bg-ritual-panel">
                                 {artist.image ? (
                                     <div className="absolute inset-0 ritual-photo">
-                                        <Image src={artist.image} alt={artist.name} fill className="object-cover transition-transform duration-500 group-hover:scale-105" sizes="(max-width: 640px) 50vw, 25vw" />
+                                        <FallbackImage src={artist.image} alt={artist.name} fill className="object-cover transition-transform duration-500 group-hover:scale-105" sizes="(max-width: 640px) 50vw, 25vw" />
                                     </div>
                                 ) : (
                                     <div className="flex h-full items-center justify-center text-ritual-gray-text text-3xl select-none">♪</div>

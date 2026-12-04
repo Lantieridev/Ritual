@@ -9,6 +9,7 @@ import type { EventPhoto } from '@/src/domains/events/photo-actions'
 import type { ExpenseSummary, VenueArtistSpendEstimate } from '@/src/domains/expenses/data'
 import type { StatsData } from '@/src/domains/stats/data'
 import { aggregateEventStats } from '@/src/domains/stats/aggregate'
+import { demoPhotoSrc } from './photos'
 
 export const DEMO_USER_ID = 'demo-user'
 export const DEMO_USERNAME = 'demo'
@@ -17,10 +18,10 @@ export function isDemoId(id: string | null | undefined): boolean {
     return typeof id === 'string' && id.startsWith('demo-')
 }
 
-/** Local artwork for a sample artist, so the showcase never depends on third-party images. */
+/** Photo of a sample artist, by name. */
 export function getDemoArtwork(artistName: string | null | undefined): string | null {
     const artist = ARTISTS.find((candidate) => candidate.name === artistName)
-    return artist ? `/demo/${artist.id}.svg` : null
+    return artist ? demoPhotoSrc(artist.id) : null
 }
 
 function atDays(now: Date, days: number, hour = 21, minute = 0): string {
@@ -63,35 +64,34 @@ export interface DemoData {
 }
 
 const ARTISTS = [
-    { id: 'demo-artist-1', name: 'LUNA NEGRA', genre: 'Post-punk' },
-    { id: 'demo-artist-2', name: 'Los Vecinos del Sur', genre: 'Rock' },
-    { id: 'demo-artist-3', name: 'Mora Insomnia', genre: 'Electrónica' },
-    { id: 'demo-artist-4', name: 'Templo Etéreo', genre: 'Shoegaze' },
-    { id: 'demo-artist-5', name: 'Cielo Roto', genre: 'Indie' },
-    { id: 'demo-artist-6', name: 'La Máquina del Barrio', genre: 'Funk' },
-    { id: 'demo-artist-7', name: 'Vera Nocturna', genre: 'Synthwave' },
-    { id: 'demo-artist-8', name: 'Dúo Fósforo', genre: 'Experimental' },
+    { id: 'demo-artist-1', name: 'Divididos', genre: 'Rock' },
+    { id: 'demo-artist-2', name: 'Las Pelotas', genre: 'Rock' },
+    { id: 'demo-artist-3', name: 'Bandalos Chinos', genre: 'Pop' },
+    { id: 'demo-artist-4', name: 'Babasónicos', genre: 'Rock alternativo' },
+    { id: 'demo-artist-5', name: 'El Mató a un Policía Motorizado', genre: 'Indie' },
+    { id: 'demo-artist-6', name: 'Ciro y los Persas', genre: 'Rock' },
+    { id: 'demo-artist-7', name: 'Conociendo Rusia', genre: 'Pop rock' },
 ]
 
 export function buildDemoData(now: Date = new Date()): DemoData {
     const venues: DemoVenue[] = [
-        { id: 'demo-venue-1', name: 'Galpón Sur', address: 'Av. Belgrano 1420', city: 'CABA', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
-        { id: 'demo-venue-2', name: 'Club Hélice', address: 'Gorriti 3780', city: 'CABA', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
-        { id: 'demo-venue-3', name: 'Teatro Ciego', address: 'Zelaya 3006', city: 'CABA', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
-        { id: 'demo-venue-4', name: 'Estadio Ribera', address: 'Camino Centenario 2500', city: 'La Plata', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
-        { id: 'demo-venue-5', name: 'Sala Búnker', address: 'Sarmiento 940', city: 'Rosario', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
+        { id: 'demo-venue-1', name: 'Estadio Obras Sanitarias', address: null, city: 'CABA', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
+        { id: 'demo-venue-2', name: 'Luna Park', address: null, city: 'CABA', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
+        { id: 'demo-venue-3', name: 'Teatro Gran Rex', address: null, city: 'CABA', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
+        { id: 'demo-venue-4', name: 'Estadio Único de La Plata', address: null, city: 'La Plata', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
+        { id: 'demo-venue-5', name: 'Teatro del Libertador', address: null, city: 'Córdoba', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
     ]
     const venueById = new Map(venues.map((venue) => [venue.id, venue]))
 
     const seed = [
-        { id: 'demo-event-1', name: 'LUNA NEGRA + Dúo Fósforo', days: -12, hour: 21, venueId: 'demo-venue-4', artistIds: ['demo-artist-1', 'demo-artist-8'], status: 'went', rating: 5, review: 'Un cierre demoledor. La batería de Luna Negra sonó como una tormenta seca y el Dúo Fósforo abrió con un set hipnótico.', notes: 'Setlist: Viento Sur, Marea Negra, Fósforo.', ear: true, zone: 'Campo' },
-        { id: 'demo-event-2', name: 'Los Vecinos del Sur', days: -28, hour: 20, venueId: 'demo-venue-1', artistIds: ['demo-artist-2'], status: 'went', rating: 4, review: 'Barrio, humo y coros. Sonaron más crudos que en el disco, que es exactamente lo que uno va a buscar.', notes: null, ear: true, zone: 'Campo General' },
-        { id: 'demo-event-3', name: 'LUNA NEGRA — Ruido Blanco', days: -55, hour: 21, venueId: 'demo-venue-2', artistIds: ['demo-artist-1'], status: 'went', rating: 5, review: 'Segunda vez que las veo y sonaron todavía más grandes. El bis con luces rojas me dejó sin aire.', notes: 'Compré la remera negra del tour.', ear: null, zone: 'Platea' },
-        { id: 'demo-event-4', name: 'LUNA NEGRA + Templo Etéreo', days: -80, hour: 20, venueId: 'demo-venue-3', artistIds: ['demo-artist-1', 'demo-artist-4'], status: 'went', rating: 3, review: 'Templo Etéreo estuvo impecable; el sonido de la sala jugó en contra en el tramo final.', notes: null, ear: false, zone: 'Pullman' },
-        { id: 'demo-event-5', name: 'Cielo Roto', days: -110, hour: 22, venueId: 'demo-venue-5', artistIds: ['demo-artist-5', 'demo-artist-8'], status: 'went', rating: 4, review: 'Viaje corto a Rosario por un show que valía cada kilómetro. La versión lenta de “Óxido” se quedó conmigo.', notes: null, ear: true, zone: 'Campo' },
-        { id: 'demo-event-6', name: 'Mora Insomnia — Noche Sintética', days: 8, hour: 23, venueId: 'demo-venue-2', artistIds: ['demo-artist-3'], status: 'going', rating: null, review: null, notes: null, ear: null, zone: null },
-        { id: 'demo-event-7', name: 'Vera Nocturna', days: 17, hour: 21, venueId: 'demo-venue-3', artistIds: ['demo-artist-7'], status: 'interested', rating: null, review: null, notes: null, ear: null, zone: null },
-        { id: 'demo-event-8', name: 'Festival Bruma — Día 1', days: 26, hour: 18, venueId: 'demo-venue-4', artistIds: ['demo-artist-1', 'demo-artist-3', 'demo-artist-6'], status: 'going', rating: null, review: null, notes: null, ear: null, zone: null },
+        { id: 'demo-event-1', name: 'Divididos + Ciro y los Persas', days: -12, hour: 21, venueId: 'demo-venue-4', artistIds: ['demo-artist-1', 'demo-artist-6'], status: 'went', rating: 5, review: 'Un cierre demoledor y todo el estadio cantando. (Reseña de muestra.)', notes: 'Anotá acá el setlist o lo que no querés olvidar.', ear: true, zone: 'Campo' },
+        { id: 'demo-event-2', name: 'Las Pelotas', days: -28, hour: 20, venueId: 'demo-venue-1', artistIds: ['demo-artist-2'], status: 'went', rating: 4, review: 'Barrio, humo y coros. (Reseña de muestra.)', notes: null, ear: true, zone: 'Campo General' },
+        { id: 'demo-event-3', name: 'Divididos', days: -55, hour: 21, venueId: 'demo-venue-2', artistIds: ['demo-artist-1'], status: 'went', rating: 5, review: 'Segunda vez y todavía más grande. (Reseña de muestra.)', notes: 'Compré la remera del tour.', ear: null, zone: 'Platea' },
+        { id: 'demo-event-4', name: 'Babasónicos', days: -80, hour: 20, venueId: 'demo-venue-3', artistIds: ['demo-artist-4', 'demo-artist-1'], status: 'went', rating: 3, review: 'Gran show, lo vi desde muy atrás. (Reseña de muestra.)', notes: null, ear: false, zone: 'Pullman' },
+        { id: 'demo-event-5', name: 'El Mató a un Policía Motorizado', days: -110, hour: 22, venueId: 'demo-venue-5', artistIds: ['demo-artist-5', 'demo-artist-6'], status: 'went', rating: 4, review: 'Un viaje que valía cada kilómetro. (Reseña de muestra.)', notes: null, ear: true, zone: 'Campo' },
+        { id: 'demo-event-6', name: 'Bandalos Chinos', days: 8, hour: 23, venueId: 'demo-venue-2', artistIds: ['demo-artist-3'], status: 'going', rating: null, review: null, notes: null, ear: null, zone: null },
+        { id: 'demo-event-7', name: 'Conociendo Rusia', days: 17, hour: 21, venueId: 'demo-venue-3', artistIds: ['demo-artist-7'], status: 'interested', rating: null, review: null, notes: null, ear: null, zone: null },
+        { id: 'demo-event-8', name: 'Festival Bruma — Día 1', days: 26, hour: 18, venueId: 'demo-venue-4', artistIds: ['demo-artist-1', 'demo-artist-3', 'demo-artist-5'], status: 'going', rating: null, review: null, notes: null, ear: null, zone: null },
     ] as const
 
     const events: DemoEvent[] = seed.map((row) => {
@@ -105,7 +105,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
             status: 'aprobado',
             created_at: atDays(now, row.days - 30, 12),
             time_known: true,
-            ticket_url: row.status === 'going' ? 'https://example.com/entradas' : null,
+            ticket_url: null,
             poster_url: null,
             venues: { name: venue.name, city: venue.city ?? null, country: venue.country ?? null, lat: null, lng: null },
             lineups: row.artistIds.map((artistId) => {
@@ -155,7 +155,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
 
     const artists: DemoArtist[] = ARTISTS.map((artist) => ({
         ...artist,
-        image_url: `/demo/${artist.id}.svg`,
+        image_url: demoPhotoSrc(artist.id),
         spotify_id: null,
         status: 'aprobado',
         events: events
@@ -204,7 +204,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
             notes: 'Edición chica, sonido enorme.', created_at: atDays(now, -160, 12),
             venues: { name: 'Sala Búnker', city: 'Rosario' },
             festival_events: festivalEvents(['demo-event-5']),
-            festival_attendance: [{ status: 'went', rating: 5, review: 'Cielo Roto cerró con la sala entera cantando.' }],
+            festival_attendance: [{ status: 'went', rating: 5, review: 'Cierre con la sala entera cantando. (Reseña de muestra.)' }],
         },
     ]
 
@@ -214,7 +214,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
         ['demo-event-2', 22000, 'Entradas', null, atDays(now, -28, 20)],
         ['demo-event-2', 9800, 'Comida', 'Después del show', atDays(now, -28, 23)],
         ['demo-event-5', 56000, 'Entradas', 'Festival Ruido del Río', atDays(now, -110, 16)],
-        ['demo-event-5', 24000, 'Merch', 'Remera Cielo Roto', atDays(now, -110, 22)],
+        ['demo-event-5', 24000, 'Merch', 'Remera del tour', atDays(now, -110, 22)],
     ]
     const expenses: DemoExpense[] = expenseSeed.map(([eventId, amount, category, note, date], index) => ({
         id: `demo-expense-${index + 1}`,

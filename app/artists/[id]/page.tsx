@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import Image from 'next/image'
+import { FallbackImage } from '@/src/domains/demo/FallbackImage'
 import type { Metadata } from 'next'
 import { gql } from 'urql'
 import { getClient } from '@/src/graphql/client'
@@ -84,6 +84,7 @@ export async function generateMetadata({ params }: ArtistDetailPageProps): Promi
     return {
         title: `${artist.name} | RITUAL`,
         description: `Historial de shows de ${artist.name} en RITUAL.`,
+        ...(isDemoId(artist.id) ? { robots: { index: false } } : {}),
     }
 }
 
@@ -138,7 +139,7 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
             <div className="relative h-80 md:h-[30rem] w-full overflow-hidden bg-ritual-panel">
                 {heroImage ? (
                     <div className="absolute inset-0 ritual-photo">
-                        <Image src={heroImage} alt={artist.name} fill className="object-cover object-top" priority sizes="100vw" />
+                        <FallbackImage src={heroImage} alt={artist.name} fill className={isDemo ? 'object-cover object-center' : 'object-cover object-top'} priority sizes="100vw" />
                     </div>
                 ) : (
                     <div className="absolute inset-0 bg-gradient-to-br from-ritual-panel-2 to-ritual-bg" />
