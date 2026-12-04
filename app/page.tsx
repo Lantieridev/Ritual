@@ -16,6 +16,7 @@ import { getArtistImage } from '@/src/core/lib/artist-image'
 import { findProfile } from '@/src/domains/auth/service'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { getHomeSuggestions, getFirstTimeSeeds } from '@/src/domains/recommendations/service'
+import { getDemoArtwork } from '@/src/domains/demo/data'
 import { formatReason } from '@/src/domains/recommendations/reasons'
 import { SuggestionsStrip, SuggestionsStripSkeleton } from '@/src/domains/recommendations/components/SuggestionsStrip'
 
@@ -148,9 +149,10 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
   // Spotify y cae en Deezer, que no pide credenciales. Antes, sin las dos
   // variables de Spotify el hero se quedaba sin fondo — que es el caso por
   // defecto de cualquier instalación recién clonada.
+  // Sample shows use local artwork instead of asking a third party about made-up bands.
   const heroImagePromise = heroHeadliner && userId !== null
     ? getArtistImage(heroHeadliner).then(({ image }) => image)
-    : Promise.resolve(null)
+    : Promise.resolve(getDemoArtwork(heroHeadliner))
 
   // Dirección y clima del show que protagoniza el hero mobile de Hoy — sólo
   // aplica a show-today/normal (el resto de los estados no tiene un show por

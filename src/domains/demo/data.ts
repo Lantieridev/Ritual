@@ -17,6 +17,12 @@ export function isDemoId(id: string | null | undefined): boolean {
     return typeof id === 'string' && id.startsWith('demo-')
 }
 
+/** Local artwork for a sample artist, so the showcase never depends on third-party images. */
+export function getDemoArtwork(artistName: string | null | undefined): string | null {
+    const artist = ARTISTS.find((candidate) => candidate.name === artistName)
+    return artist ? `/demo/${artist.id}.svg` : null
+}
+
 function atDays(now: Date, days: number, hour = 21, minute = 0): string {
     const date = new Date(now)
     date.setDate(date.getDate() + days)
@@ -149,7 +155,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
 
     const artists: DemoArtist[] = ARTISTS.map((artist) => ({
         ...artist,
-        image_url: null,
+        image_url: `/demo/${artist.id}.svg`,
         spotify_id: null,
         status: 'aprobado',
         events: events

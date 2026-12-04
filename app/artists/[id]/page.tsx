@@ -10,7 +10,7 @@ import { routes } from '@/src/core/lib/routes'
 import { searchSpotifyArtist, isSpotifyConfigured } from '@/src/core/lib/spotify'
 import { getLastFmArtistInfo, isLastFmConfigured } from '@/src/core/lib/lastfm'
 import { isTicketmasterConfigured, searchTicketmasterEvents } from '@/src/core/lib/ticketmaster'
-import { isDemoId } from '@/src/domains/demo/data'
+import { getDemoArtwork, isDemoId } from '@/src/domains/demo/data'
 import { WishlistButton } from '@/src/domains/artists/components/WishlistButton'
 import { ArtistProfile } from '@/src/domains/artists/components/ArtistProfile'
 import { buildArtistEnrichment } from '@/src/domains/artists/enrichment'
@@ -117,7 +117,7 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
     const inWishlist = wishlistIds.includes(artist.id)
 
     const {
-        heroImage,
+        heroImage: externalHeroImage,
         tags,
         similarArtists,
         bio,
@@ -130,6 +130,7 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
         averageRating,
         bestNight,
     } = buildArtistEnrichment(artist, spotifyArtist, lastfmArtist)
+    const heroImage = isDemo ? getDemoArtwork(artist.name) : externalHeroImage
 
     return (
         <main className="min-h-screen bg-ritual-bg text-ritual-bone">

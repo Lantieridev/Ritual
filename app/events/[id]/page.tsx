@@ -20,7 +20,7 @@ import { searchSpotifyArtist, getBestSpotifyImage, isSpotifyConfigured } from '@
 import { generateEventJsonLd } from '@/src/domains/events/jsonld'
 import { getEventWeather } from '@/src/domains/weather/weather-service'
 import { getClient } from '@/src/graphql/client'
-import { isDemoId } from '@/src/domains/demo/data'
+import { getDemoArtwork, isDemoId } from '@/src/domains/demo/data'
 import { gql } from 'urql'
 import {
   getEventShowModeState,
@@ -126,7 +126,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
   const spendEstimate = data?.estimateSpendForEvent ?? null
 
   const mainArtist = event.lineups?.[0]?.artists
-  let heroImage: string | null = null
+  let heroImage: string | null = isDemo ? getDemoArtwork(mainArtist?.name) : null
   if (mainArtist && !isDemo && isSpotifyConfigured()) {
     const { artist: spotifyArtist } = await searchSpotifyArtist(mainArtist.name)
     heroImage = spotifyArtist ? getBestSpotifyImage(spotifyArtist.images) : null
