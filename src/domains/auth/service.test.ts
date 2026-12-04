@@ -18,7 +18,7 @@ vi.mock('@/src/domains/taste/service', () => ({
   syncCityCoordinates: vi.fn(),
 }))
 
-import { modifyProfile, assignUserRole, completeOnboarding } from '@/src/domains/auth/service'
+import { modifyProfile, assignUserRole, completeOnboarding, listUsernamesByIdsBatch } from '@/src/domains/auth/service'
 import { after } from 'next/server'
 import { syncCityCoordinates } from '@/src/domains/taste/service'
 
@@ -275,5 +275,22 @@ describe('completeOnboarding', () => {
     const result = await completeOnboarding()
 
     expect(result).toEqual({ error: 'Ocurrió un error inesperado. Intentá de nuevo.' })
+  })
+})
+
+describe('listUsernamesByIdsBatch', () => {
+  it('names the sample user without asking the database, which only knows uuids', async () => {
+    mockCreateClient.mockClear()
+
+    await expect(listUsernamesByIdsBatch(['demo-user', 'demo-user-2'])).resolves.toEqual(['demo', null])
+    expect(mockCreateClient).not.toHaveBeenCalled()
+  })
+
+  it('asks the database only for the stored ids when both kinds are mixed', async () => {
+    const inFilter = vi.fn().mockResolvedValue({ data: [{ id: 'real-id', username: 'martina' }], error: null })
+    mockCreateClient.mockResolvedValueOnce({ from: () => ({ select: () => ({ in: inFilter }) }) } as never)
+
+    await expect(listUsernamesByIdsBatch(['demo-user', 'real-id'])).resolves.toEqual(['demo', 'martina'])
+    expect(inFilter).toHaveBeenCalledWith('id', ['real-id'])
   })
 })
