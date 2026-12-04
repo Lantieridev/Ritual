@@ -35,7 +35,7 @@ export function CollectionDiaryGrid({ rows }: CollectionDiaryGridProps) {
                   </span>
                 )}
                 {row.rating != null && (
-                  <span className="font-display text-[15px] text-ritual-red ml-auto">
+                  <span className="font-display text-[15px] text-ritual-red-hover ml-auto">
                     <span aria-hidden="true">{row.rating}/5</span>
                     <span className="sr-only">Le pusiste {row.rating} de 5</span>
                   </span>

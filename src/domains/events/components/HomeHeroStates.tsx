@@ -30,7 +30,7 @@ interface SeedSet {
  * dijo lo que sí es cierto: el propio diseño pide no fingir personalización.
  */
 
-const DESKTOP_PRIMARY = 'items-center justify-center font-figure text-xl tracking-wider bg-ritual-red text-ritual-bone px-8 py-3.5'
+const DESKTOP_PRIMARY = 'items-center justify-center font-figure text-xl tracking-wider bg-ritual-red text-ritual-white px-8 py-3.5'
 const DESKTOP_SECONDARY = 'items-center justify-center font-label text-[10px] tracking-[0.14em] text-ritual-gray-text uppercase border border-ritual-border px-6 py-3'
 const LIST_KICKER = 'font-label text-[9px] tracking-[0.24em] uppercase text-ritual-gray-mid-2'
 
@@ -68,7 +68,7 @@ function MobileHomeHeader({ guest = false, inFlow = false }: { guest?: boolean; 
 }
 
 function StateBadge({ children, tone = 'red' }: { children: ReactNode; tone?: 'red' | 'bone' }) {
-  const colors = tone === 'bone' ? 'bg-ritual-bone text-ritual-panel' : 'bg-ritual-red text-ritual-panel'
+  const colors = tone === 'bone' ? 'bg-ritual-bone text-ritual-panel' : 'bg-ritual-red text-ritual-white'
   return (
     <p className={`absolute left-5 top-[64px] md:left-10 md:top-24 z-20 font-label text-[9px] font-bold tracking-[0.26em] uppercase px-[9px] py-[5px] ${colors}`}>
       {children}
@@ -489,7 +489,7 @@ export function TonightMobileHero({
         />
       )}
       <div className={`absolute inset-0 bg-gradient-to-t ${TONIGHT_SCRIM}`} />
-      <p className="absolute left-5 top-[104px] z-20 font-label text-[9px] font-bold tracking-[0.26em] uppercase px-[9px] py-[5px] bg-ritual-red text-ritual-panel">
+      <p className="absolute left-5 top-[104px] z-20 font-label text-[9px] font-bold tracking-[0.26em] uppercase px-[9px] py-[5px] bg-ritual-red text-ritual-white">
         {heroBadgeText(state)}
       </p>
       <div className="absolute inset-x-5 bottom-5 z-20">
@@ -525,7 +525,7 @@ export function TonightMeta({ details }: { details: HeroVenueDetails | null }) {
       {address && weather && (
         <span aria-hidden="true" className="text-ritual-mobile-sep">·</span>
       )}
-      {weather && <span className="text-ritual-red">{weatherTag(weather)}</span>}
+      {weather && <span className="text-ritual-red-hover">{weatherTag(weather)}</span>}
     </div>
   )
 }
