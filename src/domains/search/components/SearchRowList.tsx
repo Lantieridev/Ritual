@@ -36,7 +36,7 @@ export function SearchRowList({ rows }: SearchRowListProps) {
                 </span>
               )}
             </span>
-            <span className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-red whitespace-nowrap">
+            <span className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-red-hover whitespace-nowrap">
               {rowTag(row)}
             </span>
           </Link>
