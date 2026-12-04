@@ -260,15 +260,11 @@ describe('getPersonalStats', () => {
     expect(mockCreateClient).not.toHaveBeenCalled()
   })
 
-  it('returns empty stats when the query errors out', async () => {
+  it('throws a ReadError when the query errors out', async () => {
     const fromMock = vi.fn(() => makeQueryBuilder({ data: null, error: { message: 'boom' } }))
     mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
 
-    const stats = await getPersonalStats()
-
-    expect(stats.totalShows).toBe(0)
-    expect(stats.showsAttended).toBe(0)
-    expect(stats.averageRating).toBeNull()
+    await expect(getPersonalStats()).rejects.toThrow('No pudimos cargar tus estadísticas')
   })
 
   // Issue #62: reducción de daños.

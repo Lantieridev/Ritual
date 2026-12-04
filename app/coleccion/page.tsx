@@ -143,13 +143,15 @@ async function ArtistsShelvesView() {
     // había arreglado en getPersonalStats/getMyEvents. listMyEvents() parte
     // de `attendance` filtrada por user_id, así que el tamaño de esta query
     // depende del historial propio, no del catálogo entero.
-    const [{ data }, wentEvents] = await Promise.all([
+    const [artistsResult, wentEvents] = await Promise.all([
         getClient().query<{ artists: GraphQLArtist[]; wishlistArtistIds: string[] }>(
             ArtistsTabQuery,
             {}
         ).toPromise(),
         listMyEvents().then((events) => events.filter((e) => e.attendance?.[0]?.status === 'went')),
     ])
+    if (artistsResult.error) throw artistsResult.error
+    const { data } = artistsResult
     const artists = (data?.artists ?? []).map(toDomainArtist)
     const wishlistIds = data?.wishlistArtistIds ?? []
 
@@ -262,7 +264,8 @@ const VenuesTabQuery = gql`
 `
 
 async function VenuesTab() {
-    const { data } = await getClient().query<{ venues: GraphQLVenue[] }>(VenuesTabQuery, {}).toPromise()
+    const { data, error } = await getClient().query<{ venues: GraphQLVenue[] }>(VenuesTabQuery, {}).toPromise()
+    if (error) throw error
     const venues = data?.venues ?? []
 
     if (venues.length === 0) {
@@ -326,10 +329,11 @@ type CollectionFestival = Pick<GraphQLFestival, 'id' | 'name' | 'edition' | 'cit
 }
 
 async function FestivalsTab() {
-    const { data } = await getClient().query<{ festivals: CollectionFestival[] }>(
+    const { data, error } = await getClient().query<{ festivals: CollectionFestival[] }>(
         FestivalsTabQuery,
         {}
     ).toPromise()
+    if (error) throw error
     const festivals = data?.festivals ?? []
     const upcoming = festivals.filter((f) => !isPastEvent(f.startDate))
     const past = festivals.filter((f) => isPastEvent(f.startDate))
