@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { FallbackImage } from '@/src/domains/demo/FallbackImage'
+import { Poster, nameLines } from '@/src/core/components/ui/Poster'
 import Link from 'next/link'
 import { gql } from 'urql'
 import { getClient } from '@/src/graphql/client'
@@ -236,14 +237,15 @@ function ArtistShelf({ title, artists }: { title: string; artists: Array<Collect
                             className="group relative block overflow-hidden border border-ritual-border bg-ritual-surface hover:border-ritual-border-2 transition-colors"
                         >
                             <div className="relative aspect-square w-full overflow-hidden bg-ritual-panel">
+                                <Poster lines={nameLines(artist.name)} seed={artist.name} />
                                 {artist.image ? (
                                     <div className="absolute inset-0 ritual-photo">
                                         <FallbackImage src={artist.image} alt={artist.name} fill className="object-cover transition-transform duration-500 group-hover:scale-105" sizes="(max-width: 640px) 50vw, 25vw" />
                                     </div>
-                                ) : (
-                                    <div className="flex h-full items-center justify-center text-ritual-gray-text text-3xl select-none">♪</div>
+                                ) : null}
+                                {artist.image && (
+                                    <div className="absolute inset-0 bg-gradient-to-t from-ritual-bg/90 via-transparent to-transparent" />
                                 )}
-                                <div className="absolute inset-0 bg-gradient-to-t from-ritual-bg/90 via-transparent to-transparent" />
                                 {artist.timesSeen > 0 && (
                                     <span className="absolute top-2 right-2 font-figure text-lg text-ritual-red-hover bg-ritual-bg/70 px-1.5">{artist.timesSeen}×</span>
                                 )}

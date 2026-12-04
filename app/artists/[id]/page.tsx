@@ -11,6 +11,7 @@ import { searchSpotifyArtist, isSpotifyConfigured } from '@/src/core/lib/spotify
 import { getLastFmArtistInfo, isLastFmConfigured } from '@/src/core/lib/lastfm'
 import { isTicketmasterConfigured, searchTicketmasterEvents } from '@/src/core/lib/ticketmaster'
 import { getDemoArtwork, isDemoId } from '@/src/domains/demo/data'
+import { Poster, initialLines } from '@/src/core/components/ui/Poster'
 import { WishlistButton } from '@/src/domains/artists/components/WishlistButton'
 import { ArtistProfile } from '@/src/domains/artists/components/ArtistProfile'
 import { buildArtistEnrichment } from '@/src/domains/artists/enrichment'
@@ -137,13 +138,12 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
         <main className="min-h-screen bg-ritual-bg text-ritual-bone">
             {/* Hero */}
             <div className="relative h-80 md:h-[30rem] w-full overflow-hidden bg-ritual-panel">
+                <Poster lines={initialLines(artist.name)} seed={artist.name} backdrop />
                 {heroImage ? (
                     <div className="absolute inset-0 ritual-photo">
                         <FallbackImage src={heroImage} alt={artist.name} fill className={isDemo ? 'object-cover object-center' : 'object-cover object-top'} priority sizes="100vw" />
                     </div>
-                ) : (
-                    <div className="absolute inset-0 bg-gradient-to-br from-ritual-panel-2 to-ritual-bg" />
-                )}
+                ) : null}
                 <div className="absolute inset-0 bg-gradient-to-t from-ritual-bg via-ritual-bg/60 to-transparent" />
 
                 <div className="absolute top-0 left-0 right-0 p-6 z-10">
