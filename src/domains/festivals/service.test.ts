@@ -5,6 +5,10 @@ vi.mock('./data', () => ({
   getFestivalById: vi.fn(),
 }))
 
+vi.mock('@/src/core/auth/session', () => ({
+  getCurrentUserId: vi.fn().mockResolvedValue('user-1'),
+}))
+
 import { getFestivals, getFestivalById } from './data'
 import type { Festival } from './data'
 import { listFestivals, findFestivalById } from './service'

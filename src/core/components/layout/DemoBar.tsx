@@ -1,0 +1,40 @@
+'use client'
+
+import Link from 'next/link'
+import { usePathname } from 'next/navigation'
+import { routes } from '@/src/core/lib/routes'
+
+const HIDDEN_PREFIXES = ['/login', '/signup', '/forgot-password', '/reset-password', '/auth']
+
+// These show the real public catalog, so the "sample data" notice would be false.
+const REAL_CATALOG_PREFIXES = ['/buscar', '/search']
+const REAL_DETAIL_PATTERN = /^[/](events|artists|venues|festivals)[/](?!demo-|nuevo)[^/]+/
+
+export function isDemoBarHidden(pathname: string): boolean {
+    if (REAL_DETAIL_PATTERN.test(pathname)) return true
+    return [...HIDDEN_PREFIXES, ...REAL_CATALOG_PREFIXES]
+        .some((path) => pathname === path || pathname.startsWith(`${path}/`))
+}
+
+export function DemoBar({ className = '' }: { className?: string }) {
+    const pathname = usePathname()
+    if (isDemoBarHidden(pathname)) return null
+
+    return (
+        <div
+            className={`flex items-center justify-between gap-3 bg-ritual-red px-4 py-2 text-ritual-white ${className}`}
+            data-demo-bar
+        >
+            <p className="font-label text-[9px] tracking-[0.16em] uppercase leading-tight">
+                <span className="font-bold">Modo demo</span>
+                <span> · Datos de muestra, no es una cuenta real.</span>
+            </p>
+            <Link
+                href={routes.signup}
+                className="shrink-0 border border-ritual-white px-3 py-1 font-label text-[9px] tracking-[0.14em] uppercase hover:bg-ritual-white hover:text-ritual-red transition-colors"
+            >
+                Crear mi cuenta
+            </Link>
+        </div>
+    )
+}

@@ -6,11 +6,13 @@ vi.mock('@/src/domains/stats/data', () => ({
 }))
 
 vi.mock('@/src/core/lib/supabase/server', () => ({
-  createClient: vi.fn().mockResolvedValue({}),
+  createClient: vi.fn().mockResolvedValue({
+    rpc: vi.fn().mockResolvedValue({ data: null, error: null }),
+  }),
 }))
 
 vi.mock('@/src/core/auth/session', () => ({
-  getCurrentUserId: vi.fn().mockResolvedValue(null),
+  getCurrentUserId: vi.fn().mockResolvedValue('user-1'),
 }))
 
 import { getPersonalStats } from '@/src/domains/stats/data'

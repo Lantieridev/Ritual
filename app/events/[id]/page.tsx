@@ -20,6 +20,7 @@ import { searchSpotifyArtist, getBestSpotifyImage, isSpotifyConfigured } from '@
 import { generateEventJsonLd } from '@/src/domains/events/jsonld'
 import { getEventWeather } from '@/src/domains/weather/weather-service'
 import { getClient } from '@/src/graphql/client'
+import { isDemoId } from '@/src/domains/demo/data'
 import { gql } from 'urql'
 import {
   getEventShowModeState,
@@ -64,7 +65,7 @@ export async function generateMetadata({ params }: EventDetailPageProps): Promis
   const description = `${title} — ${formatDate(event.date)} · ${venueLabel}`
 
   let heroImage: string | undefined = undefined
-  if (mainArtist && isSpotifyConfigured()) {
+  if (mainArtist && !isDemoId(id) && isSpotifyConfigured()) {
     const { artist: spotifyArtist } = await searchSpotifyArtist(mainArtist)
     heroImage = spotifyArtist ? (getBestSpotifyImage(spotifyArtist.images) ?? undefined) : undefined
   }
@@ -91,6 +92,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
   ])
 
   if (!event) notFound()
+  const isDemo = isDemoId(event.id)
 
   const { data } = await getClient().query(EventDetailPageQuery, { eventId: id }).toPromise()
   // GraphQL responde en camelCase (userId, eventId); EventExpensesPanel y
@@ -125,7 +127,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
   const mainArtist = event.lineups?.[0]?.artists
   let heroImage: string | null = null
-  if (mainArtist && isSpotifyConfigured()) {
+  if (mainArtist && !isDemo && isSpotifyConfigured()) {
     const { artist: spotifyArtist } = await searchSpotifyArtist(mainArtist.name)
     heroImage = spotifyArtist ? getBestSpotifyImage(spotifyArtist.images) : null
   }
@@ -201,9 +203,11 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           >
             ← Volver
           </Link>
-          <LinkButton href={routes.events.edit(event.id)} variant="secondary" className="px-4 py-1.5 bg-ritual-bg/40 backdrop-blur-sm">
-            Editar
-          </LinkButton>
+          {!isDemo && (
+            <LinkButton href={routes.events.edit(event.id)} variant="secondary" className="px-4 py-1.5 bg-ritual-bg/40 backdrop-blur-sm">
+              Editar
+            </LinkButton>
+          )}
         </div>
 
         <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
@@ -228,7 +232,22 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-3">
             {isPast ? '¿Fuiste?' : '¿Vas a ir?'}
           </p>
-          <AttendanceStatusButtons eventId={event.id} currentStatus={attendance?.status ?? null} isPast={isPast} />
+          {isDemo ? (
+            <p className="font-body text-sm text-ritual-gray-text">
+              {attendance?.status === 'went'
+                ? 'Fuiste a este show.'
+                : attendance?.status === 'going'
+                  ? 'Vas a ir a este show.'
+                  : attendance?.status === 'interested'
+                    ? 'Te interesa este show.'
+                    : 'Sin marcar.'}{' '}
+              <Link href={routes.signup} className="text-ritual-red-hover underline underline-offset-4">
+                Creá tu cuenta para marcar tus propios shows.
+              </Link>
+            </p>
+          ) : (
+            <AttendanceStatusButtons eventId={event.id} currentStatus={attendance?.status ?? null} isPast={isPast} />
+          )}
         </section>
 
         {/* Entradas — link manual (fuente-a, fuente-b, etc.), no hay búsqueda automática, ver issue #19 */}
@@ -335,7 +354,13 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
             Fotos {photos.length > 0 && <span className="text-ritual-gray-text">({photos.length})</span>}
           </h2>
-          <PhotoGallery eventId={event.id} initialPhotos={photos} />
+          {isDemo ? (
+            <p className="font-body text-sm text-ritual-gray-text">
+              Las fotos son parte de tu cuenta. En modo demo no se pueden subir.
+            </p>
+          ) : (
+            <PhotoGallery eventId={event.id} initialPhotos={photos} />
+          )}
         </section>
 
         {/* Quiénes fueron — depende de la capa social, todavía sin backend (ver issue #5) */}
@@ -362,7 +387,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         )}
 
         {/* Rating, reseña y notas — form, solo si fue */}
-        {attendance?.status === 'went' && (
+        {!isDemo && attendance?.status === 'went' && (
           <section className="border-t border-ritual-border-subtle pt-8">
             <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Tu memoria del show</h2>
             {attendance?.notes && (
@@ -400,7 +425,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
             propia en ESTE evento: RLS ya lo exige para leer/escribir, mostrar
             el thread a quien no puede usarlo sólo llevaría a un error
             confuso en vez de directamente no aparecer. */}
-        {attendance && (
+        {!isDemo && attendance && (
           <section className="border-t border-ritual-border-subtle pt-8">
             <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
               Coordiná con quienes van
@@ -410,10 +435,12 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         )}
 
         {/* Zona de peligro */}
-        <section className="border-t border-ritual-border-subtle pt-8">
-          <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-3">Acciones</h2>
-          <DeleteEventAction event={event} />
-        </section>
+        {!isDemo && (
+          <section className="border-t border-ritual-border-subtle pt-8">
+            <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-3">Acciones</h2>
+            <DeleteEventAction event={event} />
+          </section>
+        )}
       </div>
     </main>
   )

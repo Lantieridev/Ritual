@@ -10,6 +10,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { Navbar, MobileTabBar, Footer, MobileActionProvider } from "@/src/core/components/layout";
+import { DemoBar } from "@/src/core/components/layout/DemoBar";
 
 const anton = Anton({ variable: "--font-anton", weight: "400", subsets: ["latin"] });
 const archivoBlack = Archivo_Black({ variable: "--font-archivo-black", weight: "400", subsets: ["latin"] });
@@ -38,8 +39,7 @@ export const metadata: Metadata = {
   icons: { apple: "/icons/apple-touch-icon.png" },
 };
 
-import { isAuthSessionMissingError } from "@supabase/supabase-js";
-import { createClient } from "@/src/core/lib/supabase/server";
+import { getViewer } from "@/src/core/auth/session";
 
 import { GraphQLProvider } from "@/src/graphql/provider";
 import { findProfile } from "@/src/domains/auth/service";
@@ -54,11 +54,9 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const supabase = await createClient();
-  const { data: { user }, error: getUserError } = await supabase.auth.getUser();
-  if (getUserError && !isAuthSessionMissingError(getUserError)) {
-    console.error("supabase.auth.getUser() failed in root layout:", getUserError);
-  }
+  const viewer = await getViewer();
+  const user = viewer.user;
+  const isDemo = viewer.kind === 'anonymous';
 
   // Resuelto acá, server-side, en vez de que el tour dispare su propia query
   // al montar: evita el flash de "nada" mientras esa query resuelve, y a un
@@ -75,7 +73,7 @@ export default async function RootLayout({
   const showOnboarding = Boolean(user) && !profile?.onboarding_completed_at;
 
   return (
-    <html lang="es" className="dark">
+    <html lang="es" className="dark" data-demo={isDemo ? 'true' : undefined}>
       <body className={`${fontVariables} antialiased font-sans`}>
         <PwaProvider>
           <GraphQLProvider>
@@ -84,7 +82,12 @@ export default async function RootLayout({
               <Navbar user={user} unreadNotifications={unreadNotifications} />
               {children}
               <Footer />
-              <MobileTabBar user={user} bandaAction={bandaAction} />
+              {isDemo && (
+                <div className="hidden md:block fixed inset-x-0 bottom-0 z-40">
+                  <DemoBar />
+                </div>
+              )}
+              <MobileTabBar user={user} bandaAction={bandaAction} demo={isDemo} />
               {showOnboarding && <OnboardingTour />}
             </MobileActionProvider>
           </GraphQLProvider>

@@ -69,9 +69,16 @@ export async function getEventShowModeState(
     userId: string | null,
     completion: ShowCompletionInput
 ): Promise<EventShowModeState> {
+    // Sin sesión no hay modo recital que mostrar: evitamos la consulta a
+    // festival_events y asumimos un show de un solo día. Para el modo demo
+    // esto además mantiene la ficha navegable con el backend caído.
+    const rangePromise = userId === null
+        ? Promise.resolve({ startDate: event.date })
+        : getShowDateRange(event)
+
     const [preferences, range, templateItems, checklistState] = await Promise.all([
         getShowModePreferences(userId),
-        getShowDateRange(event),
+        rangePromise,
         getChecklistTemplateItems(userId),
         getEventChecklistState(userId, event.id),
     ])

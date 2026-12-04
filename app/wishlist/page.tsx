@@ -20,6 +20,7 @@ import {
 } from '@/src/core/lib/spotify'
 import { FutureEventsResults } from '@/src/domains/events/components/FutureEventsResults'
 import { FutureEvent } from '@/src/core/types'
+import { getCurrentUserId } from '@/src/core/auth/session'
 
 export const metadata: Metadata = {
     title: 'Wishlist | RITUAL',
@@ -34,10 +35,11 @@ const WishlistPageQuery = gql`
 `
 
 export default async function WishlistPage() {
-    const { data } = await getClient().query<{
+    const { data, error } = await getClient().query<{
         wishlistArtistIds: string[]
         artists: GraphQLArtist[]
     }>(WishlistPageQuery, {}).toPromise()
+    if (error) throw error
     const artistIds = data?.wishlistArtistIds ?? []
 
     if (artistIds.length === 0) {
@@ -63,10 +65,12 @@ export default async function WishlistPage() {
     // ordenado por nombre desde el resolver.
     const wishlisted = new Set(artistIds)
     const artists = (data?.artists ?? []).filter((a) => wishlisted.has(a.id))
+    const userId = await getCurrentUserId()
 
     // Fetch Spotify images, Last.fm bio data, and Ticketmaster shows for each artist in parallel
     const enriched = await Promise.all(
         artists.map(async (artist) => {
+            if (userId === null) return { ...artist, image: null, upcomingEvents: [] }
             const [spotifyResult, lastfmResult, tmEventsResult] = await Promise.allSettled([
                 isSpotifyConfigured()
                     ? searchSpotifyArtist(artist.name)

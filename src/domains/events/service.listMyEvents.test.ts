@@ -6,6 +6,10 @@ vi.mock('@/src/domains/events/data', () => ({
   getMyEvents: (...args: unknown[]) => mockGetMyEvents(...args),
 }))
 
+vi.mock('@/src/core/auth/session', () => ({
+  getCurrentUserId: vi.fn().mockResolvedValue('user-1'),
+}))
+
 import { listMyEvents } from '@/src/domains/events/service'
 import type { EventWithAttendance } from '@/src/domains/events/service'
 
