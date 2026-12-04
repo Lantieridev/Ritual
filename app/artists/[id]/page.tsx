@@ -12,6 +12,9 @@ import { getLastFmArtistInfo, isLastFmConfigured } from '@/src/core/lib/lastfm'
 import { isTicketmasterConfigured, searchTicketmasterEvents } from '@/src/core/lib/ticketmaster'
 import { getDemoArtwork, isDemoId } from '@/src/domains/demo/data'
 import { Poster, initialLines } from '@/src/core/components/ui/Poster'
+import { PhotoCredit } from '@/src/core/components/ui/PhotoCredit'
+import { pickHeroPicture } from '@/src/domains/events/hero-picture'
+import { getArtistImage } from '@/src/core/lib/artist-image'
 import { WishlistButton } from '@/src/domains/artists/components/WishlistButton'
 import { ArtistProfile } from '@/src/domains/artists/components/ArtistProfile'
 import { buildArtistEnrichment } from '@/src/domains/artists/enrichment'
@@ -132,7 +135,14 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
         averageRating,
         bestNight,
     } = buildArtistEnrichment(artist, spotifyArtist, lastfmArtist)
-    const heroImage = isDemo ? getDemoArtwork(artist.name) : externalHeroImage
+    // Without a Spotify or stored picture, ask the other catalogue and credit it.
+    const catalog = !isDemo && !externalHeroImage ? await getArtistImage(artist.name) : null
+    const heroImage = isDemo ? getDemoArtwork(artist.name) : (externalHeroImage ?? catalog?.image)
+    const heroCredit = catalog
+        ? pickHeroPicture([], null, catalog).credit
+        : spotifyArtist && spotifyUrl && heroImage?.startsWith('https://i.scdn.co/')
+            ? { label: 'Spotify', href: spotifyUrl }
+            : null
 
     return (
         <main className="min-h-screen bg-ritual-bg text-ritual-bone">
@@ -154,6 +164,8 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
                         ← Artistas
                     </Link>
                 </div>
+
+                <PhotoCredit credit={heroCredit} className="absolute right-3 bottom-3 z-20" />
 
                 <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10 z-10">
                     <h1 className="font-display text-5xl md:text-8xl leading-[0.85] uppercase text-ritual-bone">

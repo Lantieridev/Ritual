@@ -18,6 +18,7 @@ export interface EventPhoto {
     storage_path: string
     caption: string | null
     created_at: string
+    user_id?: string
     url: string
 }
 
@@ -32,7 +33,7 @@ export async function getEventPhotos(eventId: string): Promise<EventPhoto[]> {
 
     const { data, error } = await supabase
         .from('event_photos')
-        .select('id, event_id, storage_path, caption, created_at')
+        .select('id, event_id, storage_path, caption, created_at, user_id')
         .eq('event_id', eventId)
         .order('created_at', { ascending: true })
 
@@ -52,7 +53,7 @@ export async function getEventPhotosBatch(
     const supabase = await createClient()
     const { data, error } = await supabase
         .from('event_photos')
-        .select('id, event_id, storage_path, caption, created_at')
+        .select('id, event_id, storage_path, caption, created_at, user_id')
         .in('event_id', eventIds)
         .order('created_at', { ascending: true })
 
