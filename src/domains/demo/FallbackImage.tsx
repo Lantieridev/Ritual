@@ -20,10 +20,16 @@ function usePhotoChain(src: string) {
 
 type FallbackImageProps = Omit<ImageProps, 'src' | 'loader' | 'unoptimized' | 'onError'> & { src: string }
 
-/** `next/image` that moves on to the next source when a sample photo fails. */
+/**
+ * `next/image` that moves on to the next source when a photo fails, and renders
+ * nothing once none is left, so the poster underneath shows.
+ */
 export function FallbackImage({ src, alt, ...props }: FallbackImageProps) {
-  const { current, isSample, next } = usePhotoChain(src)
+  const { current, hasNext, isSample, next } = usePhotoChain(src)
+  const [failed, setFailed] = useState<string | null>(null)
   const resizable = isSample && current.includes('/1920px-')
+
+  if (failed === current) return null
 
   return (
     <Image
@@ -33,7 +39,7 @@ export function FallbackImage({ src, alt, ...props }: FallbackImageProps) {
       alt={alt}
       loader={resizable ? wikimediaLoader : undefined}
       unoptimized={isSample && !resizable}
-      onError={isSample ? next : undefined}
+      onError={() => (hasNext ? next() : setFailed(current))}
     />
   )
 }

@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { FallbackImage } from '@/src/domains/demo/FallbackImage'
+import { Poster, initialLines } from '@/src/core/components/ui/Poster'
 import Link from 'next/link'
 import { PageShell } from '@/src/core/components/layout'
 import { routes } from '@/src/core/lib/routes'
@@ -121,7 +122,8 @@ export default async function WishlistPage() {
                             <div className="flex items-center gap-4 p-4">
                                 {/* Artist image */}
                                 <div className="relative w-14 h-14 rounded-full overflow-hidden bg-neutral-800 flex-shrink-0">
-                                    {artist.image ? (
+                                    <Poster lines={initialLines(artist.name)} seed={artist.name} />
+                                    {artist.image && (
                                         <FallbackImage
                                             src={artist.image}
                                             alt={artist.name}
@@ -129,10 +131,6 @@ export default async function WishlistPage() {
                                             className="object-cover"
                                             sizes="56px"
                                         />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-2xl text-zinc-600">
-                                            🎤
-                                        </div>
                                     )}
                                 </div>
 

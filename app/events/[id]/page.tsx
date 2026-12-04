@@ -21,6 +21,7 @@ import { generateEventJsonLd } from '@/src/domains/events/jsonld'
 import { getEventWeather } from '@/src/domains/weather/weather-service'
 import { getClient } from '@/src/graphql/client'
 import { getDemoArtwork, isDemoId } from '@/src/domains/demo/data'
+import { Poster, dateLines } from '@/src/core/components/ui/Poster'
 import { gql } from 'urql'
 import {
   getEventShowModeState,
@@ -191,13 +192,12 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
       )}
       {/* Hero */}
       <div className="relative h-72 md:h-[28rem] w-full overflow-hidden bg-ritual-panel">
+        <Poster lines={dateLines(event.date)} seed={mainArtist?.name ?? event.id} backdrop />
         {heroImage ? (
           <div className="absolute inset-0 ritual-photo">
             <FallbackImage src={heroImage} alt={mainArtist?.name ?? 'Artista'} fill className={isDemo ? 'object-cover object-center' : 'object-cover object-top'} priority sizes="100vw" />
           </div>
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-ritual-panel-2 to-ritual-bg" />
-        )}
+        ) : null}
         <div className="absolute inset-0 bg-gradient-to-t from-ritual-bg via-ritual-bg/60 to-transparent" />
 
         <div className="absolute top-0 left-0 right-0 flex items-center justify-between p-6">

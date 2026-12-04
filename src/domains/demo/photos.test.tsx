@@ -37,14 +37,20 @@ describe('photoChain', () => {
 describe('FallbackImage', () => {
   const image = () => screen.getByRole('img', { name: 'Divididos' })
 
-  it('moves to the next source each time one fails, and stops on the artwork', () => {
+  it('moves to the next source each time one fails, ending on the artwork', () => {
     render(<FallbackImage src={primary} alt="Divididos" fill />)
     fireEvent.error(image())
     expect(image().getAttribute('src')).toBe(backup)
     fireEvent.error(image())
     expect(image().getAttribute('src')).toBe(artwork)
     fireEvent.error(image())
-    expect(image().getAttribute('src')).toBe(artwork)
+    expect(screen.queryByRole('img')).toBeNull()
+  })
+
+  it('gets out of the way when a real photo fails, so the poster underneath shows', () => {
+    render(<FallbackImage src="https://i.scdn.co/image/gone" alt="Divididos" fill />)
+    fireEvent.error(image())
+    expect(screen.queryByRole('img')).toBeNull()
   })
 })
 
