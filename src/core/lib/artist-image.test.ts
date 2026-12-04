@@ -40,7 +40,7 @@ describe('getArtistImage', () => {
 
     it('prefiere Spotify cuando está configurado y encuentra la foto', async () => {
         vi.mocked(isSpotifyConfigured).mockReturnValue(true)
-        vi.mocked(searchSpotifyArtist).mockResolvedValue({ artist: { images: [] } } as never)
+        vi.mocked(searchSpotifyArtist).mockResolvedValue({ artist: { name: 'Divididos', images: [] } } as never)
         vi.mocked(getBestSpotifyImage).mockReturnValue('https://i.scdn.co/image/ab6761610000e5eb123')
 
         await expect(getArtistImage('Divididos')).resolves.toEqual({ image: 'https://i.scdn.co/image/ab6761610000e5eb123', source: 'spotify' })

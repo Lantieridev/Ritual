@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { FallbackImage, PhotoBackdrop } from './FallbackImage'
+import { FallbackImage, PhotoBackdrop, isCatalogPhoto } from './FallbackImage'
 import { DEMO_PHOTOS, demoFallbackArtwork, photoChain } from './photos'
 
 const primary = DEMO_PHOTOS['demo-artist-1'].sources[0].src
@@ -45,6 +45,13 @@ describe('FallbackImage', () => {
     expect(image().getAttribute('src')).toBe(artwork)
     fireEvent.error(image())
     expect(screen.queryByRole('img')).toBeNull()
+  })
+
+  it('treats catalogue hosts as pictures we must not keep resized copies of', () => {
+    expect(isCatalogPhoto('https://cdn-images.dzcdn.net/images/artist/abc/1000x1000.jpg')).toBe(true)
+    expect(isCatalogPhoto('https://i.scdn.co/image/abc')).toBe(true)
+    expect(isCatalogPhoto('https://project.supabase.co/storage/v1/object/public/event-photos/a.jpg')).toBe(false)
+    expect(isCatalogPhoto('/demo/demo-artist-1.svg')).toBe(false)
   })
 
   it('gets out of the way when a real photo fails, so the poster underneath shows', () => {

@@ -15,7 +15,7 @@ import { routes } from '@/src/core/lib/routes'
 import { isPastEvent } from '@/src/core/lib/dates'
 import { LinkButton, EmptyState } from '@/src/core/components/ui'
 import { PageShell, MobileHeroAction } from '@/src/core/components/layout'
-import { searchSpotifyArtist, getBestSpotifyImage, isSpotifyConfigured } from '@/src/core/lib/spotify'
+import { getArtistImage } from '@/src/core/lib/artist-image'
 
 export const metadata: Metadata = {
     title: 'Colección | RITUAL',
@@ -29,9 +29,8 @@ interface PageProps {
 }
 
 async function withImage(artist: CollectionArtist) {
-    if (!isSpotifyConfigured()) return { ...artist, image: null as string | null }
-    const { artist: spotifyArtist } = await searchSpotifyArtist(artist.name)
-    return { ...artist, image: spotifyArtist ? getBestSpotifyImage(spotifyArtist.images) : null }
+    const { image } = await getArtistImage(artist.name)
+    return { ...artist, image }
 }
 
 export default async function CollectionPage({ searchParams }: PageProps) {

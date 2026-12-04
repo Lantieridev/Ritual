@@ -22,6 +22,9 @@ import { getEventWeather } from '@/src/domains/weather/weather-service'
 import { getClient } from '@/src/graphql/client'
 import { getDemoArtwork, isDemoId } from '@/src/domains/demo/data'
 import { Poster, dateLines } from '@/src/core/components/ui/Poster'
+import { PhotoCredit } from '@/src/core/components/ui/PhotoCredit'
+import { pickHeroPicture } from '@/src/domains/events/hero-picture'
+import { getArtistImage } from '@/src/core/lib/artist-image'
 import { gql } from 'urql'
 import {
   getEventShowModeState,
@@ -128,11 +131,14 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
   const spendEstimate = data?.estimateSpendForEvent ?? null
 
   const mainArtist = event.lineups?.[0]?.artists
-  let heroImage: string | null = isDemo ? getDemoArtwork(mainArtist?.name) : null
-  if (mainArtist && !isDemo && isSpotifyConfigured()) {
-    const { artist: spotifyArtist } = await searchSpotifyArtist(mainArtist.name)
-    heroImage = spotifyArtist ? getBestSpotifyImage(spotifyArtist.images) : null
-  }
+  const hero = isDemo
+    ? { src: getDemoArtwork(mainArtist?.name), credit: null }
+    : pickHeroPicture(
+        photos,
+        userId,
+        mainArtist ? await getArtistImage(mainArtist.name) : { image: null, source: null },
+      )
+  const heroImage = hero.src
 
   const venueLabel = event.venues
     ? [event.venues.name, event.venues.city].filter(Boolean).join(', ')
@@ -213,6 +219,8 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
             </LinkButton>
           )}
         </div>
+
+        <PhotoCredit credit={hero.credit} className="absolute right-3 bottom-3 z-10" />
 
         <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
           <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-light-2 mb-1">{dateLabel}</p>

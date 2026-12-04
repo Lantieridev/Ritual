@@ -15,11 +15,14 @@
 import 'server-only'
 import { isSpotifyConfigured, searchSpotifyArtist, getBestSpotifyImage } from '@/src/core/lib/spotify'
 import { searchDeezerArtistImage } from '@/src/core/lib/deezer'
+import { isSameName } from '@/src/core/lib/same-name'
 
 export interface ArtistImageResult {
     image: string | null
     /** Qué fuente resolvió la imagen, para poder diagnosticar sin adivinar. */
     source: 'spotify' | 'deezer' | null
+    /** Página del artista en la fuente, para acreditar la foto. */
+    page?: string
 }
 
 const NONE: ArtistImageResult = { image: null, source: null }
@@ -78,12 +81,13 @@ export async function getArtistImage(name: string): Promise<ArtistImageResult> {
 async function resolverEnCadena(term: string): Promise<ArtistImageResult> {
     if (isSpotifyConfigured()) {
         const { artist } = await searchSpotifyArtist(term)
-        const image = artist ? getBestSpotifyImage(artist.images) : null
-        if (image && esUrlDeImagenSegura(image)) return { image, source: 'spotify' }
+        const match = artist && isSameName(term, artist.name) ? artist : null
+        const image = match ? getBestSpotifyImage(match.images) : null
+        if (image && esUrlDeImagenSegura(image)) return { image, source: 'spotify', page: match?.external_urls?.spotify }
     }
 
-    const { image } = await searchDeezerArtistImage(term)
-    if (image && esUrlDeImagenSegura(image)) return { image, source: 'deezer' }
+    const { image, page } = await searchDeezerArtistImage(term)
+    if (image && esUrlDeImagenSegura(image)) return { image, source: 'deezer', page }
 
     return NONE
 }

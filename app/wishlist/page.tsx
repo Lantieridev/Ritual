@@ -7,18 +7,9 @@ import { routes } from '@/src/core/lib/routes'
 import { gql } from 'urql'
 import { getClient } from '@/src/graphql/client'
 import type { GraphQLArtist } from '@/src/core/types'
-import {
-    getLastFmArtistInfo,
-    isLastFmConfigured,
-    getBestLastFmImage,
-} from '@/src/core/lib/lastfm'
+import { getArtistImage } from '@/src/core/lib/artist-image'
 import { isTicketmasterConfigured, searchTicketmasterEvents } from '@/src/core/lib/ticketmaster'
 import { EmptyState } from '@/src/core/components/ui/EmptyState'
-import {
-    searchSpotifyArtist,
-    getBestSpotifyImage,
-    isSpotifyConfigured,
-} from '@/src/core/lib/spotify'
 import { FutureEventsResults } from '@/src/domains/events/components/FutureEventsResults'
 import { FutureEvent } from '@/src/core/types'
 import { getCurrentUserId } from '@/src/core/auth/session'
@@ -69,36 +60,23 @@ export default async function WishlistPage() {
     const artists = (data?.artists ?? []).filter((a) => wishlisted.has(a.id))
     const userId = await getCurrentUserId()
 
-    // Fetch Spotify images, Last.fm bio data, and Ticketmaster shows for each artist in parallel
+    // Fetch the picture and Ticketmaster shows for each artist in parallel
     const enriched = await Promise.all(
         artists.map(async (artist) => {
             if (userId === null) return { ...artist, image: getDemoArtwork(artist.name), upcomingEvents: [] }
-            const [spotifyResult, lastfmResult, tmEventsResult] = await Promise.allSettled([
-                isSpotifyConfigured()
-                    ? searchSpotifyArtist(artist.name)
-                    : Promise.resolve({ artist: null }),
-                isLastFmConfigured()
-                    ? getLastFmArtistInfo(artist.name)
-                    : Promise.resolve({ artist: null }),
+            const [pictureResult, tmEventsResult] = await Promise.allSettled([
+                getArtistImage(artist.name),
                 isTicketmasterConfigured()
                     ? searchTicketmasterEvents({ keyword: artist.name })
                     : Promise.resolve({ events: [] }),
             ])
 
-            const spotifyArtist =
-                spotifyResult.status === 'fulfilled' ? spotifyResult.value.artist : null
-            const lastfmArtist =
-                lastfmResult.status === 'fulfilled' ? lastfmResult.value.artist : null
             const upcomingEvents: FutureEvent[] =
                 tmEventsResult.status === 'fulfilled'
                     ? tmEventsResult.value.events.slice(0, 3)
                     : []
 
-            const image = spotifyArtist
-                ? getBestSpotifyImage(spotifyArtist.images)
-                : lastfmArtist
-                    ? getBestLastFmImage(lastfmArtist.image)
-                    : null
+            const image = pictureResult.status === 'fulfilled' ? pictureResult.value.image : null
 
             return {
                 ...artist,

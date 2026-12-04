@@ -20,6 +20,13 @@ function usePhotoChain(src: string) {
 
 type FallbackImageProps = Omit<ImageProps, 'src' | 'loader' | 'unoptimized' | 'onError'> & { src: string }
 
+const CATALOG_HOSTS = new Set(['i.scdn.co', 'cdn-images.dzcdn.net'])
+
+/** Spotify and Deezer do not allow storing their pictures, resized copies included. */
+export function isCatalogPhoto(src: string): boolean {
+  return URL.canParse(src) && CATALOG_HOSTS.has(new URL(src).hostname)
+}
+
 /**
  * `next/image` that moves on to the next source when a photo fails, and renders
  * nothing once none is left, so the poster underneath shows.
@@ -38,7 +45,7 @@ export function FallbackImage({ src, alt, ...props }: FallbackImageProps) {
       src={current}
       alt={alt}
       loader={resizable ? wikimediaLoader : undefined}
-      unoptimized={isSample && !resizable}
+      unoptimized={(isSample && !resizable) || isCatalogPhoto(current)}
       onError={() => (hasNext ? next() : setFailed(current))}
     />
   )
