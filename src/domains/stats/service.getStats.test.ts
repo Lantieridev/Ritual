@@ -6,6 +6,10 @@ vi.mock('@/src/domains/stats/data', () => ({
   getPersonalStats: (...args: unknown[]) => mockGetPersonalStats(...args),
 }))
 
+vi.mock('@/src/core/auth/session', () => ({
+  getCurrentUserId: vi.fn().mockResolvedValue('user-1'),
+}))
+
 import { getStats } from '@/src/domains/stats/service'
 import type { StatsData } from '@/src/domains/stats/service'
 

@@ -1,6 +1,7 @@
 import 'server-only'
 import { createClient } from '@/src/core/lib/supabase/server'
 import { getCurrentUserId } from '@/src/core/auth/session'
+import { readError } from '@/src/core/lib/read-error'
 
 export interface Festival {
     id: string
@@ -56,8 +57,7 @@ export async function getFestivals(): Promise<Festival[]> {
         .order('start_date', { ascending: false })
 
     if (error) {
-        console.error('Error fetching festivals:', error)
-        return []
+        throw readError('los festivales', error)
     }
 
     return (data ?? []) as unknown as Festival[]
@@ -86,8 +86,8 @@ export async function getFestivalById(id: string): Promise<Festival | null> {
         .single()
 
     if (error) {
-        console.error('Error fetching festival:', error)
-        return null
+        if (error.code === 'PGRST116') return null
+        throw readError('el festival', error)
     }
 
     return data as unknown as Festival

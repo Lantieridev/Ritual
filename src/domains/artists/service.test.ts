@@ -138,10 +138,14 @@ describe('getWishlistArtists', () => {
     vi.clearAllMocks()
   })
 
-  it('returns empty array if not authenticated', async () => {
+  it('returns the demo wishlist when not authenticated', async () => {
     vi.mocked(getCurrentUserId).mockResolvedValue(null)
     const result = await getWishlistArtists()
-    expect(result).toEqual([])
+    expect(result.map((artist) => artist.id)).toEqual([
+      'demo-artist-1',
+      'demo-artist-3',
+      'demo-artist-7',
+    ])
   })
 
   it('returns empty array on error', async () => {

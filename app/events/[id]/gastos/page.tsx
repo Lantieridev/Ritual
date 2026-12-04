@@ -71,13 +71,20 @@ export default async function EventExpensesPage({ params }: EventExpensesPagePro
       title="Gastos"
       description={`${eventTitle} · ${formatDate(event.date)}`}
     >
-      {!userId ? (
-        <p className="font-body text-sm bg-ritual-surface border border-ritual-border-subtle px-4 py-3 text-ritual-gray-text">
-          Iniciá sesión para ver los gastos de este recital.
+      {!userId && (
+        <p className="font-body text-sm bg-ritual-surface border border-ritual-border-subtle px-4 py-3 mb-6 text-ritual-gray-text">
+          Estás viendo gastos de muestra.{' '}
+          <Link href={routes.signup} className="text-ritual-red-hover underline underline-offset-4">
+            Creá tu cuenta
+          </Link>{' '}
+          para llevar los tuyos.
         </p>
-      ) : expenses.length === 0 ? (
+      )}
+      {expenses.length === 0 ? (
         <p className="font-body text-sm text-ritual-gray-text">
-          Todavía no cargaste gastos para este show. Volvé al recital para agregar el primero.
+          {userId
+            ? 'Todavía no cargaste gastos para este show. Volvé al recital para agregar el primero.'
+            : 'Este recital de muestra no tiene gastos cargados.'}
         </p>
       ) : (
         <div className="space-y-10">

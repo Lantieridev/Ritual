@@ -60,13 +60,13 @@ describe('getWishlistArtistIds', () => {
     }
   )
 
-  it('returns an empty list without touching the client when there is no logged-in user', async () => {
+  it('returns the demo wishlist without touching the client when there is no logged-in user', async () => {
     vi.mocked(getCurrentUserId).mockResolvedValue(null)
 
     const ids = await getWishlistArtistIds()
 
     expect(mockCreateClient).not.toHaveBeenCalled()
-    expect(ids).toEqual([])
+    expect(ids).toEqual(['demo-artist-1', 'demo-artist-3', 'demo-artist-7'])
   })
 })
 

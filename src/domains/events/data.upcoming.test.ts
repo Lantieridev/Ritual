@@ -6,6 +6,10 @@ vi.mock('@/src/core/lib/supabase/server', () => ({
   createClient: () => mockCreateClient(),
 }))
 
+vi.mock('@/src/core/auth/session', () => ({
+  getCurrentUserId: vi.fn().mockResolvedValue('user-1'),
+}))
+
 import { getUpcomingEvents, listSuggestionCandidates, SUGGESTION_CANDIDATES_SELECT, CANDIDATE_LIMIT } from '@/src/domains/events/data'
 import { listUpcomingEvents, listSuggestionCandidates as listSuggestionCandidatesService } from '@/src/domains/events/service'
 
@@ -79,17 +83,12 @@ describe('getUpcomingEvents', () => {
     expect(builder.limit).toHaveBeenCalledWith(3)
   })
 
-  it('returns an empty array and logs error when the query fails', async () => {
-    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+  it('throws a ReadError when the query fails', async () => {
     const builder = makeQueryBuilder({ data: null, error: { message: 'Database connection failed' } })
     const fromMock = vi.fn(() => builder)
     mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
 
-    const result = await getUpcomingEvents()
-
-    expect(result).toEqual([])
-    expect(consoleSpy).toHaveBeenCalledWith('Error buscando próximos shows:', { message: 'Database connection failed' })
-    consoleSpy.mockRestore()
+    await expect(getUpcomingEvents()).rejects.toThrow('No pudimos cargar los próximos recitales')
   })
 })
 
@@ -138,16 +137,13 @@ describe('listSuggestionCandidates', () => {
     expect(result).toEqual(rows)
   })
 
-  it('returns an empty array and logs error when the query fails', async () => {
-    const consoleSpy = vi.spyOn(console, 'error').mockImplementation(() => {})
+  it('throws a ReadError when the query fails', async () => {
     const builder = makeQueryBuilder({ data: null, error: { message: 'boom' } })
     mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
 
-    const result = await listSuggestionCandidates(new Date('2026-09-14T12:00:00.000Z'))
-
-    expect(result).toEqual([])
-    expect(consoleSpy).toHaveBeenCalled()
-    consoleSpy.mockRestore()
+    await expect(
+      listSuggestionCandidates(new Date('2026-09-14T12:00:00.000Z'))
+    ).rejects.toThrow('No pudimos cargar las sugerencias')
   })
 
   it('never touches the original EVENTS_SELECT shape (payload economy: no lat/lng on the generic listing)', () => {

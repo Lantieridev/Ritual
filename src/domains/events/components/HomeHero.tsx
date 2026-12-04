@@ -9,6 +9,7 @@ import { formatDate } from '@/src/core/lib/utils'
 import type { HomeHeroState } from '@/src/domains/events/home-view'
 import type { EventWithAttendance } from '@/src/domains/events/service'
 import type { HeroVenueDetails } from '@/src/domains/events/hero-details'
+import { PhotoBackdrop } from '@/src/domains/demo/FallbackImage'
 import {
   FirstTimeHero,
   GuestHero,
@@ -158,19 +159,10 @@ export function HomeHero({
           no resolvió imagen el hero igual tiene volumen en vez de negro
           plano, que es como el diseño lo piensa sin fotos. */}
       <div className="absolute inset-0 ritual-photo-fallback" />
-      {resolvedBg && (
-        <div
-          className="absolute inset-0 ritual-photo ritual-photo-bg"
-          style={{
-            backgroundImage: `url(${resolvedBg})`,
-            backgroundSize: 'cover',
-            // El prototipo encuadra la foto arriba y apenas a la derecha: es
-            // donde suele caer la cara, y deja el aire de la izquierda para
-            // el contador y el nombre.
-            backgroundPosition: '52% 26%',
-          }}
-        />
-      )}
+      {/* El prototipo encuadra la foto arriba y apenas a la derecha: es donde
+          suele caer la cara, y deja el aire de la izquierda para el contador y
+          el nombre. */}
+      {resolvedBg && <PhotoBackdrop image={resolvedBg} position="52% 26%" />}
       {/* Al abrir la entrada el scrim se retira casi del todo (1 → .25): la
           foto se revela justo cuando el talón pasa a ser el protagonista. */}
       <div

@@ -1,6 +1,7 @@
 import { createClient } from '@/src/core/lib/supabase/server'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { isPastEvent, eventYear } from '@/src/core/lib/dates'
+import { readError } from '@/src/core/lib/read-error'
 import { aggregateEventStats, type AggregatableEvent } from '@/src/domains/stats/aggregate'
 
 export { aggregateEventStats } from '@/src/domains/stats/aggregate'
@@ -105,10 +106,10 @@ export async function getPersonalStats(): Promise<StatsData> {
     `)
         .eq('user_id', userId)
 
-    if (error || !rows) {
-        console.error('Error cargando stats:', error)
-        return emptyStats()
+    if (error) {
+        throw readError('tus estadísticas', error)
     }
+    if (!rows) return emptyStats()
 
     type AttendanceRow = RawAttendance & { events: Omit<RawEvent, 'attendance'> | null }
 

@@ -1,6 +1,6 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import Image from 'next/image'
+import { FallbackImage } from '@/src/domains/demo/FallbackImage'
 import type { Metadata } from 'next'
 import { findEventById, getAttendanceForEvent, getEventPhotos } from '@/src/domains/events/service'
 import { groupLineupForDisplay } from '@/src/domains/events/lineup-b2b'
@@ -20,6 +20,11 @@ import { searchSpotifyArtist, getBestSpotifyImage, isSpotifyConfigured } from '@
 import { generateEventJsonLd } from '@/src/domains/events/jsonld'
 import { getEventWeather } from '@/src/domains/weather/weather-service'
 import { getClient } from '@/src/graphql/client'
+import { getDemoArtwork, isDemoId } from '@/src/domains/demo/data'
+import { Poster, dateLines } from '@/src/core/components/ui/Poster'
+import { PhotoCredit } from '@/src/core/components/ui/PhotoCredit'
+import { pickHeroPicture } from '@/src/domains/events/hero-picture'
+import { getArtistImage } from '@/src/core/lib/artist-image'
 import { gql } from 'urql'
 import {
   getEventShowModeState,
@@ -64,7 +69,7 @@ export async function generateMetadata({ params }: EventDetailPageProps): Promis
   const description = `${title} — ${formatDate(event.date)} · ${venueLabel}`
 
   let heroImage: string | undefined = undefined
-  if (mainArtist && isSpotifyConfigured()) {
+  if (mainArtist && !isDemoId(id) && isSpotifyConfigured()) {
     const { artist: spotifyArtist } = await searchSpotifyArtist(mainArtist)
     heroImage = spotifyArtist ? (getBestSpotifyImage(spotifyArtist.images) ?? undefined) : undefined
   }
@@ -72,6 +77,7 @@ export async function generateMetadata({ params }: EventDetailPageProps): Promis
   return {
     title: `${title} | RITUAL`,
     description,
+    ...(isDemoId(id) ? { robots: { index: false } } : {}),
     openGraph: {
       title: `${title} | RITUAL`,
       description,
@@ -91,6 +97,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
   ])
 
   if (!event) notFound()
+  const isDemo = isDemoId(event.id)
 
   const { data } = await getClient().query(EventDetailPageQuery, { eventId: id }).toPromise()
   // GraphQL responde en camelCase (userId, eventId); EventExpensesPanel y
@@ -124,11 +131,14 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
   const spendEstimate = data?.estimateSpendForEvent ?? null
 
   const mainArtist = event.lineups?.[0]?.artists
-  let heroImage: string | null = null
-  if (mainArtist && isSpotifyConfigured()) {
-    const { artist: spotifyArtist } = await searchSpotifyArtist(mainArtist.name)
-    heroImage = spotifyArtist ? getBestSpotifyImage(spotifyArtist.images) : null
-  }
+  const hero = isDemo
+    ? { src: getDemoArtwork(mainArtist?.name), credit: null }
+    : pickHeroPicture(
+        photos,
+        userId,
+        mainArtist ? await getArtistImage(mainArtist.name) : { image: null, source: null },
+      )
+  const heroImage = hero.src
 
   const venueLabel = event.venues
     ? [event.venues.name, event.venues.city].filter(Boolean).join(', ')
@@ -146,7 +156,8 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
   const review = attendance?.review?.trim() || null
   const reviewVariant = !review ? 'none' : review.length > 220 ? 'long' : 'short'
-  const jsonLd = generateEventJsonLd(event)
+  // Sample shows never happened: nothing about them goes to search engines.
+  const jsonLd = isDemo ? null : generateEventJsonLd(event)
   const expensesDefaultDate = String(event.date).slice(0, 10)
 
   // Modo recital activo — issue #9. La ventana se resuelve contra el rango
@@ -177,21 +188,22 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
   return (
     <main className="min-h-screen bg-ritual-bg text-ritual-bone">
-      <script
-        type="application/ld+json"
-        // JSON.stringify doesn't escape "<" — a stored event/artist/venue name containing
-        // "</script>" would otherwise break out of this tag and inject arbitrary script.
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
-      />
+      {jsonLd && (
+        <script
+          type="application/ld+json"
+          // JSON.stringify doesn't escape "<" — a stored event/artist/venue name containing
+          // "</script>" would otherwise break out of this tag and inject arbitrary script.
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }}
+        />
+      )}
       {/* Hero */}
       <div className="relative h-72 md:h-[28rem] w-full overflow-hidden bg-ritual-panel">
+        <Poster lines={dateLines(event.date)} seed={mainArtist?.name ?? event.id} backdrop />
         {heroImage ? (
           <div className="absolute inset-0 ritual-photo">
-            <Image src={heroImage} alt={mainArtist?.name ?? 'Artista'} fill className="object-cover object-top" priority sizes="100vw" />
+            <FallbackImage src={heroImage} alt={mainArtist?.name ?? 'Artista'} fill className={isDemo ? 'object-cover object-center' : 'object-cover object-top'} priority sizes="100vw" />
           </div>
-        ) : (
-          <div className="absolute inset-0 bg-gradient-to-br from-ritual-panel-2 to-ritual-bg" />
-        )}
+        ) : null}
         <div className="absolute inset-0 bg-gradient-to-t from-ritual-bg via-ritual-bg/60 to-transparent" />
 
         <div className="absolute top-0 left-0 right-0 flex items-center justify-between p-6">
@@ -201,10 +213,14 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           >
             ← Volver
           </Link>
-          <LinkButton href={routes.events.edit(event.id)} variant="secondary" className="px-4 py-1.5 bg-ritual-bg/40 backdrop-blur-sm">
-            Editar
-          </LinkButton>
+          {!isDemo && (
+            <LinkButton href={routes.events.edit(event.id)} variant="secondary" className="px-4 py-1.5 bg-ritual-bg/40 backdrop-blur-sm">
+              Editar
+            </LinkButton>
+          )}
         </div>
+
+        <PhotoCredit credit={hero.credit} className="absolute right-3 bottom-3 z-10" />
 
         <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
           <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-light-2 mb-1">{dateLabel}</p>
@@ -215,6 +231,12 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
       </div>
 
       <div className="max-w-3xl mx-auto px-6 md:px-8 py-10 space-y-10">
+        {isDemo && (
+          <p className="font-body italic text-sm text-ritual-gray-text">
+            Show de muestra: ni la fecha ni la reseña son reales.
+          </p>
+        )}
+
         {/* Modo recital activo — issue #9. Solo aparece dentro de la ventana. */}
         {userId && <ShowModeBanner window={showMode.window} phaseLabel={showMode.phaseLabel} />}
 
@@ -228,7 +250,22 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-3">
             {isPast ? '¿Fuiste?' : '¿Vas a ir?'}
           </p>
-          <AttendanceStatusButtons eventId={event.id} currentStatus={attendance?.status ?? null} isPast={isPast} />
+          {isDemo ? (
+            <p className="font-body text-sm text-ritual-gray-text">
+              {attendance?.status === 'went'
+                ? 'Fuiste a este show.'
+                : attendance?.status === 'going'
+                  ? 'Vas a ir a este show.'
+                  : attendance?.status === 'interested'
+                    ? 'Te interesa este show.'
+                    : 'Sin marcar.'}{' '}
+              <Link href={routes.signup} className="text-ritual-red-hover underline underline-offset-4">
+                Creá tu cuenta para marcar tus propios shows.
+              </Link>
+            </p>
+          ) : (
+            <AttendanceStatusButtons eventId={event.id} currentStatus={attendance?.status ?? null} isPast={isPast} />
+          )}
         </section>
 
         {/* Entradas — link manual (fuente-a, fuente-b, etc.), no hay búsqueda automática, ver issue #19 */}
@@ -335,7 +372,13 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
             Fotos {photos.length > 0 && <span className="text-ritual-gray-text">({photos.length})</span>}
           </h2>
-          <PhotoGallery eventId={event.id} initialPhotos={photos} />
+          {isDemo ? (
+            <p className="font-body text-sm text-ritual-gray-text">
+              Las fotos son parte de tu cuenta. En modo demo no se pueden subir.
+            </p>
+          ) : (
+            <PhotoGallery eventId={event.id} initialPhotos={photos} />
+          )}
         </section>
 
         {/* Quiénes fueron — depende de la capa social, todavía sin backend (ver issue #5) */}
@@ -362,7 +405,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         )}
 
         {/* Rating, reseña y notas — form, solo si fue */}
-        {attendance?.status === 'went' && (
+        {!isDemo && attendance?.status === 'went' && (
           <section className="border-t border-ritual-border-subtle pt-8">
             <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Tu memoria del show</h2>
             {attendance?.notes && (
@@ -400,7 +443,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
             propia en ESTE evento: RLS ya lo exige para leer/escribir, mostrar
             el thread a quien no puede usarlo sólo llevaría a un error
             confuso en vez de directamente no aparecer. */}
-        {attendance && (
+        {!isDemo && attendance && (
           <section className="border-t border-ritual-border-subtle pt-8">
             <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
               Coordiná con quienes van
@@ -410,10 +453,12 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         )}
 
         {/* Zona de peligro */}
-        <section className="border-t border-ritual-border-subtle pt-8">
-          <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-3">Acciones</h2>
-          <DeleteEventAction event={event} />
-        </section>
+        {!isDemo && (
+          <section className="border-t border-ritual-border-subtle pt-8">
+            <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-3">Acciones</h2>
+            <DeleteEventAction event={event} />
+          </section>
+        )}
       </div>
     </main>
   )

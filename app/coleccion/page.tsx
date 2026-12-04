@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import { FallbackImage } from '@/src/domains/demo/FallbackImage'
+import { Poster, nameLines } from '@/src/core/components/ui/Poster'
 import Link from 'next/link'
 import { gql } from 'urql'
 import { getClient } from '@/src/graphql/client'
@@ -14,7 +15,7 @@ import { routes } from '@/src/core/lib/routes'
 import { isPastEvent } from '@/src/core/lib/dates'
 import { LinkButton, EmptyState } from '@/src/core/components/ui'
 import { PageShell, MobileHeroAction } from '@/src/core/components/layout'
-import { searchSpotifyArtist, getBestSpotifyImage, isSpotifyConfigured } from '@/src/core/lib/spotify'
+import { getArtistImage } from '@/src/core/lib/artist-image'
 
 export const metadata: Metadata = {
     title: 'Colección | RITUAL',
@@ -28,9 +29,8 @@ interface PageProps {
 }
 
 async function withImage(artist: CollectionArtist) {
-    if (!isSpotifyConfigured()) return { ...artist, image: null as string | null }
-    const { artist: spotifyArtist } = await searchSpotifyArtist(artist.name)
-    return { ...artist, image: spotifyArtist ? getBestSpotifyImage(spotifyArtist.images) : null }
+    const { image } = await getArtistImage(artist.name)
+    return { ...artist, image }
 }
 
 export default async function CollectionPage({ searchParams }: PageProps) {
@@ -143,13 +143,15 @@ async function ArtistsShelvesView() {
     // había arreglado en getPersonalStats/getMyEvents. listMyEvents() parte
     // de `attendance` filtrada por user_id, así que el tamaño de esta query
     // depende del historial propio, no del catálogo entero.
-    const [{ data }, wentEvents] = await Promise.all([
+    const [artistsResult, wentEvents] = await Promise.all([
         getClient().query<{ artists: GraphQLArtist[]; wishlistArtistIds: string[] }>(
             ArtistsTabQuery,
             {}
         ).toPromise(),
         listMyEvents().then((events) => events.filter((e) => e.attendance?.[0]?.status === 'went')),
     ])
+    if (artistsResult.error) throw artistsResult.error
+    const { data } = artistsResult
     const artists = (data?.artists ?? []).map(toDomainArtist)
     const wishlistIds = data?.wishlistArtistIds ?? []
 
@@ -234,14 +236,15 @@ function ArtistShelf({ title, artists }: { title: string; artists: Array<Collect
                             className="group relative block overflow-hidden border border-ritual-border bg-ritual-surface hover:border-ritual-border-2 transition-colors"
                         >
                             <div className="relative aspect-square w-full overflow-hidden bg-ritual-panel">
+                                <Poster lines={nameLines(artist.name)} seed={artist.name} />
                                 {artist.image ? (
                                     <div className="absolute inset-0 ritual-photo">
-                                        <Image src={artist.image} alt={artist.name} fill className="object-cover transition-transform duration-500 group-hover:scale-105" sizes="(max-width: 640px) 50vw, 25vw" />
+                                        <FallbackImage src={artist.image} alt={artist.name} fill className="object-cover transition-transform duration-500 group-hover:scale-105" sizes="(max-width: 640px) 50vw, 25vw" />
                                     </div>
-                                ) : (
-                                    <div className="flex h-full items-center justify-center text-ritual-gray-text text-3xl select-none">♪</div>
+                                ) : null}
+                                {artist.image && (
+                                    <div className="absolute inset-0 bg-gradient-to-t from-ritual-bg/90 via-transparent to-transparent" />
                                 )}
-                                <div className="absolute inset-0 bg-gradient-to-t from-ritual-bg/90 via-transparent to-transparent" />
                                 {artist.timesSeen > 0 && (
                                     <span className="absolute top-2 right-2 font-figure text-lg text-ritual-red-hover bg-ritual-bg/70 px-1.5">{artist.timesSeen}×</span>
                                 )}
@@ -262,7 +265,8 @@ const VenuesTabQuery = gql`
 `
 
 async function VenuesTab() {
-    const { data } = await getClient().query<{ venues: GraphQLVenue[] }>(VenuesTabQuery, {}).toPromise()
+    const { data, error } = await getClient().query<{ venues: GraphQLVenue[] }>(VenuesTabQuery, {}).toPromise()
+    if (error) throw error
     const venues = data?.venues ?? []
 
     if (venues.length === 0) {
@@ -326,10 +330,11 @@ type CollectionFestival = Pick<GraphQLFestival, 'id' | 'name' | 'edition' | 'cit
 }
 
 async function FestivalsTab() {
-    const { data } = await getClient().query<{ festivals: CollectionFestival[] }>(
+    const { data, error } = await getClient().query<{ festivals: CollectionFestival[] }>(
         FestivalsTabQuery,
         {}
     ).toPromise()
+    if (error) throw error
     const festivals = data?.festivals ?? []
     const upcoming = festivals.filter((f) => !isPastEvent(f.startDate))
     const past = festivals.filter((f) => isPastEvent(f.startDate))

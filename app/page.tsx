@@ -16,6 +16,7 @@ import { getArtistImage } from '@/src/core/lib/artist-image'
 import { findProfile } from '@/src/domains/auth/service'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { getHomeSuggestions, getFirstTimeSeeds } from '@/src/domains/recommendations/service'
+import { getDemoArtwork } from '@/src/domains/demo/data'
 import { formatReason } from '@/src/domains/recommendations/reasons'
 import { SuggestionsStrip, SuggestionsStripSkeleton } from '@/src/domains/recommendations/components/SuggestionsStrip'
 
@@ -113,7 +114,7 @@ interface HomePageProps {
 
 export default async function HomePage({ searchParams }: HomePageProps = {}) {
   const params = searchParams ? await searchParams : {}
-  const [allEvents, { data }, userId] = await Promise.all([
+  const [allEvents, homeResult, userId] = await Promise.all([
     listMyEvents(),
     getClient().query<{
       wishlistArtists: Array<Pick<GraphQLArtist, 'id' | 'name'>>
@@ -121,6 +122,8 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
     }>(HomePageQuery, {}).toPromise(),
     getCurrentUserId(),
   ])
+  if (homeResult.error) throw homeResult.error
+  const data = homeResult.data
   // getCurrentUserId() ya va cacheado por request (ver session.ts) — layout.tsx
   // y listMyEvents() ya pagan este costo, así que este llamado no suma una
   // validación de JWT nueva.
@@ -146,9 +149,10 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
   // Spotify y cae en Deezer, que no pide credenciales. Antes, sin las dos
   // variables de Spotify el hero se quedaba sin fondo — que es el caso por
   // defecto de cualquier instalación recién clonada.
-  const heroImagePromise = heroHeadliner
+  // Sample shows use local artwork instead of asking a third party about made-up bands.
+  const heroImagePromise = heroHeadliner && userId !== null
     ? getArtistImage(heroHeadliner).then(({ image }) => image)
-    : Promise.resolve(null)
+    : Promise.resolve(getDemoArtwork(heroHeadliner))
 
   // Dirección y clima del show que protagoniza el hero mobile de Hoy — sólo
   // aplica a show-today/normal (el resto de los estados no tiene un show por
@@ -319,12 +323,21 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
           </div>
 
         <div className="mt-10">
-          <Link
-            href={routes.events.new}
-            className="font-label text-[10px] tracking-[0.16em] text-ritual-gray-text uppercase border border-ritual-border px-6 py-3 inline-block"
-          >
-            + Cargar a mano
-          </Link>
+          {userId !== null ? (
+            <Link
+              href={routes.events.new}
+              className="font-label text-[10px] tracking-[0.16em] text-ritual-gray-text uppercase border border-ritual-border px-6 py-3 inline-block"
+            >
+              + Cargar a mano
+            </Link>
+          ) : (
+            <Link
+              href={routes.signup}
+              className="font-label text-[10px] tracking-[0.16em] text-ritual-bone uppercase bg-ritual-red px-6 py-3 inline-block"
+            >
+              Crear mi archivo
+            </Link>
+          )}
         </div>
       </section>
       )}
