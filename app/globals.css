@@ -262,8 +262,14 @@ html {
  * rojo. Clase opt-in — se aplica pantalla por pantalla al reconstruir cada
  * una con el nuevo sistema, no globalmente sobre las imágenes existentes.
  */
-.ritual-photo {
-  position: relative;
+/*
+ * `position` goes in a layer so a Tailwind `absolute` on the same element wins.
+ * Unlayered it beat the utility, and every full-bleed photo collapsed to 0px.
+ */
+@layer components {
+  .ritual-photo {
+    position: relative;
+  }
 }
 
 .ritual-photo img,

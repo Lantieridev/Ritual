@@ -21,6 +21,7 @@ import {
 import { FutureEventsResults } from '@/src/domains/events/components/FutureEventsResults'
 import { FutureEvent } from '@/src/core/types'
 import { getCurrentUserId } from '@/src/core/auth/session'
+import { getDemoArtwork } from '@/src/domains/demo/data'
 
 export const metadata: Metadata = {
     title: 'Wishlist | RITUAL',
@@ -70,7 +71,7 @@ export default async function WishlistPage() {
     // Fetch Spotify images, Last.fm bio data, and Ticketmaster shows for each artist in parallel
     const enriched = await Promise.all(
         artists.map(async (artist) => {
-            if (userId === null) return { ...artist, image: null, upcomingEvents: [] }
+            if (userId === null) return { ...artist, image: getDemoArtwork(artist.name), upcomingEvents: [] }
             const [spotifyResult, lastfmResult, tmEventsResult] = await Promise.allSettled([
                 isSpotifyConfigured()
                     ? searchSpotifyArtist(artist.name)
