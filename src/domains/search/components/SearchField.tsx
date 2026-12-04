@@ -20,7 +20,7 @@ export function SearchField({ defaultValue, filter }: SearchFieldProps) {
         Buscar
       </label>
       <div className="flex items-center gap-[10px] border-b-2 border-ritual-red pb-[10px]">
-        <span aria-hidden="true" className="font-label text-sm text-ritual-red">
+        <span aria-hidden="true" className="font-label text-sm text-ritual-red-hover">
           /
         </span>
         <input

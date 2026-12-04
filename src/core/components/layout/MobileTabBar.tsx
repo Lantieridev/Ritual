@@ -113,7 +113,7 @@ export function MobileTabBar({ user, heroAction, bandaAction }: MobileTabBarProp
     const tabs = [...TABS, { key: 'vos', label: 'Vos', href: vosHref }]
 
     const bandaClassName = 'relative flex w-full items-center gap-[12px] bg-ritual-mobile-banda-bg border-t border-ritual-mobile-banda-border border-l-[3px] border-l-ritual-red px-[16px] py-[10px] pl-[13px] min-h-[60px] text-left'
-    const heroClassName = 'flex w-full items-center justify-center gap-[10px] h-[58px] bg-ritual-red text-ritual-panel font-display text-[22px] tracking-[0.05em] uppercase'
+    const heroClassName = 'flex w-full items-center justify-center gap-[10px] h-[58px] bg-ritual-red text-ritual-white font-display text-[22px] tracking-[0.05em] uppercase'
     const heroAltClassName = 'flex w-full items-center justify-center h-[50px] mt-[8px] font-label text-[10px] tracking-[0.2em] text-ritual-gray-text uppercase'
 
     return (
@@ -134,7 +134,7 @@ export function MobileTabBar({ user, heroAction, bandaAction }: MobileTabBarProp
                             {bandaAction.title}
                         </div>
                     </div>
-                    <div className="bg-ritual-red text-ritual-panel font-figure text-[16px] tracking-[0.1em] uppercase px-[14px] py-[9px]">
+                    <div className="bg-ritual-red text-ritual-white font-figure text-[16px] tracking-[0.1em] uppercase px-[14px] py-[9px]">
                         {bandaAction.actionLabel}
                     </div>
                 </Link>

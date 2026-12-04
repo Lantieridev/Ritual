@@ -51,11 +51,11 @@ function SuggestionCard({ candidate }: { candidate: SuggestionsStripCandidate })
         <p className="font-label text-[9px] tracking-[0.1em] uppercase text-ritual-gray-text mt-[6px]">{candidate.venueName}</p>
         <time
           dateTime={candidate.startsAt}
-          className="absolute left-3 top-3 bg-ritual-red px-2 font-figure text-[17px] tracking-[0.06em] text-ritual-panel"
+          className="absolute left-3 top-3 bg-ritual-red px-2 font-figure text-[17px] tracking-[0.06em] text-ritual-white"
         >
           {when}
         </time>
-        {candidate.reason && <p className="font-body italic text-[12px] text-ritual-red mt-[2px]">{candidate.reason}</p>}
+        {candidate.reason && <p className="font-body italic text-[12px] text-ritual-red-hover mt-[2px]">{candidate.reason}</p>}
       </Link>
     </li>
   )

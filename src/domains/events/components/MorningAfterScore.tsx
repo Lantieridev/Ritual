@@ -44,7 +44,7 @@ export function MorningAfterScore({ eventId }: { eventId: string }) {
                             disabled={isPending}
                             onClick={() => rate(score)}
                             aria-pressed={picked === score}
-                            className={`min-h-[48px] flex items-center justify-center font-figure text-[19px] tracking-[0.06em] disabled:cursor-wait ${lit ? 'bg-ritual-red text-ritual-panel' : 'bg-ritual-surface-high text-ritual-gray-muted-2'}`}
+                            className={`min-h-[48px] flex items-center justify-center font-figure text-[19px] tracking-[0.06em] disabled:cursor-wait ${lit ? 'bg-ritual-red text-ritual-white' : 'bg-ritual-surface-high text-ritual-gray-muted-2'}`}
                         >
                             {score}
                         </button>
