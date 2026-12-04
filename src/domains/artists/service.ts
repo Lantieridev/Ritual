@@ -6,6 +6,7 @@ import { findOrCreateByName } from '@/src/core/lib/find-or-create'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import type { ActionResult, Artist, ArtistCreateInput } from '@/src/core/types'
 import { getArtists, getArtistById, getArtistEventsBatch } from './data'
+import { buildDemoData, getDemoWishlistArtists, getDemoWishlistIds, isDemoId } from '@/src/domains/demo/data'
 import type { ArtistWithEvents, ArtistEvent } from './data'
 
 export type { ArtistWithEvents, ArtistEvent }
@@ -31,16 +32,25 @@ const MAX_GENRE = 100
 
 /** Lists every artist in the shared catalog, alphabetically. */
 export async function listArtists(): Promise<Artist[]> {
+  const userId = await getCurrentUserId()
+  if (userId === null) return buildDemoData().artists
   return getArtists()
 }
 
 /** Finds one artist by id, with the show history flattened from its lineups. */
 export async function findArtistById(id: string): Promise<ArtistWithEvents | null> {
-  return getArtistById(id)
+  if (!isDemoId(id)) return getArtistById(id)
+  const userId = await getCurrentUserId()
+  return userId === null ? buildDemoData().artists.find((artist) => artist.id === id) ?? null : null
 }
 
 /** Versión por lote de `findArtistById(...).events`, para el DataLoader de `Artist.events`. */
 export async function listArtistEventsBatch(artistIds: readonly string[]): Promise<ArtistEvent[][]> {
+  const userId = await getCurrentUserId()
+  if (userId === null && artistIds.every(isDemoId)) {
+    const artists = buildDemoData().artists
+    return artistIds.map((id) => artists.find((artist) => artist.id === id)?.events ?? [])
+  }
   return getArtistEventsBatch(artistIds)
 }
 
@@ -111,7 +121,8 @@ export async function findOrCreateArtist(
  */
 export async function getWishlistArtistIds(): Promise<string[]> {
   const userId = await getCurrentUserId()
-  if (!userId) return [] // Don't throw, just return empty for safety in UI
+  if (userId === null) return getDemoWishlistIds()
+  if (!userId) return []
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('wishlist')
@@ -135,6 +146,7 @@ export async function getWishlistArtistIds(): Promise<string[]> {
  */
 export async function getWishlistArtists(): Promise<Array<{ id: string; name: string }>> {
   const userId = await getCurrentUserId()
+  if (userId === null) return getDemoWishlistArtists()
   if (!userId) return []
   const supabase = await createClient()
   const { data, error } = await supabase

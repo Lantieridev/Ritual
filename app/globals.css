@@ -122,6 +122,32 @@ html[data-mobile-banda] {
   --ritual-mobile-clearance: 154px;
 }
 
+/*
+ * Franja de modo demo: suma su alto a la pila fija de mobile. Las reglas con
+ * data-demo tienen más especificidad, así que ganan sobre las de arriba.
+ */
+html[data-demo] {
+  --ritual-mobile-clearance: 134px;
+}
+
+html[data-demo][data-mobile-action="hero"] {
+  --ritual-mobile-clearance: 202px;
+}
+
+html[data-demo][data-mobile-action="alt"] {
+  --ritual-mobile-clearance: 260px;
+}
+
+html[data-demo][data-mobile-banda] {
+  --ritual-mobile-clearance: 194px;
+}
+
+@media (min-width: 768px) {
+  html[data-demo] body {
+    padding-bottom: 42px;
+  }
+}
+
 @theme inline {
   --color-ritual-bg: var(--color-ritual-bg);
   --color-ritual-panel: var(--color-ritual-panel);
@@ -236,8 +262,14 @@ html {
  * rojo. Clase opt-in — se aplica pantalla por pantalla al reconstruir cada
  * una con el nuevo sistema, no globalmente sobre las imágenes existentes.
  */
-.ritual-photo {
-  position: relative;
+/*
+ * `position` goes in a layer so a Tailwind `absolute` on the same element wins.
+ * Unlayered it beat the utility, and every full-bleed photo collapsed to 0px.
+ */
+@layer components {
+  .ritual-photo {
+    position: relative;
+  }
 }
 
 .ritual-photo img,

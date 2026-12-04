@@ -8,6 +8,8 @@ import { routes } from '@/src/core/lib/routes'
 import { safeHref } from '@/src/core/lib/validation'
 import { formatDate } from '@/src/core/lib/utils'
 import { todayDateOnly } from '@/src/core/lib/dates'
+import { getCurrentUserId } from '@/src/core/auth/session'
+import { isDemoId } from '@/src/domains/demo/data'
 import { FestivalAttendanceButton } from '@/src/domains/festivals/components/FestivalAttendanceButton'
 
 const FestivalDetailQuery = gql`
@@ -61,9 +63,10 @@ export async function generateMetadata({ params }: FestivalDetailPageProps): Pro
 
 export default async function FestivalDetailPage({ params }: FestivalDetailPageProps) {
     const { id } = await params
-    const festival = await fetchFestival(id)
+    const [festival, userId] = await Promise.all([fetchFestival(id), getCurrentUserId()])
     if (!festival) notFound()
 
+    const isDemo = isDemoId(festival.id)
     const start = new Date(festival.startDate)
     const end = festival.endDate ? new Date(festival.endDate) : null
     const attendance = festival.festivalAttendance?.[0]
@@ -122,10 +125,19 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
                             </div>
                         </div>
 
-                        <FestivalAttendanceButton
-                            festivalId={festival.id}
-                            initialStatus={attendance?.status as 'interested' | 'going' | 'went' | undefined}
-                        />
+                        {userId ? (
+                            <FestivalAttendanceButton
+                                festivalId={festival.id}
+                                initialStatus={attendance?.status as 'interested' | 'going' | 'went' | undefined}
+                            />
+                        ) : (
+                            <Link
+                                href={isDemo ? routes.signup : routes.login}
+                                className="shrink-0 font-label text-[10px] tracking-[0.1em] uppercase border border-ritual-border text-ritual-gray-text hover:text-ritual-bone hover:border-ritual-border-2 px-3 py-2 transition-colors"
+                            >
+                                {isDemo ? 'Creá tu cuenta para marcarlo' : 'Ingresá para marcarlo'}
+                            </Link>
+                        )}
                     </div>
                 </div>
             </div>

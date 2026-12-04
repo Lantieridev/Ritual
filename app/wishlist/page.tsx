@@ -1,25 +1,19 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import { FallbackImage } from '@/src/domains/demo/FallbackImage'
+import { Poster, initialLines } from '@/src/core/components/ui/Poster'
 import Link from 'next/link'
 import { PageShell } from '@/src/core/components/layout'
 import { routes } from '@/src/core/lib/routes'
 import { gql } from 'urql'
 import { getClient } from '@/src/graphql/client'
 import type { GraphQLArtist } from '@/src/core/types'
-import {
-    getLastFmArtistInfo,
-    isLastFmConfigured,
-    getBestLastFmImage,
-} from '@/src/core/lib/lastfm'
+import { getArtistImage } from '@/src/core/lib/artist-image'
 import { isTicketmasterConfigured, searchTicketmasterEvents } from '@/src/core/lib/ticketmaster'
 import { EmptyState } from '@/src/core/components/ui/EmptyState'
-import {
-    searchSpotifyArtist,
-    getBestSpotifyImage,
-    isSpotifyConfigured,
-} from '@/src/core/lib/spotify'
 import { FutureEventsResults } from '@/src/domains/events/components/FutureEventsResults'
 import { FutureEvent } from '@/src/core/types'
+import { getCurrentUserId } from '@/src/core/auth/session'
+import { getDemoArtwork } from '@/src/domains/demo/data'
 
 export const metadata: Metadata = {
     title: 'Wishlist | RITUAL',
@@ -34,10 +28,11 @@ const WishlistPageQuery = gql`
 `
 
 export default async function WishlistPage() {
-    const { data } = await getClient().query<{
+    const { data, error } = await getClient().query<{
         wishlistArtistIds: string[]
         artists: GraphQLArtist[]
     }>(WishlistPageQuery, {}).toPromise()
+    if (error) throw error
     const artistIds = data?.wishlistArtistIds ?? []
 
     if (artistIds.length === 0) {
@@ -63,36 +58,25 @@ export default async function WishlistPage() {
     // ordenado por nombre desde el resolver.
     const wishlisted = new Set(artistIds)
     const artists = (data?.artists ?? []).filter((a) => wishlisted.has(a.id))
+    const userId = await getCurrentUserId()
 
-    // Fetch Spotify images, Last.fm bio data, and Ticketmaster shows for each artist in parallel
+    // Fetch the picture and Ticketmaster shows for each artist in parallel
     const enriched = await Promise.all(
         artists.map(async (artist) => {
-            const [spotifyResult, lastfmResult, tmEventsResult] = await Promise.allSettled([
-                isSpotifyConfigured()
-                    ? searchSpotifyArtist(artist.name)
-                    : Promise.resolve({ artist: null }),
-                isLastFmConfigured()
-                    ? getLastFmArtistInfo(artist.name)
-                    : Promise.resolve({ artist: null }),
+            if (userId === null) return { ...artist, image: getDemoArtwork(artist.name), upcomingEvents: [] }
+            const [pictureResult, tmEventsResult] = await Promise.allSettled([
+                getArtistImage(artist.name),
                 isTicketmasterConfigured()
                     ? searchTicketmasterEvents({ keyword: artist.name })
                     : Promise.resolve({ events: [] }),
             ])
 
-            const spotifyArtist =
-                spotifyResult.status === 'fulfilled' ? spotifyResult.value.artist : null
-            const lastfmArtist =
-                lastfmResult.status === 'fulfilled' ? lastfmResult.value.artist : null
             const upcomingEvents: FutureEvent[] =
                 tmEventsResult.status === 'fulfilled'
                     ? tmEventsResult.value.events.slice(0, 3)
                     : []
 
-            const image = spotifyArtist
-                ? getBestSpotifyImage(spotifyArtist.images)
-                : lastfmArtist
-                    ? getBestLastFmImage(lastfmArtist.image)
-                    : null
+            const image = pictureResult.status === 'fulfilled' ? pictureResult.value.image : null
 
             return {
                 ...artist,
@@ -116,18 +100,15 @@ export default async function WishlistPage() {
                             <div className="flex items-center gap-4 p-4">
                                 {/* Artist image */}
                                 <div className="relative w-14 h-14 rounded-full overflow-hidden bg-neutral-800 flex-shrink-0">
-                                    {artist.image ? (
-                                        <Image
+                                    <Poster lines={initialLines(artist.name)} seed={artist.name} />
+                                    {artist.image && (
+                                        <FallbackImage
                                             src={artist.image}
                                             alt={artist.name}
                                             fill
                                             className="object-cover"
                                             sizes="56px"
                                         />
-                                    ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-2xl text-zinc-600">
-                                            🎤
-                                        </div>
                                     )}
                                 </div>
 

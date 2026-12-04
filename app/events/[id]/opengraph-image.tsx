@@ -1,6 +1,7 @@
 import { ImageResponse } from 'next/og'
 import { findEventById } from '@/src/domains/events/service'
 import { formatDate } from '@/src/core/lib/utils'
+import { isDemoId } from '@/src/domains/demo/data'
 
 export const alt = 'Recital en RITUAL'
 export const size = {
@@ -18,7 +19,8 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   const venue = event?.venues
     ? [event.venues.name, event.venues.city].filter(Boolean).join(', ')
     : 'Sede por confirmar'
-  const dateStr = event?.date ? formatDate(event.date) : ''
+  // A shared sample show must not read as a real date.
+  const dateStr = isDemoId(id) ? 'SHOW DE MUESTRA' : event?.date ? formatDate(event.date) : ''
   const performers = event?.lineups?.map((l) => l.artists.name).filter(Boolean).join(', ')
 
   return new ImageResponse(

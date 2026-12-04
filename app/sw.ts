@@ -1,6 +1,7 @@
 import { defaultCache } from '@serwist/turbopack/worker'
 import type { PrecacheEntry, SerwistGlobalConfig } from 'serwist'
 import { Serwist } from 'serwist'
+import { isCrossOriginImage } from '../src/core/lib/sw-passthrough'
 
 declare global {
   interface WorkerGlobalScope extends SerwistGlobalConfig {
@@ -26,6 +27,11 @@ serwist.setCatchHandler(async ({ request }) => {
     if (fallback) return fallback
   }
   return Response.error()
+})
+
+// Registered before Serwist so that it never sees these requests.
+self.addEventListener('fetch', (event) => {
+  if (isCrossOriginImage(event.request, self.location.origin)) event.stopImmediatePropagation()
 })
 
 serwist.addEventListeners()

@@ -9,14 +9,15 @@ import type { ActionResult, EventCreateInput, EventUpdateInput, FutureEvent, Eve
 import { getEvents, getEventsWithAttendance, getEventById, getEventIdsForSitemap, getMyEvents, getUpcomingEvents, getShowTonight, listSuggestionCandidates as loadSuggestionCandidates } from './data'
 import type { EventWithAttendance, SuggestionCandidateRow } from './data'
 import type { ShowTonight } from './show-tonight'
-import { getAttendanceForEvent, getAttendanceForEventsBatch } from './attendance-data'
+import { getAttendanceForEvent as getAttendanceForEventData, getAttendanceForEventsBatch as getAttendanceForEventsBatchData } from './attendance-data'
 import type { EventAttendance } from './attendance-data'
 import { getOrCreateAttendance, setAttendanceStatus, saveMemory } from './attendance-actions'
 import type { AttendanceStatus } from './attendance-actions'
-import { getEventPhotos, getEventPhotosBatch, uploadEventPhoto, deleteEventPhoto } from './photo-actions'
+import { getEventPhotos as getEventPhotosData, getEventPhotosBatch as getEventPhotosBatchData, uploadEventPhoto, deleteEventPhoto } from './photo-actions'
 import type { EventPhoto } from './photo-actions'
-import { getEventMessages, addEventMessage } from './messages-data'
+import { getEventMessages as getEventMessagesData, addEventMessage } from './messages-data'
 import type { EventMessage } from './messages-data'
+import { buildDemoData, getDemoAttendance, getDemoAttendanceBatch, getDemoMessages, getDemoPhotos, getDemoSuggestionCandidates, isDemoId } from '@/src/domains/demo/data'
 import { buildLineupRows } from './lineup-b2b'
 import { enrichEventFromExternal } from './enrichment/enrich-event'
 
@@ -30,17 +31,44 @@ export type { EventWithRelations, EventWithAttendance, EventAttendance, Attendan
  * `src/graphql/` los importaban directo de esos tres archivos.
  */
 export {
-  getAttendanceForEvent,
-  getAttendanceForEventsBatch,
   getOrCreateAttendance,
   setAttendanceStatus,
   saveMemory,
-  getEventPhotos,
-  getEventPhotosBatch,
   uploadEventPhoto,
   deleteEventPhoto,
-  getEventMessages,
   addEventMessage,
+}
+
+export async function getAttendanceForEvent(eventId: string): Promise<EventAttendance | null> {
+  const userId = await getCurrentUserId()
+  if (userId === null && isDemoId(eventId)) return getDemoAttendance(eventId)
+  return getAttendanceForEventData(eventId)
+}
+
+export async function getAttendanceForEventsBatch(
+  eventIds: readonly string[],
+  userId: string
+): Promise<(EventAttendance | null)[]> {
+  if (userId === null && eventIds.every(isDemoId)) return getDemoAttendanceBatch(eventIds)
+  return getAttendanceForEventsBatchData(eventIds, userId)
+}
+
+export async function getEventPhotos(eventId: string): Promise<EventPhoto[]> {
+  const userId = await getCurrentUserId()
+  if (userId === null && isDemoId(eventId)) return getDemoPhotos()
+  return getEventPhotosData(eventId)
+}
+
+export async function getEventPhotosBatch(eventIds: readonly string[]): Promise<EventPhoto[][]> {
+  const userId = await getCurrentUserId()
+  if (userId === null && eventIds.every(isDemoId)) return eventIds.map(() => [])
+  return getEventPhotosBatchData(eventIds)
+}
+
+export async function getEventMessages(eventId: string): Promise<EventMessage[]> {
+  const userId = await getCurrentUserId()
+  if (userId === null && isDemoId(eventId)) return getDemoMessages(eventId)
+  return getEventMessagesData(eventId)
 }
 
 /**
@@ -58,6 +86,8 @@ export {
 
 /** Catálogo de eventos, con venue y lineup embebidos. */
 export async function listEvents(options?: { limit?: number; offset?: number }): Promise<EventWithRelations[]> {
+  const userId = await getCurrentUserId()
+  if (userId === null) return buildDemoData().events
   return getEvents(options)
 }
 
@@ -65,12 +95,16 @@ export async function listEvents(options?: { limit?: number; offset?: number }):
 export async function listEventsWithAttendance(
   options?: { limit?: number; offset?: number }
 ): Promise<EventWithAttendance[]> {
+  const userId = await getCurrentUserId()
+  if (userId === null) return buildDemoData().events
   return getEventsWithAttendance(options)
 }
 
 /** Un evento puntual por id, con venue y lineup embebidos. */
 export async function findEventById(id: string): Promise<EventWithRelations | null> {
-  return getEventById(id)
+  if (!isDemoId(id)) return getEventById(id)
+  const userId = await getCurrentUserId()
+  return userId === null ? buildDemoData().events.find((event) => event.id === id) ?? null : null
 }
 
 /** Sólo `id` y `date` de cada evento, para el sitemap. */
@@ -88,11 +122,21 @@ export async function listEventIdsForSitemap(): Promise<Array<{ id: string; date
  * criterio que `getCurrentUserId`/`getEventWeatherCached`).
  */
 export const listMyEvents = cache(async function listMyEvents(): Promise<EventWithAttendance[]> {
+  const userId = await getCurrentUserId()
+  if (userId === null) return buildDemoData().events
   return getMyEvents()
 })
 
 /** Próximos shows del catálogo entero, del más cercano en adelante — Home sin sesión. */
 export async function listUpcomingEvents(limit?: number): Promise<EventWithRelations[]> {
+  const userId = await getCurrentUserId()
+  if (userId === null) {
+    const now = Date.now()
+    return buildDemoData().events
+      .filter((event) => new Date(event.date).getTime() >= now)
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+      .slice(0, limit ?? 6)
+  }
   return getUpcomingEvents(limit)
 }
 
@@ -103,6 +147,8 @@ export async function findShowTonight(userId: string, now?: Date): Promise<ShowT
 
 /** Catálogo 0-90 días para la franja de sugerencias del home (issue #81) — la única lista que trae lat/lng de sede. */
 export async function listSuggestionCandidates(now?: Date): Promise<SuggestionCandidateRow[]> {
+  const userId = await getCurrentUserId()
+  if (userId === null) return getDemoSuggestionCandidates(now)
   return loadSuggestionCandidates(now)
 }
 

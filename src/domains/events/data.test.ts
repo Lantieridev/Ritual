@@ -137,16 +137,14 @@ describe('getEventsWithAttendance', () => {
     expect(builder.limit).not.toHaveBeenCalled()
   })
 
-  it('returns an empty list when the query errors out', async () => {
+  it('throws a ReadError when the query errors out', async () => {
     const fromMock = vi.fn(() =>
       makeQueryBuilder({ data: null, error: { message: 'boom' } })
     )
     mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
     vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
 
-    const result = await getEventsWithAttendance()
-
-    expect(result).toEqual([])
+    await expect(getEventsWithAttendance()).rejects.toThrow('No pudimos cargar los recitales')
   })
 })
 
@@ -229,12 +227,10 @@ describe('getShowTonight', () => {
     expect(result).toBeNull()
   })
 
-  it('devuelve null cuando la consulta falla', async () => {
+  it('lanza un ReadError cuando la consulta falla', async () => {
     const builder = makeAttendanceBuilder({ data: null, error: { message: 'boom' } })
     mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
 
-    const result = await getShowTonight('user-1')
-
-    expect(result).toBeNull()
+    await expect(getShowTonight('user-1')).rejects.toThrow('No pudimos cargar tu entrada de hoy')
   })
 })

@@ -1,5 +1,6 @@
 import { createClient } from '@/src/core/lib/supabase/server'
 import type { Artist } from '@/src/core/types'
+import { readError } from '@/src/core/lib/read-error'
 
 export interface ArtistWithEvents extends Artist {
   events: Array<{
@@ -21,8 +22,7 @@ export async function getArtists(): Promise<Artist[]> {
     .select('id, name, genre, image_url, spotify_id')
     .order('name', { ascending: true })
   if (error) {
-    console.error('Error cargando artistas:', error)
-    return []
+    throw readError('los artistas', error)
   }
   return (data ?? []) as Artist[]
 }
@@ -45,7 +45,11 @@ export async function getArtistById(id: string): Promise<ArtistWithEvents | null
     .eq('id', id)
     .single()
 
-  if (error || !data) return null
+  if (error) {
+    if (error.code === 'PGRST116') return null
+    throw readError('el artista', error)
+  }
+  if (!data) return null
 
   type RawEvent = ArtistWithEvents['events'][number]
   type RawArtist = Artist & { lineups: Array<{ events: RawEvent | null }> }

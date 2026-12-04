@@ -13,6 +13,7 @@ import {
 } from './data'
 import type { ExpenseSummary, VenueArtistSpendEstimate, ExpenseSplitUser } from './data'
 import { listEvents } from '@/src/domains/events/service'
+import { buildDemoData, getDemoExpenseSummary, getDemoSpendEstimate, isDemoId } from '@/src/domains/demo/data'
 import type { Expense, EventWithRelations } from '@/src/core/types'
 import { EXPENSES_AUTH_REQUIRED_MESSAGE } from './messages'
 
@@ -39,16 +40,22 @@ export type { ExpenseSummary, VenueArtistSpendEstimate, ExpenseSplitUser }
 
 /** Lists the current user's expenses, most recent first. */
 export async function listExpenses(userId: string | null): Promise<Expense[]> {
+  if (userId === null) return buildDemoData().expenses
   return getExpenses(userId)
 }
 
 /** Finds one expense by id, scoped to its owner. */
 export async function findExpenseById(id: string, userId: string | null): Promise<Expense | null> {
+  if (userId === null) {
+    if (!isDemoId(id)) return null
+    return buildDemoData().expenses.find((expense) => expense.id === id) ?? null
+  }
   return getExpenseById(id, userId)
 }
 
 /** Lists the expenses linked to a specific event, scoped to the given user. */
 export async function listExpensesForEvent(eventId: string, userId: string | null): Promise<Expense[]> {
+  if (userId === null) return buildDemoData().expenses.filter((expense) => expense.event_id === eventId)
   return getExpensesForEvent(eventId, userId)
 }
 
@@ -64,6 +71,7 @@ export async function listExpensesForEvent(eventId: string, userId: string | nul
  * sessions.
  */
 export const summarizeExpenses = cache(async function summarizeExpenses(userId: string | null): Promise<ExpenseSummary> {
+  if (userId === null) return getDemoExpenseSummary()
   return getExpensesSummary(userId)
 })
 
@@ -88,6 +96,7 @@ export async function estimateSpendForEvent(
   event: EventWithRelations,
   userId: string | null
 ): Promise<VenueArtistSpendEstimate | null> {
+  if (userId === null && isDemoId(event.id)) return getDemoSpendEstimate()
   const artistIds = (event.lineups ?? []).map((row) => row.artists.id)
   return getVenueArtistSpendEstimate(userId, event.venue_id, artistIds, event.id)
 }
@@ -235,6 +244,7 @@ export async function removeExpense(id: string): Promise<ActionResult> {
 
 /** Tageados de un gasto — issue #58. */
 export async function listExpenseSplitsBatch(expenseIds: readonly string[]): Promise<ExpenseSplitUser[][]> {
+  if (expenseIds.every(isDemoId)) return expenseIds.map(() => [])
   return getExpenseSplitsBatch(expenseIds)
 }
 
