@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import { FallbackImage } from '@/src/domains/demo/FallbackImage'
 import Link from 'next/link'
 import { PageShell } from '@/src/core/components/layout'
 import { routes } from '@/src/core/lib/routes'
@@ -122,7 +122,7 @@ export default async function WishlistPage() {
                                 {/* Artist image */}
                                 <div className="relative w-14 h-14 rounded-full overflow-hidden bg-neutral-800 flex-shrink-0">
                                     {artist.image ? (
-                                        <Image
+                                        <FallbackImage
                                             src={artist.image}
                                             alt={artist.name}
                                             fill

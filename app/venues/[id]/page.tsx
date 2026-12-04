@@ -9,6 +9,8 @@ import { isPastEvent } from '@/src/core/lib/dates'
 import { formatDate } from '@/src/core/lib/utils'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { isDemoId } from '@/src/domains/demo/data'
+import { FallbackImage } from '@/src/domains/demo/FallbackImage'
+import { demoPhotoSrc } from '@/src/domains/demo/photos'
 import { AddVenueTipForm } from '@/src/domains/venues/components'
 import { tallyZonesVisited } from '@/src/domains/venues/zones'
 
@@ -63,6 +65,7 @@ export async function generateMetadata({ params }: VenueDetailPageProps): Promis
     return {
         title: `${venue.name} | RITUAL`,
         description: `Historial de shows en ${venue.name}${venue.city ? `, ${venue.city}` : ''}.`,
+        ...(isDemoId(venue.id) ? { robots: { index: false } } : {}),
     }
 }
 
@@ -73,6 +76,7 @@ export default async function VenueDetailPage({ params }: VenueDetailPageProps) 
     if (!venue) notFound()
 
     const isDemo = isDemoId(venue.id)
+    const photo = isDemo ? demoPhotoSrc(venue.id) : null
     const pastEvents = venue.events.filter((e) => isPastEvent(e.date))
     const upcomingEvents = venue.events.filter((e) => !isPastEvent(e.date))
     const nightsHere = venue.events.filter((e) => e.attendance?.[0]?.status === 'went').length
@@ -88,6 +92,14 @@ export default async function VenueDetailPage({ params }: VenueDetailPageProps) 
                 >
                     ← Sedes
                 </Link>
+
+                {photo && (
+                    <div className="relative mb-8 h-56 md:h-96 overflow-hidden bg-ritual-panel">
+                        <div className="absolute inset-0 ritual-photo">
+                            <FallbackImage src={photo} alt={venue.name} fill className="object-cover" priority sizes="(max-width: 768px) 100vw, 768px" />
+                        </div>
+                    </div>
+                )}
 
                 <div className="mb-10">
                     <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-2">

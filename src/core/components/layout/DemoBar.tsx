@@ -30,6 +30,12 @@ export function DemoBar({ className = '' }: { className?: string }) {
                 <span> · Datos de muestra, no es una cuenta real.</span>
             </p>
             <Link
+                href={routes.credits}
+                className="ml-auto shrink-0 font-label text-[9px] tracking-[0.14em] uppercase underline underline-offset-2"
+            >
+                Fotos
+            </Link>
+            <Link
                 href={routes.signup}
                 className="shrink-0 border border-ritual-white px-3 py-1 font-label text-[9px] tracking-[0.14em] uppercase hover:bg-ritual-white hover:text-ritual-red transition-colors"
             >
