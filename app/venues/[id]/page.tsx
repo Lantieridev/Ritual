@@ -8,6 +8,7 @@ import { routes } from '@/src/core/lib/routes'
 import { isPastEvent } from '@/src/core/lib/dates'
 import { formatDate } from '@/src/core/lib/utils'
 import { getCurrentUserId } from '@/src/core/auth/session'
+import { isDemoId } from '@/src/domains/demo/data'
 import { AddVenueTipForm } from '@/src/domains/venues/components'
 import { tallyZonesVisited } from '@/src/domains/venues/zones'
 
@@ -71,6 +72,7 @@ export default async function VenueDetailPage({ params }: VenueDetailPageProps) 
 
     if (!venue) notFound()
 
+    const isDemo = isDemoId(venue.id)
     const pastEvents = venue.events.filter((e) => isPastEvent(e.date))
     const upcomingEvents = venue.events.filter((e) => !isPastEvent(e.date))
     const nightsHere = venue.events.filter((e) => e.attendance?.[0]?.status === 'went').length
@@ -189,8 +191,11 @@ export default async function VenueDetailPage({ params }: VenueDetailPageProps) 
                         <AddVenueTipForm venueId={venue.id} />
                     ) : (
                         <p className="font-body text-sm text-ritual-gray-text">
-                            <Link href={routes.login} className="text-ritual-red-hover underline underline-offset-4">
-                                Ingresá
+                            <Link
+                                href={isDemo ? routes.signup : routes.login}
+                                className="text-ritual-red-hover underline underline-offset-4"
+                            >
+                                {isDemo ? 'Creá tu cuenta' : 'Ingresá'}
                             </Link>{' '}
                             para dejar un tip.
                         </p>

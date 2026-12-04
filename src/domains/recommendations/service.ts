@@ -107,8 +107,8 @@ export async function getHomeSuggestions(
     listSuggestionCandidates(now),
     userId ? getTasteProfile(userId, now) : Promise.resolve(null),
     userId ? findRankingContext(userId) : Promise.resolve(null),
-    listGenres(),
-    fetchTicketmasterMatches(wishlistArtists),
+    userId ? listGenres() : Promise.resolve([]),
+    userId ? fetchTicketmasterMatches(wishlistArtists) : Promise.resolve([]),
   ])
 
   const candidateRows: SuggestionCandidateRow[] = candidateRowsResult.status === 'fulfilled' ? candidateRowsResult.value : []
@@ -126,10 +126,12 @@ export async function getHomeSuggestions(
   const candidates = toCandidates(candidateRows, tmMatches, attendedEventIds(allEvents))
   const allArtistIds = [...new Set(candidates.flatMap((candidate) => candidate.artistIds))]
 
-  const [importance, artistGenres] = await Promise.all([
-    getArtistImportance(allArtistIds).catch(() => new Map<string, ArtistImportance>()),
-    getArtistGenres(allArtistIds).catch(() => new Map<string, readonly string[]>()),
-  ])
+  const [importance, artistGenres] = userId === null
+    ? [new Map<string, ArtistImportance>(), new Map<string, readonly string[]>()] as const
+    : await Promise.all([
+      getArtistImportance(allArtistIds).catch(() => new Map<string, ArtistImportance>()),
+      getArtistGenres(allArtistIds).catch(() => new Map<string, readonly string[]>()),
+    ])
 
   const ranked = rankSuggestions(candidates, {
     now,
@@ -148,6 +150,7 @@ export async function getHomeSuggestions(
   const top = ranked.slice(0, STRIP_SIZE)
   const withImages = await Promise.all(
     top.map(async (candidate): Promise<HomeSuggestionsCandidate> => {
+      if (userId === null) return { ...candidate, image: null }
       const { image } = await getArtistImage(candidate.headliner)
       return { ...candidate, image }
     })

@@ -6,6 +6,7 @@ import { routes } from '@/src/core/lib/routes'
 import type { ActionResult } from '@/src/core/types'
 import { getFestivals, getFestivalById } from './data'
 import type { Festival } from './data'
+import { buildDemoData, isDemoId } from '@/src/domains/demo/data'
 
 export type { Festival }
 
@@ -48,12 +49,16 @@ export interface FestivalCreateInput {
 
 /** Lists the current user's festivals, most recent first. */
 export async function listFestivals(): Promise<Festival[]> {
+  const userId = await getCurrentUserId()
+  if (userId === null) return buildDemoData().festivals
   return getFestivals()
 }
 
 /** Finds one festival by id, scoped to its owner via RLS. */
 export async function findFestivalById(id: string): Promise<Festival | null> {
-  return getFestivalById(id)
+  if (!isDemoId(id)) return getFestivalById(id)
+  const userId = await getCurrentUserId()
+  return userId === null ? buildDemoData().festivals.find((festival) => festival.id === id) ?? null : null
 }
 
 /**

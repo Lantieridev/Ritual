@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { routes } from '@/src/core/lib/routes'
 import type { User } from '@supabase/supabase-js'
 import { useMobileHeroAction, type MobileHeroActionSpec, type MobileBandaLink } from './MobileAction'
+import { DemoBar } from './DemoBar'
 
 interface MobileTabBarProps {
     user?: User | null
@@ -21,6 +22,8 @@ interface MobileTabBarProps {
      * cualquier acción de página en esas rutas (issue #82).
      */
     bandaAction?: MobileBandaLink
+    /** Visitante anónimo: muestra la franja de modo demo arriba del talón. */
+    demo?: boolean
 }
 
 /**
@@ -78,7 +81,7 @@ function TabMark({ active }: { active: boolean }) {
     )
 }
 
-export function MobileTabBar({ user, heroAction, bandaAction }: MobileTabBarProps) {
+export function MobileTabBar({ user, heroAction, bandaAction, demo }: MobileTabBarProps) {
     const pathname = usePathname()
     const registeredAction = useMobileHeroAction()
     const hero = heroAction ?? registeredAction ?? undefined
@@ -121,6 +124,7 @@ export function MobileTabBar({ user, heroAction, bandaAction }: MobileTabBarProp
             aria-label="Navegación principal"
             className="md:hidden fixed inset-x-0 bottom-0 z-50 flex flex-col"
         >
+            {demo && <DemoBar />}
             {showBanda && bandaAction && (
                 // La banda la resuelve un Server Component y sólo puede
                 // llevar datos serializables: siempre un <Link>, nunca un

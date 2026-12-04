@@ -10,6 +10,7 @@ import { routes } from '@/src/core/lib/routes'
 import { searchSpotifyArtist, isSpotifyConfigured } from '@/src/core/lib/spotify'
 import { getLastFmArtistInfo, isLastFmConfigured } from '@/src/core/lib/lastfm'
 import { isTicketmasterConfigured, searchTicketmasterEvents } from '@/src/core/lib/ticketmaster'
+import { isDemoId } from '@/src/domains/demo/data'
 import { WishlistButton } from '@/src/domains/artists/components/WishlistButton'
 import { ArtistProfile } from '@/src/domains/artists/components/ArtistProfile'
 import { buildArtistEnrichment } from '@/src/domains/artists/enrichment'
@@ -92,17 +93,26 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
 
     if (!artist) notFound()
 
-    const [spotifyResult, lastfmResult, tmEventsResult] = await Promise.allSettled([
-        isSpotifyConfigured() ? searchSpotifyArtist(artist.name) : Promise.resolve({ artist: null }),
-        isLastFmConfigured() ? getLastFmArtistInfo(artist.name) : Promise.resolve({ artist: null }),
-        isTicketmasterConfigured()
-            ? searchTicketmasterEvents({ keyword: artist.name })
-            : Promise.resolve({ events: [] }),
-    ])
+    // En demo no consultamos servicios externos: la ficha debe verse igual
+    // con el backend caído y sin depender de API keys.
+    const isDemo = isDemoId(artist.id)
+    let spotifyArtist: Awaited<ReturnType<typeof searchSpotifyArtist>>['artist'] = null
+    let lastfmArtist: Awaited<ReturnType<typeof getLastFmArtistInfo>>['artist'] = null
+    let upcomingEvents: Awaited<ReturnType<typeof searchTicketmasterEvents>>['events'] = []
 
-    const spotifyArtist = spotifyResult.status === 'fulfilled' ? spotifyResult.value.artist : null
-    const lastfmArtist = lastfmResult.status === 'fulfilled' ? lastfmResult.value.artist : null
-    const upcomingEvents = tmEventsResult.status === 'fulfilled' ? tmEventsResult.value.events.slice(0, 5) : []
+    if (!isDemo) {
+        const [spotifyResult, lastfmResult, tmEventsResult] = await Promise.allSettled([
+            isSpotifyConfigured() ? searchSpotifyArtist(artist.name) : Promise.resolve({ artist: null }),
+            isLastFmConfigured() ? getLastFmArtistInfo(artist.name) : Promise.resolve({ artist: null }),
+            isTicketmasterConfigured()
+                ? searchTicketmasterEvents({ keyword: artist.name })
+                : Promise.resolve({ events: [] }),
+        ])
+
+        spotifyArtist = spotifyResult.status === 'fulfilled' ? spotifyResult.value.artist : null
+        lastfmArtist = lastfmResult.status === 'fulfilled' ? lastfmResult.value.artist : null
+        upcomingEvents = tmEventsResult.status === 'fulfilled' ? tmEventsResult.value.events.slice(0, 5) : []
+    }
 
     const inWishlist = wishlistIds.includes(artist.id)
 
