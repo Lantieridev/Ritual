@@ -18,7 +18,7 @@ const CHIP_LABELS: Record<SearchFilter, string> = {
 
 function chipClass(isActive: boolean) {
   return isActive
-    ? 'bg-ritual-red text-ritual-panel border border-ritual-red'
+    ? 'bg-ritual-red text-ritual-white border border-ritual-red'
     : 'bg-transparent text-ritual-gray-text border border-ritual-mobile-line'
 }
 
