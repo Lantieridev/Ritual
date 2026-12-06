@@ -1,10 +1,23 @@
-# 🕯️ RITUAL
+<p align="center">
+  <img src="docs/images/cover.png" alt="Ritual: a concert ticket reading La procesión va por dentro" width="100%">
+</p>
 
-![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=for-the-badge&logo=typescript)
-![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase)
-![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
-![CI](https://img.shields.io/github/actions/workflow/status/Lantieridev/Ritual/ci.yml?branch=main&style=for-the-badge&label=CI)
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&labelColor=2b0e14&logo=next.js" alt="Next.js">
+  <img src="https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&labelColor=2b0e14&logo=typescript" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=flat-square&labelColor=2b0e14&logo=supabase" alt="Supabase">
+  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square&labelColor=2b0e14" alt="License">
+  <img src="https://img.shields.io/github/actions/workflow/status/Lantieridev/Ritual/ci.yml?branch=main&style=flat-square&labelColor=2b0e14&label=CI" alt="CI">
+</p>
+
+<p align="center">
+  <a href="#-características-features">Características Features</a> ·
+  <a href="#-cómo-contribuir">Cómo Contribuir</a> ·
+  <a href="#-stack-tecnológico">Stack Tecnológico</a> ·
+  <a href="#-instalación-local">Instalación Local</a>
+</p>
+
+---
 
 **Plataforma de gestión de itinerarios, giras y memoria para recitales. Open Source.**
 
