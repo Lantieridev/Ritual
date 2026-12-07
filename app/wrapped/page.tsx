@@ -127,7 +127,7 @@ export default async function WrappedPage({ searchParams }: PageProps) {
 
                             {topVenuesThisYear.length > 0 && (
                                 <section>
-                                    <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-5">Tus venues del año</h2>
+                                    <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-5">Tus sedes del año</h2>
                                     <ol className="space-y-3">
                                         {topVenuesThisYear.map(([name, count], i) => (
                                             <li key={name} className="flex items-center gap-4">

@@ -20,7 +20,7 @@ export function EventWeather({ weather, hasVenueCoords, isPast }: EventWeatherPr
       <section className="border-t border-ritual-border-subtle pt-8">
         <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-3">Clima</h2>
         <p className="font-body text-sm text-ritual-gray-text">
-          Esta sede todavía no tiene coordenadas cargadas — no se puede calcular el clima exacto.
+          Todavía no sabemos la ubicación exacta de esta sede, así que no podemos calcular el clima.
         </p>
       </section>
     )
