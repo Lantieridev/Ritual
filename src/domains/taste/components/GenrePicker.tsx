@@ -26,6 +26,14 @@ export interface GenrePickerProps {
 }
 
 /**
+ * Cuántos géneros se ven antes de "Mostrar más" — el vocabulario completo
+ * (30 y creciendo) es demasiado para un picker de onboarding; se asume que
+ * el orden de `genres` ya viene por popularidad (columna `sort` del catálogo,
+ * ver `listGenres`), así que cortar acá deja primero los más mainstream.
+ */
+const INITIAL_VISIBLE = 14
+
+/**
  * Selector de hasta `MAX_GENRES` géneros favoritos (signup y perfil). No es un
  * `<select multiple>`: cada chip es un botón que alterna estado local y
  * refleja la selección en inputs ocultos, para que un `<form action={...}>`
@@ -34,6 +42,7 @@ export interface GenrePickerProps {
  */
 export function GenrePicker({ genres, name = 'genres', defaultSelected = [], labelledBy }: GenrePickerProps) {
   const [selected, setSelected] = useState<string[]>(() => [...defaultSelected])
+  const [showAll, setShowAll] = useState(false)
 
   function toggle(key: string) {
     setSelected((prev) => {
@@ -43,6 +52,13 @@ export function GenrePicker({ genres, name = 'genres', defaultSelected = [], lab
     })
   }
 
+  // Un género ya elegido (ej. editando un perfil con un género de nicho)
+  // nunca se oculta, aunque quede fuera del recorte inicial.
+  const visibleGenres = showAll
+    ? genres
+    : genres.filter((genre, index) => index < INITIAL_VISIBLE || selected.includes(genre.key))
+  const hiddenCount = genres.length - visibleGenres.length
+
   return (
     <div className="space-y-1.5">
       <div
@@ -50,7 +66,7 @@ export function GenrePicker({ genres, name = 'genres', defaultSelected = [], lab
         role="group"
         {...(labelledBy ? { 'aria-labelledby': labelledBy } : { 'aria-label': 'Géneros favoritos' })}
       >
-        {genres.map((genre) => {
+        {visibleGenres.map((genre) => {
           const isSelected = selected.includes(genre.key)
           const disabled = !isSelected && selected.length >= MAX_GENRES
           return (
@@ -66,6 +82,15 @@ export function GenrePicker({ genres, name = 'genres', defaultSelected = [], lab
             </button>
           )
         })}
+        {hiddenCount > 0 && (
+          <button
+            type="button"
+            onClick={() => setShowAll(true)}
+            className="min-h-[48px] flex items-center px-[14px] font-label text-[12px] tracking-[0.1em] uppercase text-ritual-gray-light-3 underline underline-offset-2"
+          >
+            Mostrar {hiddenCount} más
+          </button>
+        )}
       </div>
       {selected.map((key) => (
         <input key={key} type="hidden" name={name} value={key} />

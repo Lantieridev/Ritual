@@ -68,4 +68,24 @@ describe('GenrePicker', () => {
     }
     expect(screen.getByRole('button', { name: 'Jazz' })).toBeDisabled()
   })
+
+  it('truncates a long genre list behind a "show more" toggle, revealing the rest on click', async () => {
+    const many = Array.from({ length: 20 }, (_, i) => ({ key: `g${i}`, label: `Genre ${i}` }))
+    render(<GenrePicker genres={many} />)
+
+    expect(screen.queryByRole('button', { name: 'Genre 19' })).toBeNull()
+    expect(screen.getByRole('button', { name: 'Mostrar 6 más' })).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Mostrar 6 más' }))
+
+    expect(screen.getByRole('button', { name: 'Genre 19' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /Mostrar .* más/ })).toBeNull()
+  })
+
+  it('keeps an already-selected genre visible even if it falls outside the initial cut', () => {
+    const many = Array.from({ length: 20 }, (_, i) => ({ key: `g${i}`, label: `Genre ${i}` }))
+    render(<GenrePicker genres={many} defaultSelected={['g19']} />)
+
+    expect(screen.getByRole('button', { name: 'Genre 19' })).toHaveAttribute('aria-pressed', 'true')
+  })
 })
