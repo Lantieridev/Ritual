@@ -62,7 +62,7 @@ export default async function StatsPage() {
                                 <span>{stats.showsGoing} voy a ir</span>
                                 <span>{stats.showsInterested} me interesa</span>
                                 <span>{stats.uniqueArtists} artistas únicos</span>
-                                <span>{stats.uniqueVenues} venues únicos</span>
+                                <span>{stats.uniqueVenues} {stats.uniqueVenues === 1 ? 'sede única' : 'sedes únicas'}</span>
                                 <span>{stats.uniqueCities.length} ciudades</span>
                                 {stats.uniqueCountries.length > 0 && (
                                     <span>{stats.uniqueCountries.length} {stats.uniqueCountries.length === 1 ? 'país' : 'países'}</span>
