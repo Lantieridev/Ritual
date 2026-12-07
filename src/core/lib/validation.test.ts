@@ -196,6 +196,14 @@ describe('sanitizeAuthError', () => {
       .toBe('Demasiados intentos. Probá de nuevo en unos minutos.')
   })
 
+  it('maps the real Supabase Auth email-validation message (different word order than the allowlist assumed)', () => {
+    // Observed in production logs (error_code: email_address_invalid): Supabase phrases
+    // this as `Email address "..." is invalid`, not `invalid email address` — a plain
+    // `msg.includes('invalid email')` check never matches it.
+    expect(sanitizeAuthError({ message: 'Email address "foo@example.com" is invalid' }))
+      .toBe('El email no es válido.')
+  })
+
   it('is case-insensitive when matching known messages', () => {
     expect(sanitizeAuthError({ message: 'INVALID LOGIN CREDENTIALS' }))
       .toBe('Email o contraseña incorrectos.')
