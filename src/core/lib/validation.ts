@@ -141,7 +141,11 @@ export function sanitizeAuthError(error: { message?: string } | null | undefined
     if (msg.includes('same password') || msg.includes('should be different')) {
         return 'La nueva contraseña debe ser diferente a la anterior.'
     }
-    if (msg.includes('unable to validate email address') || msg.includes('invalid email')) {
+    if (
+        msg.includes('unable to validate email address') ||
+        msg.includes('invalid email') ||
+        (msg.includes('email address') && msg.includes('is invalid'))
+    ) {
         return 'El email no es válido.'
     }
     if (msg.includes('rate limit') || msg.includes('too many requests')) {
