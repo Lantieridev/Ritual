@@ -44,7 +44,7 @@ describe('Navbar', () => {
     expect(screen.queryByRole('link', { name: 'Gastos' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Perfil' })).not.toBeInTheDocument()
     // El catálogo compartido sigue visible sin sesión.
-    expect(screen.getByRole('link', { name: 'Colección' })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Archivo' })).toBeInTheDocument()
   })
 
   it('shows Gastos/Perfil once there is a logged-in user', () => {
@@ -65,7 +65,7 @@ describe('Navbar', () => {
   })
 
   // La wishlist salió de la nav a propósito: el handoff la resuelve como un
-  // estado del artista y Colección ya la muestra en el estante "Los huecos".
+  // estado del artista y Archivo ya la muestra en el estante "Los huecos".
   it('no duplica la wishlist en la nav', () => {
     render(<Navbar user={{ email: 'martin@example.com' } as User} />)
     expect(screen.queryByRole('link', { name: 'Wishlist' })).not.toBeInTheDocument()

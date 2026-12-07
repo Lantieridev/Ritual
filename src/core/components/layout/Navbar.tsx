@@ -7,7 +7,7 @@ import { routes } from '@/src/core/lib/routes'
 import { NotificationBell } from '@/src/domains/notifications/components'
 import { ProfileDropdown } from './ProfileDropdown'
 
-// Colección (artistas/sedes/festivales) es el catálogo compartido: cualquiera
+// Archivo (artistas/sedes/festivales) es el catálogo compartido: cualquiera
 // puede navegarlo, con o sin sesión. Wishlist y Gastos son datos propios de
 // una cuenta — mostrarlos a un visitante sin sesión solo lleva a una
 // pantalla vacía o a un aviso de "iniciá sesión", así que quedan aparte y
@@ -19,13 +19,13 @@ import { ProfileDropdown } from './ProfileDropdown'
  * - "Números" y no "Stats": la ruta sigue siendo /stats, pero la app habla en
  *   castellano y el handoff nombra así a esa pantalla (§9).
  * - Wishlist no está: el handoff la resuelve como un estado del artista, no
- *   como una pantalla, y Colección ya la muestra en el estante "Los huecos".
+ *   como una pantalla, y Archivo ya la muestra en el estante "Los huecos".
  *   La ruta /wishlist sigue existiendo y accesible por URL.
  */
 const PUBLIC_NAV_LINKS = [
     { label: 'Inicio', href: routes.home },
     { label: 'Buscar', href: routes.events.search },
-    { label: 'Colección', href: routes.collection },
+    { label: 'Archivo', href: routes.collection },
     { label: 'Números', href: routes.stats },
 ]
 

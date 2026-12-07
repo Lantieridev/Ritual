@@ -18,7 +18,7 @@ import { PageShell, MobileHeroAction } from '@/src/core/components/layout'
 import { getArtistImage } from '@/src/core/lib/artist-image'
 
 export const metadata: Metadata = {
-    title: 'Colección | RITUAL',
+    title: 'Archivo | RITUAL',
     description: 'Artistas, sedes y festivales — la forma de tu historia musical.',
 }
 
@@ -42,7 +42,7 @@ export default async function CollectionPage({ searchParams }: PageProps) {
     const mobileDiary = await CollectionDiaryView({ vista })
 
     return (
-        <PageShell title="Colección" description="Artistas, sedes y festivales — la forma de tu historia.">
+        <PageShell title="Archivo" description="Artistas, sedes y festivales — la forma de tu historia.">
             {/* Escritorio: 3 tabs (artistas/sedes/festivales) sin cambios de
                 este WU — mobile reemplaza todo esto por el diario de shows de
                 abajo. Mismo patrón hidden/md:block que buscar-mobile
@@ -78,7 +78,7 @@ export default async function CollectionPage({ searchParams }: PageProps) {
 
             {/* Mobile: diario de shows vistos, sin tabs — reemplaza artistas/
                 sedes/festivales por una sola línea de tiempo (D-9: el título
-                "Colección" de PageShell no se duplica acá). La bajada de
+                "Archivo" de PageShell no se duplica acá). La bajada de
                 PageShell sigue hablando de las tres pestañas de escritorio,
                 que acá no existen — deuda de copy aceptada para v1 (D-9),
                 no una pantalla nueva de texto para no tocar PageShell. */}
