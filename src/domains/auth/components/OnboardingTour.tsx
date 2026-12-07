@@ -32,7 +32,7 @@ const STEPS = [
   {
     kicker: '04 / 04',
     title: 'Explorá tu historial',
-    body: 'Colección agrupa artistas y sedes, Números arma tus estadísticas, Wrapped resume tu año. Todo se arma solo con lo que vayas cargando.',
+    body: 'Archivo agrupa artistas y sedes, Números arma tus estadísticas, Wrapped resume tu año. Todo se arma solo con lo que vayas cargando.',
   },
 ]
 

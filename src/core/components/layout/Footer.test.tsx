@@ -12,6 +12,6 @@ describe('Footer', () => {
   it('renders links to search and the collection', () => {
     render(<Footer />)
     expect(screen.getByRole('link', { name: 'Buscar' })).toHaveAttribute('href', '/buscar')
-    expect(screen.getByRole('link', { name: 'Colección' })).toHaveAttribute('href', '/coleccion')
+    expect(screen.getByRole('link', { name: 'Archivo' })).toHaveAttribute('href', '/coleccion')
   })
 })
