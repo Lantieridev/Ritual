@@ -123,23 +123,35 @@ html[data-mobile-banda] {
 }
 
 /*
- * Franja de modo demo: suma su alto a la pila fija de mobile. Las reglas con
- * data-demo tienen más especificidad, así que ganan sobre las de arriba.
+ * Franja de modo demo: suma su alto a la pila fija de mobile, pero sólo
+ * cuando de verdad se renderiza. MobileTabBar la oculta en cuanto hay un
+ * hero o una banda sobre el talón (dos barras rojas apiladas eran
+ * redundantes: ambas llevan a crear cuenta), así que esas dos combinaciones
+ * usan el mismo clearance que sin modo demo — nada que compensar.
  */
 html[data-demo] {
   --ritual-mobile-clearance: 134px;
 }
 
+/*
+ * Estas tres combinaciones necesitan la MISMA especificidad que las reglas
+ * de arriba (dos atributos, igual que [data-mobile-action]/[data-mobile-
+ * banda] solos) para ganarles en la cascada — si no, con la misma
+ * especificidad gana la última declarada en el archivo (ésta), y el
+ * clearance quedaría en 134px aunque el hero/banda mida más. El valor es
+ * igual al de la regla sin demo: MobileTabBar nunca dibuja la franja junto
+ * a un hero o una banda, así que no hay nada que compensar.
+ */
 html[data-demo][data-mobile-action="hero"] {
-  --ritual-mobile-clearance: 202px;
+  --ritual-mobile-clearance: 162px;
 }
 
 html[data-demo][data-mobile-action="alt"] {
-  --ritual-mobile-clearance: 260px;
+  --ritual-mobile-clearance: 220px;
 }
 
 html[data-demo][data-mobile-banda] {
-  --ritual-mobile-clearance: 194px;
+  --ritual-mobile-clearance: 154px;
 }
 
 @media (min-width: 768px) {

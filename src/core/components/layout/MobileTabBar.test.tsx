@@ -122,3 +122,33 @@ describe('MobileTabBar — clearance de la banda (data-mobile-banda)', () => {
     expect(document.documentElement.dataset.mobileBanda).toBeUndefined()
   })
 })
+
+describe('MobileTabBar — franja de modo demo (sin duplicar barras rojas)', () => {
+  it('muestra la franja de demo cuando no hay hero ni banda', () => {
+    setPath('/profile')
+    render(<MobileTabBar demo />)
+    expect(screen.getByText('Modo demo')).toBeInTheDocument()
+  })
+
+  it('oculta la franja de demo cuando hay un hero sobre el talón, para no apilar dos barras rojas', () => {
+    setPath('/')
+    render(<MobileTabBar demo heroAction={hero} />)
+    expect(screen.queryByText('Modo demo')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Abrir mi entrada' })).toBeInTheDocument()
+  })
+
+  it('oculta la franja de demo cuando hay una banda sobre el talón, para no apilar dos barras rojas', () => {
+    // /coleccion, no /buscar: /buscar ya oculta la franja por ser catálogo
+    // real (DemoBar.tsx) y no aislaría qué regla es la que de verdad corta.
+    setPath('/coleccion')
+    render(<MobileTabBar demo bandaAction={banda} />)
+    expect(screen.queryByText('Modo demo')).toBeNull()
+    expect(screen.getByRole('link', { name: /Divididos en Obras/i })).toBeInTheDocument()
+  })
+
+  it('no muestra nada de modo demo cuando demo es false', () => {
+    setPath('/profile')
+    render(<MobileTabBar />)
+    expect(screen.queryByText('Modo demo')).toBeNull()
+  })
+})
