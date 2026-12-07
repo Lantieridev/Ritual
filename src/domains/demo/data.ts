@@ -91,7 +91,8 @@ export function buildDemoData(now: Date = new Date()): DemoData {
         { id: 'demo-event-5', name: 'El Mató a un Policía Motorizado', days: -110, hour: 22, venueId: 'demo-venue-5', artistIds: ['demo-artist-5', 'demo-artist-6'], status: 'went', rating: 4, review: 'Un viaje que valía cada kilómetro. (Reseña de muestra.)', notes: null, ear: true, zone: 'Campo' },
         { id: 'demo-event-6', name: 'Bandalos Chinos', days: 8, hour: 23, venueId: 'demo-venue-2', artistIds: ['demo-artist-3'], status: 'going', rating: null, review: null, notes: null, ear: null, zone: null },
         { id: 'demo-event-7', name: 'Conociendo Rusia', days: 17, hour: 21, venueId: 'demo-venue-3', artistIds: ['demo-artist-7'], status: 'interested', rating: null, review: null, notes: null, ear: null, zone: null },
-        { id: 'demo-event-8', name: 'Festival Bruma — Día 1', days: 26, hour: 18, venueId: 'demo-venue-4', artistIds: ['demo-artist-1', 'demo-artist-3', 'demo-artist-5'], status: 'going', rating: null, review: null, notes: null, ear: null, zone: null },
+        { id: 'demo-event-8', name: 'Festival Bruma — Día 1', days: 26, hour: 20, venueId: 'demo-venue-4', artistIds: ['demo-artist-1', 'demo-artist-3'], status: 'going', rating: null, review: null, notes: null, ear: null, zone: null },
+        { id: 'demo-event-9', name: 'Festival Bruma — Día 2', days: 27, hour: 18, venueId: 'demo-venue-4', artistIds: ['demo-artist-5'], status: 'going', rating: null, review: null, notes: null, ear: null, zone: null },
     ] as const
 
     const events: DemoEvent[] = seed.map((row) => {
@@ -195,7 +196,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
             venue_id: 'demo-venue-4', city: 'La Plata', country: 'Argentina', website: 'https://example.com/bruma', poster_url: null,
             notes: 'Dos días, tres escenarios y una posta de comida que vale la pena.', created_at: atDays(now, -40, 12),
             venues: { name: 'Estadio Ribera', city: 'La Plata' },
-            festival_events: festivalEvents(['demo-event-8']),
+            festival_events: festivalEvents(['demo-event-8', 'demo-event-9']),
             festival_attendance: [{ status: 'going', rating: null, review: null }],
         },
         {

@@ -146,7 +146,7 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
             <div className="max-w-3xl mx-auto px-6 md:px-8 py-10 space-y-10">
                 <div className="grid grid-cols-3 gap-4">
                     {[
-                        { label: 'Días', value: Math.max(1, eventsByDay.length) },
+                        { label: eventsByDay.length === 1 ? 'Día' : 'Días', value: Math.max(1, eventsByDay.length) },
                         { label: 'Artistas', value: allArtists.size },
                         { label: 'Rating', value: attendance?.rating ? `${attendance.rating}/5` : '—' },
                     ].map(({ label, value }) => (
