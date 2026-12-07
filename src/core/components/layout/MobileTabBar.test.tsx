@@ -26,7 +26,7 @@ function setPath(path: string) {
 }
 
 describe('BANDA_ROUTES / isBandaRoute', () => {
-  it('incluye exactamente Buscar, Colección y Vos (perfil)', () => {
+  it('incluye exactamente Buscar, Archivo y Vos (perfil)', () => {
     expect(BANDA_ROUTES).toEqual(['/buscar', '/coleccion', '/profile'])
   })
 

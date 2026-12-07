@@ -3,7 +3,7 @@ import { routes } from '@/src/core/lib/routes'
 
 const FOOTER_LINKS = [
     { label: 'Buscar', href: routes.events.search },
-    { label: 'Colección', href: routes.collection },
+    { label: 'Archivo', href: routes.collection },
 ]
 
 /**

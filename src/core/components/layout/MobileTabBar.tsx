@@ -55,7 +55,7 @@ export function isBandaRoute(pathname: string): boolean {
  * La banda de "Tu entrada de hoy" usa `--color-ritual-mobile-banda-*` por la
  * misma razón: no coinciden exacto con ningún token de escritorio.
  *
- * "Colección" va como "Archivo": entra en 375px y es la palabra del handoff.
+ * Ambas vistas dicen "Archivo" ahora: se unificó el nombre (QA 2026-12-07).
  * Solo visible por debajo de `md`; desde ahí el Navbar de escritorio manda.
  */
 const TABS = [
