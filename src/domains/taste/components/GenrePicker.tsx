@@ -46,7 +46,7 @@ export function GenrePicker({ genres, name = 'genres', defaultSelected = [], lab
   return (
     <div className="space-y-1.5">
       <div
-        className="flex flex-wrap gap-2"
+        className="flex flex-wrap gap-2 max-h-[47vh] overflow-y-auto overscroll-contain py-1 pr-1"
         role="group"
         {...(labelledBy ? { 'aria-labelledby': labelledBy } : { 'aria-label': 'Géneros favoritos' })}
       >
