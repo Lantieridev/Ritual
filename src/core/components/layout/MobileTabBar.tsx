@@ -119,12 +119,19 @@ export function MobileTabBar({ user, heroAction, bandaAction, demo }: MobileTabB
     const heroClassName = 'flex w-full items-center justify-center gap-[10px] h-[58px] bg-ritual-red text-ritual-white font-display text-[22px] tracking-[0.05em] uppercase'
     const heroAltClassName = 'flex w-full items-center justify-center h-[50px] mt-[8px] font-label text-[10px] tracking-[0.2em] text-ritual-gray-text uppercase'
 
+    // Mostrar la franja de "modo demo" apilada sobre el hero/banda duplica el
+    // mismo mensaje con dos barras rojas pegadas (ambas llevan, directa o
+    // indirectamente, a crear cuenta) y en un teléfono chico se come buena
+    // parte de la pantalla. Cuando ya hay una acción primaria sobre el talón,
+    // esa acción alcanza; la franja vuelve en las pantallas sin una.
+    const showDemoBar = demo && !showHero && !showBanda
+
     return (
         <nav
             aria-label="Navegación principal"
             className="md:hidden fixed inset-x-0 bottom-0 z-50 flex flex-col"
         >
-            {demo && <DemoBar />}
+            {showDemoBar && <DemoBar />}
             {showBanda && bandaAction && (
                 // La banda la resuelve un Server Component y sólo puede
                 // llevar datos serializables: siempre un <Link>, nunca un
