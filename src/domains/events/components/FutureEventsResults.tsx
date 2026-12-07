@@ -66,7 +66,7 @@ export function FutureEventsResults({ events, searchQuery, compact }: FutureEven
         if (compact) return <p className="text-xs text-zinc-500 italic">No se encontraron shows próximos.</p>
         return (
             <div className="mt-10 flex flex-col items-center gap-3 py-16 text-center">
-                <p className="text-zinc-500 text-sm">
+                <p className="text-zinc-500 text-sm break-words max-w-full">
                     {searchQuery
                         ? `No se encontraron shows futuros para "${searchQuery}".`
                         : 'No se encontraron shows futuros.'}

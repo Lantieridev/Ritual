@@ -226,18 +226,18 @@ describe('HomeHero — sin sesión', () => {
     expect(screen.getByText('Se viene')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Divididos')
     expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/login')
-    expect(screen.getByText(/colección vacía/i)).toBeInTheDocument()
+    expect(screen.getByText(/colección \(todavía\)/i)).toBeInTheDocument()
   })
 
   it('sin nada en el catálogo no inventa un show', () => {
     render(<HomeHero state={{ kind: 'guest', event: undefined }} backgroundImage={null} />)
 
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
-    expect(screen.getByText(/colección vacía/i)).toBeInTheDocument()
+    expect(screen.getByText(/colección \(todavía\)/i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Entrar' })).toBeInTheDocument()
   })
 
-  it('con un show, la franja de sugerencias (issue #81) queda entre la foto del hero y "colección vacía"', () => {
+  it('con un show, la franja de sugerencias (issue #81) queda entre la foto del hero y "colección (todavía)"', () => {
     render(
       <HomeHero
         state={{ kind: 'guest', event }}
@@ -248,13 +248,13 @@ describe('HomeHero — sin sesión', () => {
 
     const heading = screen.getByRole('heading', { level: 1 })
     const stub = screen.getByTestId('stub-suggestions')
-    const card = screen.getByText(/colección vacía/i)
+    const card = screen.getByText(/colección \(todavía\)/i)
 
     expect(heading.compareDocumentPosition(stub) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(stub.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('sin `suggestions`, no agrega nada entre la foto y "colección vacía" (slot opcional)', () => {
+  it('sin `suggestions`, no agrega nada entre la foto y "colección (todavía)" (slot opcional)', () => {
     render(<HomeHero state={{ kind: 'guest', event }} backgroundImage={null} />)
 
     expect(screen.queryByTestId('stub-suggestions')).not.toBeInTheDocument()

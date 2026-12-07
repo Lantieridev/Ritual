@@ -64,7 +64,9 @@ export default async function StatsPage() {
                                 <span>{stats.uniqueArtists} artistas únicos</span>
                                 <span>{stats.uniqueVenues} venues únicos</span>
                                 <span>{stats.uniqueCities.length} ciudades</span>
-                                {stats.uniqueCountries.length > 0 && <span>{stats.uniqueCountries.length} países</span>}
+                                {stats.uniqueCountries.length > 0 && (
+                                    <span>{stats.uniqueCountries.length} {stats.uniqueCountries.length === 1 ? 'país' : 'países'}</span>
+                                )}
                             </div>
                         </div>
 

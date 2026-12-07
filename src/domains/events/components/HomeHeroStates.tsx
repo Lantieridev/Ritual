@@ -429,7 +429,12 @@ export function GuestHero({
 
       <div className="mx-5 mt-6 border-2 border-dashed border-ritual-mobile-dashed px-4 py-[18px] md:mx-10 md:max-w-xl">
         <p className="font-display text-[26px] leading-[0.94] uppercase text-ritual-bone">
-          Esto es tu<br />colección vacía
+          {/* No decir "vacía": en modo demo esta misma home ya muestra un
+              archivo de muestra poblado más abajo ("Tu archivo — N talones"),
+              así que "colección vacía" quedaba contradicho a simple vista
+              (hallazgo de QA, 2026-12-07). Esta franja sigue siendo la
+              invitación a crear sesión; sólo deja de afirmar algo falso. */}
+          Esto no es<br />tu colección (todavía)
         </p>
         <p className="font-body italic text-[13px] text-ritual-gray-text mt-2">
           Cortá tu talón y el inicio pasa a ser tuyo: tu ciudad, tus géneros, tus sedes.

@@ -43,6 +43,13 @@ describe('FutureEventsResults', () => {
     expect(screen.getByText('No se encontraron shows próximos.')).toBeInTheDocument()
   })
 
+  it('lets an unbroken search query wrap instead of overflowing the page (QA 2026-12-07: a 300-char query with no spaces pushed scrollWidth past the viewport)', () => {
+    const unbrokenQuery = 'A'.repeat(300)
+    render(<FutureEventsResults events={[]} searchQuery={unbrokenQuery} />)
+    const message = screen.getByText(new RegExp(`No se encontraron shows futuros para "${unbrokenQuery}"`))
+    expect(message.className).toContain('break-words')
+  })
+
   it('renders the event title and venue', () => {
     render(<FutureEventsResults events={[event]} />)
     expect(screen.getByText('Bandalos Chinos en Niceto')).toBeInTheDocument()
