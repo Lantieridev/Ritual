@@ -5,7 +5,7 @@
 -- Se simula la sesión de PostgREST cambiando de rol y seteando
 -- `request.jwt.claims`, igual que en restrict_rpc_function_privileges.test.sql.
 begin;
-select plan(29);
+select plan(32);
 
 -- handle_new_user() crea el profile de cada usuario.
 insert into auth.users (id) values
@@ -181,6 +181,13 @@ select is(
 -- ─── anon: sin sub en el JWT, auth.uid() es NULL pero NO es una sesión confiable
 select set_config('request.jwt.claims', '', true);
 select is(public.is_trusted_session(), true, 'sin JWT (trigger de signup, migraciones) la sesión es confiable');
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+select is(public.is_trusted_session(), false, 'is_trusted_session: anon sin sub no es confiable');
+select set_config('request.jwt.claims', '{"role":"authenticated","sub":"11111111-1111-1111-1111-111111111111"}', true);
+select is(public.is_trusted_session(), false, 'is_trusted_session: un usuario autenticado no es confiable');
+select set_config('request.jwt.claims', '{"role":"service_role"}', true);
+select is(public.is_trusted_session(), true, 'is_trusted_session: service_role es confiable');
+select set_config('request.jwt.claims', '', true);
 
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);

@@ -98,6 +98,16 @@ export async function uploadEventPhoto(
 
     const supabase = await createClient()
 
+    // La policy de Storage sólo deja subir a quien tiene asistencia (cualquier
+    // estado) en el evento; se chequea antes para dar un mensaje claro.
+    const { data: attendance } = await supabase
+        .from('attendance')
+        .select('id')
+        .eq('event_id', eventId)
+        .eq('user_id', userId)
+        .maybeSingle()
+    if (!attendance) return { error: 'Solo quienes fueron a este show pueden subir fotos.' }
+
     // Generar path único: eventId/timestamp-filename
     const ext = file.name.split('.').pop()?.toLowerCase() ?? 'jpg'
     const storagePath = `${eventId}/${Date.now()}.${ext}`
