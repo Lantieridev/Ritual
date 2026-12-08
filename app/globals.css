@@ -523,3 +523,46 @@ html {
     animation: none;
   }
 }
+
+/*
+ * Wrapped stories. Every plate remounts on change, so these run once per
+ * plate: staggered entrance (--i), slow photo push, stub pop, bar growth and
+ * the progress fill that also drives the auto-advance. Reduced motion shows
+ * the final state at once and nothing advances by itself.
+ */
+@keyframes wrp-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes wrp-pop {
+  from { opacity: 0; transform: translateY(14px) rotate(-3deg) scale(.92); }
+  to { opacity: 1; transform: translateY(0) rotate(var(--r, 0deg)) scale(1); }
+}
+@keyframes wrp-push {
+  from { transform: scale(1.04); }
+  to { transform: scale(1.14); }
+}
+@keyframes wrp-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes wrp-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes wrp-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.wrp-plate { animation: wrp-fade .35s ease-out both; }
+.wrp-in { animation: wrp-in .7s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i, 0) * 110ms + 120ms); }
+.wrp-pop { animation: wrp-pop .6s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i, 0) * 70ms + 300ms); }
+.wrp-push { animation: wrp-push 8s ease-out both; }
+.wrp-grow { transform-origin: left; animation: wrp-grow .9s cubic-bezier(.16, 1, .3, 1) both; animation-delay: calc(var(--i, 0) * 120ms + 400ms); }
+.wrp-progress { transform-origin: left; animation: wrp-progress var(--wrp-duration, 6s) linear both; animation-play-state: var(--wrp-state, running); }
+
+@media (prefers-reduced-motion: reduce) {
+  .wrp-plate, .wrp-in, .wrp-pop, .wrp-push, .wrp-grow { animation: none; }
+  .wrp-progress { animation: none; transform: scaleX(1); }
+}

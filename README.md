@@ -171,3 +171,6 @@ Distribuido bajo la licencia MIT. Ver `LICENSE` para más información.
 
 ---
 *Construido con ❤️ por [Lantieridev](https://github.com/Lantieridev) y la comunidad.*
+## Wrapped: music
+
+The ambient bed of the `/wrapped` stories is generated in the browser with the Web Audio API (a slow, filtered minor-ninth pad). There is no audio file in the repository, so there is nothing to license; the code is covered by the project license. Sound is off by default and only starts when the visitor taps the music button (browsers block autoplay with sound).
