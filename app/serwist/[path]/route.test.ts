@@ -55,4 +55,14 @@ describe('/serwist/[path] route', () => {
 
     expect(await res.text()).toBe('built-by-library')
   })
+
+  it('keeps the 3D ticket textures out of the precache', async () => {
+    vi.stubEnv('NODE_ENV', 'production')
+    const { generateStaticParams } = await import('./route')
+    await generateStaticParams()
+
+    expect(createSerwistRoute).toHaveBeenCalledWith(
+      expect.objectContaining({ globIgnores: expect.arrayContaining(['public/tickets/textures/**']) })
+    )
+  })
 })
