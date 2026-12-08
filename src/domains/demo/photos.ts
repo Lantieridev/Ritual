@@ -169,3 +169,8 @@ export function photoChain(src: string): string[] {
   if (!key) return [src]
   return [...DEMO_PHOTOS[key].sources.map((source) => source.src), demoFallbackArtwork(key)]
 }
+
+/** True when the URL is the primary photo of a sample record. */
+export function isDemoPhotoSrc(src: string): boolean {
+  return KEY_BY_SRC.has(src)
+}

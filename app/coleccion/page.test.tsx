@@ -13,9 +13,16 @@ vi.mock('@/src/domains/events/service', () => ({
   listMyEvents: vi.fn(),
 }))
 
-vi.mock('@/src/core/auth/session', () => ({
-  getCurrentUserId: vi.fn(async () => 'user-1'),
-}))
+vi.mock('@/src/core/auth/session', () => {
+  const getCurrentUserId = vi.fn(async () => 'user-1' as string | null)
+  return {
+    getCurrentUserId,
+    getViewer: vi.fn(async () => {
+      const userId = await getCurrentUserId()
+      return userId ? { kind: 'user', userId, user: { id: userId, app_metadata: {} } } : { kind: 'anonymous', userId: null, user: null }
+    }),
+  }
+})
 
 // MobileTabBar (JD-002: para probar que el CTA no se duplica) pide
 // usePathname — no existe fuera de Next, mismo mock que HomeHero.test.tsx.

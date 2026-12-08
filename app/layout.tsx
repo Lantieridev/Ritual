@@ -41,6 +41,7 @@ export const metadata: Metadata = {
 };
 
 import { getViewer } from "@/src/core/auth/session";
+import { shouldShowOnboarding } from "@/src/core/auth/onboarding";
 
 import { GraphQLProvider } from "@/src/graphql/provider";
 import { findProfile } from "@/src/domains/auth/service";
@@ -72,7 +73,7 @@ export default async function RootLayout({
     loadBandaAction(user?.id ?? null),
     user ? countMyUnreadNotifications() : Promise.resolve(0),
   ]);
-  const showOnboarding = Boolean(user) && !profile?.onboarding_completed_at;
+  const showOnboarding = shouldShowOnboarding(user, profile);
 
   return (
     <html lang="es" className="dark" data-demo={isDemo ? 'true' : undefined}>

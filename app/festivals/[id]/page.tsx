@@ -142,11 +142,11 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
 
             {/* Contenido */}
             <div className="max-w-3xl mx-auto px-6 md:px-8 py-10 space-y-10">
-                <div className="grid grid-cols-3 gap-4">
+                <div className={`grid gap-4 ${attendance?.rating ? 'grid-cols-3' : 'grid-cols-2'}`}>
                     {[
                         { label: eventsByDay.length === 1 ? 'Día' : 'Días', value: Math.max(1, eventsByDay.length) },
                         { label: 'Artistas', value: allArtists.size },
-                        { label: 'Rating', value: attendance?.rating ? `${attendance.rating}/5` : '—' },
+                        ...(attendance?.rating ? [{ label: 'Tu puntaje', value: `${attendance.rating}/5` }] : []),
                     ].map(({ label, value }) => (
                         <div key={label} className="border border-ritual-border bg-ritual-surface p-4 text-center">
                             <p className="font-display text-2xl text-ritual-bone tabular-nums">{value}</p>

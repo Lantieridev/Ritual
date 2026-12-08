@@ -13,6 +13,7 @@ import { FallbackImage } from '@/src/domains/demo/FallbackImage'
 import { demoPhotoSrc } from '@/src/domains/demo/photos'
 import { AddVenueTipForm } from '@/src/domains/venues/components'
 import { tallyZonesVisited } from '@/src/domains/venues/zones'
+import { eventSubtitleArtists } from '@/src/domains/venues/event-subtitle'
 
 const VenueDetailQuery = gql`
   query VenueDetail($id: ID!) {
@@ -223,7 +224,7 @@ function EventList({ events }: { events: GraphQLVenueEvent[] }) {
         <ul className="divide-y divide-ritual-border-subtle">
             {events.map((ev) => {
                 const dateObj = new Date(ev.date)
-                const artists = ev.lineups?.map((l) => l.artist?.name).filter(Boolean) ?? []
+                const artists = eventSubtitleArtists(ev.name, ev.lineups?.map((l) => l.artist?.name))
                 return (
                     <li key={ev.id}>
                         <Link
