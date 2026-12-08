@@ -22,6 +22,9 @@ function makeStats(overrides: Partial<StatsData> = {}): StatsData {
         earProtectionShows: 0,
         totalWithEarProtectionAnswer: 0,
         recentActivity: [],
+        countries: [],
+        upcomingByYear: {},
+        nextShow: null,
         ...overrides,
     }
 }
@@ -76,5 +79,32 @@ describe('computeAchievements', () => {
     it('ningún logro depende de rainyShows — ese campo siempre da 0 hoy y sería un logro imposible', () => {
         const achievements = computeAchievements(makeStats({ rainyShows: 999 }))
         expect(achievements.every((a) => !a.unlocked)).toBe(true)
+    })
+
+    it('un logro bloqueado muestra su progreso real "actual / meta"', () => {
+        const a = computeAchievements(makeStats({ showsAttended: 44 }))
+        expect(a.find((x) => x.id === 'cincuenta')).toMatchObject({ unlocked: false, detail: '44 / 50' })
+        expect(a.find((x) => x.id === 'cien')).toMatchObject({ unlocked: false, detail: '44 / 100' })
+        expect(a.find((x) => x.id === 'explorador')?.detail).toBe('0 / 5')
+    })
+
+    it('el progreso nunca pasa de la meta ni inventa datos: un logro desbloqueado muestra su valor', () => {
+        const a = computeAchievements(
+            makeStats({
+                showsAttended: 60,
+                uniqueCountries: ['Argentina', 'Chile', 'Uruguay'],
+                topArtists: [{ name: 'Divididos', count: 7 }],
+            })
+        )
+        expect(a.find((x) => x.id === 'cincuenta')).toMatchObject({ unlocked: true, detail: '60 shows' })
+        expect(a.find((x) => x.id === 'trotamundos')?.detail).toBe('3 países')
+        expect(a.find((x) => x.id === 'fan-fiel')?.detail).toBe('Divididos ×7')
+        expect(a.find((x) => x.id === 'cien')?.detail).toBe('60 / 100')
+    })
+
+    it('"Cincuenta" y "Cien" miran showsAttended', () => {
+        const a = computeAchievements(makeStats({ showsAttended: 50 }))
+        expect(a.find((x) => x.id === 'cincuenta')?.unlocked).toBe(true)
+        expect(a.find((x) => x.id === 'cien')?.unlocked).toBe(false)
     })
 })

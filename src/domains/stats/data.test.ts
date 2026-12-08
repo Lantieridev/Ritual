@@ -313,4 +313,26 @@ describe('getPersonalStats', () => {
     expect(stats.earProtectionShows).toBe(1)
     expect(stats.totalWithEarProtectionAnswer).toBe(2)
   })
+
+  it('aggregates only attended shows: planned and interested ones do not inflate artists, venues, cities or countries', async () => {
+    const venue = (name: string, city: string, country: string) => ({ name, city, country })
+    const lineup = (name: string) => [{ artists: { name } }]
+    mockEvents([
+      { id: 'w1', name: 'A', date: '2020-01-01', venues: venue('Niceto', 'CABA', 'Argentina'), lineups: lineup('Divididos'), attendance: [{ status: 'went', user_id: 'user-1', rating: 4 }] },
+      { id: 'g1', name: 'B', date: '2099-01-01', venues: venue('venue-c', 'Santiago', 'Chile'), lineups: lineup('Babasónicos'), attendance: [{ status: 'going', user_id: 'user-1', rating: null }] },
+      { id: 'i1', name: 'C', date: '2099-02-01', venues: venue('Antel Arena', 'Montevideo', 'Uruguay'), lineups: lineup('Louta'), attendance: [{ status: 'interested', user_id: 'user-1', rating: null }] },
+      { id: 'p1', name: 'D', date: '2020-02-01', venues: venue('Teatro', 'Rosario', 'Argentina'), lineups: lineup('Las Pelotas'), attendance: [{ status: 'interested', user_id: 'user-1', rating: null }] },
+    ])
+
+    const stats = await getPersonalStats()
+
+    expect(stats.showsAttended).toBe(1)
+    expect(stats.uniqueArtists).toBe(1)
+    expect(stats.uniqueVenues).toBe(1)
+    expect(stats.uniqueCities).toEqual(['CABA'])
+    expect(stats.countries).toEqual([{ name: 'Argentina', count: 1, cities: ['CABA'] }])
+    expect(stats.recentActivity.map((e) => e.id)).toEqual(['w1'])
+    expect(stats.upcomingByYear).toEqual({ '2099': 1 })
+    expect(stats.nextShow?.id).toBe('g1')
+  })
 })
