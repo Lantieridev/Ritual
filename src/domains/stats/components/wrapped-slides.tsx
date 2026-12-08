@@ -58,6 +58,14 @@ function Eyebrow({ children, i = 0 }: { children: React.ReactNode; i?: number })
   )
 }
 
+function Ghost({ children }: { children: React.ReactNode }) {
+  return (
+    <p aria-hidden="true" className="absolute -bottom-[2%] -right-[4%] select-none font-display text-[min(16rem,46cqh)] leading-none text-ritual-bone/[0.06]">
+      {children}
+    </p>
+  )
+}
+
 function Frame({ children, className = '' }: { children: React.ReactNode; className?: string }) {
   return <div className={`absolute inset-0 flex flex-col px-6 pt-[4.25rem] pb-16 ${className}`}>{children}</div>
 }
@@ -95,6 +103,7 @@ function Shows({ d }: { d: WrappedSlidesInput }) {
   return (
     <div className="absolute inset-0">
       <Backdrop />
+      <Ghost>{d.selectedYear}</Ghost>
       <Frame className="justify-center">
         <Eyebrow>Este año fuiste a</Eyebrow>
         <CountUp value={d.showCount} className="wrp-in block font-display text-[min(11rem,30cqh)] leading-[0.85] text-ritual-bone" />
@@ -177,13 +186,14 @@ function Venues({ d }: { d: WrappedSlidesInput }) {
   return (
     <div className="absolute inset-0">
       <Backdrop />
+      <Ghost>{d.uniqueVenues}</Ghost>
       <Frame className="justify-center">
         <Eyebrow>Recorriste</Eyebrow>
         <CountUp value={d.uniqueVenues} className="wrp-in block font-display text-[min(10rem,28cqh)] leading-[0.85] text-ritual-bone" />
         <p className="wrp-in font-label text-sm tracking-[0.2em] uppercase text-ritual-bone/80 mt-2" style={st(2)}>
           {plural(d.uniqueVenues, 'sede distinta', 'sedes distintas')}
         </p>
-        <ol className="mt-7 space-y-3">
+        <ol className="mt-5 space-y-2.5">
           {d.topVenues.slice(0, 3).map(([name, count], n) => (
             <li key={name}>
               <div className="wrp-in flex justify-between gap-3 font-label text-[11px] uppercase tracking-[0.12em] text-ritual-bone" style={st(3 + n)}>
