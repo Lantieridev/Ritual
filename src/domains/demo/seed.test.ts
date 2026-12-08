@@ -57,7 +57,11 @@ describe('buildDemoSeedPlan', () => {
 function fakeAdmin({ existing, isDemo = true, pages }: { existing: boolean; isDemo?: boolean; pages?: Array<Array<{ id: string; email: string; app_metadata?: Record<string, unknown> }>> }) {
   const calls: string[] = []
   const query = (table: string) => ({
-    delete: () => ({ eq: (col: string, val: unknown) => { calls.push(`delete ${table} ${col}=${typeof val === 'boolean' ? val : 'user'}`); return Promise.resolve({ error: null }) } }),
+    delete: () => ({
+      eq: (col: string, val: unknown) => { calls.push(`delete ${table} ${col}=${typeof val === 'boolean' ? val : 'user'}`); return Promise.resolve({ error: null }) },
+      in: (col: string, vals: unknown[]) => { calls.push(`delete ${table} ${col} in ${vals.length} demo`); return Promise.resolve({ error: null }) },
+    }),
+    select: () => ({ eq: (col: string, val: unknown) => { calls.push(`select ${table} ${col}=${val}`); return Promise.resolve({ data: [{ id: 'e1' }, { id: 'e2' }], error: null }) } }),
     insert: (rows: unknown[]) => { calls.push(`insert ${table} ${rows.length}`); return Promise.resolve({ error: null }) },
     update: () => ({ eq: () => { calls.push(`update ${table}`); return Promise.resolve({ error: null }) } }),
   })
@@ -88,11 +92,13 @@ describe('seedDemoUser', () => {
     const result = await seedDemoUser(admin as never, creds, NOW)
 
     const deletes = calls.filter((c) => c.startsWith('delete'))
-    expect(deletes.every((c) => c.endsWith('user_id=user') || c.endsWith('is_demo=true'))).toBe(true)
+    expect(deletes.every((c) => c.endsWith('user_id=user') || c.endsWith('is_demo=true') || c.endsWith(' demo'))).toBe(true)
     expect(calls.indexOf('delete events is_demo=true')).toBeLessThan(calls.findIndex((c) => c.startsWith('insert events')))
     expect(calls.findIndex((c) => c.startsWith('insert venues'))).toBeLessThan(calls.findIndex((c) => c.startsWith('insert events')))
     expect(calls.findIndex((c) => c.startsWith('insert events'))).toBeLessThan(calls.findIndex((c) => c.startsWith('insert attendance')))
     expect(result.userId).toBe(USER)
+    expect(calls).toContain('delete lineups event_id in 2 demo')
+    expect(calls.indexOf('delete lineups event_id in 2 demo')).toBeLessThan(calls.indexOf('delete events is_demo=true'))
     expect(admin.auth.admin.createUser).toHaveBeenCalledWith(expect.objectContaining({ app_metadata: { is_demo: true } }))
   })
 
