@@ -1,8 +1,11 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/src/core/lib/supabase/server'
-import { LoginForm } from '@/src/domains/auth/components'
+import { LoginForm, DemoLoginButton } from '@/src/domains/auth/components'
+import { getDemoCredentials } from '@/src/core/auth/demo-account'
 
-export default async function LoginPage() {
+export default async function LoginPage({ searchParams }: { searchParams?: Promise<{ demo?: string }> }) {
+    const params = searchParams ? await searchParams : {}
+    const demoAvailable = getDemoCredentials() !== null
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
@@ -17,6 +20,19 @@ export default async function LoginPage() {
                     <p className="font-label text-[9px] tracking-[0.3em] uppercase text-ritual-red-hover mb-1">Entrada válida</p>
                     <h1 className="font-display text-4xl uppercase text-ritual-bone mb-6">Ingresar</h1>
                     <LoginForm />
+                    {demoAvailable && (
+                        <div className="mt-6 border-t border-dashed border-ritual-border pt-6 space-y-2">
+                            <DemoLoginButton />
+                            <p className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text text-center">
+                                Una cuenta de muestra con datos inventados: mirá todo sin registrarte.
+                            </p>
+                            {params.demo === 'unavailable' && (
+                                <p role="alert" className="font-body text-sm text-ritual-red-hover text-center">
+                                    La cuenta demo no está disponible ahora. Probá de nuevo en un rato.
+                                </p>
+                            )}
+                        </div>
+                    )}
                 </div>
                 <div className="border-t border-dashed border-ritual-border mt-0" />
             </div>

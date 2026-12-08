@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { routes } from '@/src/core/lib/routes'
+import { DemoLoginButton } from '@/src/domains/auth/components/DemoLoginButton'
 
 const HIDDEN_PREFIXES = ['/login', '/signup', '/forgot-password', '/reset-password', '/auth']
 
@@ -16,7 +17,7 @@ export function isDemoBarHidden(pathname: string): boolean {
         .some((path) => pathname === path || pathname.startsWith(`${path}/`))
 }
 
-export function DemoBar({ className = '' }: { className?: string }) {
+export function DemoBar({ className = '', demoLogin = false }: { className?: string; demoLogin?: boolean }) {
     const pathname = usePathname()
     if (isDemoBarHidden(pathname)) return null
 
@@ -35,6 +36,7 @@ export function DemoBar({ className = '' }: { className?: string }) {
             >
                 Fotos
             </Link>
+            {demoLogin && <DemoLoginButton variant="bar" />}
             <Link
                 href={routes.signup}
                 className="shrink-0 border border-ritual-white px-3 py-1 font-label text-[9px] tracking-[0.14em] uppercase hover:bg-ritual-white hover:text-ritual-red transition-colors"

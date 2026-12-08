@@ -1,0 +1,29 @@
+'use client'
+
+import { useFormStatus } from 'react-dom'
+import { loginAsDemo } from '@/src/core/auth/actions'
+
+function Button({ variant }: { variant: 'panel' | 'bar' }) {
+    const { pending } = useFormStatus()
+    const styles =
+        variant === 'panel'
+            ? 'w-full border border-ritual-border px-4 py-3 font-figure text-lg tracking-wide text-ritual-bone transition-colors hover:border-ritual-red disabled:opacity-50'
+            : 'shrink-0 bg-ritual-white px-3 py-1 font-label text-[9px] tracking-[0.14em] uppercase text-ritual-red disabled:opacity-60'
+    return (
+        <button type="submit" disabled={pending} className={styles}>
+            {pending ? 'Entrando…' : 'Entrar como demo'}
+        </button>
+    )
+}
+
+/**
+ * One click into the seeded demo account. The server action signs in with
+ * credentials read from the server environment; nothing sensitive is rendered.
+ */
+export function DemoLoginButton({ variant = 'panel' }: { variant?: 'panel' | 'bar' }) {
+    return (
+        <form action={loginAsDemo} className={variant === 'panel' ? 'w-full' : 'shrink-0'}>
+            <Button variant={variant} />
+        </form>
+    )
+}
