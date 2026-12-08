@@ -172,12 +172,38 @@ export async function insertExpense(formData: ExpenseCreateInput): Promise<Actio
         .single()
       if (existing) return { id: existing.id }
       if (lookupError && lookupError.code !== 'PGRST116') {
-        return { error: EXPENSES_TRANSIENT_ERROR_MESSAGE }
+        console.error('Error al verificar gasto existente:', {
+          code: lookupError.code,
+          message: lookupError.message,
+        })
+        if (isTransientLookupError(lookupError)) {
+          return { error: EXPENSES_TRANSIENT_ERROR_MESSAGE }
+        }
       }
     }
     return { error: sanitizeError(error) }
   }
   return { id: data.id }
+}
+
+/**
+ * True when a Postgrest lookup error indicates a transient connectivity,
+ * timeout, or 5xx failure rather than a permanent RLS/query error.
+ */
+function isTransientLookupError(error: { code?: string; status?: number }): boolean {
+  if (typeof error.status === 'number' && (error.status >= 500 || error.status === 408 || error.status === 429)) {
+    return true
+  }
+  const code = error.code
+  if (!code) return true
+  return (
+    code.startsWith('08') ||
+    code.startsWith('53') ||
+    code.startsWith('57') ||
+    code === 'PGRST000' ||
+    code === 'PGRST001' ||
+    code === 'PGRST003'
+  )
 }
 
 export async function modifyExpense(

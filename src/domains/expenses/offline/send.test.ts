@@ -1,7 +1,10 @@
 import { describe, it, expect, vi } from 'vitest'
 import { CombinedError } from 'urql'
 import { toSendResult, makeSender } from './send'
-import { EXPENSES_AUTH_REQUIRED_MESSAGE } from '@/src/domains/expenses/messages'
+import {
+  EXPENSES_AUTH_REQUIRED_MESSAGE,
+  EXPENSES_TRANSIENT_ERROR_MESSAGE,
+} from '@/src/domains/expenses/messages'
 import { TRANSPORT_ERROR_MESSAGE, MALFORMED_RESPONSE_MESSAGE } from '@/src/graphql/mutation-result'
 import { transportError } from '@/src/graphql/transport-failure.testing'
 
@@ -48,11 +51,12 @@ describe('toSendResult', () => {
   })
 
   it('maps transient duplicate-lookup error to "network" so the outbox retries later', () => {
-    const msg = 'No se pudo verificar el gasto en el servidor. Reintentando más tarde.'
-    expect(toSendResult({ data: { createExpense: { error: msg } } })).toEqual({
+    expect(
+      toSendResult({ data: { createExpense: { error: EXPENSES_TRANSIENT_ERROR_MESSAGE } } })
+    ).toEqual({
       ok: false,
       kind: 'network',
-      message: msg,
+      message: EXPENSES_TRANSIENT_ERROR_MESSAGE,
     })
   })
 

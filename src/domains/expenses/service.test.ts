@@ -15,6 +15,8 @@ vi.mock('@/src/domains/events/service', () => ({
   listEvents: vi.fn(),
 }))
 
+import { EXPENSES_TRANSIENT_ERROR_MESSAGE } from './messages'
+
 vi.mock('@/src/core/lib/supabase/server', () => ({
   createClient: () => mockCreateClient(),
 }))
@@ -320,7 +322,31 @@ describe('insertExpense', () => {
     })
 
     expect(result).toEqual({
-      error: 'No se pudo verificar el gasto en el servidor. Reintentando más tarde.',
+      error: EXPENSES_TRANSIENT_ERROR_MESSAGE,
+    })
+  })
+
+  it('preserves the original 23505 error when the client_id lookup fails permanently (e.g. RLS 42501)', async () => {
+    const insertBuilder = makeQueryBuilder({
+      data: null,
+      error: { code: '23505', message: 'duplicate key value violates unique constraint' },
+    })
+    const lookupBuilder = makeQueryBuilder({
+      data: null,
+      error: { code: '42501', message: 'new row violates row-level security policy' },
+    })
+    const from = vi.fn().mockReturnValueOnce(insertBuilder).mockReturnValueOnce(lookupBuilder)
+    mockCreateClient.mockReturnValue(Promise.resolve({ from }))
+
+    const result = await insertExpense({
+      amount: 100,
+      category: 'Entrada',
+      date: '2024-01-01',
+      client_id: VALID_CLIENT_ID,
+    })
+
+    expect(result).toEqual({
+      error: 'Ya existe un registro con esos datos.',
     })
   })
 
@@ -343,10 +369,9 @@ describe('insertExpense', () => {
       client_id: VALID_CLIENT_ID,
     })
 
-    expect(result.error).toBeTruthy()
-    expect(result.error).not.toBe(
-      'No se pudo verificar el gasto en el servidor. Reintentando más tarde.'
-    )
+    expect(result).toEqual({
+      error: 'Ya existe un registro con esos datos.',
+    })
   })
 
   it('still reports a unique violation when no client_id was sent', async () => {
