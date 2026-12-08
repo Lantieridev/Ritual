@@ -8,13 +8,17 @@ interface CountUpProps {
   value: number
   /** Animation length in ms. */
   duration?: number
-  /** Formats the running value, e.g. as pesos. */
-  format?: (n: number) => string
+  /** Plain integer or Argentine pesos. A string, not a function, so a Server Component can pass it. */
+  format?: 'number' | 'ars'
   className?: string
 }
 
 /** Number that counts up to `value` on mount; shows the final value at once under reduced motion. */
-export function CountUp({ value, duration = 1400, format = (n) => String(n), className }: CountUpProps) {
+function render(n: number, format: 'number' | 'ars') {
+  return format === 'ars' ? `$${n.toLocaleString('es-AR', { maximumFractionDigits: 0 })}` : String(n)
+}
+
+export function CountUp({ value, duration = 1400, format = 'number', className }: CountUpProps) {
   const reduced = useReducedMotion()
   const [current, setCurrent] = useState(0)
 
@@ -31,8 +35,8 @@ export function CountUp({ value, duration = 1400, format = (n) => String(n), cla
   }, [value, duration, reduced])
 
   return (
-    <span className={className} aria-label={format(value)}>
-      <span aria-hidden="true">{format(reduced ? value : current)}</span>
+    <span className={className} aria-label={render(value, format)}>
+      <span aria-hidden="true">{render(reduced ? value : current, format)}</span>
     </span>
   )
 }

@@ -19,7 +19,7 @@ describe('CountUp', () => {
   it('starts from zero and exposes the final value to assistive tech', () => {
     media(false)
     vi.spyOn(window, 'requestAnimationFrame').mockImplementation(() => 1)
-    render(<CountUp value={12} format={(n) => `$${n}`} />)
+    render(<CountUp value={12} format="ars" />)
     expect(screen.getByLabelText('$12')).toBeInTheDocument()
     expect(screen.getByText('$0')).toBeInTheDocument()
   })

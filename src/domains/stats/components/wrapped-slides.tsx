@@ -209,7 +209,7 @@ function Expenses({ d }: { d: WrappedSlidesInput }) {
       <div className="absolute inset-0 opacity-60" style={{ backgroundImage: IRON, backgroundSize: '160px' }} aria-hidden="true" />
       <Frame className="justify-center">
         <p className="wrp-in font-label text-[11px] tracking-[0.3em] uppercase" style={st(0)}>Lo que gastaste en {d.selectedYear}</p>
-        <CountUp value={d.spentThisYear} duration={1600} format={formatARS} className="wrp-in block font-display text-[4.6rem] leading-[0.95] mt-3 break-words" />
+        <CountUp value={d.spentThisYear} duration={1600} format="ars" className="wrp-in block font-display text-[4.6rem] leading-[0.95] mt-3 break-words" />
         {perShow > 0 && (
           <p className="wrp-in mt-5 font-label text-xs uppercase tracking-[0.18em] text-ritual-bone/90" style={st(2)}>
             {formatARS(perShow)} por show en promedio
