@@ -20,7 +20,7 @@ Abrí el archivo de configuración de Claude Desktop (en Windows suele estar en 
     "ritual-moderator": {
       "command": "node",
       "args": [
-        "C:/Users/lantieri/code/personal/Ritual/mcp/dist/index.js"
+        "<ruta-absoluta-al-repo>/mcp/dist/index.js"
       ],
       "env": {
         "SUPABASE_URL": "Tu url",

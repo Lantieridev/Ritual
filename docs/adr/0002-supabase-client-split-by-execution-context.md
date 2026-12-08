@@ -11,7 +11,7 @@ Tres módulos separados en `src/core/lib/supabase/`, cada uno con su propia estr
 
 - **`client.ts`** — `createBrowserClient`, sin manejo de cookies (lo hace el browser).
 - **`server.ts`** — `createServerClient` usando `next/headers` `cookies()`; `setAll` está envuelto en try/catch porque Server Components no pueden escribir cookies (se asume que el middleware refresca la sesión).
-- **`middleware.ts`** (`updateSession`) — `createServerClient` sobre `NextRequest`/`NextResponse`, con permiso real de escribir cookies en la respuesta, y acá mismo vive la protección de rutas (`/profile`, `/wishlist`, `/stats`, `/expenses` redirigen a `/login` si no hay usuario).
+- **`middleware.ts`** (`updateSession`) — `createServerClient` sobre `NextRequest`/`NextResponse`, con permiso real de escribir cookies en la respuesta, y acá mismo vive la protección de las rutas autenticadas definidas en `protectedPaths` (redirigen a `/login` si no hay usuario).
 
 ## Consecuencias
 - Cada archivo se importa solo desde su contexto correspondiente — nunca `server.ts` desde un Client Component ni viceversa.
