@@ -124,3 +124,16 @@ describe('demo archive does not look synthetic', () => {
     expect(counts.size - once).toBeGreaterThanOrEqual(8)
   })
 })
+
+describe('demo festivals stay coherent', () => {
+  const data = buildDemoData(NOW)
+
+  it('edition always equals the year the festival starts', () => {
+    for (const f of data.festivals) expect(f.edition).toBe(f.start_date.slice(0, 4))
+  })
+
+  it('uses a single zone name for general-admission floors', () => {
+    const zones = new Set([...data.attendance.values()].map((a) => a.zone))
+    expect(zones.has('Campo General')).toBe(false)
+  })
+})

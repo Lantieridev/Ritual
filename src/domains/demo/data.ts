@@ -31,6 +31,11 @@ function atDays(now: Date, days: number, hour = 21, minute = 0): string {
     return date.toISOString()
 }
 
+/** Edition label of a festival: the year it actually starts, so name, chip and dates always agree. */
+function editionOf(startDate: string): string {
+    return startDate.slice(0, 4)
+}
+
 function dayOnly(iso: string): string {
     return iso.slice(0, 10)
 }
@@ -120,7 +125,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
 
     const handSeed: SeedRow[] = [
         { id: 'demo-event-1', name: 'Divididos + Ciro y los Persas', days: -12, hour: 21, venueId: 'demo-venue-4', artistIds: ['demo-artist-1', 'demo-artist-6'], status: 'went', rating: 5, review: 'Un cierre demoledor y todo el estadio cantando. (Reseña de muestra.)', notes: 'Anotá acá el setlist o lo que no querés olvidar.', ear: true, zone: 'Campo' },
-        { id: 'demo-event-2', name: 'Las Pelotas', days: -28, hour: 20, venueId: 'demo-venue-1', artistIds: ['demo-artist-2'], status: 'went', rating: 4, review: 'Barrio, humo y coros. (Reseña de muestra.)', notes: null, ear: true, zone: 'Campo General' },
+        { id: 'demo-event-2', name: 'Las Pelotas', days: -28, hour: 20, venueId: 'demo-venue-1', artistIds: ['demo-artist-2'], status: 'went', rating: 4, review: 'Barrio, humo y coros. (Reseña de muestra.)', notes: null, ear: true, zone: 'Campo' },
         { id: 'demo-event-3', name: 'Divididos', days: -55, hour: 21, venueId: 'demo-venue-2', artistIds: ['demo-artist-1'], status: 'went', rating: 5, review: 'Segunda vez y todavía más grande. (Reseña de muestra.)', notes: 'Compré la remera del tour.', ear: null, zone: 'Platea' },
         { id: 'demo-event-4', name: 'Babasónicos', days: -80, hour: 20, venueId: 'demo-venue-3', artistIds: ['demo-artist-4', 'demo-artist-1'], status: 'went', rating: 3, review: 'Gran show, lo vi desde muy atrás. (Reseña de muestra.)', notes: null, ear: false, zone: 'Pullman' },
         { id: 'demo-event-5', name: 'El Mató a un Policía Motorizado', days: -110, hour: 22, venueId: 'demo-venue-5', artistIds: ['demo-artist-5', 'demo-artist-6'], status: 'went', rating: 4, review: 'Un viaje que valía cada kilómetro. (Reseña de muestra.)', notes: null, ear: true, zone: 'Campo' },
@@ -129,7 +134,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
         { id: 'demo-event-8', name: 'Festival Bruma — Día 1', days: 26, hour: 20, venueId: 'demo-venue-4', artistIds: ['demo-artist-1', 'demo-artist-3'], status: 'going', rating: null, review: null, notes: null, ear: null, zone: null },
         { id: 'demo-event-9', name: 'Festival Bruma — Día 2', days: 27, hour: 18, venueId: 'demo-venue-4', artistIds: ['demo-artist-5'], status: 'going', rating: null, review: null, notes: null, ear: null, zone: null },
         { id: 'demo-event-10', name: 'Los Espíritus', days: -140, hour: 21, venueId: 'demo-venue-7', artistIds: ['demo-artist-9'], status: 'went', rating: 4, review: 'Psicodelia pesada, sala llena. (Reseña de muestra.)', notes: null, ear: true, zone: 'Campo' },
-        { id: 'demo-event-11', name: 'Catupecu Machu', days: -170, hour: 21, venueId: 'demo-venue-1', artistIds: ['demo-artist-8'], status: 'went', rating: 5, review: 'Cantamos todo, hasta lo que no sabíamos. (Reseña de muestra.)', notes: 'Remera nueva.', ear: true, zone: 'Campo General' },
+        { id: 'demo-event-11', name: 'Catupecu Machu', days: -170, hour: 21, venueId: 'demo-venue-1', artistIds: ['demo-artist-8'], status: 'went', rating: 5, review: 'Cantamos todo, hasta lo que no sabíamos. (Reseña de muestra.)', notes: 'Remera nueva.', ear: true, zone: 'Campo' },
         { id: 'demo-event-12', name: 'Louta', days: -200, hour: 22, venueId: 'demo-venue-6', artistIds: ['demo-artist-10'], status: 'went', rating: 4, review: 'Íntimo y con muy buen sonido. (Reseña de muestra.)', notes: null, ear: false, zone: 'Campo' },
         { id: 'demo-event-13', name: 'Usted Señalemelo', days: -235, hour: 21, venueId: 'demo-venue-3', artistIds: ['demo-artist-11'], status: 'went', rating: 5, review: 'Sonó impecable desde la primera. (Reseña de muestra.)', notes: null, ear: null, zone: 'Platea' },
         { id: 'demo-event-14', name: 'Babasónicos', days: -270, hour: 21, venueId: 'demo-venue-2', artistIds: ['demo-artist-4'], status: 'went', rating: 4, review: 'Cada vez más teatral. (Reseña de muestra.)', notes: null, ear: true, zone: 'Platea' },
@@ -170,7 +175,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
         'Entré con dudas y salí fanático. (Reseña de muestra.)',
         'Llovió, nos mojamos y no importó. (Reseña de muestra.)',
     ]
-    const PAST_ZONES = ['Campo', 'Platea', 'Campo General', 'Pullman', 'Palco']
+    const PAST_ZONES = ['Campo', 'Platea', 'Pullman', 'Palco']
     const generated: SeedRow[] = Array.from({ length: 30 }, (_, i) => {
         const first = PAST_ARTISTS[i % PAST_ARTISTS.length]!
         const second = i % 4 === 0 ? PAST_ARTISTS[(i + 5) % PAST_ARTISTS.length]! : null
@@ -296,7 +301,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
 
     const festivals: Festival[] = [
         {
-            id: 'demo-festival-1', name: 'Festival Bruma', edition: '2026', start_date: dayOnly(atDays(now, 26, 18)), end_date: dayOnly(atDays(now, 27, 23)),
+            id: 'demo-festival-1', name: 'Festival Bruma', start_date: dayOnly(atDays(now, 26, 18)), edition: editionOf(dayOnly(atDays(now, 26, 18))), end_date: dayOnly(atDays(now, 27, 23)),
             venue_id: 'demo-venue-4', city: 'La Plata', country: 'Argentina', website: 'https://example.com/bruma', poster_url: null,
             notes: 'Dos días, tres escenarios y una posta de comida que vale la pena. (Festival de muestra.)', created_at: atDays(now, -40, 12),
             venues: { name: 'Estadio Ribera', city: 'La Plata' },
@@ -304,7 +309,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
             festival_attendance: [{ status: 'going', rating: null, review: null }],
         },
         {
-            id: 'demo-festival-2', name: 'Ruido del Río', edition: '2025', start_date: dayOnly(atDays(now, -110, 16)), end_date: dayOnly(atDays(now, -110, 23)),
+            id: 'demo-festival-2', name: 'Ruido del Río', start_date: dayOnly(atDays(now, -110, 16)), edition: editionOf(dayOnly(atDays(now, -110, 16))), end_date: dayOnly(atDays(now, -110, 23)),
             venue_id: 'demo-venue-5', city: 'Rosario', country: 'Argentina', website: null, poster_url: null,
             notes: 'Edición chica, sonido enorme.', created_at: atDays(now, -160, 12),
             venues: { name: 'Sala Búnker', city: 'Rosario' },
@@ -312,7 +317,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
             festival_attendance: [{ status: 'went', rating: 5, review: 'Cierre con la sala entera cantando. (Reseña de muestra.)' }],
         },
         {
-            id: 'demo-festival-3', name: 'Festival Aurora', edition: '2026', start_date: dayOnly(atDays(now, 45, 19)), end_date: dayOnly(atDays(now, 46, 23)),
+            id: 'demo-festival-3', name: 'Festival Aurora', start_date: dayOnly(atDays(now, 45, 19)), edition: editionOf(dayOnly(atDays(now, 45, 19))), end_date: dayOnly(atDays(now, 46, 23)),
             venue_id: 'demo-venue-8', city: 'Mendoza', country: 'Argentina', website: null, poster_url: null,
             notes: 'Dos noches al pie de la cordillera. (Festival de muestra.)', created_at: atDays(now, -30, 12),
             venues: { name: 'Teatro Independencia', city: 'Mendoza' },
@@ -320,7 +325,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
             festival_attendance: [{ status: 'interested', rating: null, review: null }],
         },
         {
-            id: 'demo-festival-4', name: 'Costa Sonora', edition: '2027', start_date: dayOnly(atDays(now, 70, 20)), end_date: dayOnly(atDays(now, 70, 23)),
+            id: 'demo-festival-4', name: 'Costa Sonora', start_date: dayOnly(atDays(now, 70, 20)), edition: editionOf(dayOnly(atDays(now, 70, 20))), end_date: dayOnly(atDays(now, 70, 23)),
             venue_id: 'demo-venue-2', city: 'Mar del Plata', country: 'Argentina', website: null, poster_url: null,
             notes: 'Una noche frente al mar. (Festival de muestra.)', created_at: atDays(now, -20, 12),
             venues: { name: 'Luna Park', city: 'CABA' },
@@ -328,7 +333,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
             festival_attendance: [],
         },
         {
-            id: 'demo-festival-5', name: 'Tierra Adentro', edition: '2027', start_date: dayOnly(atDays(now, 95, 19)), end_date: dayOnly(atDays(now, 95, 23)),
+            id: 'demo-festival-5', name: 'Tierra Adentro', start_date: dayOnly(atDays(now, 95, 19)), edition: editionOf(dayOnly(atDays(now, 95, 19))), end_date: dayOnly(atDays(now, 95, 23)),
             venue_id: 'demo-venue-5', city: 'Córdoba', country: 'Argentina', website: null, poster_url: null,
             notes: 'Rock de las sierras. (Festival de muestra.)', created_at: atDays(now, -10, 12),
             venues: { name: 'Teatro del Libertador', city: 'Córdoba' },
