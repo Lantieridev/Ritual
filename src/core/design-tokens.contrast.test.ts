@@ -443,7 +443,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   {
     id: 'HHS-35',
     component: 'HomeHeroStates / GuestHero',
-    element: 'Collection card heading "Esto no es tu colección (todavía)"',
+    element: 'Collection card heading "Armá tu propia colección"',
     textToken: '--color-ritual-bone',
     bgToken: '--color-ritual-bg',
     fontSize: '26px',

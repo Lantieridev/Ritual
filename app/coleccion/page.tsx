@@ -16,9 +16,10 @@ import { isPastEvent } from '@/src/core/lib/dates'
 import { LinkButton, EmptyState } from '@/src/core/components/ui'
 import { PageShell, MobileHeroAction } from '@/src/core/components/layout'
 import { getArtistImage } from '@/src/core/lib/artist-image'
-import { getCurrentUserId } from '@/src/core/auth/session'
+import { getCurrentUserId, getViewer } from '@/src/core/auth/session'
+import { isDemoAccount } from '@/src/core/auth/demo-account'
 import { getDemoArtwork, isDemoId } from '@/src/domains/demo/data'
-import { demoFallbackArtwork } from '@/src/domains/demo/photos'
+import { demoFallbackArtwork, isDemoPhotoSrc } from '@/src/domains/demo/photos'
 
 export const metadata: Metadata = {
     title: 'Archivo | RITUAL',
@@ -34,6 +35,9 @@ interface PageProps {
 async function withImage(artist: CollectionArtist) {
     // Las bandas de muestra tienen foto local: no se le pregunta a Spotify/Deezer.
     if (isDemoId(artist.id)) return { ...artist, image: getDemoArtwork(artist.name) ?? demoFallbackArtwork(artist.id) }
+    // The seeded demo account stores the sample photo URL on its artists (their ids are
+    // real UUIDs, not demo- ids); using it avoids asking Spotify/Deezer for sample bands.
+    if (artist.image_url && isDemoPhotoSrc(artist.image_url)) return { ...artist, image: artist.image_url }
     const { image } = await getArtistImage(artist.name)
     return { ...artist, image }
 }
@@ -108,9 +112,12 @@ export default async function CollectionPage({ searchParams }: PageProps) {
  */
 async function CollectionDiaryView({ vista }: { vista?: string }) {
     const myEvents = await listMyEvents()
-    const isGuest = (await getCurrentUserId()) === null
+    // Guests and the seeded demo account share the sample photos; their rows
+    // carry no image of their own, so they are matched by artist name.
+    const viewer = await getViewer()
+    const useDemoArt = viewer.kind === 'anonymous' || isDemoAccount(viewer.user)
     const rows = buildCollectionDiary(myEvents).map((row) =>
-        isGuest ? { ...row, image: getDemoArtwork(row.name) } : row
+        useDemoArt ? { ...row, image: row.image ?? getDemoArtwork(row.name) } : row
     )
 
     if (rows.length === 0) {

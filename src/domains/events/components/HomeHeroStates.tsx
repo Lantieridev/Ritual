@@ -442,7 +442,7 @@ export function GuestHero({
             )}
             <p className="font-body italic text-[14px] text-ritual-gray-text mt-2 max-w-[296px]">
               {isDemoId(event.id)
-                ? 'Show de muestra: esta fecha no existe.'
+                ? 'Datos de muestra: así se ve el inicio con shows en tu agenda.'
                 : 'Sin sesión te mostramos lo que se viene. Con sesión, lo que es para vos.'}
             </p>
             <div className="hidden md:flex flex-wrap items-center gap-3 mt-8">
@@ -468,15 +468,12 @@ export function GuestHero({
       <Container padded={false} className="mt-6 md:mt-10">
       <div className="mx-5 border-2 border-dashed border-ritual-mobile-dashed px-4 py-[18px] md:mx-0 md:max-w-xl">
         <p className="font-display text-[26px] leading-[0.94] uppercase text-ritual-bone">
-          {/* No decir "vacía": en modo demo esta misma home ya muestra un
-              archivo de muestra poblado más abajo ("Tu archivo — N talones"),
-              así que "colección vacía" quedaba contradicho a simple vista
-              (hallazgo de QA, 2026-12-07). Esta franja sigue siendo la
-              invitación a crear sesión; sólo deja de afirmar algo falso. */}
-          Esto no es<br />tu colección (todavía)
+          {/* Invitation to sign up. It must not claim the archive shown nearby
+              is "not yours" or empty: guests see a populated sample archive. */}
+          Armá tu<br />propia colección
         </p>
         <p className="font-body italic text-[13px] text-ritual-gray-text mt-2">
-          Cortá tu talón y el inicio pasa a ser tuyo: tu ciudad, tus géneros, tus sedes.
+          Creá tu cuenta y el inicio pasa a ser tuyo: tu ciudad, tus géneros, tus sedes.
         </p>
         <Link
           href={routes.wrapped}
