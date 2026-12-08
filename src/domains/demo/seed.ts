@@ -129,6 +129,13 @@ export async function seedDemoUser(admin: SupabaseClient, creds: DemoCredentials
     await must('wipe festival_attendance', admin.from('festival_attendance').delete().eq('user_id', userId))
     await must('wipe wishlist', admin.from('wishlist').delete().eq('user_id', userId))
     await must('wipe festivals', admin.from('festivals').delete().eq('is_demo', true))
+    // lineups -> events has no ON DELETE CASCADE, so clear the demo events' lineups first.
+    const demoEvents = await admin.from('events').select('id').eq('is_demo', true)
+    if (demoEvents.error) throw new Error(`demo seed: list demo events: ${demoEvents.error.message}`)
+    const demoEventIds = (demoEvents.data ?? []).map((e: { id: string }) => e.id)
+    if (demoEventIds.length > 0) {
+        await must('wipe lineups', admin.from('lineups').delete().in('event_id', demoEventIds))
+    }
     await must('wipe events', admin.from('events').delete().eq('is_demo', true))
     await must('wipe artists', admin.from('artists').delete().eq('is_demo', true))
     await must('wipe venues', admin.from('venues').delete().eq('is_demo', true))
