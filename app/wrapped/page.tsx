@@ -66,7 +66,7 @@ export default async function WrappedPage({ searchParams }: PageProps) {
     return (
         <main className="min-h-screen bg-ritual-bg text-ritual-bone pt-6 md:pt-20 pb-[var(--ritual-mobile-clearance)] md:pb-16">
             <div className="max-w-2xl mx-auto px-6 md:px-8">
-                <div className="mb-10">
+                <div className="mb-4 md:mb-10">
                     <Link href={routes.stats} className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text hover:text-ritual-gray-text transition-colors mb-4 inline-block">
                         ← Números
                     </Link>

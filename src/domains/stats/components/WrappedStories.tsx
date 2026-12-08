@@ -139,7 +139,7 @@ export function WrappedStories({ slides, handle }: WrappedStoriesProps) {
   return (
     <div
       ref={cardRef}
-      className="relative mx-auto w-full max-w-sm aspect-[3/4] sm:aspect-[9/16] bg-ritual-panel border border-ritual-border overflow-hidden select-none touch-pan-y"
+      className="relative mx-auto w-full max-w-sm h-[calc(100svh-var(--ritual-mobile-clearance)-7rem)] min-h-[26rem] sm:h-auto sm:aspect-[9/16] bg-ritual-panel border border-ritual-border overflow-hidden select-none touch-pan-y"
       onPointerDown={onPointerDown}
       onPointerUp={onPointerUp}
       role="group"
