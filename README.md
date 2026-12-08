@@ -85,6 +85,14 @@ Un clic para que cualquiera recorra la app con una cuenta real y datos inventado
 - **Backend**: [Supabase](https://supabase.com/) (PostgreSQL, Auth, Storage).
 - **APIs Externas**: Last.fm, Spotify, Setlist.fm, Ticketmaster.
 
+## 🎟 Talón 3D
+
+El talón (`public/tickets/ticket-hierro.html` y `ticket-papel.html`, embebidos por `TicketEmbed`) arma sus texturas PBR en el navegador. El ruido procedural que no depende del texto impreso (óxido, desgaste, escurrido, pliegues) está **horneado** en `public/tickets/textures/*.png` (media resolución, suavizado al cargar); la página sólo calcula lo que sí depende del texto. Si cambiás una fórmula de ruido, cambiala en el HTML y en el script y regenerá las imágenes:
+
+```bash
+node scripts/bake-ticket-textures.mjs
+```
+
 ## 🚀 Instalación Local
 
 Queremos que sea fácil levantar el proyecto.

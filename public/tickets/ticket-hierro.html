@@ -311,6 +311,22 @@ vtext(b, '021067 34', 0.0195, -hh + 0.006, 600, 4.2, { mono: true, track: 0.18, 
 vtext(b, '/ritual', 0.0105, -hh + 0.006, 400, 3.0, { color: INK_SOFT, fit: 0.032 });
 
 /* ============================ mapas PBR ============================ */
+/* Los campos de ruido que no dependen del texto impreso (la parte cara: ~14 s de
+   CPU por píxel) se hornean una vez con scripts/bake-ticket-textures.mjs y acá
+   sólo se leen. Se guardan a media resolución y se suben con suavizado. */
+async function readBaked(name) {
+  const img = new Image();
+  img.src = `/tickets/textures/${name}.png`;
+  await img.decode();
+  const c = newCanvas(PX, PY), x = ctxOf(c);
+  x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+  x.drawImage(img, 0, 0, PX, PY);
+  return x.getImageData(0, 0, PX, PY).data;
+}
+const BAKED_A = await readBaked(VARIANT === 'iron' ? 'iron-a' : 'paper-a');
+const BAKED_B = VARIANT === 'iron' ? await readBaked('iron-b') : null;
+const SOIL_MAX = 1.5;   // mismo valor que en el script de horneado
+
 function build(variant) {
   const iron = variant === 'iron';
   const albedoF = newCanvas(PX, PY), albedoB = newCanvas(PX, PY);
@@ -342,12 +358,11 @@ function build(variant) {
       if (!iron) {
         /* ── PAPEL TÉRMICO ── */
         const fiber = fbm(u * 34, v * 34, 3);
-        const crease = fbm(u * 1.7, v * 2.6, 3);
+        const crease = BAKED_A[o] / 255;
         const foldA = Math.exp(-Math.pow((ny - 0.415) / 0.016, 2));    // doblez de bolsillo
         const foldB = Math.exp(-Math.pow((ny - 0.735) / 0.010, 2));
         const foldC = Math.exp(-Math.pow((nx - 0.66) / 0.020, 2)) * sstep(0.05, 0.45, ny);
-        const soil = sstep(0.42, 0.88, fbm(u * 3 + 21, v * 3, 4)) * (1 - edge * 0.42)
-                   + sstep(0.62, 0.98, fbm(u * 9 + 5, v * 9 + 3, 3)) * 0.5;
+        const soil = BAKED_A[o + 1] / 255 * SOIL_MAX;
         const pore = fbm(u * 120, v * 120, 2);
         const yellow = 0.055 + soil * 0.13;
 
@@ -375,24 +390,14 @@ function build(variant) {
         /* ── CHAPA DE HIERRO OXIDADA ──
            Dos regímenes PBR opuestos: acero cepillado (metalness 1, roughness bajo)
            donde el metal está sano, y óxido 100% mate y dieléctrico donde comió. */
-        const grain  = fbm(u * 26, v * 26, 3);
+        const grain  = BAKED_A[o] / 255;
         const micro  = fbm(u * 120, v * 120, 2);
         // cepillado longitudinal: estrías finas a lo largo de la chapa
         const brush  = fbm(u * 3.0 + 12, v * 320, 2);
-        // frente de corrosión: celdas + detalle fino + escurrido vertical
-        // dominio deformado: rompe la regularidad de las celdas (nada de lunares)
-        const wx1 = nx * 9 + fbm(u * 2.2, v * 2.2, 3) * 5.5;
-        const wy1 = ny * 21 + fbm(u * 2.2 + 17, v * 2.2 + 9, 3) * 6.5;
-        const c1 = 1 - sstep(0.05, 0.62, worley(wx1, wy1));
-        const c2 = 1 - sstep(0.02, 0.40, worley(wx1 * 2.7 + 31, wy1 * 2.7 + 13));
-        const detail = fbm(u * 15 + 60, v * 15 + 30, 4);
-        // escurrido vertical desde los focos de corrosión
-        const drip = sstep(0.62, 0.98, fbm(u * 26 + 90, v * 1.6 + 40, 3)) * sstep(0.08, 0.6, ny);
-        // dónde puede haber óxido: cantos, troquelado y algunas zonas amplias
-        const perfBand = Math.exp(-Math.pow((ny - (hh - PERF_Y) / H) / 0.045, 2));
-        const field = clamp01(sstep(0.46, 0.86, fbm(u * 1.5 + 5, v * 2.0, 4)) * 1.15
-                            + (1 - edge) * 0.75 + perfBand * 0.35);
-        let ox = clamp01((c1 * 0.75 + c2 * 0.45 * detail + drip * 0.35) * field * 1.35 - 0.12);
+        // frente de corrosión (celdas, detalle y escurrido): horneado, no depende del texto
+        const ox = BAKED_A[o + 1] / 255;
+        const detail = BAKED_A[o + 2] / 255;
+        const drip = BAKED_B[o] / 255;
         const oxide = sstep(0.20, 0.62, ox);              // óxido superficial
         const oxideHard = sstep(0.55, 0.92, ox);          // costra hinchada
         const clean = 1 - sstep(0.05, 0.35, ox);          // acero sano
