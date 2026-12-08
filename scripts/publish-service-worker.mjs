@@ -1,30 +1,39 @@
 /**
- * Copies the service worker Next prerendered into `public/serwist/`, so Vercel serves it
- * as a static file instead of invoking the /serwist/[path] function (which cannot load
- * @serwist/turbopack there: it needs next/dist/server/config.js and more that the
- * function bundle does not contain, see app/serwist/[path]/route.ts).
+ * Builds the service worker after `next build` and writes it to `public/serwist/`, so
+ * Vercel serves it as a static file instead of invoking the /serwist/[path] function
+ * (which cannot load @serwist/turbopack there: it needs next/dist/server/config.js and
+ * more that the function bundle does not contain, see app/serwist/[path]/route.ts).
  *
  * Runs as `postbuild`, only on Vercel: elsewhere `next dev` / `next start` keep serving
- * the route, and a stale copy in public/ would shadow it.
+ * the route, and a stale copy in public/ would shadow it. The options mirror the route's.
  */
-import { copyFileSync, existsSync, mkdirSync } from 'node:fs'
+import { mkdirSync, writeFileSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
 import { fileURLToPath } from 'node:url'
+import { createSerwistRoute } from '@serwist/turbopack'
 
 if (!process.env.VERCEL) {
   console.log('publish-service-worker: not on Vercel, skipping')
   process.exit(0)
 }
 
-const root = fileURLToPath(new URL('../', import.meta.url))
-const from = `${root}.next/server/app/serwist/`
-const to = `${root}public/serwist/`
-mkdirSync(to, { recursive: true })
+const route = createSerwistRoute({
+  additionalPrecacheEntries: [{ url: '/~offline', revision: process.env.VERCEL_GIT_COMMIT_SHA || randomUUID() }],
+  swSrc: 'app/sw.ts',
+  useNativeEsbuild: true,
+})
 
-for (const [source, target] of [['sw.js.body', 'sw.js'], ['sw.js.map.body', 'sw.js.map']]) {
-  if (!existsSync(from + source)) {
-    console.error(`publish-service-worker: ${from + source} is missing`)
-    process.exit(1)
-  }
-  copyFileSync(from + source, to + target)
+const outDir = fileURLToPath(new URL('../public/serwist/', import.meta.url))
+const files = []
+for (const { path: name } of await route.generateStaticParams()) {
+  const response = await route.GET(null, { params: Promise.resolve({ path: name }) })
+  files.push([name, Buffer.from(await response.arrayBuffer())])
 }
-console.log('publish-service-worker: copied sw.js and sw.js.map into public/serwist/')
+if (!files.some(([name]) => name === 'sw.js')) {
+  console.error('publish-service-worker: the library did not produce sw.js')
+  process.exit(1)
+}
+
+mkdirSync(outDir, { recursive: true })
+for (const [name, content] of files) writeFileSync(outDir + name, content)
+console.log(`publish-service-worker: wrote ${files.map(([name]) => name).join(', ')} to public/serwist/`)
