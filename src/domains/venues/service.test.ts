@@ -187,7 +187,24 @@ describe('insertVenue', () => {
     const result = await insertVenue({ name: 'Niceto Club' })
 
     expect(lookupBuilder.ilike).toHaveBeenCalledWith('name', 'Niceto Club')
-    expect(result).toEqual({ error: 'Ya existe una sede con ese nombre.', existingId: 'existing-venue-1' })
+    expect(result).toEqual({ error: 'Ya existe una sede con ese nombre.', existingId: 'existing-venue-1', errorCode: 'CONFLICT' })
+  })
+
+  it('escapes LIKE wildcards in conflict lookup (23505)', async () => {
+    const insertBuilder = makeQueryBuilder({
+      data: null,
+      error: { code: '23505', message: 'duplicate key value violates unique constraint "venues_name_key_unique"' },
+    })
+    const lookupBuilder = makeLookupBuilder({ data: { id: 'existing-venue-1' }, error: null })
+    let callCount = 0
+    const fromMock = vi.fn(() => {
+      callCount++
+      return callCount === 1 ? insertBuilder : lookupBuilder
+    })
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
+
+    await insertVenue({ name: 'Venue %_\\' })
+    expect(lookupBuilder.ilike).toHaveBeenCalledWith('name', 'Venue \\%\\_\\\\')
   })
 })
 

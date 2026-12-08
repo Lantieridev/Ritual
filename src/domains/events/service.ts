@@ -1,22 +1,25 @@
 import { cache } from 'react'
+import { after } from 'next/server'
 import { createClient } from '@/src/core/lib/supabase/server'
 import { validateUUID, validateDate, sanitizeText, sanitizeError } from '@/src/core/lib/validation'
 import { findOrCreateByName } from '@/src/core/lib/find-or-create'
-import { parseExternalDateTime } from '@/src/core/lib/dates'
+import { parseExternalDateTime, hasTimeOfDay, combineDateAndTime } from '@/src/core/lib/dates'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import type { ActionResult, EventCreateInput, EventUpdateInput, FutureEvent, EventWithRelations } from '@/src/core/types'
 import { getEvents, getEventsWithAttendance, getEventById, getEventIdsForSitemap, getMyEvents, getUpcomingEvents, getShowTonight, listSuggestionCandidates as loadSuggestionCandidates } from './data'
 import type { EventWithAttendance, SuggestionCandidateRow } from './data'
 import type { ShowTonight } from './show-tonight'
-import { getAttendanceForEvent, getAttendanceForEventsBatch } from './attendance-data'
+import { getAttendanceForEvent as getAttendanceForEventData, getAttendanceForEventsBatch as getAttendanceForEventsBatchData } from './attendance-data'
 import type { EventAttendance } from './attendance-data'
 import { getOrCreateAttendance, setAttendanceStatus, saveMemory } from './attendance-actions'
 import type { AttendanceStatus } from './attendance-actions'
-import { getEventPhotos, getEventPhotosBatch, uploadEventPhoto, deleteEventPhoto } from './photo-actions'
+import { getEventPhotos as getEventPhotosData, getEventPhotosBatch as getEventPhotosBatchData, uploadEventPhoto, deleteEventPhoto } from './photo-actions'
 import type { EventPhoto } from './photo-actions'
-import { getEventMessages, addEventMessage } from './messages-data'
+import { getEventMessages as getEventMessagesData, addEventMessage } from './messages-data'
 import type { EventMessage } from './messages-data'
+import { buildDemoData, getDemoAttendance, getDemoAttendanceBatch, getDemoMessages, getDemoPhotos, getDemoSuggestionCandidates, isDemoId } from '@/src/domains/demo/data'
 import { buildLineupRows } from './lineup-b2b'
+import { enrichEventFromExternal } from './enrichment/enrich-event'
 
 export type { EventWithRelations, EventWithAttendance, EventAttendance, AttendanceStatus, EventPhoto, EventMessage, ShowTonight, SuggestionCandidateRow }
 
@@ -28,17 +31,44 @@ export type { EventWithRelations, EventWithAttendance, EventAttendance, Attendan
  * `src/graphql/` los importaban directo de esos tres archivos.
  */
 export {
-  getAttendanceForEvent,
-  getAttendanceForEventsBatch,
   getOrCreateAttendance,
   setAttendanceStatus,
   saveMemory,
-  getEventPhotos,
-  getEventPhotosBatch,
   uploadEventPhoto,
   deleteEventPhoto,
-  getEventMessages,
   addEventMessage,
+}
+
+export async function getAttendanceForEvent(eventId: string): Promise<EventAttendance | null> {
+  const userId = await getCurrentUserId()
+  if (userId === null && isDemoId(eventId)) return getDemoAttendance(eventId)
+  return getAttendanceForEventData(eventId)
+}
+
+export async function getAttendanceForEventsBatch(
+  eventIds: readonly string[],
+  userId: string
+): Promise<(EventAttendance | null)[]> {
+  if (userId === null && eventIds.every(isDemoId)) return getDemoAttendanceBatch(eventIds)
+  return getAttendanceForEventsBatchData(eventIds, userId)
+}
+
+export async function getEventPhotos(eventId: string): Promise<EventPhoto[]> {
+  const userId = await getCurrentUserId()
+  if (userId === null && isDemoId(eventId)) return getDemoPhotos(eventId)
+  return getEventPhotosData(eventId)
+}
+
+export async function getEventPhotosBatch(eventIds: readonly string[]): Promise<EventPhoto[][]> {
+  const userId = await getCurrentUserId()
+  if (userId === null && eventIds.every(isDemoId)) return eventIds.map(() => [])
+  return getEventPhotosBatchData(eventIds)
+}
+
+export async function getEventMessages(eventId: string): Promise<EventMessage[]> {
+  const userId = await getCurrentUserId()
+  if (userId === null && isDemoId(eventId)) return getDemoMessages(eventId)
+  return getEventMessagesData(eventId)
 }
 
 /**
@@ -54,8 +84,16 @@ export {
  * component que dispara la mutation, con router.push().
  */
 
+/** Los shows de muestra del visitante más los del catálogo que todavía no marcó. */
+function allDemoEvents(): EventWithRelations[] {
+  const data = buildDemoData()
+  return [...data.events, ...data.catalogEvents]
+}
+
 /** Catálogo de eventos, con venue y lineup embebidos. */
 export async function listEvents(options?: { limit?: number; offset?: number }): Promise<EventWithRelations[]> {
+  const userId = await getCurrentUserId()
+  if (userId === null) return allDemoEvents()
   return getEvents(options)
 }
 
@@ -63,12 +101,16 @@ export async function listEvents(options?: { limit?: number; offset?: number }):
 export async function listEventsWithAttendance(
   options?: { limit?: number; offset?: number }
 ): Promise<EventWithAttendance[]> {
+  const userId = await getCurrentUserId()
+  if (userId === null) return buildDemoData().events
   return getEventsWithAttendance(options)
 }
 
 /** Un evento puntual por id, con venue y lineup embebidos. */
 export async function findEventById(id: string): Promise<EventWithRelations | null> {
-  return getEventById(id)
+  if (!isDemoId(id)) return getEventById(id)
+  const userId = await getCurrentUserId()
+  return userId === null ? allDemoEvents().find((event) => event.id === id) ?? null : null
 }
 
 /** Sólo `id` y `date` de cada evento, para el sitemap. */
@@ -86,11 +128,21 @@ export async function listEventIdsForSitemap(): Promise<Array<{ id: string; date
  * criterio que `getCurrentUserId`/`getEventWeatherCached`).
  */
 export const listMyEvents = cache(async function listMyEvents(): Promise<EventWithAttendance[]> {
+  const userId = await getCurrentUserId()
+  if (userId === null) return buildDemoData().events
   return getMyEvents()
 })
 
 /** Próximos shows del catálogo entero, del más cercano en adelante — Home sin sesión. */
 export async function listUpcomingEvents(limit?: number): Promise<EventWithRelations[]> {
+  const userId = await getCurrentUserId()
+  if (userId === null) {
+    const now = Date.now()
+    return allDemoEvents()
+      .filter((event) => new Date(event.date).getTime() >= now)
+      .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+      .slice(0, limit ?? 6)
+  }
   return getUpcomingEvents(limit)
 }
 
@@ -101,6 +153,8 @@ export async function findShowTonight(userId: string, now?: Date): Promise<ShowT
 
 /** Catálogo 0-90 días para la franja de sugerencias del home (issue #81) — la única lista que trae lat/lng de sede. */
 export async function listSuggestionCandidates(now?: Date): Promise<SuggestionCandidateRow[]> {
+  const userId = await getCurrentUserId()
+  if (userId === null) return getDemoSuggestionCandidates(now)
   return loadSuggestionCandidates(now)
 }
 
@@ -122,6 +176,16 @@ function validateCreate(data: EventCreateInput): string | null {
 }
 
 /**
+ * El form manda la fecha sola ("YYYY-MM-DD") cuando el usuario dejó la hora
+ * vacía. `events.date` es timestamptz, así que se guarda la medianoche local
+ * (para no perder el día) y `time_known = false` conserva el "no sé la hora".
+ */
+function resolveEventDate(date: string): { date: string; time_known: boolean } {
+  if (hasTimeOfDay(date)) return { date, time_known: true }
+  return { date: combineDateAndTime(date, '00:00'), time_known: false }
+}
+
+/**
  * Inserta el evento (y su lineup, si se pasan artist_ids) y devuelve su id
  * — sin redirigir, misma razón que en los demás dominios: la mutation de
  * GraphQL nunca debería redirigir.
@@ -140,7 +204,7 @@ export async function insertEvent(formData: EventCreateInput): Promise<ActionRes
     .from('events')
     .insert({
       name,
-      date: formData.date,
+      ...resolveEventDate(formData.date),
       venue_id: formData.venue_id,
       ticket_url: formData.ticket_url?.trim() || null,
     })
@@ -171,6 +235,12 @@ export async function insertEvent(formData: EventCreateInput): Promise<ActionRes
       }
     }
   }
+
+  // Enriquecimiento silencioso (issue #11): completa hora, póster y género
+  // desde Ticketmaster DESPUÉS de responder. after() nunca demora el guardado
+  // y enrichEventFromExternal nunca lanza, así que una API caída no puede
+  // convertir un show creado en un error (mismo criterio que modifyProfile).
+  after(() => enrichEventFromExternal(supabase, newEvent.id))
 
   return { id: newEvent.id }
 }
@@ -294,13 +364,19 @@ export async function modifyEvent(id: string, formData: EventUpdateInput): Promi
   }
 
   const supabase = await createClient()
-  const payload: { name?: string | null; date?: string; venue_id?: string | null; ticket_url?: string | null } = {}
+  const payload: {
+    name?: string | null
+    date?: string
+    time_known?: boolean
+    venue_id?: string | null
+    ticket_url?: string | null
+  } = {}
 
   if (formData.name !== undefined) {
     payload.name = sanitizeText(formData.name, MAX_NAME_LENGTH)
   }
   if (formData.date !== undefined) {
-    payload.date = formData.date
+    Object.assign(payload, resolveEventDate(formData.date))
   }
   if (formData.venue_id !== undefined) {
     payload.venue_id = formData.venue_id || null

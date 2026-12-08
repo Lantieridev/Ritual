@@ -1,12 +1,16 @@
 import Link from 'next/link'
-import { Suspense, use, type ReactNode } from 'react'
+import { Suspense, use, type CSSProperties, type ReactNode } from 'react'
 import { MobileHeroAction } from '@/src/core/components/layout/MobileAction'
+import { TicketEmbed } from '@/src/core/components/ui'
+import { Container } from '@/src/core/components/layout/Container'
 import { routes } from '@/src/core/lib/routes'
 import { formatDate } from '@/src/core/lib/utils'
 import { heroBadgeText, weatherTag, type HomeHeroState } from '@/src/domains/events/home-view'
 import type { EventWithAttendance, EventWithRelations } from '@/src/domains/events/service'
 import type { HeroVenueDetails } from '@/src/domains/events/hero-details'
 import { MorningAfterScore } from './MorningAfterScore'
+import { PhotoBackdrop } from '@/src/domains/demo/FallbackImage'
+import { isDemoId } from '@/src/domains/demo/data'
 
 /**
  * Shape of `getFirstTimeSeeds`'s result (`recommendations/seeds.ts`),
@@ -30,7 +34,7 @@ interface SeedSet {
  * dijo lo que sí es cierto: el propio diseño pide no fingir personalización.
  */
 
-const DESKTOP_PRIMARY = 'items-center justify-center font-figure text-xl tracking-wider bg-ritual-red text-ritual-bone px-8 py-3.5'
+const DESKTOP_PRIMARY = 'items-center justify-center font-figure text-xl tracking-wider bg-ritual-red text-ritual-white px-8 py-3.5'
 const DESKTOP_SECONDARY = 'items-center justify-center font-label text-[10px] tracking-[0.14em] text-ritual-gray-text uppercase border border-ritual-border px-6 py-3'
 const LIST_KICKER = 'font-label text-[9px] tracking-[0.24em] uppercase text-ritual-gray-mid-2'
 
@@ -68,9 +72,9 @@ function MobileHomeHeader({ guest = false, inFlow = false }: { guest?: boolean; 
 }
 
 function StateBadge({ children, tone = 'red' }: { children: ReactNode; tone?: 'red' | 'bone' }) {
-  const colors = tone === 'bone' ? 'bg-ritual-bone text-ritual-panel' : 'bg-ritual-red text-ritual-panel'
+  const colors = tone === 'bone' ? 'bg-ritual-bone text-ritual-panel' : 'bg-ritual-red text-ritual-white'
   return (
-    <p className={`absolute left-5 top-[64px] md:left-10 md:top-24 z-20 font-label text-[9px] font-bold tracking-[0.26em] uppercase px-[9px] py-[5px] ${colors}`}>
+    <p className={`absolute left-5 top-[80px] md:left-10 md:top-24 z-20 font-label text-[9px] font-bold tracking-[0.26em] uppercase px-[9px] py-[5px] ${colors}`}>
       {children}
     </p>
   )
@@ -100,20 +104,35 @@ function PhotoHero({
   return (
     <section className="relative h-[472px] md:h-auto md:min-h-screen snap-start overflow-hidden bg-ritual-panel">
       <div className="absolute inset-0 ritual-photo-fallback" />
-      {image && (
-        <div
-          className="absolute inset-0 ritual-photo ritual-photo-bg"
-          style={{ backgroundImage: `url(${image})`, backgroundSize: 'cover', backgroundPosition: position }}
-        />
-      )}
+      {image && <PhotoBackdrop image={image} position={position} />}
       <div className={`absolute inset-0 bg-gradient-to-t ${SCRIMS[scrim]}`} />
       {children}
     </section>
   )
 }
 
-function HeroBottom({ children }: { children: ReactNode }) {
-  return <div className="absolute inset-x-5 bottom-5 md:inset-x-10 md:bottom-16 z-20 md:max-w-2xl">{children}</div>
+/**
+ * La columna del talón 3D, a la derecha del hero (escritorio). Es su propio
+ * bloque —opaco, del color de fondo del propio talón— y no una capa
+ * translúcida sobre la foto: encima de la banda quedaba como un glitch y
+ * tapaba caras. La foto y el texto viven en el resto del ancho.
+ */
+export function HeroTicketColumn({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+  return (
+    <div
+      data-testid="hero-ticket-column"
+      className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-[42%] overflow-hidden border-l border-ritual-border-subtle md:block"
+      style={{ background: '#0d0d0e', ...style }}
+    >
+      {children}
+    </div>
+  )
+}
+
+function HeroBottom({ children, withTicket = false }: { children: ReactNode; withTicket?: boolean }) {
+  // Con la columna del talón a la derecha, el texto se queda en la mitad izquierda.
+  const width = withTicket ? 'md:max-w-[50%]' : 'md:max-w-2xl'
+  return <div className={`absolute inset-x-5 bottom-5 md:inset-x-10 md:bottom-16 z-20 ${width}`}>{children}</div>
 }
 
 /** La mañana después: el show de anoche todavía sin puntuar. */
@@ -130,7 +149,7 @@ export function MorningAfterHero({ event, image }: { event: EventWithAttendance;
         <MobileHomeHeader />
         <StateBadge tone="bone">Anoche · sin puntuar</StateBadge>
         <HeroBottom>
-          <h1 className="font-display text-[62px] md:text-[11vh] leading-[0.82] tracking-[-0.02em] uppercase text-ritual-bone">
+          <h1 className="font-display text-[62px] md:text-[11vh] leading-[0.95] md:leading-[0.82] tracking-[-0.02em] uppercase text-ritual-bone">
             ¿Cómo<br />estuvo?
           </h1>
           <p className="font-subtitle font-black text-[22px] leading-none uppercase text-ritual-gray-light-3 mt-[10px]">
@@ -197,7 +216,7 @@ export function PastOnlyHero({
         <StateBadge>{kicker}</StateBadge>
         <HeroBottom>
           <p className="font-figure text-[19px] tracking-[0.14em] uppercase text-ritual-red">{dateLine}</p>
-          <h1 className="font-display text-[64px] md:text-[11vh] leading-[0.82] tracking-[-0.02em] uppercase text-ritual-bone mt-1">
+          <h1 className="font-display text-[64px] md:text-[11vh] leading-[0.95] md:leading-[0.82] tracking-[-0.02em] uppercase text-ritual-bone mt-1">
             {headlinerOf(event)}
           </h1>
           {place && (
@@ -321,7 +340,7 @@ export function FirstTimeHero({ seeds }: { seeds?: Promise<SeedSet> }) {
               no hay nada que abrir todavía
             </span>
           </div>
-          <h1 className="font-display text-[44px] md:text-[9vh] leading-[0.86] tracking-[-0.02em] uppercase text-ritual-bone mt-3">
+          <h1 className="font-display text-[44px] md:text-[9vh] leading-[0.95] md:leading-[0.86] tracking-[-0.02em] uppercase text-ritual-bone mt-3">
             Empezá por<br />el último<br />que viste
           </h1>
           <p className="font-body italic text-[14.5px] text-ritual-gray-text mt-[10px] max-w-[290px]">
@@ -393,20 +412,38 @@ export function GuestHero({
     <>
       {event ? (
         <PhotoHero image={image} position="50% 28%">
+          {/* El talón 3D es lo mejor del front: sin sesión también se ve, con
+              el mismo show de muestra que protagoniza el hero, en su propia
+              columna. Sólo en escritorio y sin butaca: Ritual no tiene esa
+              data. */}
+          <HeroTicketColumn>
+            <TicketEmbed
+              material="hierro"
+              artistLine1={headlinerOf(event).toUpperCase()}
+              venue={event.venues?.name || 'A confirmar'}
+              address={[event.venues?.city, event.venues?.country].filter(Boolean).join(', ')}
+              when={formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
+              date={event.date.slice(0, 10)}
+              className="w-full h-full"
+              title={`Entrada de muestra — ${headlinerOf(event)}`}
+            />
+          </HeroTicketColumn>
           <MobileHomeHeader guest />
           <StateBadge>Se viene</StateBadge>
-          <HeroBottom>
+          <HeroBottom withTicket>
             <p className="font-figure text-[19px] tracking-[0.14em] uppercase text-ritual-red">
               {formatDate(event.date, { weekday: 'short', day: '2-digit', month: 'short' })}
             </p>
-            <h1 className="font-display text-[66px] md:text-[11vh] leading-[0.8] tracking-[-0.02em] uppercase text-ritual-bone mt-1">
+            <h1 className="font-display text-[66px] md:text-[11vh] leading-[0.95] md:leading-[0.8] tracking-[-0.02em] uppercase text-ritual-bone mt-1">
               {headlinerOf(event)}
             </h1>
             {place && (
               <p className="font-subtitle font-black text-[22px] leading-none uppercase text-ritual-gray-light-3 mt-2">{place}</p>
             )}
             <p className="font-body italic text-[14px] text-ritual-gray-text mt-2 max-w-[296px]">
-              Sin sesión te mostramos lo que se viene. Con sesión, lo que es para vos.
+              {isDemoId(event.id)
+                ? 'Show de muestra: esta fecha no existe.'
+                : 'Sin sesión te mostramos lo que se viene. Con sesión, lo que es para vos.'}
             </p>
             <div className="hidden md:flex flex-wrap items-center gap-3 mt-8">
               <Link href={routes.login} className={`inline-flex ${DESKTOP_PRIMARY}`}>
@@ -428,19 +465,32 @@ export function GuestHero({
 
       {suggestions}
 
-      <div className="mx-5 mt-6 border-2 border-dashed border-ritual-mobile-dashed px-4 py-[18px] md:mx-10 md:max-w-xl">
+      <Container padded={false} className="mt-6 md:mt-10">
+      <div className="mx-5 border-2 border-dashed border-ritual-mobile-dashed px-4 py-[18px] md:mx-0 md:max-w-xl">
         <p className="font-display text-[26px] leading-[0.94] uppercase text-ritual-bone">
-          Esto es tu<br />colección vacía
+          {/* No decir "vacía": en modo demo esta misma home ya muestra un
+              archivo de muestra poblado más abajo ("Tu archivo — N talones"),
+              así que "colección vacía" quedaba contradicho a simple vista
+              (hallazgo de QA, 2026-12-07). Esta franja sigue siendo la
+              invitación a crear sesión; sólo deja de afirmar algo falso. */}
+          Esto no es<br />tu colección (todavía)
         </p>
         <p className="font-body italic text-[13px] text-ritual-gray-text mt-2">
           Cortá tu talón y el inicio pasa a ser tuyo: tu ciudad, tus géneros, tus sedes.
         </p>
+        <Link
+          href={routes.wrapped}
+          className="inline-flex items-center min-h-[44px] mt-3 font-label text-[10px] tracking-[0.16em] uppercase text-ritual-red-hover border-b border-ritual-red"
+        >
+          Ver el Wrapped de muestra →
+        </Link>
         {!event && (
           <Link href={routes.login} className={`hidden md:inline-flex mt-6 ${DESKTOP_PRIMARY}`}>
             Cortar tu talón
           </Link>
         )}
       </div>
+      </Container>
 
       <MobileHeroAction label="Cortar tu talón" href={routes.login} />
     </>
@@ -482,18 +532,13 @@ export function TonightMobileHero({
   return (
     <section className="relative h-[500px] overflow-hidden bg-ritual-panel">
       <div className="absolute inset-0 ritual-photo-fallback" />
-      {image && (
-        <div
-          className="absolute inset-0 ritual-photo ritual-photo-bg"
-          style={{ backgroundImage: `url(${image})`, backgroundSize: 'cover', backgroundPosition: '56% 22%' }}
-        />
-      )}
+      {image && <PhotoBackdrop image={image} position="56% 22%" />}
       <div className={`absolute inset-0 bg-gradient-to-t ${TONIGHT_SCRIM}`} />
-      <p className="absolute left-5 top-[104px] z-20 font-label text-[9px] font-bold tracking-[0.26em] uppercase px-[9px] py-[5px] bg-ritual-red text-ritual-panel">
+      <p className="absolute left-5 top-[104px] z-20 font-label text-[9px] font-bold tracking-[0.26em] uppercase px-[9px] py-[5px] bg-ritual-red text-ritual-white">
         {heroBadgeText(state)}
       </p>
       <div className="absolute inset-x-5 bottom-5 z-20">
-        <h1 className="font-display text-[length:min(78px,19vw)] leading-[0.79] tracking-[-0.02em] uppercase text-ritual-bone">
+        <h1 className="font-display text-[length:min(78px,19vw)] leading-[0.95] md:leading-[0.79] tracking-[-0.02em] uppercase text-ritual-bone">
           {headliner}
         </h1>
         {venueName && (
@@ -525,7 +570,7 @@ export function TonightMeta({ details }: { details: HeroVenueDetails | null }) {
       {address && weather && (
         <span aria-hidden="true" className="text-ritual-mobile-sep">·</span>
       )}
-      {weather && <span className="text-ritual-red">{weatherTag(weather)}</span>}
+      {weather && <span className="text-ritual-red-hover">{weatherTag(weather)}</span>}
     </div>
   )
 }

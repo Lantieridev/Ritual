@@ -1,7 +1,7 @@
 import { cache } from 'react'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { createClient } from '@/src/core/lib/supabase/server'
-import { validateUUID, validateDate, sanitizeText, sanitizeError } from '@/src/core/lib/validation'
+import { validateUUID, validateDate, sanitizeText, sanitizeError, escapeLikeWildcards } from '@/src/core/lib/validation'
 import type { ActionResult, ExpenseCreateInput, ExpenseUpdateInput } from '@/src/core/types'
 import {
   getExpenses,
@@ -13,7 +13,9 @@ import {
 } from './data'
 import type { ExpenseSummary, VenueArtistSpendEstimate, ExpenseSplitUser } from './data'
 import { listEvents } from '@/src/domains/events/service'
+import { buildDemoData, getDemoExpenseSummary, getDemoSpendEstimate, isDemoId } from '@/src/domains/demo/data'
 import type { Expense, EventWithRelations } from '@/src/core/types'
+import { EXPENSES_AUTH_REQUIRED_MESSAGE, EXPENSES_TRANSIENT_ERROR_MESSAGE } from './messages'
 
 export type { ExpenseSummary, VenueArtistSpendEstimate, ExpenseSplitUser }
 
@@ -38,16 +40,22 @@ export type { ExpenseSummary, VenueArtistSpendEstimate, ExpenseSplitUser }
 
 /** Lists the current user's expenses, most recent first. */
 export async function listExpenses(userId: string | null): Promise<Expense[]> {
+  if (userId === null) return buildDemoData().expenses
   return getExpenses(userId)
 }
 
 /** Finds one expense by id, scoped to its owner. */
 export async function findExpenseById(id: string, userId: string | null): Promise<Expense | null> {
+  if (userId === null) {
+    if (!isDemoId(id)) return null
+    return buildDemoData().expenses.find((expense) => expense.id === id) ?? null
+  }
   return getExpenseById(id, userId)
 }
 
 /** Lists the expenses linked to a specific event, scoped to the given user. */
 export async function listExpensesForEvent(eventId: string, userId: string | null): Promise<Expense[]> {
+  if (userId === null) return buildDemoData().expenses.filter((expense) => expense.event_id === eventId)
   return getExpensesForEvent(eventId, userId)
 }
 
@@ -63,6 +71,7 @@ export async function listExpensesForEvent(eventId: string, userId: string | nul
  * sessions.
  */
 export const summarizeExpenses = cache(async function summarizeExpenses(userId: string | null): Promise<ExpenseSummary> {
+  if (userId === null) return getDemoExpenseSummary()
   return getExpensesSummary(userId)
 })
 
@@ -87,6 +96,7 @@ export async function estimateSpendForEvent(
   event: EventWithRelations,
   userId: string | null
 ): Promise<VenueArtistSpendEstimate | null> {
+  if (userId === null && isDemoId(event.id)) return getDemoSpendEstimate()
   const artistIds = (event.lineups ?? []).map((row) => row.artists.id)
   return getVenueArtistSpendEstimate(userId, event.venue_id, artistIds, event.id)
 }
@@ -100,7 +110,7 @@ async function requireUserId() {
   const id = await getCurrentUserId()
   if (!id) {
     return {
-      error: 'Iniciá sesión para registrar gastos.' as const,
+      error: EXPENSES_AUTH_REQUIRED_MESSAGE,
     }
   }
   return { userId: id } as const
@@ -131,6 +141,11 @@ export async function insertExpense(formData: ExpenseCreateInput): Promise<Actio
     if (eventIdErr) return { error: eventIdErr }
   }
 
+  if (formData.client_id) {
+    const clientIdErr = validateUUID(formData.client_id, 'Cliente')
+    if (clientIdErr) return { error: clientIdErr }
+  }
+
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('expenses')
@@ -141,13 +156,54 @@ export async function insertExpense(formData: ExpenseCreateInput): Promise<Actio
       note: sanitizeText(formData.note, MAX_NOTE_LENGTH),
       event_id: formData.event_id || null,
       date: formData.date,
+      ...(formData.client_id ? { client_id: formData.client_id } : {}),
     })
     .select('id')
     .single()
   if (error) {
+    // A retried offline sync: this client_id already produced a row, so hand
+    // back its id instead of a duplicate (or an error the user can't act on).
+    if (error.code === '23505' && formData.client_id) {
+      const { data: existing, error: lookupError } = await supabase
+        .from('expenses')
+        .select('id')
+        .eq('user_id', r.userId)
+        .eq('client_id', formData.client_id)
+        .single()
+      if (existing) return { id: existing.id }
+      if (lookupError && lookupError.code !== 'PGRST116') {
+        console.error('Error al verificar gasto existente:', {
+          code: lookupError.code,
+          message: lookupError.message,
+        })
+        if (isTransientLookupError(lookupError)) {
+          return { error: EXPENSES_TRANSIENT_ERROR_MESSAGE }
+        }
+      }
+    }
     return { error: sanitizeError(error) }
   }
   return { id: data.id }
+}
+
+/**
+ * True when a Postgrest lookup error indicates a transient connectivity,
+ * timeout, or 5xx failure rather than a permanent RLS/query error.
+ */
+function isTransientLookupError(error: { code?: string; status?: number }): boolean {
+  if (typeof error.status === 'number' && (error.status >= 500 || error.status === 408 || error.status === 429)) {
+    return true
+  }
+  const code = error.code
+  if (!code) return true
+  return (
+    code.startsWith('08') ||
+    code.startsWith('53') ||
+    code.startsWith('57') ||
+    code === 'PGRST000' ||
+    code === 'PGRST001' ||
+    code === 'PGRST003'
+  )
 }
 
 export async function modifyExpense(
@@ -217,6 +273,7 @@ export async function removeExpense(id: string): Promise<ActionResult> {
 
 /** Tageados de un gasto — issue #58. */
 export async function listExpenseSplitsBatch(expenseIds: readonly string[]): Promise<ExpenseSplitUser[][]> {
+  if (expenseIds.every(isDemoId)) return expenseIds.map(() => [])
   return getExpenseSplitsBatch(expenseIds)
 }
 
@@ -253,7 +310,7 @@ export async function addExpenseSplit(
   const { data: profile, error: profileError } = await supabase
     .from('profiles')
     .select('id, username')
-    .ilike('username', cleanUsername)
+    .ilike('username', escapeLikeWildcards(cleanUsername))
     .maybeSingle()
   if (profileError || !profile) return { error: `No existe ningún usuario "${cleanUsername}".` }
   if (profile.id === r.userId) return { error: 'No podés compartir un gasto con vos mismo.' }
@@ -270,7 +327,7 @@ export async function addExpenseSplit(
     .from('expense_splits')
     .insert({ expense_id: expenseId, user_id: profile.id })
   if (error) {
-    if (error.code === '23505') return { error: `Ya está compartido con "${cleanUsername}".` }
+    if (error.code === '23505') return { error: `Ya está compartido con "${cleanUsername}".`, errorCode: 'CONFLICT' }
     return { error: sanitizeError(error) }
   }
   return { userId: profile.id, username: profile.username ?? undefined }

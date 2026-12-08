@@ -138,10 +138,12 @@ describe('getExpensesSummary', () => {
     expect(summary).toEqual(aggregated)
   })
 
-  it('falls back to an empty summary when the RPC errors', async () => {
+  it('throws a ReadError when the RPC errors', async () => {
     mockRpc({ data: null, error: { message: 'boom' } })
 
-    await expect(getExpensesSummary('user-1')).resolves.toEqual(emptySummary)
+    await expect(getExpensesSummary('user-1')).rejects.toThrow(
+      'No pudimos cargar el resumen de gastos'
+    )
   })
 
   it('falls back to an empty summary when the RPC returns no data', async () => {

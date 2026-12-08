@@ -53,13 +53,11 @@ describe('getFestivals', () => {
     expect(mockCreateClient).not.toHaveBeenCalled()
   })
 
-  it('returns an empty list when the query errors out', async () => {
+  it('throws a ReadError when the query errors out', async () => {
     const builder = makeQueryBuilder({ data: null, error: { message: 'boom' } })
     mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
 
-    const result = await getFestivals()
-
-    expect(result).toEqual([])
+    await expect(getFestivals()).rejects.toThrow('No pudimos cargar los festivales')
   })
 })
 
@@ -88,12 +86,10 @@ describe('getFestivalById', () => {
     expect(mockCreateClient).not.toHaveBeenCalled()
   })
 
-  it('returns null when the query errors out', async () => {
+  it('throws a ReadError when the query errors out', async () => {
     const builder = makeQueryBuilder({ data: null, error: { message: 'boom' } })
     mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
 
-    const result = await getFestivalById('f1')
-
-    expect(result).toBeNull()
+    await expect(getFestivalById('f1')).rejects.toThrow('No pudimos cargar el festival')
   })
 })

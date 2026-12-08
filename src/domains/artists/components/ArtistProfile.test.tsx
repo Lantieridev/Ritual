@@ -37,6 +37,20 @@ const baseProps = {
 }
 
 describe('ArtistProfile', () => {
+  it('heading matches the rows listed when the list is capped', () => {
+    const many = Array.from({ length: 7 }, (_, i) => ({ ...wentEvent, id: 'e' + i, date: '2020-0' + (i + 1) + '-01' }))
+    render(<ArtistProfile {...baseProps} internalPast={many} timesSeen={7} />)
+
+    expect(screen.getByText('Las últimas 6 de 7 veces que fuiste')).toBeInTheDocument()
+    expect(screen.queryByText('Las 7 veces que fuiste')).not.toBeInTheDocument()
+  })
+
+  it('keeps the plain heading when every show is listed', () => {
+    render(<ArtistProfile {...baseProps} />)
+
+    expect(screen.getByText('La única vez que fuiste')).toBeInTheDocument()
+  })
+
   it('renders the bio, similar artists, and stats', () => {
     render(<ArtistProfile {...baseProps} />)
 
@@ -114,6 +128,17 @@ describe('ArtistProfile', () => {
     render(<ArtistProfile {...baseProps} internalPast={[]} timesSeen={0} averageRating={null} bestNight={null} />)
 
     expect(screen.getByText(/Todavía no tenés shows de Bandalos Chinos/)).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Cargar uno' })).toHaveAttribute('href', '/events/nuevo')
+  })
+
+  it('sends a guest with no shows of this artist to sign up, not to the add-show form', () => {
+    render(<ArtistProfile {...baseProps} internalPast={[]} timesSeen={0} averageRating={null} bestNight={null} canAddShows={false} />)
+    expect(screen.queryByRole('link', { name: 'Cargar uno' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Creá tu cuenta/ })).toHaveAttribute('href', '/signup')
+  })
+
+  it('keeps the add-show link for a signed-in user', () => {
+    render(<ArtistProfile {...baseProps} internalPast={[]} timesSeen={0} averageRating={null} bestNight={null} />)
     expect(screen.getByRole('link', { name: 'Cargar uno' })).toHaveAttribute('href', '/events/nuevo')
   })
 })

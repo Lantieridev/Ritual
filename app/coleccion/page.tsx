@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
+import { FallbackImage } from '@/src/domains/demo/FallbackImage'
+import { Poster, nameLines } from '@/src/core/components/ui/Poster'
 import Link from 'next/link'
 import { gql } from 'urql'
 import { getClient } from '@/src/graphql/client'
@@ -14,10 +15,13 @@ import { routes } from '@/src/core/lib/routes'
 import { isPastEvent } from '@/src/core/lib/dates'
 import { LinkButton, EmptyState } from '@/src/core/components/ui'
 import { PageShell, MobileHeroAction } from '@/src/core/components/layout'
-import { searchSpotifyArtist, getBestSpotifyImage, isSpotifyConfigured } from '@/src/core/lib/spotify'
+import { getArtistImage } from '@/src/core/lib/artist-image'
+import { getCurrentUserId } from '@/src/core/auth/session'
+import { getDemoArtwork, isDemoId } from '@/src/domains/demo/data'
+import { demoFallbackArtwork } from '@/src/domains/demo/photos'
 
 export const metadata: Metadata = {
-    title: 'Colección | RITUAL',
+    title: 'Archivo | RITUAL',
     description: 'Artistas, sedes y festivales — la forma de tu historia musical.',
 }
 
@@ -28,9 +32,10 @@ interface PageProps {
 }
 
 async function withImage(artist: CollectionArtist) {
-    if (!isSpotifyConfigured()) return { ...artist, image: null as string | null }
-    const { artist: spotifyArtist } = await searchSpotifyArtist(artist.name)
-    return { ...artist, image: spotifyArtist ? getBestSpotifyImage(spotifyArtist.images) : null }
+    // Las bandas de muestra tienen foto local: no se le pregunta a Spotify/Deezer.
+    if (isDemoId(artist.id)) return { ...artist, image: getDemoArtwork(artist.name) ?? demoFallbackArtwork(artist.id) }
+    const { image } = await getArtistImage(artist.name)
+    return { ...artist, image }
 }
 
 export default async function CollectionPage({ searchParams }: PageProps) {
@@ -40,9 +45,10 @@ export default async function CollectionPage({ searchParams }: PageProps) {
     // async pendiente — mismo resultado final en Next.js, pero además
     // renderizable directo por @testing-library bajo Vitest.
     const mobileDiary = await CollectionDiaryView({ vista })
+    const isGuest = (await getCurrentUserId()) === null
 
     return (
-        <PageShell title="Colección" description="Artistas, sedes y festivales — la forma de tu historia.">
+        <PageShell title="Archivo" description="Artistas, sedes y festivales — la forma de tu historia.">
             {/* Escritorio: 3 tabs (artistas/sedes/festivales) sin cambios de
                 este WU — mobile reemplaza todo esto por el diario de shows de
                 abajo. Mismo patrón hidden/md:block que buscar-mobile
@@ -78,13 +84,16 @@ export default async function CollectionPage({ searchParams }: PageProps) {
 
             {/* Mobile: diario de shows vistos, sin tabs — reemplaza artistas/
                 sedes/festivales por una sola línea de tiempo (D-9: el título
-                "Colección" de PageShell no se duplica acá). La bajada de
+                "Archivo" de PageShell no se duplica acá). La bajada de
                 PageShell sigue hablando de las tres pestañas de escritorio,
                 que acá no existen — deuda de copy aceptada para v1 (D-9),
                 no una pantalla nueva de texto para no tocar PageShell. */}
             <div className="md:hidden" data-testid="coleccion-mobile">
                 {mobileDiary}
-                <MobileHeroAction label="Cargar un show" href={routes.events.new} />
+                {/* Sin cuenta no hay dónde guardar un show: se manda a crearla. */}
+                {isGuest
+                    ? <MobileHeroAction label="Crear mi cuenta" href={routes.signup} />
+                    : <MobileHeroAction label="Cargar un show" href={routes.events.new} />}
             </div>
         </PageShell>
     )
@@ -99,7 +108,10 @@ export default async function CollectionPage({ searchParams }: PageProps) {
  */
 async function CollectionDiaryView({ vista }: { vista?: string }) {
     const myEvents = await listMyEvents()
-    const rows = buildCollectionDiary(myEvents)
+    const isGuest = (await getCurrentUserId()) === null
+    const rows = buildCollectionDiary(myEvents).map((row) =>
+        isGuest ? { ...row, image: getDemoArtwork(row.name) } : row
+    )
 
     if (rows.length === 0) {
         // Sin `action`: el CTA "Cargar un show" ya lo pone <MobileHeroAction/>
@@ -143,13 +155,15 @@ async function ArtistsShelvesView() {
     // había arreglado en getPersonalStats/getMyEvents. listMyEvents() parte
     // de `attendance` filtrada por user_id, así que el tamaño de esta query
     // depende del historial propio, no del catálogo entero.
-    const [{ data }, wentEvents] = await Promise.all([
+    const [artistsResult, wentEvents] = await Promise.all([
         getClient().query<{ artists: GraphQLArtist[]; wishlistArtistIds: string[] }>(
             ArtistsTabQuery,
             {}
         ).toPromise(),
         listMyEvents().then((events) => events.filter((e) => e.attendance?.[0]?.status === 'went')),
     ])
+    if (artistsResult.error) throw artistsResult.error
+    const { data } = artistsResult
     const artists = (data?.artists ?? []).map(toDomainArtist)
     const wishlistIds = data?.wishlistArtistIds ?? []
 
@@ -234,14 +248,15 @@ function ArtistShelf({ title, artists }: { title: string; artists: Array<Collect
                             className="group relative block overflow-hidden border border-ritual-border bg-ritual-surface hover:border-ritual-border-2 transition-colors"
                         >
                             <div className="relative aspect-square w-full overflow-hidden bg-ritual-panel">
+                                <Poster lines={nameLines(artist.name)} seed={artist.name} />
                                 {artist.image ? (
                                     <div className="absolute inset-0 ritual-photo">
-                                        <Image src={artist.image} alt={artist.name} fill className="object-cover transition-transform duration-500 group-hover:scale-105" sizes="(max-width: 640px) 50vw, 25vw" />
+                                        <FallbackImage src={artist.image} alt={artist.name} fill className="object-cover transition-transform duration-500 group-hover:scale-105" sizes="(max-width: 640px) 50vw, 25vw" />
                                     </div>
-                                ) : (
-                                    <div className="flex h-full items-center justify-center text-ritual-gray-text text-3xl select-none">♪</div>
+                                ) : null}
+                                {artist.image && (
+                                    <div className="absolute inset-0 bg-gradient-to-t from-ritual-bg/90 via-transparent to-transparent" />
                                 )}
-                                <div className="absolute inset-0 bg-gradient-to-t from-ritual-bg/90 via-transparent to-transparent" />
                                 {artist.timesSeen > 0 && (
                                     <span className="absolute top-2 right-2 font-figure text-lg text-ritual-red-hover bg-ritual-bg/70 px-1.5">{artist.timesSeen}×</span>
                                 )}
@@ -262,7 +277,8 @@ const VenuesTabQuery = gql`
 `
 
 async function VenuesTab() {
-    const { data } = await getClient().query<{ venues: GraphQLVenue[] }>(VenuesTabQuery, {}).toPromise()
+    const { data, error } = await getClient().query<{ venues: GraphQLVenue[] }>(VenuesTabQuery, {}).toPromise()
+    if (error) throw error
     const venues = data?.venues ?? []
 
     if (venues.length === 0) {
@@ -326,10 +342,11 @@ type CollectionFestival = Pick<GraphQLFestival, 'id' | 'name' | 'edition' | 'cit
 }
 
 async function FestivalsTab() {
-    const { data } = await getClient().query<{ festivals: CollectionFestival[] }>(
+    const { data, error } = await getClient().query<{ festivals: CollectionFestival[] }>(
         FestivalsTabQuery,
         {}
     ).toPromise()
+    if (error) throw error
     const festivals = data?.festivals ?? []
     const upcoming = festivals.filter((f) => !isPastEvent(f.startDate))
     const past = festivals.filter((f) => isPastEvent(f.startDate))

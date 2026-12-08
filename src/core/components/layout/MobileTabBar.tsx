@@ -6,6 +6,7 @@ import { usePathname } from 'next/navigation'
 import { routes } from '@/src/core/lib/routes'
 import type { User } from '@supabase/supabase-js'
 import { useMobileHeroAction, type MobileHeroActionSpec, type MobileBandaLink } from './MobileAction'
+import { DemoBar } from './DemoBar'
 
 interface MobileTabBarProps {
     user?: User | null
@@ -21,6 +22,10 @@ interface MobileTabBarProps {
      * cualquier acción de página en esas rutas (issue #82).
      */
     bandaAction?: MobileBandaLink
+    /** Visitante anónimo: muestra la franja de modo demo arriba del talón. */
+    demo?: boolean
+    /** El botón "Entrar como demo" de la franja demo (sólo si la cuenta demo está configurada). */
+    demoLogin?: boolean
 }
 
 /**
@@ -52,7 +57,7 @@ export function isBandaRoute(pathname: string): boolean {
  * La banda de "Tu entrada de hoy" usa `--color-ritual-mobile-banda-*` por la
  * misma razón: no coinciden exacto con ningún token de escritorio.
  *
- * "Colección" va como "Archivo": entra en 375px y es la palabra del handoff.
+ * Ambas vistas dicen "Archivo" ahora: se unificó el nombre (QA 2026-12-07).
  * Solo visible por debajo de `md`; desde ahí el Navbar de escritorio manda.
  */
 const TABS = [
@@ -78,11 +83,12 @@ function TabMark({ active }: { active: boolean }) {
     )
 }
 
-export function MobileTabBar({ user, heroAction, bandaAction }: MobileTabBarProps) {
+export function MobileTabBar({ user, heroAction, bandaAction, demo, demoLogin }: MobileTabBarProps) {
     const pathname = usePathname()
     const registeredAction = useMobileHeroAction()
     const hero = heroAction ?? registeredAction ?? undefined
-    const vosHref = user ? routes.profile : routes.login
+    // Sin cuenta, /profile rebota al login: "Vos" abre un menú con lo que sí se puede ver.
+    const vosHref = user ? routes.profile : routes.guestMenu
 
     // La banda gana precedencia sobre la acción de página en sus rutas: a lo
     // sumo una acción primaria a la vez sobre el talón (issue #82).
@@ -113,14 +119,22 @@ export function MobileTabBar({ user, heroAction, bandaAction }: MobileTabBarProp
     const tabs = [...TABS, { key: 'vos', label: 'Vos', href: vosHref }]
 
     const bandaClassName = 'relative flex w-full items-center gap-[12px] bg-ritual-mobile-banda-bg border-t border-ritual-mobile-banda-border border-l-[3px] border-l-ritual-red px-[16px] py-[10px] pl-[13px] min-h-[60px] text-left'
-    const heroClassName = 'flex w-full items-center justify-center gap-[10px] h-[58px] bg-ritual-red text-ritual-panel font-display text-[22px] tracking-[0.05em] uppercase'
+    const heroClassName = 'flex w-full items-center justify-center gap-[10px] h-[58px] bg-ritual-red text-ritual-white font-display text-[22px] tracking-[0.05em] uppercase'
     const heroAltClassName = 'flex w-full items-center justify-center h-[50px] mt-[8px] font-label text-[10px] tracking-[0.2em] text-ritual-gray-text uppercase'
+
+    // Mostrar la franja de "modo demo" apilada sobre el hero/banda duplica el
+    // mismo mensaje con dos barras rojas pegadas (ambas llevan, directa o
+    // indirectamente, a crear cuenta) y en un teléfono chico se come buena
+    // parte de la pantalla. Cuando ya hay una acción primaria sobre el talón,
+    // esa acción alcanza; la franja vuelve en las pantallas sin una.
+    const showDemoBar = demo && !showHero && !showBanda
 
     return (
         <nav
             aria-label="Navegación principal"
             className="md:hidden fixed inset-x-0 bottom-0 z-50 flex flex-col"
         >
+            {showDemoBar && <DemoBar demoLogin={demoLogin} />}
             {showBanda && bandaAction && (
                 // La banda la resuelve un Server Component y sólo puede
                 // llevar datos serializables: siempre un <Link>, nunca un
@@ -134,7 +148,7 @@ export function MobileTabBar({ user, heroAction, bandaAction }: MobileTabBarProp
                             {bandaAction.title}
                         </div>
                     </div>
-                    <div className="bg-ritual-red text-ritual-panel font-figure text-[16px] tracking-[0.1em] uppercase px-[14px] py-[9px]">
+                    <div className="bg-ritual-red text-ritual-white font-figure text-[16px] tracking-[0.1em] uppercase px-[14px] py-[9px]">
                         {bandaAction.actionLabel}
                     </div>
                 </Link>

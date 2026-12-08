@@ -28,7 +28,7 @@ export interface SuggestionsStripProps {
   candidates: readonly SuggestionsStripCandidate[]
 }
 
-const SECTION_CLASSES = 'bg-ritual-bg md:min-h-screen md:snap-start md:flex md:flex-col md:justify-center md:px-10 md:py-20'
+const SECTION_CLASSES = 'bg-ritual-bg md:min-h-screen md:snap-start md:flex md:flex-col md:justify-center md:px-[max(2rem,calc((100%-80rem)/2+2rem))] md:py-20'
 const CARD_CLASSES =
   'group relative flex h-full w-full flex-col justify-end overflow-hidden border border-ritual-mobile-line p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ritual-red'
 
@@ -47,15 +47,15 @@ function SuggestionCard({ candidate }: { candidate: SuggestionsStripCandidate })
           />
         )}
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ritual-panel from-[5%] to-ritual-panel/10 to-[60%]" />
-        <p className="font-display text-[25px] leading-[0.92] uppercase text-ritual-bone">{candidate.headliner}</p>
-        <p className="font-label text-[9px] tracking-[0.1em] uppercase text-ritual-gray-text mt-[6px]">{candidate.venueName}</p>
+        <p className="relative font-display text-[25px] leading-[0.92] uppercase text-ritual-bone">{candidate.headliner}</p>
+        <p className="relative font-label text-[9px] tracking-[0.1em] uppercase text-ritual-gray-text mt-[6px]">{candidate.venueName}</p>
         <time
           dateTime={candidate.startsAt}
-          className="absolute left-3 top-3 bg-ritual-red px-2 font-figure text-[17px] tracking-[0.06em] text-ritual-panel"
+          className="absolute left-3 top-3 bg-ritual-red px-2 font-figure text-[17px] tracking-[0.06em] text-ritual-white"
         >
           {when}
         </time>
-        {candidate.reason && <p className="font-body italic text-[12px] text-ritual-red mt-[2px]">{candidate.reason}</p>}
+        {candidate.reason && <p className="relative font-body italic text-[12px] text-ritual-red-hover mt-[2px]">{candidate.reason}</p>}
       </Link>
     </li>
   )

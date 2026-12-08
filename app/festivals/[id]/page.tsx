@@ -7,7 +7,10 @@ import type { GraphQLFestival } from '@/src/core/types'
 import { routes } from '@/src/core/lib/routes'
 import { safeHref } from '@/src/core/lib/validation'
 import { formatDate } from '@/src/core/lib/utils'
+import { formatFestivalRange } from '@/src/domains/festivals/format'
 import { todayDateOnly } from '@/src/core/lib/dates'
+import { getCurrentUserId } from '@/src/core/auth/session'
+import { isDemoId } from '@/src/domains/demo/data'
 import { FestivalAttendanceButton } from '@/src/domains/festivals/components/FestivalAttendanceButton'
 
 const FestivalDetailQuery = gql`
@@ -61,11 +64,10 @@ export async function generateMetadata({ params }: FestivalDetailPageProps): Pro
 
 export default async function FestivalDetailPage({ params }: FestivalDetailPageProps) {
     const { id } = await params
-    const festival = await fetchFestival(id)
+    const [festival, userId] = await Promise.all([fetchFestival(id), getCurrentUserId()])
     if (!festival) notFound()
 
-    const start = new Date(festival.startDate)
-    const end = festival.endDate ? new Date(festival.endDate) : null
+    const isDemo = isDemoId(festival.id)
     const attendance = festival.festivalAttendance?.[0]
     const location = [festival.city, festival.country].filter(Boolean).join(', ')
 
@@ -114,18 +116,26 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
                             </h1>
                             <div className="flex flex-wrap gap-4 font-label text-xs text-ritual-gray-text">
                                 <span>
-                                    {formatDate(start)}
-                                    {end && end.getTime() !== start.getTime() && <> — {formatDate(end, { day: 'numeric', month: 'long' })}</>}
+                                    {formatFestivalRange(festival.startDate, festival.endDate)}
                                 </span>
                                 {location && <span>{location}</span>}
                                 {allArtists.size > 0 && <span>{allArtists.size} artistas</span>}
                             </div>
                         </div>
 
-                        <FestivalAttendanceButton
-                            festivalId={festival.id}
-                            initialStatus={attendance?.status as 'interested' | 'going' | 'went' | undefined}
-                        />
+                        {userId ? (
+                            <FestivalAttendanceButton
+                                festivalId={festival.id}
+                                initialStatus={attendance?.status as 'interested' | 'going' | 'went' | undefined}
+                            />
+                        ) : (
+                            <Link
+                                href={isDemo ? routes.signup : routes.login}
+                                className="shrink-0 font-label text-[10px] tracking-[0.1em] uppercase border border-ritual-border text-ritual-gray-text hover:text-ritual-bone hover:border-ritual-border-2 px-3 py-2 transition-colors"
+                            >
+                                {isDemo ? 'Creá tu cuenta para marcarlo' : 'Ingresá para marcarlo'}
+                            </Link>
+                        )}
                     </div>
                 </div>
             </div>
@@ -134,7 +144,7 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
             <div className="max-w-3xl mx-auto px-6 md:px-8 py-10 space-y-10">
                 <div className="grid grid-cols-3 gap-4">
                     {[
-                        { label: 'Días', value: Math.max(1, eventsByDay.length) },
+                        { label: eventsByDay.length === 1 ? 'Día' : 'Días', value: Math.max(1, eventsByDay.length) },
                         { label: 'Artistas', value: allArtists.size },
                         { label: 'Rating', value: attendance?.rating ? `${attendance.rating}/5` : '—' },
                     ].map(({ label, value }) => (

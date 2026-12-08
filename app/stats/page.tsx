@@ -11,6 +11,17 @@ export const metadata: Metadata = {
     description: 'Tu historial musical en números: shows, artistas, ciudades y más.',
 }
 
+/** Cuántas filas muestra cada ranking; el resto vive en el Archivo. */
+const TOP_LIMIT = 5
+
+function SeeAll({ href, children }: { href: string; children: string }) {
+    return (
+        <Link href={href} className="mt-4 inline-block font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text hover:text-ritual-bone">
+            {children} →
+        </Link>
+    )
+}
+
 export default async function StatsPage() {
     const stats = await getStats()
 
@@ -30,8 +41,8 @@ export default async function StatsPage() {
         : null
 
     return (
-        <main className="min-h-screen bg-ritual-bg text-ritual-bone">
-            <div className="max-w-4xl mx-auto px-6 md:px-8 py-16">
+        <main className="min-h-screen bg-ritual-bg text-ritual-bone pt-6 md:pt-20 pb-[var(--ritual-mobile-clearance)] md:pb-16">
+            <div className="max-w-4xl mx-auto px-6 md:px-8">
                 <div className="mb-12 flex items-start justify-between gap-4 flex-wrap">
                     <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text">Tu perfil musical</p>
                     <Link
@@ -55,16 +66,18 @@ export default async function StatsPage() {
                         {/* Titular de tapa */}
                         <div>
                             <h1 className="font-display leading-[0.8] text-ritual-bone" style={{ fontSize: 'min(28vw, 190px)' }}>
-                                {stats.totalShows}
+                                {stats.showsAttended}
                             </h1>
                             <div className="flex flex-wrap gap-x-8 gap-y-2 mt-4 font-label text-xs tracking-[0.1em] uppercase text-ritual-gray-text">
                                 <span>{stats.showsAttended} fui</span>
                                 <span>{stats.showsGoing} voy a ir</span>
                                 <span>{stats.showsInterested} me interesa</span>
                                 <span>{stats.uniqueArtists} artistas únicos</span>
-                                <span>{stats.uniqueVenues} venues únicos</span>
+                                <span>{stats.uniqueVenues} {stats.uniqueVenues === 1 ? 'sede única' : 'sedes únicas'}</span>
                                 <span>{stats.uniqueCities.length} ciudades</span>
-                                {stats.uniqueCountries.length > 0 && <span>{stats.uniqueCountries.length} países</span>}
+                                {stats.uniqueCountries.length > 0 && (
+                                    <span>{stats.uniqueCountries.length} {stats.uniqueCountries.length === 1 ? 'país' : 'países'}</span>
+                                )}
                             </div>
                         </div>
 
@@ -151,7 +164,7 @@ export default async function StatsPage() {
                             <section>
                                 <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-6">Artistas más vistos</h2>
                                 <ul className="divide-y divide-ritual-border-subtle">
-                                    {stats.topArtists.map((a, i) => (
+                                    {stats.topArtists.slice(0, TOP_LIMIT).map((a, i) => (
                                         <li key={a.name} className="flex items-center gap-4 py-3">
                                             <span className="font-figure text-lg text-ritual-gray-text w-6 text-right shrink-0">{i + 1}</span>
                                             <span className="flex-1 font-dense font-extrabold text-ritual-bone">{a.name}</span>
@@ -161,14 +174,15 @@ export default async function StatsPage() {
                                         </li>
                                     ))}
                                 </ul>
+                                <SeeAll href={routes.collection}>Ver todos los artistas</SeeAll>
                             </section>
                         )}
 
                         {stats.topVenues.length > 0 && (
                             <section>
-                                <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-6">Venues más visitados</h2>
+                                <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-6">Sedes más visitadas</h2>
                                 <ul className="divide-y divide-ritual-border-subtle">
-                                    {stats.topVenues.map((v, i) => (
+                                    {stats.topVenues.slice(0, TOP_LIMIT).map((v, i) => (
                                         <li key={v.name} className="flex items-center gap-4 py-3">
                                             <span className="font-figure text-lg text-ritual-gray-text w-6 text-right shrink-0">{i + 1}</span>
                                             <div className="flex-1 min-w-0">
@@ -181,6 +195,7 @@ export default async function StatsPage() {
                                         </li>
                                     ))}
                                 </ul>
+                                <SeeAll href={`${routes.collection}?tab=sedes`}>Ver todas las sedes</SeeAll>
                             </section>
                         )}
 
@@ -201,13 +216,13 @@ export default async function StatsPage() {
                             <section>
                                 <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-6">Últimos shows</h2>
                                 <ul className="divide-y divide-ritual-border-subtle">
-                                    {stats.recentActivity.map((ev) => {
+                                    {stats.recentActivity.slice(0, TOP_LIMIT).map((ev) => {
                                         const dateObj = new Date(ev.date)
                                         return (
                                             <li key={ev.id}>
                                                 <Link href={routes.events.detail(ev.id)} className="group flex items-center gap-4 py-3">
                                                     <div className="w-12 shrink-0 text-center">
-                                                        <p className="font-label text-[9px] font-bold text-ritual-gray-text uppercase">{formatDate(dateObj, { month: 'short' })}</p>
+                                                        <p className="font-label text-[9px] font-bold text-ritual-gray-text uppercase">{formatDate(dateObj, { month: 'short' })} {dateObj.getFullYear()}</p>
                                                         <p className="font-display text-xl text-ritual-bone leading-none">{dateObj.getDate()}</p>
                                                     </div>
                                                     <div className="flex-1 min-w-0">
@@ -225,6 +240,7 @@ export default async function StatsPage() {
                                         )
                                     })}
                                 </ul>
+                                <SeeAll href={routes.collection}>Ver todos los shows</SeeAll>
                             </section>
                         )}
                     </div>

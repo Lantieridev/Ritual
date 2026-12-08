@@ -110,7 +110,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     id: 'HHS-05',
     component: 'HomeHeroStates / StateBadge',
     element: 'StateBadge tone="red"',
-    textToken: '--color-ritual-panel',
+    textToken: '--color-ritual-white',
     bgToken: '--color-ritual-red',
     fontSize: '9px',
     isBold: true,
@@ -150,7 +150,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     id: 'MAS-01',
     component: 'MorningAfterScore',
     element: 'Score button lit (selected)',
-    textToken: '--color-ritual-panel',
+    textToken: '--color-ritual-white',
     bgToken: '--color-ritual-red',
     fontSize: '19px',
     isBold: true,
@@ -270,7 +270,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     id: 'HHS-18',
     component: 'HomeHeroStates / PastOnlyHero',
     element: 'Button "Cargar un show" (DESKTOP_PRIMARY)',
-    textToken: '--color-ritual-bone',
+    textToken: '--color-ritual-white',
     bgToken: '--color-ritual-red',
     fontSize: '20px',
     isBold: true,
@@ -443,7 +443,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   {
     id: 'HHS-35',
     component: 'HomeHeroStates / GuestHero',
-    element: 'Collection card heading "Esto es tu colección vacía"',
+    element: 'Collection card heading "Esto no es tu colección (todavía)"',
     textToken: '--color-ritual-bone',
     bgToken: '--color-ritual-bg',
     fontSize: '26px',
@@ -486,7 +486,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     id: 'MTB-03',
     component: 'MobileTabBar / MobileHeroAction',
     element: 'Hero action primary button',
-    textToken: '--color-ritual-panel',
+    textToken: '--color-ritual-white',
     bgToken: '--color-ritual-red',
     fontSize: '22px',
     isBold: true,
@@ -526,7 +526,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     id: 'MTB-07',
     component: 'MobileTabBar / BandaAction',
     element: 'BandaAction action button label',
-    textToken: '--color-ritual-panel',
+    textToken: '--color-ritual-white',
     bgToken: '--color-ritual-red',
     fontSize: '16px',
     isBold: true,
@@ -568,7 +568,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     id: 'HHT-04',
     component: 'HomeHeroStates / TonightMeta',
     element: 'Weather tag',
-    textToken: '--color-ritual-red',
+    textToken: '--color-ritual-red-hover',
     bgToken: '--color-ritual-panel',
     fontSize: '9px',
     isBold: false,
@@ -662,7 +662,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     id: 'SGS-04',
     component: 'SuggestionsStrip',
     element: 'Card date badge',
-    textToken: '--color-ritual-panel',
+    textToken: '--color-ritual-white',
     bgToken: '--color-ritual-red',
     fontSize: '17px',
     isBold: true,
@@ -692,7 +692,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     id: 'SGS-07',
     component: 'SuggestionsStrip',
     element: 'Card reason line',
-    textToken: '--color-ritual-red',
+    textToken: '--color-ritual-red-hover',
     bgToken: '--color-ritual-panel',
     fontSize: '12px',
     isBold: false,
@@ -704,7 +704,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     id: 'BUS-01',
     component: 'SearchField',
     element: '"/" mark before the input',
-    textToken: '--color-ritual-red',
+    textToken: '--color-ritual-red-hover',
     bgToken: '--color-ritual-bg',
     fontSize: '14px',
     isBold: false,
@@ -723,8 +723,8 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
   {
     id: 'BUS-03',
     component: 'SearchFilters',
-    element: 'Chip active (bg red, text panel)',
-    textToken: '--color-ritual-panel',
+    element: 'Chip active (bg red, text white)',
+    textToken: '--color-ritual-white',
     bgToken: '--color-ritual-red',
     fontSize: '16px',
     isBold: true,
@@ -764,7 +764,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     id: 'BUS-07',
     component: 'SearchRowList',
     element: 'Row type/distance tag',
-    textToken: '--color-ritual-red',
+    textToken: '--color-ritual-red-hover',
     bgToken: '--color-ritual-bg',
     fontSize: '9px',
     isBold: false,
@@ -794,7 +794,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     id: 'BUS-10',
     component: 'NearbyNotice',
     element: 'Link ("Entrar" / "Ir al perfil")',
-    textToken: '--color-ritual-red',
+    textToken: '--color-ritual-red-hover',
     bgToken: '--color-ritual-bg',
     fontSize: '10px',
     isBold: false,
@@ -928,7 +928,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     id: 'COL-07',
     component: 'CollectionDiaryGrid',
     element: 'Card score',
-    textToken: '--color-ritual-red',
+    textToken: '--color-ritual-red-hover',
     bgToken: '--color-ritual-panel',
     fontSize: '15px',
     isBold: false,
@@ -938,7 +938,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     id: 'COL-08',
     component: 'CollectionDiaryList',
     element: 'Row year',
-    textToken: '--color-ritual-red',
+    textToken: '--color-ritual-red-hover',
     bgToken: '--color-ritual-bg',
     fontSize: '21px',
     isBold: false,
@@ -1001,7 +1001,7 @@ export const CONTRAST_PAIRS: ContrastPair[] = [
     id: 'PER-01',
     component: 'ProfileHubHeader',
     element: 'Eyebrow "Vos · desde {año}"',
-    textToken: '--color-ritual-red',
+    textToken: '--color-ritual-red-hover',
     bgToken: '--color-ritual-bg',
     fontSize: '9px',
     isBold: false,
@@ -1072,6 +1072,10 @@ describe('Design Tokens & Color Contrast (WCAG AA)', () => {
     expect(TOKENS['--color-ritual-panel']).toBe('#0B0B0C')
   })
 
+  it('declares the white token used for text on red fills (#78)', () => {
+    expect(TOKENS['--color-ritual-white']).toBe('#FFFFFF')
+  })
+
   it('declares the mobile-sep token for the Hoy hero separator (#82)', () => {
     expect(TOKENS['--color-ritual-mobile-sep']).toBe('#33333A')
   })
@@ -1105,23 +1109,11 @@ describe('Design Tokens & Color Contrast (WCAG AA)', () => {
     expect(coversBoth, 'Both motion classes must be disabled in the same prefers-reduced-motion block').toBe(true)
   })
 
-  // Pares que salen tal cual del prototipo aprobado y no llegan a AA (#78). No
-  // se cuentan acá: los cubre el bloque de deuda de diseño (`it.fails`) de abajo.
-  const DESIGN_DEBT_PAIR_IDS = new Set([
-    'HHS-05', 'MAS-02', 'HHS-09', 'HHS-11', 'HHS-24', 'HHS-26', 'HHS-27', 'HHS-28', 'MTB-05', 'MTB-07',
-    'HHT-04', 'HHT-06', 'HHT-08', // #78
-    'SGS-02', 'SGS-04', 'SGS-07', // #78 — home ranking strip note/badge/reason, same prototype colors
-    'BSH-02', 'BSH-06', // #78 — bottom sheet subtitle/hint, same prototype colors
-    'BUS-01', 'BUS-03', 'BUS-06', 'BUS-07', 'BUS-08', 'BUS-10', // #78 — buscar-mobile: ritual-red/gray-mid-2 on bg, same prototype colors as the rest of this list
-    'COL-01', 'COL-07', 'COL-08', 'COL-10', // #78 — coleccion-mobile: gray-mid-2/bg headline+list-venue, red/panel grid score, red/bg list year, same prototype colors as the rest of this list
-    'PER-01', 'PER-03', // #78 — perfil-mobile: eyebrow (red/bg 9px) and stats line (gray-mid-2/bg 9px), same 9px-label-on-bg prototype pattern as the rest of this list
-  ])
-
-  it('every non-exempt text pair outside the known design debt meets WCAG AA', () => {
+  it('every non-exempt text pair meets WCAG AA', () => {
     const failures: Array<{ id: string; element: string; ratio: number; required: number }> = []
 
     for (const pair of CONTRAST_PAIRS) {
-      if (pair.exempt || DESIGN_DEBT_PAIR_IDS.has(pair.id)) continue
+      if (pair.exempt) continue
 
       const textHex = TOKENS[pair.textToken]
       const bgHex = TOKENS[pair.bgToken]
@@ -1138,37 +1130,4 @@ describe('Design Tokens & Color Contrast (WCAG AA)', () => {
 
     expect(failures, JSON.stringify(failures, null, 2)).toEqual([])
   })
-
-  it('the design-debt list only names pairs that exist and really fail AA', () => {
-    for (const id of DESIGN_DEBT_PAIR_IDS) {
-      const pair = CONTRAST_PAIRS.find((p) => p.id === id)
-      expect(pair, `Unknown pair id ${id}`).toBeDefined()
-      const ratio = getContrastRatio(TOKENS[pair!.textToken], TOKENS[pair!.bgToken])
-      expect(ratio, `${id} already meets AA — move it out of the design debt`).toBeLessThan(pair!.isLarge ? 3.0 : 4.5)
-    }
-  })
-
-  /*
-   * Deuda de diseño conocida: estos pares salen tal cual del prototipo
-   * aprobado (Ritual Mobile.dc.html) y no llegan a WCAG AA. No se cambian en
-   * código sin pasar por Claude Design, así que quedan como `it.fails`: la
-   * suite pasa hoy, y el día que el diseño suba estos colores cada test
-   * empieza a fallar para avisar que hay que convertirlo en uno normal.
-   */
-  const DESIGN_DEBT: Array<{ label: string; text: string; bg: string; required: number }> = [
-    { label: 'StateBadge rojo (panel sobre rojo, 9px bold)', text: '--color-ritual-panel', bg: '--color-ritual-red', required: 4.5 },
-    { label: 'MorningAfterScore apagado (gray-muted-2 sobre surface-high, 19px)', text: '--color-ritual-gray-muted-2', bg: '--color-ritual-surface-high', required: 3.0 },
-    { label: 'LIST_KICKER e hints (gray-mid-2 sobre bg, 9px)', text: '--color-ritual-gray-mid-2', bg: '--color-ritual-bg', required: 4.5 },
-    { label: 'Notas de semillas (gray-mid sobre bg, 9–12.5px)', text: '--color-ritual-gray-mid', bg: '--color-ritual-bg', required: 4.5 },
-    { label: 'Subtítulo de la banda (gray-mid-2 sobre banda-bg, 9px)', text: '--color-ritual-gray-mid-2', bg: '--color-ritual-mobile-banda-bg', required: 4.5 },
-    { label: 'Acción de la banda (panel sobre rojo, 16px)', text: '--color-ritual-panel', bg: '--color-ritual-red', required: 4.5 },
-    { label: 'Tag de clima de Hoy (rojo sobre panel, 9px)', text: '--color-ritual-red', bg: '--color-ritual-panel', required: 4.5 },
-  ]
-
-  for (const debt of DESIGN_DEBT) {
-    it.fails(`deuda de diseño — ${debt.label} todavía no llega a AA ${debt.required}:1`, () => {
-      const ratio = getContrastRatio(TOKENS[debt.text], TOKENS[debt.bg])
-      expect(ratio).toBeGreaterThanOrEqual(debt.required)
-    })
-  }
 })

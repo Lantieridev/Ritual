@@ -1,6 +1,8 @@
 import { cache } from 'react'
+import { getCurrentUserId } from '@/src/core/auth/session'
 import { getPersonalStats } from './data'
 import type { StatsData } from './data'
+import { getDemoStats } from '@/src/domains/demo/data'
 
 export type { StatsData }
 
@@ -28,5 +30,7 @@ export type { StatsData }
  * memoización es por request: nunca cruza sesiones.
  */
 export const getStats = cache(async function getStats(): Promise<StatsData> {
+    const userId = await getCurrentUserId()
+    if (userId === null) return getDemoStats()
     return getPersonalStats()
 })

@@ -2,6 +2,7 @@ import { createClient } from '@/src/core/lib/supabase/server'
 import type { EventWithRelations } from '@/src/core/types'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { combineDateAndTime, todayDateOnly } from '@/src/core/lib/dates'
+import { readError } from '@/src/core/lib/read-error'
 import { pickShowTonight, type ShowTonight, type ShowTonightRow } from './show-tonight'
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000
@@ -76,8 +77,7 @@ export async function getEvents(options?: { limit?: number; offset?: number }): 
   const { data, error } = await query
 
   if (error) {
-    console.error('Error cargando eventos:', error)
-    return []
+    throw readError('los recitales', error)
   }
   return (data ?? []) as EventWithRelations[]
 }
@@ -105,8 +105,7 @@ export async function getEventsWithAttendance(options?: { limit?: number; offset
   const { data, error } = await query
 
   if (error) {
-    console.error('Error cargando eventos con attendance:', error)
-    return []
+    throw readError('los recitales', error)
   }
 
   const userId = await getCurrentUserId()
@@ -134,10 +133,11 @@ export async function getEventById(
     .eq('id', id)
     .single()
 
-  if (error || !data) {
-    if (error) console.error('Error cargando evento:', error)
-    return null
+  if (error) {
+    if (error.code === 'PGRST116') return null
+    throw readError('el recital', error)
   }
+  if (!data) return null
   return data as EventWithRelations
 }
 
@@ -205,8 +205,7 @@ export async function getMyEvents(): Promise<EventWithAttendance[]> {
     .eq('user_id', userId)
 
   if (error) {
-    console.error('Error cargando los shows del usuario:', error)
-    return []
+    throw readError('tus recitales', error)
   }
 
   type Row = {
@@ -250,8 +249,7 @@ export async function getUpcomingEvents(limit: number = NEARBY_LIMIT, now: Date 
     .limit(limit)
 
   if (error) {
-    console.error('Error buscando próximos shows:', error)
-    return []
+    throw readError('los próximos recitales', error)
   }
   return (data ?? []) as unknown as EventWithRelations[]
 }
@@ -272,7 +270,7 @@ export async function getShowTonight(userId: string, now: Date = new Date()): Pr
     .select(`
       status,
       events (
-        id, name, date,
+        id, name, date, time_known,
         lineups ( artists ( name ) )
       )
     `)
@@ -280,8 +278,7 @@ export async function getShowTonight(userId: string, now: Date = new Date()): Pr
     .eq('status', 'going')
 
   if (error) {
-    console.error('Error buscando el show de esta noche:', error)
-    return null
+    throw readError('tu entrada de hoy', error)
   }
 
   return pickShowTonight((data ?? []) as unknown as ShowTonightRow[], now)
@@ -335,8 +332,7 @@ export async function listSuggestionCandidates(now: Date = new Date()): Promise<
     .limit(CANDIDATE_LIMIT)
 
   if (error) {
-    console.error('Error buscando candidatos de sugerencias:', error)
-    return []
+    throw readError('las sugerencias', error)
   }
   return (data ?? []) as unknown as SuggestionCandidateRow[]
 }

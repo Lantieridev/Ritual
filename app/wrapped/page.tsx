@@ -49,11 +49,12 @@ export default async function WrappedPage({ searchParams }: PageProps) {
     } = buildWrappedSummary(allEvents, stats, selectedYear)
 
     const spentThisYear = expensesSummary.byYear[String(selectedYear)] ?? 0
-    const handle = profile?.username || 'vos'
+    // Sin sesión no hay @usuario: el visor lo muestra como demo.
+    const handle = userId === null ? null : profile?.username || 'vos'
 
     return (
-        <main className="min-h-screen bg-ritual-bg text-ritual-bone">
-            <div className="max-w-2xl mx-auto px-6 md:px-8 py-16">
+        <main className="min-h-screen bg-ritual-bg text-ritual-bone pt-6 md:pt-20 pb-[var(--ritual-mobile-clearance)] md:pb-16">
+            <div className="max-w-2xl mx-auto px-6 md:px-8">
                 <div className="mb-10">
                     <Link href={routes.stats} className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text hover:text-ritual-gray-text transition-colors mb-4 inline-block">
                         ← Números
@@ -127,7 +128,7 @@ export default async function WrappedPage({ searchParams }: PageProps) {
 
                             {topVenuesThisYear.length > 0 && (
                                 <section>
-                                    <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-5">Tus venues del año</h2>
+                                    <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-5">Tus sedes del año</h2>
                                     <ol className="space-y-3">
                                         {topVenuesThisYear.map(([name, count], i) => (
                                             <li key={name} className="flex items-center gap-4">
@@ -192,6 +193,9 @@ function buildSlides(data: {
                 <div className="text-center">
                     <p className="font-label text-[10px] tracking-[0.3em] uppercase text-ritual-red-hover mb-3">Tu resumen</p>
                     <p className="font-display text-8xl text-ritual-bone leading-none">{data.selectedYear}</p>
+                    <p className="font-label text-xs tracking-[0.2em] uppercase text-ritual-gray-light-3 mt-6">
+                        {data.showCount} show{data.showCount !== 1 ? 's' : ''} · {data.uniqueVenues} sede{data.uniqueVenues !== 1 ? 's' : ''}
+                    </p>
                 </div>
             ),
         },
@@ -250,8 +254,8 @@ function buildSlides(data: {
     slides.push({
         kind: 'expenses',
         content: (
-            <div className="text-center bg-ritual-red text-ritual-bone -m-8 p-8 w-full h-full flex flex-col items-center justify-center">
-                <p className="font-label text-[10px] tracking-[0.3em] uppercase mb-3">Lo que gastaste</p>
+            <div className="absolute inset-0 text-center bg-ritual-red text-ritual-bone p-8 flex flex-col items-center justify-center">
+                <p className="font-label text-[10px] tracking-[0.3em] uppercase mb-3">Lo que gastaste en {data.selectedYear}</p>
                 <p className="font-display text-6xl leading-none">{formatARS(data.spentThisYear)}</p>
             </div>
         ),

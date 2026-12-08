@@ -8,9 +8,11 @@ import type { EventPhoto } from '@/src/domains/events/photo-actions'
 interface PhotoGalleryProps {
     eventId: string
     initialPhotos: EventPhoto[]
+    /** Sólo quienes tienen asistencia al evento pueden subir (lo exige Storage). */
+    canUpload?: boolean
 }
 
-export function PhotoGallery({ eventId, initialPhotos }: PhotoGalleryProps) {
+export function PhotoGallery({ eventId, initialPhotos, canUpload = true }: PhotoGalleryProps) {
     const [photos, setPhotos] = useState<EventPhoto[]>(initialPhotos)
     const [uploading, setUploading] = useState(false)
     const [error, setError] = useState<string | null>(null)
@@ -114,7 +116,7 @@ export function PhotoGallery({ eventId, initialPhotos }: PhotoGalleryProps) {
             )}
 
             {/* Upload button */}
-            <div className="flex items-center gap-3">
+            {canUpload && <div className="flex items-center gap-3">
                 <label className="inline-flex items-center gap-2 cursor-pointer border border-ritual-border bg-ritual-surface hover:bg-ritual-surface-high px-4 py-2 font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text hover:text-ritual-bone transition-all">
                     <span>{uploading ? 'Subiendo…' : '+ Agregar foto'}</span>
                     <input
@@ -127,7 +129,7 @@ export function PhotoGallery({ eventId, initialPhotos }: PhotoGalleryProps) {
                     />
                 </label>
                 <p className="font-label text-xs text-ritual-gray-text">JPG, PNG, WebP · máx. 5MB</p>
-            </div>
+            </div>}
 
             {error && (
                 <p className="font-body text-sm text-ritual-red-hover bg-ritual-red/10 border border-ritual-red/20 px-3 py-2">

@@ -1,5 +1,6 @@
 import { createClient } from '@/src/core/lib/supabase/server'
 import type { Venue } from '@/src/core/types'
+import { readError } from '@/src/core/lib/read-error'
 
 export interface VenueWithEvents extends Venue {
   events: Array<{
@@ -31,8 +32,7 @@ export async function getVenues(): Promise<Venue[]> {
     .select('id, name, city, country, address, lat, lng')
     .order('name', { ascending: true })
   if (error) {
-    console.error('Error cargando venues:', error)
-    return []
+    throw readError('las sedes', error)
   }
   return (data ?? []) as Venue[]
 }
@@ -52,7 +52,11 @@ export async function getVenueById(id: string): Promise<VenueWithEvents | null> 
     .eq('id', id)
     .single()
 
-  if (error || !data) return null
+  if (error) {
+    if (error.code === 'PGRST116') return null
+    throw readError('la sede', error)
+  }
+  if (!data) return null
 
   // Ordenar eventos por fecha descendente
   const venue = data as unknown as VenueWithEvents

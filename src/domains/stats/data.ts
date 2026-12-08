@@ -1,6 +1,7 @@
 import { createClient } from '@/src/core/lib/supabase/server'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { isPastEvent, eventYear } from '@/src/core/lib/dates'
+import { readError } from '@/src/core/lib/read-error'
 import { aggregateEventStats, type AggregatableEvent } from '@/src/domains/stats/aggregate'
 
 export { aggregateEventStats } from '@/src/domains/stats/aggregate'
@@ -105,10 +106,10 @@ export async function getPersonalStats(): Promise<StatsData> {
     `)
         .eq('user_id', userId)
 
-    if (error || !rows) {
-        console.error('Error cargando stats:', error)
-        return emptyStats()
+    if (error) {
+        throw readError('tus estadísticas', error)
     }
+    if (!rows) return emptyStats()
 
     type AttendanceRow = RawAttendance & { events: Omit<RawEvent, 'attendance'> | null }
 
@@ -131,7 +132,8 @@ export async function getPersonalStats(): Promise<StatsData> {
 
     // Shows por año (de mis shows)
     const showsByYear: Record<string, number> = {}
-    for (const ev of userEvents) {
+    // Sólo shows a los que fui: los planeados no inflan ningún año.
+    for (const ev of userEvents.filter((e) => e.myAttendance?.status === 'went')) {
         const year = eventYear(ev.date).toString()
         showsByYear[year] = (showsByYear[year] ?? 0) + 1
     }

@@ -3,8 +3,18 @@ import { routes } from '@/src/core/lib/routes'
 
 const FOOTER_LINKS = [
     { label: 'Buscar', href: routes.events.search },
-    { label: 'Colección', href: routes.collection },
+    { label: 'Archivo', href: routes.collection },
 ]
+
+/** The author's profiles: Ritual doubles as a portfolio piece. */
+const SOCIAL_LINKS = [
+    { label: 'Instagram', href: 'https://www.instagram.com/martin.lantieri/' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/in/martin-lantieri/' },
+    { label: 'GitHub', href: 'https://github.com/Lantieridev' },
+]
+
+const linkClass =
+    'inline-flex items-center min-h-[44px] md:min-h-0 font-label text-[9px] text-ritual-gray-text hover:text-ritual-bone uppercase tracking-[0.14em] transition-colors'
 
 /**
  * Footer global minimalista.
@@ -16,19 +26,32 @@ const FOOTER_LINKS = [
 export function Footer() {
     return (
         <footer className="border-t border-ritual-border-subtle bg-ritual-panel pb-[var(--ritual-mobile-clearance)] md:pb-0">
-            <div className="max-w-7xl mx-auto px-6 md:px-8 py-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div className="max-w-7xl mx-auto px-6 md:px-8 py-4 md:py-8 flex flex-col sm:flex-row items-center justify-between gap-2 md:gap-4">
                 <p className="font-label text-[9px] text-ritual-gray-text tracking-[0.14em] uppercase">
-                    © {new Date().getFullYear()} RITUAL
+                    © {new Date().getFullYear()} RITUAL · Martín Lantieri
                 </p>
-                <nav className="flex items-center gap-4">
+                <nav aria-label="Secciones" className="flex items-center gap-4">
                     {FOOTER_LINKS.map(({ label, href }) => (
                         <Link
                             key={href}
                             href={href}
-                            className="inline-flex items-center min-h-[44px] md:min-h-0 font-label text-[9px] text-ritual-gray-text hover:text-ritual-gray-text uppercase tracking-[0.14em] transition-colors"
+                            className={linkClass}
                         >
                             {label}
                         </Link>
+                    ))}
+                </nav>
+                <nav aria-label="Autor" className="flex items-center gap-4">
+                    {SOCIAL_LINKS.map(({ label, href }) => (
+                        <a
+                            key={href}
+                            href={href}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className={linkClass}
+                        >
+                            {label}
+                        </a>
                     ))}
                 </nav>
             </div>

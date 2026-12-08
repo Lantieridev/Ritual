@@ -1,0 +1,9 @@
+#!/bin/sh
+# Blocks the commit on a leaked secret or a broken build. Enable once per clone: git config core.hooksPath .githooks
+set -e
+sh "$(git rev-parse --show-toplevel)/.githooks/secrets.sh"
+cd "$(git rev-parse --show-toplevel)"
+changed=$(git diff --cached --name-only)
+if echo "$changed" | grep -qE '\.(ts|tsx|js|jsx|mjs)$'; then
+  command -v npx >/dev/null && npm run lint --silent && npx tsc --noEmit
+fi

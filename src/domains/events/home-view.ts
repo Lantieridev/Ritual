@@ -1,4 +1,4 @@
-import { isPastEvent, eventYear, daysUntil, toDateOnly, todayDateOnly, eventTimeOfDay } from '@/src/core/lib/dates'
+import { isPastEvent, eventYear, daysUntil, toDateOnly, todayDateOnly, eventTimeOfDay, isTimeKnown } from '@/src/core/lib/dates'
 import { nearestUpcoming } from '@/src/core/lib/dates'
 import { formatDate } from '@/src/core/lib/utils'
 import type { EventWithAttendance, EventWithRelations } from '@/src/domains/events/service'
@@ -87,6 +87,21 @@ export interface HomeHeroContext {
     signedIn?: boolean
     /** Upcoming catalog shows — only used for the visitor without a session. */
     catalogUpcoming?: EventWithRelations[]
+}
+
+/**
+ * Whether the suggestions strip can show anything to a visitor without a
+ * session. Their only candidates are the sample upcoming shows, and every
+ * sample show is already in their sample archive (`myEvents`), which the
+ * recommendations service excludes as "already attended" — so the strip is
+ * guaranteed empty and must not mount (its skeleton would flash and vanish).
+ */
+export function guestHasSuggestions(
+    catalogUpcoming: readonly EventWithRelations[],
+    myEvents: readonly EventWithAttendance[]
+): boolean {
+    const attended = new Set(myEvents.map((ev) => ev.id))
+    return catalogUpcoming.some((ev) => !attended.has(ev.id))
 }
 
 /**
@@ -195,9 +210,10 @@ export function heroEventOf(state: HomeHeroState): EventWithRelations | undefine
  */
 export function heroBadgeText(state: Extract<HomeHeroState, { kind: 'show-today' | 'normal' }>): string {
     const event = state.kind === 'show-today' ? state.event : state.nextShow
-    const time = eventTimeOfDay(event.date)
-    if (state.kind === 'show-today') return `Esta noche · ${time}`
-    return `${formatDate(event.date, { day: 'numeric', month: 'short' })} · ${time}`
+    // Sin hora conocida (issue #11) el badge muestra sólo el día, no un "00:00" inventado.
+    const time = isTimeKnown(event.time_known) ? ` · ${eventTimeOfDay(event.date)}` : ''
+    if (state.kind === 'show-today') return `Esta noche${time}`
+    return `${formatDate(event.date, { day: 'numeric', month: 'short' })}${time}`
 }
 
 /** Cuántos shows entran en "Lo último que viste" del hero mobile (#82). */

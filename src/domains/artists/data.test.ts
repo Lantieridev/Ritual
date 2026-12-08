@@ -37,13 +37,11 @@ describe('getArtists', () => {
     expect(result).toEqual(artists)
   })
 
-  it('returns an empty list when the query errors out', async () => {
+  it('throws a ReadError when the query errors out', async () => {
     const fromMock = vi.fn(() => makeQueryBuilder({ data: null, error: { message: 'boom' } }))
     mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
 
-    const result = await getArtists()
-
-    expect(result).toEqual([])
+    await expect(getArtists()).rejects.toThrow('No pudimos cargar los artistas')
   })
 })
 
@@ -82,12 +80,10 @@ describe('getArtistById', () => {
     expect(result).toBeNull()
   })
 
-  it('returns null when the query errors out', async () => {
+  it('throws a ReadError when the query errors out', async () => {
     const fromMock = vi.fn(() => makeQueryBuilder({ data: null, error: { message: 'boom' } }))
     mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
 
-    const result = await getArtistById('a1')
-
-    expect(result).toBeNull()
+    await expect(getArtistById('a1')).rejects.toThrow('No pudimos cargar el artista')
   })
 })
