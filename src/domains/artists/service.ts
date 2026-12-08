@@ -1,7 +1,7 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/src/core/lib/supabase/server'
 import { routes } from '@/src/core/lib/routes'
-import { sanitizeText, sanitizeError, validateUUID } from '@/src/core/lib/validation'
+import { sanitizeText, sanitizeError, validateUUID, escapeLikeWildcards } from '@/src/core/lib/validation'
 import { findOrCreateByName } from '@/src/core/lib/find-or-create'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import type { ActionResult, Artist, ArtistCreateInput } from '@/src/core/types'
@@ -84,7 +84,7 @@ export async function insertArtist(
       const { data: existing } = await supabase
         .from('artists')
         .select('id')
-        .ilike('name', name)
+        .ilike('name', escapeLikeWildcards(name))
         .single()
       return { error: 'Ya existe un artista con ese nombre.', existingId: existing?.id, errorCode: 'CONFLICT' }
     }
