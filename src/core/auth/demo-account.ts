@@ -12,7 +12,4 @@ export function getDemoCredentials(env: NodeJS.ProcessEnv = process.env): DemoCr
     return email && password ? { email, password } : null
 }
 
-/** True for the seeded demo account. The flag lives in app_metadata, which a user cannot edit. */
-export function isDemoAccount(user: { app_metadata?: Record<string, unknown> | null } | null | undefined): boolean {
-    return user?.app_metadata?.is_demo === true
-}
+export { isDemoAccount } from '@/src/core/auth/demo-flag'

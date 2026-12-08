@@ -1,6 +1,6 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/src/core/lib/supabase/server'
-import { SignOutButton, ProfileHubHeader, ProfileHubGrid } from '@/src/domains/auth/components'
+import { SignOutButton, ProfileHubHeader, ProfileHubGrid, TwoFactorSection } from '@/src/domains/auth/components'
 import { findProfile } from '@/src/domains/auth/service'
 import { listMyEvents } from '@/src/domains/events/service'
 import { getStats } from '@/src/domains/stats/service'
@@ -8,6 +8,7 @@ import { summarizeExpenses } from '@/src/domains/expenses/service'
 import { buildProfileHub } from '@/src/domains/auth/profile-hub-view'
 import { safeHref } from '@/src/core/lib/validation'
 import { routes } from '@/src/core/lib/routes'
+import { canManageMfa, hasVerifiedFactor } from '@/src/core/auth/mfa'
 import { LinkButton } from '@/src/core/components/ui'
 import { PageShell } from '@/src/core/components/layout'
 
@@ -146,6 +147,13 @@ export default async function ProfilePage() {
                     </section>
                 </div>
             </div>
+
+            {/* La cuenta demo nunca ve esta sección (y el servidor igual la rechaza). */}
+            {canManageMfa(user) && (
+                <div className="max-w-3xl mx-auto mt-12" data-testid="perfil-mfa">
+                    <TwoFactorSection enabled={hasVerifiedFactor(user)} />
+                </div>
+            )}
         </PageShell>
     )
 }

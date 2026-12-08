@@ -1,6 +1,14 @@
 import { createServerClient } from '@supabase/ssr'
 import { isAuthSessionMissingError } from '@supabase/supabase-js'
 import { NextResponse, type NextRequest } from 'next/server'
+import {
+    MFA_CHALLENGE_PATH,
+    getAssuranceLevel,
+    hasVerifiedFactor,
+    isMfaExemptPath,
+    requiresMfaChallenge,
+} from '@/src/core/auth/mfa'
+import { isDemoAccount } from '@/src/core/auth/demo-flag'
 
 function hasAuthCookie(request: NextRequest): boolean {
     return request.cookies.getAll().some(({ name }) => /^sb-.*-auth-token/.test(name))
@@ -39,8 +47,34 @@ export async function updateSession(request: NextRequest) {
         console.error('supabase.auth.getUser() failed in middleware:', getUserError)
     }
 
-    // Route Protection
     const url = request.nextUrl.clone()
+
+    // Second factor: a user with a verified factor whose session is still aal1
+    // (password only) reaches nothing but the challenge page. This runs on every
+    // request, pages, server actions and route handlers alike. Factors come from
+    // the server-validated user; the level from the signed JWT claim.
+    if (user && hasVerifiedFactor(user) && !isDemoAccount(user) && !isMfaExemptPath(url.pathname)) {
+        const level = await getAssuranceLevel(supabase)
+        if (requiresMfaChallenge(user, level)) {
+            // Carry over any refreshed auth cookies so the redirect does not drop them.
+            const withCookies = (res: NextResponse) => {
+                response.cookies.getAll().forEach((cookie) => res.cookies.set(cookie))
+                return res
+            }
+            if (url.pathname.startsWith('/api/')) {
+                return withCookies(NextResponse.json({ error: 'Se requiere verificación en dos pasos.' }, { status: 401 }))
+            }
+            const challenge = request.nextUrl.clone()
+            challenge.pathname = MFA_CHALLENGE_PATH
+            challenge.search = ''
+            if (request.method === 'GET' && url.pathname !== '/') {
+                challenge.searchParams.set('next', `${url.pathname}${request.nextUrl.search}`)
+            }
+            return withCookies(NextResponse.redirect(challenge))
+        }
+    }
+
+    // Route Protection
     const protectedPaths = ['/profile', '/modo-recital', '/admin']
     const isProtected = protectedPaths.some((path) => url.pathname.startsWith(path))
 

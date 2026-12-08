@@ -83,6 +83,10 @@ function fakeAdmin({ existing, isDemo = true, pages }: { existing: boolean; isDe
           error: null,
         })),
         updateUserById: vi.fn(async () => ({ error: null })),
+        mfa: {
+          listFactors: vi.fn(async () => ({ data: { factors: [{ id: 'planted-factor' }] }, error: null })),
+          deleteFactor: vi.fn(async () => ({ data: {}, error: null })),
+        },
       },
     },
   }
@@ -91,6 +95,12 @@ function fakeAdmin({ existing, isDemo = true, pages }: { existing: boolean; isDe
 
 describe('seedDemoUser', () => {
   const creds = { email: 'demo@example.test', password: 'pw-for-test' }
+
+  it('removes any second factor planted on the existing demo account', async () => {
+    const { admin } = fakeAdmin({ existing: true })
+    await seedDemoUser(admin as never, creds, NOW)
+    expect(admin.auth.admin.mfa.deleteFactor).toHaveBeenCalledWith({ id: 'planted-factor', userId: USER })
+  })
 
   it('wipes only the demo user rows and demo-flagged catalog rows, then re-creates them', async () => {
     const { admin, calls } = fakeAdmin({ existing: false })
