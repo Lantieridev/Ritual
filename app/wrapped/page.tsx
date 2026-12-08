@@ -9,7 +9,12 @@ import { getCurrentUserId } from '@/src/core/auth/session'
 import { routes } from '@/src/core/lib/routes'
 import { parseYearParam } from '@/src/core/lib/validation'
 import { formatDate } from '@/src/core/lib/utils'
-import { WrappedStories, type WrappedSlide } from '@/src/domains/stats/components/WrappedStories'
+import { WrappedStories } from '@/src/domains/stats/components/WrappedStories'
+import { buildWrappedSlides, formatARS } from '@/src/domains/stats/components/wrapped-slides'
+import { getArtistImage } from '@/src/core/lib/artist-image'
+import { getViewer } from '@/src/core/auth/session'
+import { isDemoAccount } from '@/src/core/auth/demo-account'
+import { getDemoArtwork } from '@/src/domains/demo/data'
 
 export const metadata: Metadata = {
     title: 'Tu Wrapped | RITUAL',
@@ -18,10 +23,6 @@ export const metadata: Metadata = {
 
 interface PageProps {
     searchParams: Promise<{ year?: string }>
-}
-
-function formatARS(amount: number) {
-    return `$${amount.toLocaleString('es-AR', { maximumFractionDigits: 0 })}`
 }
 
 export default async function WrappedPage({ searchParams }: PageProps) {
@@ -48,6 +49,16 @@ export default async function WrappedPage({ searchParams }: PageProps) {
         hasData,
     } = buildWrappedSummary(allEvents, stats, selectedYear)
 
+    // Guests and the seeded demo account use the sample photos; everyone else asks the catalogues.
+    const viewer = await getViewer()
+    const useDemoArt = viewer.kind === 'anonymous' || isDemoAccount(viewer.user)
+    const photoFor = async (name: string) => (useDemoArt ? getDemoArtwork(name) : (await getArtistImage(name)).image)
+    const bestNightHeadliner = bestNight?.lineups?.[0]?.artists.name ?? null
+    const [topArtistPhotos, bestNightPhoto] = await Promise.all([
+        Promise.all(topArtistsThisYear.slice(0, 4).map(([name]) => photoFor(name))),
+        bestNightHeadliner ? photoFor(bestNightHeadliner) : Promise.resolve(null),
+    ])
+
     const spentThisYear = expensesSummary.byYear[String(selectedYear)] ?? 0
     // Sin sesión no hay @usuario: el visor lo muestra como demo.
     const handle = userId === null ? null : profile?.username || 'vos'
@@ -55,12 +66,12 @@ export default async function WrappedPage({ searchParams }: PageProps) {
     return (
         <main className="min-h-screen bg-ritual-bg text-ritual-bone pt-6 md:pt-20 pb-[var(--ritual-mobile-clearance)] md:pb-16">
             <div className="max-w-2xl mx-auto px-6 md:px-8">
-                <div className="mb-10">
+                <div className="mb-4 md:mb-10">
                     <Link href={routes.stats} className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text hover:text-ritual-gray-text transition-colors mb-4 inline-block">
                         ← Números
                     </Link>
                     <div className="flex items-end gap-4 flex-wrap">
-                        <h1 className="font-display text-5xl uppercase text-ritual-bone">
+                        <h1 className="sr-only md:not-sr-only font-display text-5xl uppercase text-ritual-bone">
                             {selectedYear} <span className="text-ritual-gray-text">Wrapped</span>
                         </h1>
                         {availableYears.length > 1 && (
@@ -92,13 +103,21 @@ export default async function WrappedPage({ searchParams }: PageProps) {
                     <>
                         <WrappedStories
                             handle={handle}
-                            slides={buildSlides({
+                            slides={buildWrappedSlides({
                                 selectedYear,
                                 showCount: attendedThisYear.length,
-                                topArtist: topArtistsThisYear[0] ?? null,
-                                bestNight,
                                 uniqueVenues,
                                 spentThisYear,
+                                topArtists: topArtistsThisYear.slice(0, 4).map(([name, count], i) => ({ name, count, image: topArtistPhotos[i] ?? null })),
+                                topVenues: topVenuesThisYear,
+                                bestNight: bestNight
+                                    ? {
+                                        title: bestNight.name || bestNightHeadliner || 'Recital',
+                                        venue: bestNight.venues?.name ?? null,
+                                        rating: bestNight.attendance?.[0]?.rating ?? null,
+                                        image: bestNightPhoto,
+                                    }
+                                    : null,
                             })}
                         />
 
@@ -176,100 +195,4 @@ function StatBox({ label, value }: { label: string; value: string | number }) {
             <p className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-gray-text mt-1">{label}</p>
         </div>
     )
-}
-
-function buildSlides(data: {
-    selectedYear: number
-    showCount: number
-    topArtist: readonly [string, number] | null
-    bestNight: Awaited<ReturnType<typeof listMyEvents>>[number] | null
-    uniqueVenues: number
-    spentThisYear: number
-}): WrappedSlide[] {
-    const slides: WrappedSlide[] = [
-        {
-            kind: 'cover',
-            content: (
-                <div className="text-center">
-                    <p className="font-label text-[10px] tracking-[0.3em] uppercase text-ritual-red-hover mb-3">Tu resumen</p>
-                    <p className="font-display text-8xl text-ritual-bone leading-none">{data.selectedYear}</p>
-                    <p className="font-label text-xs tracking-[0.2em] uppercase text-ritual-gray-light-3 mt-6">
-                        {data.showCount} show{data.showCount !== 1 ? 's' : ''} · {data.uniqueVenues} sede{data.uniqueVenues !== 1 ? 's' : ''}
-                    </p>
-                </div>
-            ),
-        },
-        {
-            kind: 'shows',
-            content: (
-                <div className="text-center">
-                    <p className="font-display text-9xl text-ritual-bone leading-none">{data.showCount}</p>
-                    <p className="font-label text-xs tracking-[0.2em] uppercase text-ritual-gray-light-3 mt-4">
-                        show{data.showCount !== 1 ? 's' : ''} en {data.selectedYear}
-                    </p>
-                </div>
-            ),
-        },
-    ]
-
-    if (data.topArtist) {
-        slides.push({
-            kind: 'artist',
-            content: (
-                <div className="text-center">
-                    <p className="font-label text-[10px] tracking-[0.3em] uppercase text-ritual-red-hover mb-3">Tu banda del año</p>
-                    <p className="font-display text-5xl uppercase text-ritual-bone leading-[0.9]">{data.topArtist[0]}</p>
-                    <p className="font-label text-xs text-ritual-gray-text mt-4">{data.topArtist[1]} show{data.topArtist[1] !== 1 ? 's' : ''}</p>
-                </div>
-            ),
-        })
-    }
-
-    if (data.bestNight) {
-        const artists = data.bestNight.lineups?.map((l) => l.artists.name) ?? []
-        slides.push({
-            kind: 'bestNight',
-            content: (
-                <div className="text-center">
-                    <p className="font-label text-[10px] tracking-[0.3em] uppercase text-ritual-red-hover mb-3">La mejor noche</p>
-                    <p className="font-display text-4xl uppercase text-ritual-bone leading-[0.9]">{data.bestNight.name || artists[0] || 'Recital'}</p>
-                    {data.bestNight.venues && <p className="font-label text-xs text-ritual-gray-text mt-4">{data.bestNight.venues.name}</p>}
-                </div>
-            ),
-        })
-    }
-
-    slides.push({
-        kind: 'venues',
-        content: (
-            <div className="text-center">
-                <p className="font-display text-9xl text-ritual-bone leading-none">{data.uniqueVenues}</p>
-                <p className="font-label text-xs tracking-[0.2em] uppercase text-ritual-gray-light-3 mt-4">
-                    sede{data.uniqueVenues !== 1 ? 's' : ''} distinta{data.uniqueVenues !== 1 ? 's' : ''}
-                </p>
-            </div>
-        ),
-    })
-
-    slides.push({
-        kind: 'expenses',
-        content: (
-            <div className="absolute inset-0 text-center bg-ritual-red text-ritual-bone p-8 flex flex-col items-center justify-center">
-                <p className="font-label text-[10px] tracking-[0.3em] uppercase mb-3">Lo que gastaste en {data.selectedYear}</p>
-                <p className="font-display text-6xl leading-none">{formatARS(data.spentThisYear)}</p>
-            </div>
-        ),
-    })
-
-    slides.push({
-        kind: 'closing',
-        content: (
-            <div className="text-center">
-                <p className="font-display text-4xl uppercase text-ritual-bone leading-[0.9]">Ritual</p>
-                <p className="font-label text-xs text-ritual-gray-text mt-4">Nos vemos el año que viene.</p>
-            </div>
-        ),
-    })
-
-    return slides
 }
