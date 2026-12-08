@@ -119,3 +119,13 @@ describe('SuggestionsStripSkeleton', () => {
     expect(screen.getByRole('status')).toHaveTextContent('Buscando shows para vos')
   })
 })
+
+describe('SuggestionsStrip — card text stacking', () => {
+  it('positions the headliner, venue and reason so the absolute photo layers cannot paint over them', () => {
+    render(<SuggestionsStrip heading={GENERAL_HEADING} candidates={[candidate({ key: 'e1', image: '/demo/demo-artist-1.svg' })]} />)
+
+    for (const text of ['Divididos', 'Niceto', 'está en tu wishlist']) {
+      expect(screen.getByText(text).className).toContain('relative')
+    }
+  })
+})

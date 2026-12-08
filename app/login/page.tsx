@@ -32,7 +32,7 @@ export default async function LoginPage({ searchParams }: { searchParams?: Promi
                             )}
                         </div>
                     )}
-                    <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">{demoAvailable ? 'O ingresá con tu cuenta' : 'Con tu cuenta'}</p>
+                    {demoAvailable && <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">O ingresá con tu cuenta</p>}
                     <LoginForm />
                 </div>
                 <div className="border-t border-dashed border-ritual-border mt-0" />
