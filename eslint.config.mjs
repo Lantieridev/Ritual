@@ -39,6 +39,9 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
 
+    // Generated: service worker copied into public/ on Vercel builds.
+    "public/serwist/**",
+
     // Generated: istanbul/vitest coverage reporter output.
     "coverage/**",
 

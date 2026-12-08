@@ -100,6 +100,12 @@ const nextConfig: NextConfig = {
         source: '/(.*)',
         headers: securityHeaders,
       },
+      // The worker is served as a static file on Vercel (scripts/publish-service-worker.mjs),
+      // so the header the route used to set has to come from here.
+      {
+        source: '/serwist/:path*',
+        headers: [{ key: 'Service-Worker-Allowed', value: '/' }],
+      },
       // El talón 3D se embebe como iframe same-origin; va después de la regla
       // global para que su X-Frame-Options pise al DENY heredado.
       {
