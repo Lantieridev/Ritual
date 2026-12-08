@@ -30,8 +30,8 @@ export default async function StatsPage() {
         : null
 
     return (
-        <main className="min-h-screen bg-ritual-bg text-ritual-bone">
-            <div className="max-w-4xl mx-auto px-6 md:px-8 py-16">
+        <main className="min-h-screen bg-ritual-bg text-ritual-bone pt-6 md:pt-20 pb-[var(--ritual-mobile-clearance)] md:pb-16">
+            <div className="max-w-4xl mx-auto px-6 md:px-8">
                 <div className="mb-12 flex items-start justify-between gap-4 flex-wrap">
                     <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text">Tu perfil musical</p>
                     <Link
