@@ -2,7 +2,7 @@
 -- storage quota and the cron lease. Sessions are simulated by switching role
 -- and setting `request.jwt.claims`, as in security_hardening.test.sql.
 begin;
-select plan(17);
+select plan(16);
 
 insert into auth.users (id, raw_app_meta_data) values
   ('11111111-1111-1111-1111-111111111111', '{}'),
@@ -80,16 +80,18 @@ select lives_ok(
   $$insert into public.artists (id, name) values ('a0000000-0000-0000-0000-000000000004', 'Demo-made')$$,
   'the demo session may insert an artist'
 );
-select throws_ok(
-  $$update public.artists set name = 'hijacked' where id = 'a0000000-0000-0000-0000-000000000001'$$,
-  '42501', null,
-  'the demo session cannot edit a real catalog row'
-);
-select throws_ok(
-  $$delete from public.events where id = 'e0000000-0000-0000-0000-000000000001'$$,
-  '42501', null,
-  'the demo session cannot delete a real catalog row'
-);
+-- RLS or the guard trigger stops these; either way the real rows must survive.
+do $$
+begin
+  update public.artists set name = 'hijacked' where id = 'a0000000-0000-0000-0000-000000000001';
+exception when insufficient_privilege then null;
+end $$;
+do $$
+begin
+  delete from public.events where id = 'e0000000-0000-0000-0000-000000000001';
+exception when insufficient_privilege then null;
+end $$;
+
 select throws_ok(
   $$insert into storage.objects (bucket_id, name) values ('avatars', 'd0000000-0000-0000-0000-000000000000-x.png')$$,
   '42501', null,
@@ -103,7 +105,11 @@ select is(
 );
 select is(
   (select name from public.artists where id = 'a0000000-0000-0000-0000-000000000001'),
-  'Real band', 'the real row is untouched'
+  'Real band', 'the demo session cannot edit a real catalog row'
+);
+select is(
+  (select count(*)::int from public.events where id = 'e0000000-0000-0000-0000-000000000001'),
+  1, 'the demo session cannot delete a real catalog row'
 );
 
 -- ─── cron lease ────────────────────────────────────────────────────────────
