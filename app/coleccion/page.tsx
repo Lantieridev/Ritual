@@ -17,6 +17,7 @@ import { LinkButton, EmptyState } from '@/src/core/components/ui'
 import { PageShell, MobileHeroAction } from '@/src/core/components/layout'
 import { getArtistImage } from '@/src/core/lib/artist-image'
 import { getCurrentUserId } from '@/src/core/auth/session'
+import { getDemoArtwork, isDemoId } from '@/src/domains/demo/data'
 
 export const metadata: Metadata = {
     title: 'Archivo | RITUAL',
@@ -30,6 +31,8 @@ interface PageProps {
 }
 
 async function withImage(artist: CollectionArtist) {
+    // Las bandas de muestra tienen foto local: no se le pregunta a Spotify/Deezer.
+    if (isDemoId(artist.id)) return { ...artist, image: getDemoArtwork(artist.name) }
     const { image } = await getArtistImage(artist.name)
     return { ...artist, image }
 }
