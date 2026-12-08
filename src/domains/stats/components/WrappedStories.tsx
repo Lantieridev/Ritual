@@ -68,7 +68,7 @@ export function WrappedStories({ slides, handle }: WrappedStoriesProps) {
   return (
     <div
       ref={cardRef}
-      className="relative mx-auto w-full max-w-sm aspect-[9/16] bg-ritual-panel border border-ritual-border overflow-hidden select-none"
+      className="relative mx-auto w-full max-w-sm aspect-[4/5] sm:aspect-[9/16] bg-ritual-panel border border-ritual-border overflow-hidden select-none"
       onKeyDown={handleKeyDown}
       tabIndex={0}
       role="group"

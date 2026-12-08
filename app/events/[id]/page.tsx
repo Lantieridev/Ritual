@@ -296,7 +296,8 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         </section>
 
         {/* Clima exacto del show — ver issue #8 */}
-        <EventWeather weather={weather} hasVenueCoords={hasVenueCoords} isPast={isPast} />
+        {/* El clima sale de una API en vivo: para un show de muestra no tiene sentido. */}
+        {!isDemo && <EventWeather weather={weather} hasVenueCoords={hasVenueCoords} isPast={isPast} />}
 
         {/* Checklist pre-show — issue #9, solo mientras la ventana previa está abierta */}
         {showsChecklist && (

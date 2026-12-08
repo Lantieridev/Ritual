@@ -108,7 +108,10 @@ export default async function CollectionPage({ searchParams }: PageProps) {
  */
 async function CollectionDiaryView({ vista }: { vista?: string }) {
     const myEvents = await listMyEvents()
-    const rows = buildCollectionDiary(myEvents)
+    const isGuest = (await getCurrentUserId()) === null
+    const rows = buildCollectionDiary(myEvents).map((row) =>
+        isGuest ? { ...row, image: getDemoArtwork(row.name) } : row
+    )
 
     if (rows.length === 0) {
         // Sin `action`: el CTA "Cargar un show" ya lo pone <MobileHeroAction/>

@@ -192,6 +192,9 @@ function buildSlides(data: {
                 <div className="text-center">
                     <p className="font-label text-[10px] tracking-[0.3em] uppercase text-ritual-red-hover mb-3">Tu resumen</p>
                     <p className="font-display text-8xl text-ritual-bone leading-none">{data.selectedYear}</p>
+                    <p className="font-label text-xs tracking-[0.2em] uppercase text-ritual-gray-light-3 mt-6">
+                        {data.showCount} show{data.showCount !== 1 ? 's' : ''} · {data.uniqueVenues} sede{data.uniqueVenues !== 1 ? 's' : ''}
+                    </p>
                 </div>
             ),
         },

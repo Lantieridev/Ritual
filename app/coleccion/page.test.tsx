@@ -166,7 +166,7 @@ describe('CollectionPage — mobile diary screen (coleccion-mobile WU3)', () => 
   })
 
   it('sends a guest to sign up instead of the add-show form, which fails without an account', async () => {
-    vi.mocked(getCurrentUserId).mockResolvedValueOnce(null)
+    vi.mocked(getCurrentUserId).mockResolvedValue(null)
     vi.mocked(listMyEvents).mockResolvedValue([])
 
     const element = await CollectionPage({ searchParams: Promise.resolve({}) })
@@ -178,6 +178,7 @@ describe('CollectionPage — mobile diary screen (coleccion-mobile WU3)', () => 
       </MobileActionProvider>
     )
 
+    vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
     expect(screen.queryByRole('link', { name: 'Cargar un show' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Crear mi cuenta' })).toHaveAttribute('href', '/signup')
   })
