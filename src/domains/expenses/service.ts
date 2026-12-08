@@ -1,7 +1,7 @@
 import { cache } from 'react'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { createClient } from '@/src/core/lib/supabase/server'
-import { validateUUID, validateDate, sanitizeText, sanitizeError } from '@/src/core/lib/validation'
+import { validateUUID, validateDate, sanitizeText, sanitizeError, escapeLikeWildcards } from '@/src/core/lib/validation'
 import type { ActionResult, ExpenseCreateInput, ExpenseUpdateInput } from '@/src/core/types'
 import {
   getExpenses,
@@ -15,7 +15,7 @@ import type { ExpenseSummary, VenueArtistSpendEstimate, ExpenseSplitUser } from 
 import { listEvents } from '@/src/domains/events/service'
 import { buildDemoData, getDemoExpenseSummary, getDemoSpendEstimate, isDemoId } from '@/src/domains/demo/data'
 import type { Expense, EventWithRelations } from '@/src/core/types'
-import { EXPENSES_AUTH_REQUIRED_MESSAGE } from './messages'
+import { EXPENSES_AUTH_REQUIRED_MESSAGE, EXPENSES_TRANSIENT_ERROR_MESSAGE } from './messages'
 
 export type { ExpenseSummary, VenueArtistSpendEstimate, ExpenseSplitUser }
 
@@ -164,17 +164,46 @@ export async function insertExpense(formData: ExpenseCreateInput): Promise<Actio
     // A retried offline sync: this client_id already produced a row, so hand
     // back its id instead of a duplicate (or an error the user can't act on).
     if (error.code === '23505' && formData.client_id) {
-      const { data: existing } = await supabase
+      const { data: existing, error: lookupError } = await supabase
         .from('expenses')
         .select('id')
         .eq('user_id', r.userId)
         .eq('client_id', formData.client_id)
         .single()
       if (existing) return { id: existing.id }
+      if (lookupError && lookupError.code !== 'PGRST116') {
+        console.error('Error al verificar gasto existente:', {
+          code: lookupError.code,
+          message: lookupError.message,
+        })
+        if (isTransientLookupError(lookupError)) {
+          return { error: EXPENSES_TRANSIENT_ERROR_MESSAGE }
+        }
+      }
     }
     return { error: sanitizeError(error) }
   }
   return { id: data.id }
+}
+
+/**
+ * True when a Postgrest lookup error indicates a transient connectivity,
+ * timeout, or 5xx failure rather than a permanent RLS/query error.
+ */
+function isTransientLookupError(error: { code?: string; status?: number }): boolean {
+  if (typeof error.status === 'number' && (error.status >= 500 || error.status === 408 || error.status === 429)) {
+    return true
+  }
+  const code = error.code
+  if (!code) return true
+  return (
+    code.startsWith('08') ||
+    code.startsWith('53') ||
+    code.startsWith('57') ||
+    code === 'PGRST000' ||
+    code === 'PGRST001' ||
+    code === 'PGRST003'
+  )
 }
 
 export async function modifyExpense(
@@ -281,7 +310,7 @@ export async function addExpenseSplit(
   const { data: profile, error: profileError } = await supabase
     .from('profiles')
     .select('id, username')
-    .ilike('username', cleanUsername)
+    .ilike('username', escapeLikeWildcards(cleanUsername))
     .maybeSingle()
   if (profileError || !profile) return { error: `No existe ningún usuario "${cleanUsername}".` }
   if (profile.id === r.userId) return { error: 'No podés compartir un gasto con vos mismo.' }

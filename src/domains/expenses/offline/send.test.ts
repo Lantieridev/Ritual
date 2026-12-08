@@ -1,7 +1,10 @@
 import { describe, it, expect, vi } from 'vitest'
 import { CombinedError } from 'urql'
 import { toSendResult, makeSender } from './send'
-import { EXPENSES_AUTH_REQUIRED_MESSAGE } from '@/src/domains/expenses/messages'
+import {
+  EXPENSES_AUTH_REQUIRED_MESSAGE,
+  EXPENSES_TRANSIENT_ERROR_MESSAGE,
+} from '@/src/domains/expenses/messages'
 import { TRANSPORT_ERROR_MESSAGE, MALFORMED_RESPONSE_MESSAGE } from '@/src/graphql/mutation-result'
 import { transportError } from '@/src/graphql/transport-failure.testing'
 
@@ -44,6 +47,16 @@ describe('toSendResult', () => {
       ok: false,
       kind: 'rejected',
       message: 'El monto debe ser mayor a 0.',
+    })
+  })
+
+  it('maps transient duplicate-lookup error to "network" so the outbox retries later', () => {
+    expect(
+      toSendResult({ data: { createExpense: { error: EXPENSES_TRANSIENT_ERROR_MESSAGE } } })
+    ).toEqual({
+      ok: false,
+      kind: 'network',
+      message: EXPENSES_TRANSIENT_ERROR_MESSAGE,
     })
   })
 
