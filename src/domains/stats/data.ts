@@ -132,7 +132,8 @@ export async function getPersonalStats(): Promise<StatsData> {
 
     // Shows por año (de mis shows)
     const showsByYear: Record<string, number> = {}
-    for (const ev of userEvents) {
+    // Sólo shows a los que fui: los planeados no inflan ningún año.
+    for (const ev of userEvents.filter((e) => e.myAttendance?.status === 'went')) {
         const year = eventYear(ev.date).toString()
         showsByYear[year] = (showsByYear[year] ?? 0) + 1
     }

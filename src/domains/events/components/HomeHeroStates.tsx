@@ -1,6 +1,8 @@
 import Link from 'next/link'
-import { Suspense, use, type ReactNode } from 'react'
+import { Suspense, use, type CSSProperties, type ReactNode } from 'react'
 import { MobileHeroAction } from '@/src/core/components/layout/MobileAction'
+import { TicketEmbed } from '@/src/core/components/ui'
+import { Container } from '@/src/core/components/layout/Container'
 import { routes } from '@/src/core/lib/routes'
 import { formatDate } from '@/src/core/lib/utils'
 import { heroBadgeText, weatherTag, type HomeHeroState } from '@/src/domains/events/home-view'
@@ -72,7 +74,7 @@ function MobileHomeHeader({ guest = false, inFlow = false }: { guest?: boolean; 
 function StateBadge({ children, tone = 'red' }: { children: ReactNode; tone?: 'red' | 'bone' }) {
   const colors = tone === 'bone' ? 'bg-ritual-bone text-ritual-panel' : 'bg-ritual-red text-ritual-white'
   return (
-    <p className={`absolute left-5 top-[64px] md:left-10 md:top-24 z-20 font-label text-[9px] font-bold tracking-[0.26em] uppercase px-[9px] py-[5px] ${colors}`}>
+    <p className={`absolute left-5 top-[80px] md:left-10 md:top-24 z-20 font-label text-[9px] font-bold tracking-[0.26em] uppercase px-[9px] py-[5px] ${colors}`}>
       {children}
     </p>
   )
@@ -109,8 +111,28 @@ function PhotoHero({
   )
 }
 
-function HeroBottom({ children }: { children: ReactNode }) {
-  return <div className="absolute inset-x-5 bottom-5 md:inset-x-10 md:bottom-16 z-20 md:max-w-2xl">{children}</div>
+/**
+ * La columna del talón 3D, a la derecha del hero (escritorio). Es su propio
+ * bloque —opaco, del color de fondo del propio talón— y no una capa
+ * translúcida sobre la foto: encima de la banda quedaba como un glitch y
+ * tapaba caras. La foto y el texto viven en el resto del ancho.
+ */
+export function HeroTicketColumn({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+  return (
+    <div
+      data-testid="hero-ticket-column"
+      className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-[42%] overflow-hidden border-l border-ritual-border-subtle md:block"
+      style={{ background: '#0d0d0e', ...style }}
+    >
+      {children}
+    </div>
+  )
+}
+
+function HeroBottom({ children, withTicket = false }: { children: ReactNode; withTicket?: boolean }) {
+  // Con la columna del talón a la derecha, el texto se queda en la mitad izquierda.
+  const width = withTicket ? 'md:max-w-[50%]' : 'md:max-w-2xl'
+  return <div className={`absolute inset-x-5 bottom-5 md:inset-x-10 md:bottom-16 z-20 ${width}`}>{children}</div>
 }
 
 /** La mañana después: el show de anoche todavía sin puntuar. */
@@ -127,7 +149,7 @@ export function MorningAfterHero({ event, image }: { event: EventWithAttendance;
         <MobileHomeHeader />
         <StateBadge tone="bone">Anoche · sin puntuar</StateBadge>
         <HeroBottom>
-          <h1 className="font-display text-[62px] md:text-[11vh] leading-[0.82] tracking-[-0.02em] uppercase text-ritual-bone">
+          <h1 className="font-display text-[62px] md:text-[11vh] leading-[0.95] md:leading-[0.82] tracking-[-0.02em] uppercase text-ritual-bone">
             ¿Cómo<br />estuvo?
           </h1>
           <p className="font-subtitle font-black text-[22px] leading-none uppercase text-ritual-gray-light-3 mt-[10px]">
@@ -194,7 +216,7 @@ export function PastOnlyHero({
         <StateBadge>{kicker}</StateBadge>
         <HeroBottom>
           <p className="font-figure text-[19px] tracking-[0.14em] uppercase text-ritual-red">{dateLine}</p>
-          <h1 className="font-display text-[64px] md:text-[11vh] leading-[0.82] tracking-[-0.02em] uppercase text-ritual-bone mt-1">
+          <h1 className="font-display text-[64px] md:text-[11vh] leading-[0.95] md:leading-[0.82] tracking-[-0.02em] uppercase text-ritual-bone mt-1">
             {headlinerOf(event)}
           </h1>
           {place && (
@@ -318,7 +340,7 @@ export function FirstTimeHero({ seeds }: { seeds?: Promise<SeedSet> }) {
               no hay nada que abrir todavía
             </span>
           </div>
-          <h1 className="font-display text-[44px] md:text-[9vh] leading-[0.86] tracking-[-0.02em] uppercase text-ritual-bone mt-3">
+          <h1 className="font-display text-[44px] md:text-[9vh] leading-[0.95] md:leading-[0.86] tracking-[-0.02em] uppercase text-ritual-bone mt-3">
             Empezá por<br />el último<br />que viste
           </h1>
           <p className="font-body italic text-[14.5px] text-ritual-gray-text mt-[10px] max-w-[290px]">
@@ -390,13 +412,29 @@ export function GuestHero({
     <>
       {event ? (
         <PhotoHero image={image} position="50% 28%">
+          {/* El talón 3D es lo mejor del front: sin sesión también se ve, con
+              el mismo show de muestra que protagoniza el hero, en su propia
+              columna. Sólo en escritorio y sin butaca: Ritual no tiene esa
+              data. */}
+          <HeroTicketColumn>
+            <TicketEmbed
+              material="hierro"
+              artistLine1={headlinerOf(event).toUpperCase()}
+              venue={event.venues?.name || 'A confirmar'}
+              address={[event.venues?.city, event.venues?.country].filter(Boolean).join(', ')}
+              when={formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
+              date={event.date.slice(0, 10)}
+              className="w-full h-full"
+              title={`Entrada de muestra — ${headlinerOf(event)}`}
+            />
+          </HeroTicketColumn>
           <MobileHomeHeader guest />
           <StateBadge>Se viene</StateBadge>
-          <HeroBottom>
+          <HeroBottom withTicket>
             <p className="font-figure text-[19px] tracking-[0.14em] uppercase text-ritual-red">
               {formatDate(event.date, { weekday: 'short', day: '2-digit', month: 'short' })}
             </p>
-            <h1 className="font-display text-[66px] md:text-[11vh] leading-[0.8] tracking-[-0.02em] uppercase text-ritual-bone mt-1">
+            <h1 className="font-display text-[66px] md:text-[11vh] leading-[0.95] md:leading-[0.8] tracking-[-0.02em] uppercase text-ritual-bone mt-1">
               {headlinerOf(event)}
             </h1>
             {place && (
@@ -427,7 +465,8 @@ export function GuestHero({
 
       {suggestions}
 
-      <div className="mx-5 mt-6 border-2 border-dashed border-ritual-mobile-dashed px-4 py-[18px] md:mx-10 md:max-w-xl">
+      <Container padded={false} className="mt-6 md:mt-10">
+      <div className="mx-5 border-2 border-dashed border-ritual-mobile-dashed px-4 py-[18px] md:mx-0 md:max-w-xl">
         <p className="font-display text-[26px] leading-[0.94] uppercase text-ritual-bone">
           {/* No decir "vacía": en modo demo esta misma home ya muestra un
               archivo de muestra poblado más abajo ("Tu archivo — N talones"),
@@ -439,12 +478,19 @@ export function GuestHero({
         <p className="font-body italic text-[13px] text-ritual-gray-text mt-2">
           Cortá tu talón y el inicio pasa a ser tuyo: tu ciudad, tus géneros, tus sedes.
         </p>
+        <Link
+          href={routes.wrapped}
+          className="inline-flex items-center min-h-[44px] mt-3 font-label text-[10px] tracking-[0.16em] uppercase text-ritual-red-hover border-b border-ritual-red"
+        >
+          Ver el Wrapped de muestra →
+        </Link>
         {!event && (
           <Link href={routes.login} className={`hidden md:inline-flex mt-6 ${DESKTOP_PRIMARY}`}>
             Cortar tu talón
           </Link>
         )}
       </div>
+      </Container>
 
       <MobileHeroAction label="Cortar tu talón" href={routes.login} />
     </>
@@ -492,7 +538,7 @@ export function TonightMobileHero({
         {heroBadgeText(state)}
       </p>
       <div className="absolute inset-x-5 bottom-5 z-20">
-        <h1 className="font-display text-[length:min(78px,19vw)] leading-[0.79] tracking-[-0.02em] uppercase text-ritual-bone">
+        <h1 className="font-display text-[length:min(78px,19vw)] leading-[0.95] md:leading-[0.79] tracking-[-0.02em] uppercase text-ritual-bone">
           {headliner}
         </h1>
         {venueName && (

@@ -10,6 +10,7 @@ import {
 } from "next/font/google";
 import "./globals.css";
 import { Navbar, MobileTabBar, Footer, MobileActionProvider } from "@/src/core/components/layout";
+import { getDemoCredentials } from "@/src/core/auth/demo-account";
 import { DemoBar } from "@/src/core/components/layout/DemoBar";
 
 const anton = Anton({ variable: "--font-anton", weight: "400", subsets: ["latin"] });
@@ -57,6 +58,7 @@ export default async function RootLayout({
   const viewer = await getViewer();
   const user = viewer.user;
   const isDemo = viewer.kind === 'anonymous';
+  const demoLogin = isDemo && getDemoCredentials() !== null;
 
   // Resuelto acá, server-side, en vez de que el tour dispare su propia query
   // al montar: evita el flash de "nada" mientras esa query resuelve, y a un
@@ -84,10 +86,10 @@ export default async function RootLayout({
               <Footer />
               {isDemo && (
                 <div className="hidden md:block fixed inset-x-0 bottom-0 z-40">
-                  <DemoBar />
+                  <DemoBar demoLogin={demoLogin} />
                 </div>
               )}
-              <MobileTabBar user={user} bandaAction={bandaAction} demo={isDemo} />
+              <MobileTabBar user={user} bandaAction={bandaAction} demo={isDemo} demoLogin={demoLogin} />
               {showOnboarding && <OnboardingTour />}
             </MobileActionProvider>
           </GraphQLProvider>

@@ -75,4 +75,5 @@ export const routes = {
   forgotPassword: '/forgot-password',
   resetPassword: '/reset-password',
   profile: '/profile',
+  guestMenu: '/vos',
 } as const

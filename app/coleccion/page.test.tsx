@@ -4,12 +4,17 @@ import { render, screen, within } from '@testing-library/react'
 import type { ReactElement, ReactNode } from 'react'
 import CollectionPage from '@/app/coleccion/page'
 import { listMyEvents } from '@/src/domains/events/service'
+import { getCurrentUserId } from '@/src/core/auth/session'
 import type { EventWithAttendance } from '@/src/domains/events/service'
 import { MobileActionProvider } from '@/src/core/components/layout/MobileAction'
 import { MobileTabBar } from '@/src/core/components/layout/MobileTabBar'
 
 vi.mock('@/src/domains/events/service', () => ({
   listMyEvents: vi.fn(),
+}))
+
+vi.mock('@/src/core/auth/session', () => ({
+  getCurrentUserId: vi.fn(async () => 'user-1'),
 }))
 
 // MobileTabBar (JD-002: para probar que el CTA no se duplica) pide
@@ -158,6 +163,24 @@ describe('CollectionPage — mobile diary screen (coleccion-mobile WU3)', () => 
     )
 
     expect(screen.getAllByRole('link', { name: 'Cargar un show' })).toHaveLength(1)
+  })
+
+  it('sends a guest to sign up instead of the add-show form, which fails without an account', async () => {
+    vi.mocked(getCurrentUserId).mockResolvedValue(null)
+    vi.mocked(listMyEvents).mockResolvedValue([])
+
+    const element = await CollectionPage({ searchParams: Promise.resolve({}) })
+    const mobile = findByTestId(element, 'coleccion-mobile')!
+    render(
+      <MobileActionProvider>
+        {mobile}
+        <MobileTabBar />
+      </MobileActionProvider>
+    )
+
+    vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
+    expect(screen.queryByRole('link', { name: 'Cargar un show' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Crear mi cuenta' })).toHaveAttribute('href', '/signup')
   })
 
   it('renders no grid/list markup in the empty state (no invented rows)', async () => {

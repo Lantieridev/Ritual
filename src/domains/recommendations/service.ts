@@ -16,6 +16,7 @@ import {
   findTopImportanceArtists,
 } from '@/src/domains/taste/service'
 import type { ArtistImportance, TasteBasis, TasteSourceId, SeedArtistCandidate } from '@/src/domains/taste/service'
+import { getDemoArtwork } from '@/src/domains/demo/data'
 import { searchTicketmasterEvents } from '@/src/core/lib/ticketmaster'
 import { getArtistImage } from '@/src/core/lib/artist-image'
 import { parseCoord, type LatLng } from '@/src/core/lib/geo'
@@ -150,7 +151,8 @@ export async function getHomeSuggestions(
   const top = ranked.slice(0, STRIP_SIZE)
   const withImages = await Promise.all(
     top.map(async (candidate): Promise<HomeSuggestionsCandidate> => {
-      if (userId === null) return { ...candidate, image: null }
+      // Sin sesión no se le pregunta a nadie por bandas de muestra: foto local.
+      if (userId === null) return { ...candidate, image: getDemoArtwork(candidate.headliner) }
       const { image } = await getArtistImage(candidate.headliner)
       return { ...candidate, image }
     })

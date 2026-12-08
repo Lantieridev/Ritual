@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { listMyEvents, listUpcomingEvents } from '@/src/domains/events/service'
 import type { EventWithAttendance } from '@/src/domains/events/service'
-import { buildHomeFeed, buildHomeHeroState, heroEventOf, pickRecentSeen, resolveInitialOpen } from '@/src/domains/events/home-view'
+import { buildHomeFeed, buildHomeHeroState, guestHasSuggestions, heroEventOf, pickRecentSeen, resolveInitialOpen } from '@/src/domains/events/home-view'
 import { HomeHero } from '@/src/domains/events/components/HomeHero'
 import { getHeroVenueDetails } from '@/src/domains/events/hero-details'
 import { gql } from 'urql'
@@ -12,6 +12,7 @@ import type { GraphQLArtist, GraphQLFestival } from '@/src/core/types'
 import { routes } from '@/src/core/lib/routes'
 import { isPastEvent } from '@/src/core/lib/dates'
 import { StarRating } from '@/src/core/components/ui'
+import { Container } from '@/src/core/components/layout'
 import { getArtistImage } from '@/src/core/lib/artist-image'
 import { findProfile } from '@/src/domains/auth/service'
 import { getCurrentUserId } from '@/src/core/auth/session'
@@ -186,8 +187,11 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
   // vive aparte, en FirstTimeHero. Sin sesión la consume el propio GuestHero
   // (JD-006, ver más abajo); el resto de los estados la renderiza la página
   // como sección aparte, justo después del hero.
+  // Un visitante sin sesión sólo tiene shows de muestra, que ya están en su
+  // archivo de muestra: la franja saldría vacía, así que ni se monta.
+  const hasSuggestions = userId !== null || guestHasSuggestions(catalogUpcoming, allEvents)
   const suggestionsElement =
-    heroState.kind === 'first-time' ? null : (
+    heroState.kind === 'first-time' || !hasSuggestions ? null : (
       <React.Suspense fallback={<SuggestionsStripSkeleton />}>
         <SuggestionsSection
           userId={userId}
@@ -219,7 +223,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
           <HomeHero
             state={heroState}
             backgroundImage={null}
-            suggestions={isGuest ? <SuggestionsStripSkeleton /> : undefined}
+            suggestions={isGuest && hasSuggestions ? <SuggestionsStripSkeleton /> : undefined}
             seeds={seedsPromise}
           />
         }
@@ -238,7 +242,8 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
       {!isGuest && suggestionsElement}
 
       {upcomingFestivals.length > 0 && (
-        <section className="min-h-screen snap-start flex flex-col justify-center px-6 md:px-10 py-20 bg-ritual-panel">
+        <section className="snap-start py-12 md:py-28 bg-ritual-panel">
+          <Container>
           <p className="font-label text-[10px] tracking-[0.32em] text-ritual-red-hover uppercase">Se vienen · festivales</p>
           <h2 className="font-display text-[7vh] leading-[0.9] uppercase text-ritual-bone mt-2 mb-10">
             Las romerías<br />del año
@@ -250,13 +255,13 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
                 <li key={f.id}>
                   <Link
                     href={routes.festivals.detail(f.id)}
-                    className="group flex items-center gap-6 py-6"
+                    className="group flex items-center gap-4 md:gap-6 py-5 md:py-6"
                   >
-                    <div className="w-16 shrink-0">
+                    <div className="w-11 md:w-16 shrink-0">
                       <p className="font-figure text-2xl text-ritual-red-hover leading-none">{days}d</p>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-display text-3xl uppercase text-ritual-bone truncate">
+                      <p className="font-display text-3xl uppercase text-ritual-bone md:truncate">
                         {f.name} {f.edition && <span className="text-ritual-red-hover">{f.edition}</span>}
                       </p>
                       <p className="font-label text-[10px] text-ritual-gray-text mt-1">
@@ -271,13 +276,15 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
               )
             })}
           </ul>
+          </Container>
         </section>
       )}
 
       {/* Sin archivo esta sección no suma: primera vez y sin sesión ya tienen
           su propia invitación arriba, y "0 talones" no le dice nada a nadie. */}
       {hasArchive && (
-      <section className="px-6 md:px-10 py-20 bg-ritual-bg">
+      <section className="pt-12 pb-10 md:py-20 bg-ritual-bg">
+        <Container>
         <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
           <div>
             <p className="font-label text-[10px] tracking-[0.32em] text-ritual-red-hover uppercase">Tu archivo</p>
@@ -302,7 +309,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
                       <li key={ev.id}>
                         <Link href={routes.events.detail(ev.id)} className="group flex items-center gap-4 py-3">
                           <div className="min-w-0 flex-1">
-                            <p className="font-dense font-extrabold text-ritual-bone truncate">
+                            <p className="font-dense font-extrabold text-ritual-bone line-clamp-2 md:truncate">
                               {ev.name || artists[0] || 'Recital'}
                             </p>
                             <p className="font-label text-[10px] text-ritual-gray-text mt-0.5 truncate">
@@ -339,6 +346,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
             </Link>
           )}
         </div>
+        </Container>
       </section>
       )}
     </>

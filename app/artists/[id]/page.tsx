@@ -7,6 +7,7 @@ import { getClient } from '@/src/graphql/client'
 import type { GraphQLArtistWithEvents } from '@/src/core/types'
 import type { ArtistWithEvents } from '@/src/domains/artists/service'
 import { routes } from '@/src/core/lib/routes'
+import { getCurrentUserId } from '@/src/core/auth/session'
 import { searchSpotifyArtist, isSpotifyConfigured } from '@/src/core/lib/spotify'
 import { getLastFmArtistInfo, isLastFmConfigured } from '@/src/core/lib/lastfm'
 import { isTicketmasterConfigured, searchTicketmasterEvents } from '@/src/core/lib/ticketmaster'
@@ -120,6 +121,7 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
     }
 
     const inWishlist = wishlistIds.includes(artist.id)
+    const canAddShows = (await getCurrentUserId()) !== null
 
     const {
         heroImage: externalHeroImage,
@@ -189,7 +191,18 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
             {/* Contenido */}
             <div className="max-w-4xl mx-auto px-6 md:px-8 py-10 space-y-8">
                 <div className="flex items-center justify-between">
-                    <WishlistButton artistId={artist.id} initialInWishlist={inWishlist} />
+                    {canAddShows ? (
+                        <WishlistButton artistId={artist.id} initialInWishlist={inWishlist} />
+                    ) : (
+                        // Sin cuenta no hay a quién seguir: el botón normal lleva a crearla.
+                        <Link
+                            href={routes.signup}
+                            className="inline-flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.06] px-5 py-2.5 text-sm font-semibold text-zinc-300 transition-all hover:border-white/30 hover:bg-white/10 hover:text-white"
+                        >
+                            <span className="text-base" aria-hidden="true">☆</span>
+                            Seguir
+                        </Link>
+                    )}
 
                     {spotifyUrl && (
                         <a
@@ -211,6 +224,7 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
                     internalUpcoming={internalUpcoming}
                     internalPast={internalPast}
                     timesSeen={timesSeen}
+                    canAddShows={canAddShows}
                     averageRating={averageRating}
                     bestNight={bestNight}
                     stats={{ listeners, spotifyFollowers }}

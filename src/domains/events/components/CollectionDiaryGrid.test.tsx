@@ -10,6 +10,14 @@ const ROWS: DiaryRow[] = [
 ]
 
 describe('CollectionDiaryGrid', () => {
+  it('draws the headliner photo when the row has one and none otherwise', () => {
+    const { container } = render(
+      <CollectionDiaryGrid rows={[{ ...ROWS[0], image: '/demo/demo-artist-1.svg' }, ROWS[1]]} />
+    )
+
+    expect(container.querySelectorAll('img')).toHaveLength(1)
+  })
+
   it('renders one link per row inside a 2-column grid', () => {
     render(<CollectionDiaryGrid rows={ROWS} />)
 

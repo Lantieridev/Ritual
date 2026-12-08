@@ -55,6 +55,15 @@ describe('updateSession', () => {
     expect(response.headers.get('location')).toContain('/login')
   })
 
+  it('redirects an anonymous visitor away from /admin/*', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: null }, error: new AuthSessionMissingError() })
+
+    const response = await updateSession(makeRequest('/admin/moderacion/eventos'))
+
+    expect(response.status).toBe(307)
+    expect(response.headers.get('location')).toContain('/login')
+  })
+
   it('does not log an error for the expected anonymous-visitor case (no session)', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     mockGetUser.mockResolvedValue({ data: { user: null }, error: new AuthSessionMissingError() })

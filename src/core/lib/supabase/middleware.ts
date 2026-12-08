@@ -41,7 +41,7 @@ export async function updateSession(request: NextRequest) {
 
     // Route Protection
     const url = request.nextUrl.clone()
-    const protectedPaths = ['/profile', '/modo-recital']
+    const protectedPaths = ['/profile', '/modo-recital', '/admin']
     const isProtected = protectedPaths.some((path) => url.pathname.startsWith(path))
 
     if (isProtected && !user) {

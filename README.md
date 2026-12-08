@@ -60,6 +60,16 @@ Porque la música es cultura compartida. Queremos que RITUAL sea construido por 
 - **Cambia según tu día**: el show de esta noche con tu entrada, la cuenta regresiva al próximo, "¿cómo estuvo?" la mañana después, un recuerdo de hace un año cuando no tenés nada agendado y un arranque guiado la primera vez.
 - **Sin sesión, sin inventos**: te muestra lo que se viene en cartelera y no finge conocerte.
 
+## 🎟️ Cuenta demo ("Entrar como demo")
+
+Un clic para que cualquiera recorra la app con una cuenta real y datos inventados.
+
+- **Datos:** salen de los mismos fixtures del modo demo sin sesión (`src/domains/demo/data.ts`), escritos por `seedDemoUser` (`src/domains/demo/seed.ts`). Es idempotente: borra y recrea sólo las filas de esa cuenta y las del catálogo marcadas `is_demo`.
+- **Aislamiento:** la migración `20261209000000_demo_user.sql` agrega `is_demo` a artistas, sedes, eventos y festivales y los esconde (políticas restrictivas) a todos menos a la sesión demo.
+- **Login:** el botón llama a un server action que lee `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` del servidor; nada llega al cliente. Sin esas variables el botón no se muestra.
+- **Reset nocturno:** el cron `/api/cron/reset-demo-user` (06:00 UTC, `CRON_SECRET`) vuelve a sembrar y restaura email y contraseña.
+- **Límites:** la cuenta no puede cambiar su contraseña ni pedir un reset por mail; los límites de creación existentes aplican como a cualquier usuario.
+
 ## 🤝 Cómo Contribuir
 
 ¡Toda ayuda es bienvenida! Ya sea reportando bugs, proponiendo ideas o tirando código.

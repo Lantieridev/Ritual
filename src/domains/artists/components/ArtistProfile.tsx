@@ -17,6 +17,8 @@ interface ArtistProfileProps {
     timesSeen: number
     averageRating: number | null
     bestNight: BestNight | null
+    /** false para un visitante sin sesión: cargar un show necesita cuenta. */
+    canAddShows?: boolean
     stats: {
         listeners: string | null
         spotifyFollowers: string | null
@@ -36,6 +38,7 @@ export function ArtistProfile({
     averageRating,
     bestNight,
     stats,
+    canAddShows = true,
 }: ArtistProfileProps) {
     const attendedPast = internalPast.filter((e) => e.attendance?.[0]?.status === 'went')
     const recentNights = attendedPast.slice(0, MAX_RECENT_NIGHTS)
@@ -100,7 +103,11 @@ export function ArtistProfile({
             {recentNights.length > 0 && (
                 <section>
                     <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
-                        Las {timesSeen} {timesSeen === 1 ? 'vez' : 'veces'} que fuiste
+                        {recentNights.length < timesSeen
+                            ? `Las últimas ${recentNights.length} de ${timesSeen} veces que fuiste`
+                            : timesSeen === 1
+                                ? 'La única vez que fuiste'
+                                : `Las ${timesSeen} veces que fuiste`}
                     </h2>
                     <ul className="divide-y divide-ritual-border-subtle">
                         {recentNights.map((ev) => {
@@ -161,7 +168,11 @@ export function ArtistProfile({
             {timesSeen === 0 && (
                 <p className="font-body text-sm text-ritual-gray-text">
                     Todavía no tenés shows de {artist.name} en tu archivo.{' '}
-                    <Link href={routes.events.new} className="text-ritual-red-hover underline underline-offset-4">Cargar uno</Link>.
+                    {canAddShows ? (
+                        <Link href={routes.events.new} className="text-ritual-red-hover underline underline-offset-4">Cargar uno</Link>
+                    ) : (
+                        <Link href={routes.signup} className="text-ritual-red-hover underline underline-offset-4">Creá tu cuenta para cargar uno</Link>
+                    )}.
                 </p>
             )}
         </div>

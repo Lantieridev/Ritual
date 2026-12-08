@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import BuscarPage from '@/app/buscar/page'
+import { getCurrentUserId } from '@/src/core/auth/session'
 import { searchCatalog, searchNearby } from '@/src/domains/search/service'
 import type { CatalogSearchResults, NearbySearchResult } from '@/src/domains/search/service'
 
@@ -12,6 +13,10 @@ vi.mock('@/src/domains/search/service', () => ({
 
 vi.mock('@/src/core/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({ auth: { getUser: vi.fn(async () => ({ data: { user: null } })) } })),
+}))
+
+vi.mock('@/src/core/auth/session', () => ({
+  getCurrentUserId: vi.fn(async () => null),
 }))
 
 vi.mock('@/src/domains/auth/service', () => ({
@@ -164,5 +169,30 @@ describe('BuscarPage — mobile chip-filter screen (WU4)', () => {
     const link = mobile.getByRole('link', { name: /Buscá en cartelera/ })
     expect(link).toHaveAttribute('href', '/buscar?tab=cartelera')
     expect(mobile.getAllByRole('link', { name: /^(Todo|Artistas|Sedes|Festivales|Cerca)$/ })).toHaveLength(5)
+  })
+})
+
+describe('BuscarPage — manual add action', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(searchCatalog).mockResolvedValue(EMPTY)
+  })
+
+  it('sends a guest to sign up instead of the add-show form, which fails without an account', async () => {
+    vi.mocked(getCurrentUserId).mockResolvedValue(null)
+
+    render(await BuscarPage({ searchParams: Promise.resolve({}) }))
+
+    expect(screen.queryByRole('link', { name: '+ Cargar a mano' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Crear mi cuenta' })).toHaveAttribute('href', '/signup')
+  })
+
+  it('keeps the manual add link for a signed-in user', async () => {
+    vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
+
+    render(await BuscarPage({ searchParams: Promise.resolve({}) }))
+
+    expect(screen.getByRole('link', { name: '+ Cargar a mano' })).toHaveAttribute('href', '/events/nuevo')
+    expect(screen.queryByRole('link', { name: 'Crear mi cuenta' })).not.toBeInTheDocument()
   })
 })

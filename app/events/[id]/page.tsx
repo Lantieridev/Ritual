@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { FallbackImage } from '@/src/domains/demo/FallbackImage'
+import { DemoPhotoStrip } from '@/src/domains/events/components/DemoPhotoStrip'
 import type { Metadata } from 'next'
 import { findEventById, getAttendanceForEvent, getEventPhotos } from '@/src/domains/events/service'
 import { groupLineupForDisplay } from '@/src/domains/events/lineup-b2b'
@@ -253,14 +254,14 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           {isDemo ? (
             <p className="font-body text-sm text-ritual-gray-text">
               {attendance?.status === 'went'
-                ? 'Fuiste a este show.'
+                ? 'Este show figura como visto en la cuenta de muestra.'
                 : attendance?.status === 'going'
-                  ? 'Vas a ir a este show.'
+                  ? 'Figura como «voy a ir» en la cuenta de muestra.'
                   : attendance?.status === 'interested'
-                    ? 'Te interesa este show.'
-                    : 'Sin marcar.'}{' '}
+                    ? 'Figura como «me interesa» en la cuenta de muestra.'
+                    : 'Sin marcar en la cuenta de muestra.'}{' '}
               <Link href={routes.signup} className="text-ritual-red-hover underline underline-offset-4">
-                Creá tu cuenta para marcar tus propios shows.
+                Creá tu cuenta para marcar los tuyos.
               </Link>
             </p>
           ) : (
@@ -296,7 +297,8 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         </section>
 
         {/* Clima exacto del show — ver issue #8 */}
-        <EventWeather weather={weather} hasVenueCoords={hasVenueCoords} isPast={isPast} />
+        {/* El clima sale de una API en vivo: para un show de muestra no tiene sentido. */}
+        {!isDemo && <EventWeather weather={weather} hasVenueCoords={hasVenueCoords} isPast={isPast} />}
 
         {/* Checklist pre-show — issue #9, solo mientras la ventana previa está abierta */}
         {showsChecklist && (
@@ -373,20 +375,12 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
             Fotos {photos.length > 0 && <span className="text-ritual-gray-text">({photos.length})</span>}
           </h2>
           {isDemo ? (
-            <p className="font-body text-sm text-ritual-gray-text">
-              Las fotos son parte de tu cuenta. En modo demo no se pueden subir.
-            </p>
+            photos.length > 0
+              ? <DemoPhotoStrip photos={photos} />
+              : <p className="font-body text-sm text-ritual-gray-text">Sin fotos en este show de muestra. Con tu cuenta subís las tuyas.</p>
           ) : (
             <PhotoGallery eventId={event.id} initialPhotos={photos} canUpload={attendance !== null} />
           )}
-        </section>
-
-        {/* Quiénes fueron — depende de la capa social, todavía sin backend (ver issue #5) */}
-        <section className="border-t border-ritual-border-subtle pt-8">
-          <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-3">Quiénes fueron</h2>
-          <p className="font-body text-sm text-ritual-gray-text">
-            Próximamente vas a poder ver quién más fue a este show.
-          </p>
         </section>
 
         {/* La cuenta de esa noche — issue #7: resumen inline + carga rápida, sin salir de la página */}
