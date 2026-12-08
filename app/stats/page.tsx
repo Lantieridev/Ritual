@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 const TOP_LIMIT = 5
 
 const SECTION = 'py-10 md:py-12 border-b border-ritual-border'
-const H2 = 'font-display text-[28px] md:text-[32px] uppercase leading-none text-ritual-bone'
+const H2 = 'font-display text-[28px] md:text-[32px] leading-none text-ritual-bone'
 const CARD_NUMBER = 'font-display text-[52px] md:text-[64px] leading-none text-ritual-bone tabular-nums'
 
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many)
@@ -53,7 +53,7 @@ export default async function StatsPage() {
         <main className="min-h-screen bg-ritual-bg text-ritual-bone pt-6 md:pt-20 pb-[var(--ritual-mobile-clearance)] md:pb-16">
             <Container>
                 <header className="flex items-baseline justify-between gap-4 flex-wrap pt-6 md:pt-8 pb-6">
-                    <h1 className="font-display text-5xl md:text-[56px] uppercase leading-none text-ritual-bone">Números</h1>
+                    <h1 className="font-display text-5xl md:text-[56px] leading-none text-ritual-bone">Números</h1>
                     <Link
                         href={`${routes.wrapped}?year=${wrappedYear}`}
                         className="font-label text-[11px] md:text-xs tracking-[0.16em] uppercase border border-ritual-border-2 px-4 py-3 text-ritual-gray-light-3 hover:text-ritual-red-hover hover:border-ritual-red transition-colors"
@@ -177,7 +177,7 @@ export default async function StatsPage() {
                                 </p>
                                 <div className="flex items-end justify-start gap-3 md:gap-12 h-[220px]">
                                     {yearBars.map((b) => (
-                                        <div key={b.year} className="flex flex-col justify-end h-full flex-1 min-w-0 max-w-[120px]">
+                                        <div key={b.year} className="flex flex-col justify-end h-full flex-1 min-w-0 max-w-[160px]">
                                             <div className="flex flex-col justify-end" style={{ height: `${b.totalPct}%` }}>
                                                 {b.upcoming > 0 && (
                                                     <div
@@ -201,7 +201,7 @@ export default async function StatsPage() {
                                     {yearBars.map((b) => (
                                         <p
                                             key={b.year}
-                                            className={`flex-1 min-w-0 max-w-[120px] text-center font-label text-[11px] md:text-[13px] leading-snug ${b.isRecord ? 'text-ritual-red-hover' : 'text-ritual-bone'}`}
+                                            className={`flex-1 min-w-0 max-w-[160px] text-center font-label text-[11px] md:text-[13px] leading-snug ${b.isRecord ? 'text-ritual-red-hover' : 'text-ritual-bone'}`}
                                         >
                                             {b.year}
                                             <br />
