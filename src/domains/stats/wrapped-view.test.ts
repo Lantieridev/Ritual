@@ -23,6 +23,9 @@ function emptyLifetimeStats(showsByYear: Record<string, number> = {}): StatsData
     earProtectionShows: 0,
     totalWithEarProtectionAnswer: 0,
     recentActivity: [],
+    countries: [],
+    upcomingByYear: {},
+    nextShow: null,
   }
 }
 

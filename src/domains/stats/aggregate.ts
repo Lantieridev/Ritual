@@ -36,6 +36,8 @@ export interface AggregatedEventStats {
     uniqueVenues: number
     uniqueCities: string[]
     uniqueCountries: string[]
+    /** Shows per country with their distinct cities, biggest country first. Venues without a country are left out. */
+    countries: Array<{ name: string; count: number; cities: string[] }>
     /** Ordenados de más a menos shows — el caller decide cuántos mostrar. */
     topArtists: Array<{ name: string; count: number }>
     topVenues: Array<{ name: string; city: string | null; count: number }>
@@ -74,15 +76,25 @@ export function aggregateEventStats(events: AggregatableEvent[]): AggregatedEven
     const venueMap: Record<string, { name: string; city: string | null; count: number }> = {}
     const citySet = new Set<string>()
     const countrySet = new Set<string>()
+    const countryMap: Record<string, { name: string; count: number; cities: Set<string> }> = {}
     for (const ev of events) {
         const v = ev.venues
         if (v?.name) {
             if (!venueMap[v.name]) venueMap[v.name] = { name: v.name, city: v.city ?? null, count: 0 }
             venueMap[v.name].count++
             if (v.city) citySet.add(v.city)
-            if (v.country) countrySet.add(v.country)
+            if (v.country) {
+                countrySet.add(v.country)
+                const c = (countryMap[v.country] ??= { name: v.country, count: 0, cities: new Set() })
+                c.count++
+                if (v.city) c.cities.add(v.city)
+            }
         }
     }
+
+    const countries = Object.values(countryMap)
+        .map((c) => ({ name: c.name, count: c.count, cities: Array.from(c.cities) }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
 
     const ratings: number[] = []
     for (const ev of events) {
@@ -109,6 +121,7 @@ export function aggregateEventStats(events: AggregatableEvent[]): AggregatedEven
         uniqueVenues: Object.keys(venueMap).length,
         uniqueCities: Array.from(citySet),
         uniqueCountries: Array.from(countrySet),
+        countries,
         topArtists,
         topVenues,
         averageRating,

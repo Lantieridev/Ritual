@@ -115,4 +115,24 @@ describe('aggregateEventStats', () => {
       ])
     )
   })
+
+  it('groups shows by country with their distinct cities, biggest country first', () => {
+    const result = aggregateEventStats([
+      { venues: { name: 'Luna Park', city: 'CABA', country: 'Argentina' } },
+      { venues: { name: 'Niceto', city: 'CABA', country: 'Argentina' } },
+      { venues: { name: 'Teatro Vorterix', city: 'La Plata', country: 'Argentina' } },
+      { venues: { name: 'Movistar Arena', city: 'Santiago', country: 'Chile' } },
+      { venues: { name: 'Sin país', city: 'Montevideo', country: null } },
+      { venues: null },
+    ])
+
+    expect(result.countries).toEqual([
+      { name: 'Argentina', count: 3, cities: ['CABA', 'La Plata'] },
+      { name: 'Chile', count: 1, cities: ['Santiago'] },
+    ])
+  })
+
+  it('returns no countries for an empty list', () => {
+    expect(aggregateEventStats([]).countries).toEqual([])
+  })
 })
