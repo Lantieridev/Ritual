@@ -74,7 +74,7 @@ function MobileHomeHeader({ guest = false, inFlow = false }: { guest?: boolean; 
 function StateBadge({ children, tone = 'red' }: { children: ReactNode; tone?: 'red' | 'bone' }) {
   const colors = tone === 'bone' ? 'bg-ritual-bone text-ritual-panel' : 'bg-ritual-red text-ritual-white'
   return (
-    <p className={`absolute left-5 top-[64px] md:left-10 md:top-24 z-20 font-label text-[9px] font-bold tracking-[0.26em] uppercase px-[9px] py-[5px] ${colors}`}>
+    <p className={`absolute left-5 top-[80px] md:left-10 md:top-24 z-20 font-label text-[9px] font-bold tracking-[0.26em] uppercase px-[9px] py-[5px] ${colors}`}>
       {children}
     </p>
   )
@@ -149,7 +149,7 @@ export function MorningAfterHero({ event, image }: { event: EventWithAttendance;
         <MobileHomeHeader />
         <StateBadge tone="bone">Anoche · sin puntuar</StateBadge>
         <HeroBottom>
-          <h1 className="font-display text-[62px] md:text-[11vh] leading-[0.82] tracking-[-0.02em] uppercase text-ritual-bone">
+          <h1 className="font-display text-[62px] md:text-[11vh] leading-[0.95] md:leading-[0.82] tracking-[-0.02em] uppercase text-ritual-bone">
             ¿Cómo<br />estuvo?
           </h1>
           <p className="font-subtitle font-black text-[22px] leading-none uppercase text-ritual-gray-light-3 mt-[10px]">
@@ -216,7 +216,7 @@ export function PastOnlyHero({
         <StateBadge>{kicker}</StateBadge>
         <HeroBottom>
           <p className="font-figure text-[19px] tracking-[0.14em] uppercase text-ritual-red">{dateLine}</p>
-          <h1 className="font-display text-[64px] md:text-[11vh] leading-[0.82] tracking-[-0.02em] uppercase text-ritual-bone mt-1">
+          <h1 className="font-display text-[64px] md:text-[11vh] leading-[0.95] md:leading-[0.82] tracking-[-0.02em] uppercase text-ritual-bone mt-1">
             {headlinerOf(event)}
           </h1>
           {place && (
@@ -340,7 +340,7 @@ export function FirstTimeHero({ seeds }: { seeds?: Promise<SeedSet> }) {
               no hay nada que abrir todavía
             </span>
           </div>
-          <h1 className="font-display text-[44px] md:text-[9vh] leading-[0.86] tracking-[-0.02em] uppercase text-ritual-bone mt-3">
+          <h1 className="font-display text-[44px] md:text-[9vh] leading-[0.95] md:leading-[0.86] tracking-[-0.02em] uppercase text-ritual-bone mt-3">
             Empezá por<br />el último<br />que viste
           </h1>
           <p className="font-body italic text-[14.5px] text-ritual-gray-text mt-[10px] max-w-[290px]">
@@ -434,7 +434,7 @@ export function GuestHero({
             <p className="font-figure text-[19px] tracking-[0.14em] uppercase text-ritual-red">
               {formatDate(event.date, { weekday: 'short', day: '2-digit', month: 'short' })}
             </p>
-            <h1 className="font-display text-[66px] md:text-[11vh] leading-[0.8] tracking-[-0.02em] uppercase text-ritual-bone mt-1">
+            <h1 className="font-display text-[66px] md:text-[11vh] leading-[0.95] md:leading-[0.8] tracking-[-0.02em] uppercase text-ritual-bone mt-1">
               {headlinerOf(event)}
             </h1>
             {place && (
@@ -538,7 +538,7 @@ export function TonightMobileHero({
         {heroBadgeText(state)}
       </p>
       <div className="absolute inset-x-5 bottom-5 z-20">
-        <h1 className="font-display text-[length:min(78px,19vw)] leading-[0.79] tracking-[-0.02em] uppercase text-ritual-bone">
+        <h1 className="font-display text-[length:min(78px,19vw)] leading-[0.95] md:leading-[0.79] tracking-[-0.02em] uppercase text-ritual-bone">
           {headliner}
         </h1>
         {venueName && (

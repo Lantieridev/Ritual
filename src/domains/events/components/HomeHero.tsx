@@ -113,7 +113,7 @@ export function HomeHero({
         <p className="font-label text-[10px] tracking-[0.32em] text-ritual-red-hover uppercase">
           Está pasando ahora
         </p>
-        <h1 className="font-display text-[13vh] leading-[0.82] uppercase text-ritual-bone mt-2">
+        <h1 className="font-display text-[13vh] leading-[0.95] md:leading-[0.82] uppercase text-ritual-bone mt-2">
           {state.festival.name}
         </h1>
         <p className="font-subtitle font-black text-2xl uppercase text-ritual-gray-light-3 mt-2">
@@ -264,7 +264,7 @@ export function HomeHero({
           </span>
         )}
 
-        <h1 className="font-display text-[11vh] leading-[0.82] uppercase text-ritual-bone mt-2">
+        <h1 className="font-display text-[11vh] leading-[0.95] md:leading-[0.82] uppercase text-ritual-bone mt-2">
           {headliner}
         </h1>
         {venueName && (

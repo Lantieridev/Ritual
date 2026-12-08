@@ -242,7 +242,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
       {!isGuest && suggestionsElement}
 
       {upcomingFestivals.length > 0 && (
-        <section className="snap-start py-20 md:py-28 bg-ritual-panel">
+        <section className="snap-start py-12 md:py-28 bg-ritual-panel">
           <Container>
           <p className="font-label text-[10px] tracking-[0.32em] text-ritual-red-hover uppercase">Se vienen · festivales</p>
           <h2 className="font-display text-[7vh] leading-[0.9] uppercase text-ritual-bone mt-2 mb-10">
@@ -255,13 +255,13 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
                 <li key={f.id}>
                   <Link
                     href={routes.festivals.detail(f.id)}
-                    className="group flex items-center gap-6 py-6"
+                    className="group flex items-center gap-4 md:gap-6 py-5 md:py-6"
                   >
-                    <div className="w-16 shrink-0">
+                    <div className="w-11 md:w-16 shrink-0">
                       <p className="font-figure text-2xl text-ritual-red-hover leading-none">{days}d</p>
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="font-display text-3xl uppercase text-ritual-bone truncate">
+                      <p className="font-display text-3xl uppercase text-ritual-bone md:truncate">
                         {f.name} {f.edition && <span className="text-ritual-red-hover">{f.edition}</span>}
                       </p>
                       <p className="font-label text-[10px] text-ritual-gray-text mt-1">
@@ -283,7 +283,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
       {/* Sin archivo esta sección no suma: primera vez y sin sesión ya tienen
           su propia invitación arriba, y "0 talones" no le dice nada a nadie. */}
       {hasArchive && (
-      <section className="py-20 bg-ritual-bg">
+      <section className="pt-12 pb-10 md:py-20 bg-ritual-bg">
         <Container>
         <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
           <div>
@@ -309,7 +309,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
                       <li key={ev.id}>
                         <Link href={routes.events.detail(ev.id)} className="group flex items-center gap-4 py-3">
                           <div className="min-w-0 flex-1">
-                            <p className="font-dense font-extrabold text-ritual-bone truncate">
+                            <p className="font-dense font-extrabold text-ritual-bone line-clamp-2 md:truncate">
                               {ev.name || artists[0] || 'Recital'}
                             </p>
                             <p className="font-label text-[10px] text-ritual-gray-text mt-0.5 truncate">
