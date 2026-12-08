@@ -29,7 +29,7 @@ export function NearbyNotice({ status }: NearbyNoticeProps) {
       <p className="font-body text-sm text-ritual-gray-text mt-2">{copy.body}</p>
       <Link
         href={copy.href}
-        className="inline-flex min-h-[44px] items-center font-label text-[10px] tracking-[0.16em] uppercase text-ritual-red mt-4"
+        className="inline-flex min-h-[44px] items-center font-label text-[10px] tracking-[0.16em] uppercase text-ritual-red-hover mt-4"
       >
         {copy.linkLabel}
       </Link>

@@ -15,7 +15,7 @@ export function CollectionDiaryList({ rows }: CollectionDiaryListProps) {
       {rows.map((row) => (
         <li key={row.id}>
           <Link href={row.href} className="flex items-center gap-3 py-3 min-h-[60px] border-b border-ritual-surface-high">
-            <span className="font-figure text-[21px] tracking-[0.06em] text-ritual-red w-11 flex-none">
+            <span className="font-figure text-[21px] tracking-[0.06em] text-ritual-red-hover w-11 flex-none">
               {row.year}
             </span>
             <span className="flex-1 min-w-0">

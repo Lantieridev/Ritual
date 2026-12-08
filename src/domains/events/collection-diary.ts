@@ -12,6 +12,8 @@ export interface DiaryRow {
   /** 1–5. `null` = sin puntuar: no se dibuja nada, ni un placeholder. */
   rating: number | null
   href: string
+  /** Foto del headliner cuando se conoce (modo demo); la grilla dibuja un fondo si falta. */
+  image?: string | null
 }
 
 export type CollectionView = 'grilla' | 'lista'

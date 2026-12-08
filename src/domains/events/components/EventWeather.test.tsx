@@ -17,7 +17,7 @@ describe('EventWeather', () => {
   it('shows a message instead of weather data when the venue has no coordinates', () => {
     render(<EventWeather weather={null} hasVenueCoords={false} isPast />)
 
-    expect(screen.getByText(/no tiene coordenadas cargadas/)).toBeInTheDocument()
+    expect(screen.getByText(/no sabemos la ubicación exacta/)).toBeInTheDocument()
     expect(screen.queryByText('14°C')).not.toBeInTheDocument()
   })
 

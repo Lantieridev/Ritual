@@ -2,6 +2,10 @@ import { createServerClient } from '@supabase/ssr'
 import { isAuthSessionMissingError } from '@supabase/supabase-js'
 import { NextResponse, type NextRequest } from 'next/server'
 
+function hasAuthCookie(request: NextRequest): boolean {
+    return request.cookies.getAll().some(({ name }) => /^sb-.*-auth-token/.test(name))
+}
+
 export async function updateSession(request: NextRequest) {
     let response = NextResponse.next({
         request: {
@@ -35,12 +39,17 @@ export async function updateSession(request: NextRequest) {
         console.error('supabase.auth.getUser() failed in middleware:', getUserError)
     }
 
-    // ─── Route Protection ────────────────────────────────────────────────────────
+    // Route Protection
     const url = request.nextUrl.clone()
-    const protectedPaths = ['/profile', '/wishlist', '/stats', '/expenses', '/modo-recital']
+    const protectedPaths = ['/profile', '/modo-recital', '/admin']
     const isProtected = protectedPaths.some((path) => url.pathname.startsWith(path))
 
     if (isProtected && !user) {
+        // A protected page whose auth check failed with a cookie present should
+        // render the retry state, not bounce to login: the session may be fine.
+        if (getUserError && !isAuthSessionMissingError(getUserError) && hasAuthCookie(request)) {
+            return response
+        }
         url.pathname = '/login'
         url.searchParams.set('next', request.nextUrl.pathname)
         return NextResponse.redirect(url)

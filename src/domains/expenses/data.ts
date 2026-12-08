@@ -1,5 +1,6 @@
 import { createClient } from "@/src/core/lib/supabase/server";
 import type { Expense } from "@/src/core/types";
+import { readError } from "@/src/core/lib/read-error";
 
 export interface ExpenseSummary {
   total: number;
@@ -21,8 +22,7 @@ export async function getExpenses(userId: string | null): Promise<Expense[]> {
     .eq("user_id", userId)
     .order("date", { ascending: false });
   if (error) {
-    console.error("Error cargando gastos:", error);
-    return [];
+    throw readError("tus gastos", error);
   }
   return (data ?? []) as Expense[];
 }
@@ -40,7 +40,11 @@ export async function getExpenseById(
     .eq("id", id)
     .eq("user_id", userId)
     .single();
-  if (error || !data) return null;
+  if (error) {
+    if (error.code === "PGRST116") return null;
+    throw readError("el gasto", error);
+  }
+  if (!data) return null;
   return data as Expense;
 }
 
@@ -76,8 +80,7 @@ export async function getExpensesForEvent(
   const [ownResult, splitsResult] = await Promise.all([ownPromise, splitsPromise]);
 
   if (ownResult.error) {
-    console.error("Error cargando gastos del evento:", ownResult.error);
-    return [];
+    throw readError("los gastos del recital", ownResult.error);
   }
   const own = (ownResult.data ?? []) as Expense[];
 
@@ -90,10 +93,9 @@ export async function getExpensesForEvent(
       .eq("event_id", eventId)
       .in("id", sharedExpenseIds);
     if (sharedError) {
-      console.error("Error cargando gastos compartidos del evento:", sharedError);
-    } else {
-      shared = (sharedData ?? []) as Expense[];
+      throw readError("los gastos compartidos", sharedError);
     }
+    shared = (sharedData ?? []) as Expense[];
   }
 
   return [...own, ...shared].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
@@ -118,10 +120,11 @@ export async function getExpensesSummary(
     user_uuid: userId,
   });
 
-  if (error || !data) {
-    if (error) console.error("Error calculando resumen de gastos:", error);
-    return empty;
+  if (error) {
+    if (error.code === "PGRST116") return empty;
+    throw readError("el resumen de gastos", error);
   }
+  if (!data) return empty;
 
   return data as ExpenseSummary;
 }

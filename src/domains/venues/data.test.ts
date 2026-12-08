@@ -37,13 +37,11 @@ describe('getVenues', () => {
     expect(result).toEqual(venues)
   })
 
-  it('returns an empty list when the query errors out', async () => {
+  it('throws a ReadError when the query errors out', async () => {
     const fromMock = vi.fn(() => makeQueryBuilder({ data: null, error: { message: 'boom' } }))
     mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
 
-    const result = await getVenues()
-
-    expect(result).toEqual([])
+    await expect(getVenues()).rejects.toThrow('No pudimos cargar las sedes')
   })
 })
 
@@ -83,13 +81,11 @@ describe('getVenueById', () => {
     expect(result).toBeNull()
   })
 
-  it('returns null when the query errors out', async () => {
+  it('throws a ReadError when the query errors out', async () => {
     const fromMock = vi.fn(() => makeQueryBuilder({ data: null, error: { message: 'boom' } }))
     mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
 
-    const result = await getVenueById('v1')
-
-    expect(result).toBeNull()
+    await expect(getVenueById('v1')).rejects.toThrow('No pudimos cargar la sede')
   })
 })
 
@@ -184,4 +180,3 @@ describe('getVenueTipsBatch', () => {
     expect(result).toEqual([[], []])
   })
 })
-

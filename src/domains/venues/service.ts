@@ -1,10 +1,11 @@
 import { createClient } from '@/src/core/lib/supabase/server'
-import { sanitizeText, sanitizeError } from '@/src/core/lib/validation'
+import { sanitizeText, sanitizeError, escapeLikeWildcards } from '@/src/core/lib/validation'
 import { findOrCreateByName } from '@/src/core/lib/find-or-create'
 import { geocodeVenue } from '@/src/core/lib/nominatim'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import type { ActionResult, Venue, VenueCreateInput } from '@/src/core/types'
 import { getVenues, getVenueById, getVenueLocation as getVenueLocationData, getVenueEventsBatch, getVenueTipsBatch } from './data'
+import { buildDemoData, getDemoTips, isDemoId } from '@/src/domains/demo/data'
 import type { VenueWithEvents, VenueEvent, VenueTip, VenueTipCategory } from './data'
 
 export type { VenueWithEvents, VenueEvent, VenueTip, VenueTipCategory }
@@ -35,26 +36,42 @@ const MAX_COUNTRY = 100
 
 /** Lists every venue in the shared catalog, alphabetically. */
 export async function listVenues(): Promise<Venue[]> {
+  const userId = await getCurrentUserId()
+  if (userId === null) return buildDemoData().venues
   return getVenues()
 }
 
 /** Finds one venue by id, with its show history attached. */
 export async function findVenueById(id: string): Promise<VenueWithEvents | null> {
-  return getVenueById(id)
+  if (!isDemoId(id)) return getVenueById(id)
+  const userId = await getCurrentUserId()
+  return userId === null ? buildDemoData().venues.find((venue) => venue.id === id) ?? null : null
 }
 
 /** Sólo dirección y coordenadas de una sede — para el hero de Hoy mobile (issue #82/#8). */
 export async function getVenueLocation(id: string): Promise<Pick<Venue, 'address' | 'lat' | 'lng'> | null> {
+  const userId = await getCurrentUserId()
+  if (userId === null && isDemoId(id)) {
+    const venue = buildDemoData().venues.find((candidate) => candidate.id === id)
+    return venue ? { address: venue.address ?? null, lat: venue.lat ?? null, lng: venue.lng ?? null } : null
+  }
   return getVenueLocationData(id)
 }
 
 /** Versión por lote de `findVenueById(...).events`, para el DataLoader de `Venue.events`. */
 export async function listVenueEventsBatch(venueIds: readonly string[]): Promise<VenueEvent[][]> {
+  const userId = await getCurrentUserId()
+  if (userId === null && venueIds.every(isDemoId)) {
+    const venues = buildDemoData().venues
+    return venueIds.map((id) => venues.find((venue) => venue.id === id)?.events ?? [])
+  }
   return getVenueEventsBatch(venueIds)
 }
 
 /** Versión por lote de los tips de una sede (issue #60), para el DataLoader de `Venue.tips`. */
 export async function listVenueTipsBatch(venueIds: readonly string[]): Promise<VenueTip[][]> {
+  const userId = await getCurrentUserId()
+  if (userId === null && venueIds.every(isDemoId)) return venueIds.map((id) => getDemoTips(id))
   return getVenueTipsBatch(venueIds)
 }
 
@@ -159,9 +176,9 @@ export async function insertVenue(
       const { data: existing } = await supabase
         .from('venues')
         .select('id')
-        .ilike('name', name)
+        .ilike('name', escapeLikeWildcards(name))
         .single()
-      return { error: 'Ya existe una sede con ese nombre.', existingId: existing?.id }
+      return { error: 'Ya existe una sede con ese nombre.', existingId: existing?.id, errorCode: 'CONFLICT' }
     }
     return { error: sanitizeError(error) }
   }

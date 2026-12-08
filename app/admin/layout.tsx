@@ -1,8 +1,11 @@
 import Link from 'next/link'
 import { routes } from '@/src/core/lib/routes'
 import { ReactNode } from 'react'
+import { requireModeratorPage } from '@/src/core/auth/moderator-guard'
 
-export default function AdminLayout({ children }: { children: ReactNode }) {
+export default async function AdminLayout({ children }: { children: ReactNode }) {
+  await requireModeratorPage()
+
   return (
     <div className="min-h-screen bg-ritual-bg flex flex-col md:flex-row">
       {/* Sidebar */}

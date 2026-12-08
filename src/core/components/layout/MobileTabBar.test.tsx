@@ -26,7 +26,7 @@ function setPath(path: string) {
 }
 
 describe('BANDA_ROUTES / isBandaRoute', () => {
-  it('incluye exactamente Buscar, Colección y Vos (perfil)', () => {
+  it('incluye exactamente Buscar, Archivo y Vos (perfil)', () => {
     expect(BANDA_ROUTES).toEqual(['/buscar', '/coleccion', '/profile'])
   })
 
@@ -120,5 +120,51 @@ describe('MobileTabBar — clearance de la banda (data-mobile-banda)', () => {
     expect(document.documentElement.dataset.mobileBanda).toBe('true')
     unmount()
     expect(document.documentElement.dataset.mobileBanda).toBeUndefined()
+  })
+})
+
+describe('MobileTabBar — franja de modo demo (sin duplicar barras rojas)', () => {
+  it('muestra la franja de demo cuando no hay hero ni banda', () => {
+    setPath('/profile')
+    render(<MobileTabBar demo />)
+    expect(screen.getByText('Modo demo')).toBeInTheDocument()
+  })
+
+  it('oculta la franja de demo cuando hay un hero sobre el talón, para no apilar dos barras rojas', () => {
+    setPath('/')
+    render(<MobileTabBar demo heroAction={hero} />)
+    expect(screen.queryByText('Modo demo')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Abrir mi entrada' })).toBeInTheDocument()
+  })
+
+  it('oculta la franja de demo cuando hay una banda sobre el talón, para no apilar dos barras rojas', () => {
+    // /coleccion, no /buscar: /buscar ya oculta la franja por ser catálogo
+    // real (DemoBar.tsx) y no aislaría qué regla es la que de verdad corta.
+    setPath('/coleccion')
+    render(<MobileTabBar demo bandaAction={banda} />)
+    expect(screen.queryByText('Modo demo')).toBeNull()
+    expect(screen.getByRole('link', { name: /Divididos en Obras/i })).toBeInTheDocument()
+  })
+
+  it('no muestra nada de modo demo cuando demo es false', () => {
+    setPath('/profile')
+    render(<MobileTabBar />)
+    expect(screen.queryByText('Modo demo')).toBeNull()
+  })
+})
+
+describe('MobileTabBar — "Vos" for a guest', () => {
+  it('opens the guest menu (Numeros, Wrapped, sign up) instead of /login', () => {
+    setPath('/')
+    render(<MobileTabBar demo />)
+
+    expect(screen.getByRole('link', { name: 'Vos' })).toHaveAttribute('href', '/vos')
+  })
+
+  it('still opens the profile for a signed-in user', () => {
+    setPath('/')
+    render(<MobileTabBar user={{ id: 'u1' } as never} />)
+
+    expect(screen.getByRole('link', { name: 'Vos' })).toHaveAttribute('href', '/profile')
   })
 })

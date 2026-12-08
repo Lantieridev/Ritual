@@ -1,5 +1,6 @@
 import { createClient } from '@/src/core/lib/supabase/server'
 import { Profile } from '@/src/core/types'
+import { DEMO_USERNAME, DEMO_USER_ID, isDemoId } from '@/src/domains/demo/data'
 
 export async function getProfile(userId?: string): Promise<Profile | null> {
     const supabase = await createClient()
@@ -34,18 +35,16 @@ export async function getProfile(userId?: string): Promise<Profile | null> {
  * quién lo pagó, no sólo quién está tageado en el split.
  */
 export async function getUsernamesByIdsBatch(userIds: readonly string[]): Promise<Array<string | null>> {
-    if (userIds.length === 0) return []
-    const supabase = await createClient()
-    const { data, error } = await supabase
-        .from('profiles')
-        .select('id, username')
-        .in('id', userIds as string[])
+    // Sample ids are not uuids: sending them makes Postgres reject the whole query.
+    const storedIds = userIds.filter((id) => !isDemoId(id))
+    const usernameById = new Map<string, string | null>([[DEMO_USER_ID, DEMO_USERNAME]])
 
-    if (error) {
-        console.error('Error cargando usernames:', error)
-        return userIds.map(() => null)
+    if (storedIds.length > 0) {
+        const supabase = await createClient()
+        const { data, error } = await supabase.from('profiles').select('id, username').in('id', storedIds)
+        if (error) console.error('Error cargando usernames:', error)
+        for (const p of data ?? []) usernameById.set(p.id, p.username as string | null)
     }
 
-    const usernameById = new Map((data ?? []).map((p) => [p.id, p.username as string | null]))
     return userIds.map((id) => usernameById.get(id) ?? null)
 }

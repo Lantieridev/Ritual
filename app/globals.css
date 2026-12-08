@@ -20,15 +20,16 @@
   --color-ritual-border-2: #2A2A31;
   --color-ritual-border-3: #2E2E35;
   --color-ritual-gray-muted: #3A3A42;
-  --color-ritual-gray-muted-2: #4A4A52;
-  --color-ritual-gray-mid: #5E5E66;
-  --color-ritual-gray-mid-2: #6A6A70;
+  --color-ritual-gray-muted-2: #64646C;
+  --color-ritual-gray-mid: #787880;
+  --color-ritual-gray-mid-2: #7C7C82;
   --color-ritual-gray-text: #8A8A90;
   --color-ritual-gray-text-2: #9A96A0;
   --color-ritual-gray-light: #A9A5A0;
   --color-ritual-gray-light-2: #B9B5BE;
   --color-ritual-gray-light-3: #CFCBC4;
   --color-ritual-bone: #EDEBE6;
+  --color-ritual-white: #FFFFFF;
   --color-ritual-red: #D6202A;
   --color-ritual-red-hover: #F0464F;
   --color-ritual-red-dark: #8A2620;
@@ -121,6 +122,44 @@ html[data-mobile-banda] {
   --ritual-mobile-clearance: 154px;
 }
 
+/*
+ * Franja de modo demo: suma su alto a la pila fija de mobile, pero sólo
+ * cuando de verdad se renderiza. MobileTabBar la oculta en cuanto hay un
+ * hero o una banda sobre el talón (dos barras rojas apiladas eran
+ * redundantes: ambas llevan a crear cuenta), así que esas dos combinaciones
+ * usan el mismo clearance que sin modo demo — nada que compensar.
+ */
+html[data-demo] {
+  --ritual-mobile-clearance: 134px;
+}
+
+/*
+ * Estas tres combinaciones necesitan la MISMA especificidad que las reglas
+ * de arriba (dos atributos, igual que [data-mobile-action]/[data-mobile-
+ * banda] solos) para ganarles en la cascada — si no, con la misma
+ * especificidad gana la última declarada en el archivo (ésta), y el
+ * clearance quedaría en 134px aunque el hero/banda mida más. El valor es
+ * igual al de la regla sin demo: MobileTabBar nunca dibuja la franja junto
+ * a un hero o una banda, así que no hay nada que compensar.
+ */
+html[data-demo][data-mobile-action="hero"] {
+  --ritual-mobile-clearance: 162px;
+}
+
+html[data-demo][data-mobile-action="alt"] {
+  --ritual-mobile-clearance: 220px;
+}
+
+html[data-demo][data-mobile-banda] {
+  --ritual-mobile-clearance: 154px;
+}
+
+@media (min-width: 768px) {
+  html[data-demo] body {
+    padding-bottom: 42px;
+  }
+}
+
 @theme inline {
   --color-ritual-bg: var(--color-ritual-bg);
   --color-ritual-panel: var(--color-ritual-panel);
@@ -144,6 +183,7 @@ html[data-mobile-banda] {
   --color-ritual-gray-light-2: var(--color-ritual-gray-light-2);
   --color-ritual-gray-light-3: var(--color-ritual-gray-light-3);
   --color-ritual-bone: var(--color-ritual-bone);
+  --color-ritual-white: var(--color-ritual-white);
   --color-ritual-red: var(--color-ritual-red);
   --color-ritual-red-hover: var(--color-ritual-red-hover);
   --color-ritual-red-dark: var(--color-ritual-red-dark);
@@ -234,8 +274,14 @@ html {
  * rojo. Clase opt-in — se aplica pantalla por pantalla al reconstruir cada
  * una con el nuevo sistema, no globalmente sobre las imágenes existentes.
  */
-.ritual-photo {
-  position: relative;
+/*
+ * `position` goes in a layer so a Tailwind `absolute` on the same element wins.
+ * Unlayered it beat the utility, and every full-bleed photo collapsed to 0px.
+ */
+@layer components {
+  .ritual-photo {
+    position: relative;
+  }
 }
 
 .ritual-photo img,

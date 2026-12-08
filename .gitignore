@@ -56,6 +56,8 @@ mcp/dist/
 /scratch/
 /test-adapters.ts
 /msg.txt
+before-audit.txt
+after-audit.txt
 
 # Referencia de diseño local (Claude Design) — no se commitea
 .design-reference/

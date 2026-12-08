@@ -1,4 +1,5 @@
 import Link from 'next/link'
+import { FallbackImage } from '@/src/domains/demo/FallbackImage'
 import type { DiaryRow } from '@/src/domains/events/collection-diary'
 
 export interface CollectionDiaryGridProps {
@@ -17,6 +18,11 @@ export function CollectionDiaryGrid({ rows }: CollectionDiaryGridProps) {
         <li key={row.id}>
           <Link href={row.href} className="relative block h-[210px] overflow-hidden bg-ritual-panel">
             <span aria-hidden="true" className="absolute inset-0 ritual-photo-fallback opacity-[.26]" />
+            {row.image && (
+              <span aria-hidden="true" className="absolute inset-0 ritual-photo">
+                <FallbackImage src={row.image} alt="" fill className="object-cover" sizes="50vw" />
+              </span>
+            )}
             <span
               aria-hidden="true"
               className="absolute inset-0 bg-gradient-to-t from-ritual-panel from-[8%] to-ritual-panel/[.05] to-[65%]"
@@ -35,7 +41,7 @@ export function CollectionDiaryGrid({ rows }: CollectionDiaryGridProps) {
                   </span>
                 )}
                 {row.rating != null && (
-                  <span className="font-display text-[15px] text-ritual-red ml-auto">
+                  <span className="font-display text-[15px] text-ritual-red-hover ml-auto">
                     <span aria-hidden="true">{row.rating}/5</span>
                     <span className="sr-only">Le pusiste {row.rating} de 5</span>
                   </span>

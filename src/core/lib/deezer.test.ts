@@ -43,6 +43,16 @@ describe('searchDeezerArtistImage', () => {
         await expect(searchDeezerArtistImage('X')).resolves.toEqual({ image: null })
     })
 
+    it('descarta un resultado que es otra banda', async () => {
+        mockFetch(() => jsonResponse({ data: [{ id: 1, name: 'Divididos Tributo', picture_xl: 'xl.jpg' }] }))
+        await expect(searchDeezerArtistImage('Divididos')).resolves.toEqual({ image: null })
+    })
+
+    it('devuelve la página del artista para poder acreditar la foto', async () => {
+        mockFetch(() => jsonResponse({ data: [{ id: 1, name: 'X', picture_xl: 'xl.jpg', link: 'https://www.deezer.com/artist/1' }] }))
+        await expect(searchDeezerArtistImage('X')).resolves.toEqual({ image: 'xl.jpg', page: 'https://www.deezer.com/artist/1' })
+    })
+
     it('devuelve null sin error cuando no hay resultados', async () => {
         mockFetch(() => jsonResponse({ data: [] }))
         await expect(searchDeezerArtistImage('nadie')).resolves.toEqual({ image: null })

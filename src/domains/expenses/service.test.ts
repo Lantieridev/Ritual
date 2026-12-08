@@ -15,6 +15,8 @@ vi.mock('@/src/domains/events/service', () => ({
   listEvents: vi.fn(),
 }))
 
+import { EXPENSES_TRANSIENT_ERROR_MESSAGE } from './messages'
+
 vi.mock('@/src/core/lib/supabase/server', () => ({
   createClient: () => mockCreateClient(),
 }))
@@ -43,6 +45,7 @@ import type { EventWithRelations } from '@/src/core/types'
 
 const VALID_EXPENSE_ID = '11111111-1111-1111-1111-111111111111'
 const VALID_EVENT_ID = '22222222-2222-2222-2222-222222222222'
+const VALID_CLIENT_ID = '33333333-3333-3333-3333-333333333333'
 
 function makeQueryBuilder(result: { data: unknown; error: unknown }) {
   const builder: Record<string, unknown> = {}
@@ -252,6 +255,134 @@ describe('insertExpense', () => {
     )
   })
 
+  it('rejects a malformed client_id', async () => {
+    const result = await insertExpense({
+      amount: 100,
+      category: 'Entrada',
+      date: '2024-01-01',
+      client_id: 'not-a-uuid',
+    })
+
+    expect(result.error).toBeTruthy()
+    expect(mockCreateClient).not.toHaveBeenCalled()
+  })
+
+  it('stores client_id on the inserted row', async () => {
+    const builder = makeQueryBuilder({ data: { id: 'expense-1' }, error: null })
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
+
+    await insertExpense({
+      amount: 100,
+      category: 'Entrada',
+      date: '2024-01-01',
+      client_id: VALID_CLIENT_ID,
+    })
+
+    expect(builder.insert).toHaveBeenCalledWith(expect.objectContaining({ client_id: VALID_CLIENT_ID }))
+  })
+
+  it('returns the existing id when the same client_id is retried', async () => {
+    const insertBuilder = makeQueryBuilder({
+      data: null,
+      error: { code: '23505', message: 'duplicate key value violates unique constraint' },
+    })
+    const lookupBuilder = makeQueryBuilder({ data: { id: 'expense-1' }, error: null })
+    const from = vi.fn().mockReturnValueOnce(insertBuilder).mockReturnValueOnce(lookupBuilder)
+    mockCreateClient.mockReturnValue(Promise.resolve({ from }))
+
+    const result = await insertExpense({
+      amount: 100,
+      category: 'Entrada',
+      date: '2024-01-01',
+      client_id: VALID_CLIENT_ID,
+    })
+
+    expect(result).toEqual({ id: 'expense-1' })
+    expect(lookupBuilder.eq).toHaveBeenCalledWith('user_id', 'user-1')
+    expect(lookupBuilder.eq).toHaveBeenCalledWith('client_id', VALID_CLIENT_ID)
+  })
+
+  it('returns a transient error when the client_id lookup fails transiently', async () => {
+    const insertBuilder = makeQueryBuilder({
+      data: null,
+      error: { code: '23505', message: 'duplicate key value violates unique constraint' },
+    })
+    const lookupBuilder = makeQueryBuilder({
+      data: null,
+      error: { code: '08006', message: 'connection failure' },
+    })
+    const from = vi.fn().mockReturnValueOnce(insertBuilder).mockReturnValueOnce(lookupBuilder)
+    mockCreateClient.mockReturnValue(Promise.resolve({ from }))
+
+    const result = await insertExpense({
+      amount: 100,
+      category: 'Entrada',
+      date: '2024-01-01',
+      client_id: VALID_CLIENT_ID,
+    })
+
+    expect(result).toEqual({
+      error: EXPENSES_TRANSIENT_ERROR_MESSAGE,
+    })
+  })
+
+  it('preserves the original 23505 error when the client_id lookup fails permanently (e.g. RLS 42501)', async () => {
+    const insertBuilder = makeQueryBuilder({
+      data: null,
+      error: { code: '23505', message: 'duplicate key value violates unique constraint' },
+    })
+    const lookupBuilder = makeQueryBuilder({
+      data: null,
+      error: { code: '42501', message: 'new row violates row-level security policy' },
+    })
+    const from = vi.fn().mockReturnValueOnce(insertBuilder).mockReturnValueOnce(lookupBuilder)
+    mockCreateClient.mockReturnValue(Promise.resolve({ from }))
+
+    const result = await insertExpense({
+      amount: 100,
+      category: 'Entrada',
+      date: '2024-01-01',
+      client_id: VALID_CLIENT_ID,
+    })
+
+    expect(result).toEqual({
+      error: 'Ya existe un registro con esos datos.',
+    })
+  })
+
+  it('preserves the original 23505 error when the client_id lookup returns PGRST116', async () => {
+    const insertBuilder = makeQueryBuilder({
+      data: null,
+      error: { code: '23505', message: 'duplicate key value violates unique constraint' },
+    })
+    const lookupBuilder = makeQueryBuilder({
+      data: null,
+      error: { code: 'PGRST116', message: 'no rows' },
+    })
+    const from = vi.fn().mockReturnValueOnce(insertBuilder).mockReturnValueOnce(lookupBuilder)
+    mockCreateClient.mockReturnValue(Promise.resolve({ from }))
+
+    const result = await insertExpense({
+      amount: 100,
+      category: 'Entrada',
+      date: '2024-01-01',
+      client_id: VALID_CLIENT_ID,
+    })
+
+    expect(result).toEqual({
+      error: 'Ya existe un registro con esos datos.',
+    })
+  })
+
+  it('still reports a unique violation when no client_id was sent', async () => {
+    const builder = makeQueryBuilder({ data: null, error: { code: '23505', message: 'dup' } })
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
+
+    const result = await insertExpense({ amount: 100, category: 'Entrada', date: '2024-01-01' })
+
+    expect(result.error).toBeTruthy()
+  })
+
   it('returns a sanitized error when the insert fails, never the raw DB message', async () => {
     const builder = makeQueryBuilder({ data: null, error: { message: 'boom' } })
     mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
@@ -442,6 +573,15 @@ describe('addExpenseSplit', () => {
     expect(mockCreateClient).not.toHaveBeenCalled()
   })
 
+  it('escapes LIKE wildcards in username lookup', async () => {
+    const { profileBuilder } = setUpTables({
+      expense: { data: { id: VALID_EXPENSE_ID, user_id: 'user-1', event_id: 'event-1' }, error: null },
+      profile: { data: null, error: null },
+    })
+    await addExpenseSplit(VALID_EXPENSE_ID, 'luc%_\\')
+    expect(profileBuilder.ilike).toHaveBeenCalledWith('username', 'luc\\%\\_\\\\')
+  })
+
   it('rejects an empty username without touching the database', async () => {
     const result = await addExpenseSplit(VALID_EXPENSE_ID, '   ')
     expect(result.error).toBeTruthy()
@@ -520,7 +660,7 @@ describe('addExpenseSplit', () => {
 
     const result = await addExpenseSplit(VALID_EXPENSE_ID, 'lucia')
 
-    expect(result).toEqual({ error: 'Ya está compartido con "lucia".' })
+    expect(result).toEqual({ error: 'Ya está compartido con "lucia".', errorCode: 'CONFLICT' })
   })
 })
 

@@ -5,7 +5,7 @@ import HomePage from '@/app/page'
 import { listMyEvents, listUpcomingEvents } from '@/src/domains/events/service'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { findProfile } from '@/src/domains/auth/service'
-import { getFirstTimeSeeds } from '@/src/domains/recommendations/service'
+import { getFirstTimeSeeds, getHomeSuggestions } from '@/src/domains/recommendations/service'
 import type { HomeHeroState } from '@/src/domains/events/home-view'
 import type { ReactNode } from 'react'
 
@@ -295,6 +295,30 @@ describe('HomePage integration — home states', () => {
     const [props] = guestCall!
     expect(props.suggestions).toBeTruthy()
     expect(props.suggestions instanceof Promise).toBe(false)
+  })
+
+  it('(k2) sin sesión con todos los shows ya en el archivo de muestra, no monta la franja de sugerencias ni su skeleton', async () => {
+    vi.mocked(getCurrentUserId).mockResolvedValue(null)
+    const sample = {
+      id: 'demo-event-6',
+      name: 'Bandalos Chinos',
+      date: '2026-09-20T21:00:00-03:00',
+      venue_id: 'v1',
+      venues: { name: 'Luna Park', city: 'CABA', country: 'Argentina' },
+      lineups: [{ artists: { id: 'a1', name: 'Bandalos Chinos', genre: 'Indie' }, is_headliner: true }],
+      attendance: [{ id: 'att', status: 'going', user_id: 'demo-user', rating: null, review: null }],
+    }
+    vi.mocked(listMyEvents).mockResolvedValue([sample] as never)
+    vi.mocked(listUpcomingEvents).mockResolvedValue([sample] as never)
+
+    const element = await HomePage()
+    render(element)
+
+    const guestCall = mockHomeHero.mock.calls.find(([props]) => props.state.kind === 'guest')
+    expect(guestCall).toBeTruthy()
+    expect(guestCall![0].suggestions).toBeFalsy()
+    expect(screen.queryByRole('status', { name: /buscando shows para vos/i })).toBeNull()
+    expect(getHomeSuggestions).not.toHaveBeenCalled()
   })
 
   it('(l) primera vez: getFirstTimeSeeds arranca para el usuario y HomeHero recibe `seeds` como Promise, nunca ya resuelta (issue #81)', async () => {

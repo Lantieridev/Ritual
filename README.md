@@ -1,10 +1,35 @@
-# 🕯️ RITUAL
+<p align="center">
+  <img src="docs/images/cover.png" alt="Ritual: a concert ticket reading La procesión va por dentro" width="100%">
+</p>
 
-![Next.js](https://img.shields.io/badge/Next.js-16-black?style=for-the-badge&logo=next.js)
-![TypeScript](https://img.shields.io/badge/TypeScript-5-blue?style=for-the-badge&logo=typescript)
-![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=for-the-badge&logo=supabase)
-![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)
-![CI](https://img.shields.io/github/actions/workflow/status/Lantieridev/Ritual/ci.yml?branch=main&style=for-the-badge&label=CI)
+<h1 align="center">Ritual</h1>
+
+<p align="center">
+  <strong>Live-music diary, itinerary, and expense tracker for concertgoers.</strong>
+</p>
+
+<p align="center">
+  <a href="https://ritual-red-xi.vercel.app"><strong>🚀 Live Demo (ritual-red-xi.vercel.app)</strong></a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&labelColor=2b0e14&logo=next.js" alt="Next.js">
+  <img src="https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&labelColor=2b0e14&logo=typescript" alt="TypeScript">
+  <img src="https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?style=flat-square&labelColor=2b0e14&logo=supabase" alt="Supabase">
+  <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square&labelColor=2b0e14" alt="License">
+  <img src="https://img.shields.io/github/actions/workflow/status/Lantieridev/Ritual/ci.yml?branch=main&style=flat-square&labelColor=2b0e14&label=CI" alt="CI">
+</p>
+
+Ritual is a full-stack web app for tracking concerts, festivals, and live-music expenses—built with Next.js 16 (App Router), TypeScript, and Supabase (PostgreSQL with Row-Level Security tested via pgTAP). It features an in-process GraphQL API powered by Pothos, GraphQL Yoga, and DataLoader, an offline-first expense outbox with IndexedDB, and PWA support. The repository also includes a custom MCP server for catalog moderation (`mcp/`) and Architecture Decision Records ([`docs/adr/README.md`](./docs/adr/README.md)).
+
+<p align="center">
+  <a href="#-características-features">Características Features</a> ·
+  <a href="#-cómo-contribuir">Cómo Contribuir</a> ·
+  <a href="#-stack-tecnológico">Stack Tecnológico</a> ·
+  <a href="#-instalación-local">Instalación Local</a>
+</p>
+
+---
 
 **Plataforma de gestión de itinerarios, giras y memoria para recitales. Open Source.**
 
@@ -34,6 +59,16 @@ Porque la música es cultura compartida. Queremos que RITUAL sea construido por 
 - **Nativo en el celular**: navegación abajo, al alcance del pulgar (Hoy · Buscar · Archivo · Vos), con la acción del momento fija encima.
 - **Cambia según tu día**: el show de esta noche con tu entrada, la cuenta regresiva al próximo, "¿cómo estuvo?" la mañana después, un recuerdo de hace un año cuando no tenés nada agendado y un arranque guiado la primera vez.
 - **Sin sesión, sin inventos**: te muestra lo que se viene en cartelera y no finge conocerte.
+
+## 🎟️ Cuenta demo ("Entrar como demo")
+
+Un clic para que cualquiera recorra la app con una cuenta real y datos inventados.
+
+- **Datos:** salen de los mismos fixtures del modo demo sin sesión (`src/domains/demo/data.ts`), escritos por `seedDemoUser` (`src/domains/demo/seed.ts`). Es idempotente: borra y recrea sólo las filas de esa cuenta y las del catálogo marcadas `is_demo`.
+- **Aislamiento:** la migración `20261209000000_demo_user.sql` agrega `is_demo` a artistas, sedes, eventos y festivales y los esconde (políticas restrictivas) a todos menos a la sesión demo.
+- **Login:** el botón llama a un server action que lee `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` del servidor; nada llega al cliente. Sin esas variables el botón no se muestra.
+- **Reset nocturno:** el cron `/api/cron/reset-demo-user` (06:00 UTC, `CRON_SECRET`) vuelve a sembrar y restaura email y contraseña.
+- **Límites:** la cuenta no puede cambiar su contraseña ni pedir un reset por mail; los límites de creación existentes aplican como a cualquier usuario.
 
 ## 🤝 Cómo Contribuir
 
@@ -72,7 +107,7 @@ Queremos que sea fácil levantar el proyecto.
     ```bash
     NEXT_PUBLIC_SUPABASE_URL=
     NEXT_PUBLIC_SUPABASE_ANON_KEY=
-    NEXT_PUBLIC_SITE_URL=http://localhost:3000
+    NEXT_PUBLIC_APP_URL=http://localhost:3000
 
     # Opcionales — las features que los usan degradan sin romperse si falta la key
     LASTFM_API_KEY=

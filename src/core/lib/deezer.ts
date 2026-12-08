@@ -10,6 +10,7 @@
  *
  * Docs: https://developers.deezer.com/api/search
  */
+import { isSameName } from '@/src/core/lib/same-name'
 import 'server-only'
 import { fetchWithTimeout, isTimeoutError } from '@/src/core/lib/http'
 
@@ -26,6 +27,7 @@ interface DeezerArtist {
     picture_big?: string
     picture_medium?: string
     picture?: string
+    link?: string
 }
 
 interface DeezerSearchResponse {
@@ -35,6 +37,8 @@ interface DeezerSearchResponse {
 
 export interface DeezerImageResult {
     image: string | null
+    /** Página del artista en Deezer, para acreditar la foto. */
+    page?: string
     error?: string
 }
 
@@ -78,9 +82,9 @@ export async function searchDeezerArtistImage(name: string): Promise<DeezerImage
         }
 
         const artist = body.data?.[0]
-        if (!artist) return { image: null }
+        if (!artist || !isSameName(term, artist.name)) return { image: null }
 
-        return { image: bestPicture(artist) }
+        return { image: bestPicture(artist), page: artist.link }
     } catch (e) {
         if (isTimeoutError(e)) {
             return { image: null, error: 'Deezer tardó demasiado en responder.' }

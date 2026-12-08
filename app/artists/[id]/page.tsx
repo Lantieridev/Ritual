@@ -1,15 +1,21 @@
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import Image from 'next/image'
+import { FallbackImage } from '@/src/domains/demo/FallbackImage'
 import type { Metadata } from 'next'
 import { gql } from 'urql'
 import { getClient } from '@/src/graphql/client'
 import type { GraphQLArtistWithEvents } from '@/src/core/types'
 import type { ArtistWithEvents } from '@/src/domains/artists/service'
 import { routes } from '@/src/core/lib/routes'
+import { getCurrentUserId } from '@/src/core/auth/session'
 import { searchSpotifyArtist, isSpotifyConfigured } from '@/src/core/lib/spotify'
 import { getLastFmArtistInfo, isLastFmConfigured } from '@/src/core/lib/lastfm'
 import { isTicketmasterConfigured, searchTicketmasterEvents } from '@/src/core/lib/ticketmaster'
+import { getDemoArtwork, isDemoId } from '@/src/domains/demo/data'
+import { Poster, initialLines } from '@/src/core/components/ui/Poster'
+import { PhotoCredit } from '@/src/core/components/ui/PhotoCredit'
+import { pickHeroPicture } from '@/src/domains/events/hero-picture'
+import { getArtistImage } from '@/src/core/lib/artist-image'
 import { WishlistButton } from '@/src/domains/artists/components/WishlistButton'
 import { ArtistProfile } from '@/src/domains/artists/components/ArtistProfile'
 import { buildArtistEnrichment } from '@/src/domains/artists/enrichment'
@@ -83,6 +89,7 @@ export async function generateMetadata({ params }: ArtistDetailPageProps): Promi
     return {
         title: `${artist.name} | RITUAL`,
         description: `Historial de shows de ${artist.name} en RITUAL.`,
+        ...(isDemoId(artist.id) ? { robots: { index: false } } : {}),
     }
 }
 
@@ -92,22 +99,32 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
 
     if (!artist) notFound()
 
-    const [spotifyResult, lastfmResult, tmEventsResult] = await Promise.allSettled([
-        isSpotifyConfigured() ? searchSpotifyArtist(artist.name) : Promise.resolve({ artist: null }),
-        isLastFmConfigured() ? getLastFmArtistInfo(artist.name) : Promise.resolve({ artist: null }),
-        isTicketmasterConfigured()
-            ? searchTicketmasterEvents({ keyword: artist.name })
-            : Promise.resolve({ events: [] }),
-    ])
+    // En demo no consultamos servicios externos: la ficha debe verse igual
+    // con el backend caído y sin depender de API keys.
+    const isDemo = isDemoId(artist.id)
+    let spotifyArtist: Awaited<ReturnType<typeof searchSpotifyArtist>>['artist'] = null
+    let lastfmArtist: Awaited<ReturnType<typeof getLastFmArtistInfo>>['artist'] = null
+    let upcomingEvents: Awaited<ReturnType<typeof searchTicketmasterEvents>>['events'] = []
 
-    const spotifyArtist = spotifyResult.status === 'fulfilled' ? spotifyResult.value.artist : null
-    const lastfmArtist = lastfmResult.status === 'fulfilled' ? lastfmResult.value.artist : null
-    const upcomingEvents = tmEventsResult.status === 'fulfilled' ? tmEventsResult.value.events.slice(0, 5) : []
+    if (!isDemo) {
+        const [spotifyResult, lastfmResult, tmEventsResult] = await Promise.allSettled([
+            isSpotifyConfigured() ? searchSpotifyArtist(artist.name) : Promise.resolve({ artist: null }),
+            isLastFmConfigured() ? getLastFmArtistInfo(artist.name) : Promise.resolve({ artist: null }),
+            isTicketmasterConfigured()
+                ? searchTicketmasterEvents({ keyword: artist.name })
+                : Promise.resolve({ events: [] }),
+        ])
+
+        spotifyArtist = spotifyResult.status === 'fulfilled' ? spotifyResult.value.artist : null
+        lastfmArtist = lastfmResult.status === 'fulfilled' ? lastfmResult.value.artist : null
+        upcomingEvents = tmEventsResult.status === 'fulfilled' ? tmEventsResult.value.events.slice(0, 5) : []
+    }
 
     const inWishlist = wishlistIds.includes(artist.id)
+    const canAddShows = (await getCurrentUserId()) !== null
 
     const {
-        heroImage,
+        heroImage: externalHeroImage,
         tags,
         similarArtists,
         bio,
@@ -120,18 +137,25 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
         averageRating,
         bestNight,
     } = buildArtistEnrichment(artist, spotifyArtist, lastfmArtist)
+    // Without a Spotify or stored picture, ask the other catalogue and credit it.
+    const catalog = !isDemo && !externalHeroImage ? await getArtistImage(artist.name) : null
+    const heroImage = isDemo ? getDemoArtwork(artist.name) : (externalHeroImage ?? catalog?.image)
+    const heroCredit = catalog
+        ? pickHeroPicture([], null, catalog).credit
+        : spotifyArtist && spotifyUrl && heroImage?.startsWith('https://i.scdn.co/')
+            ? { label: 'Spotify', href: spotifyUrl }
+            : null
 
     return (
         <main className="min-h-screen bg-ritual-bg text-ritual-bone">
             {/* Hero */}
             <div className="relative h-80 md:h-[30rem] w-full overflow-hidden bg-ritual-panel">
+                <Poster lines={initialLines(artist.name)} seed={artist.name} backdrop />
                 {heroImage ? (
                     <div className="absolute inset-0 ritual-photo">
-                        <Image src={heroImage} alt={artist.name} fill className="object-cover object-top" priority sizes="100vw" />
+                        <FallbackImage src={heroImage} alt={artist.name} fill className={isDemo ? 'object-cover object-center' : 'object-cover object-top'} priority sizes="100vw" />
                     </div>
-                ) : (
-                    <div className="absolute inset-0 bg-gradient-to-br from-ritual-panel-2 to-ritual-bg" />
-                )}
+                ) : null}
                 <div className="absolute inset-0 bg-gradient-to-t from-ritual-bg via-ritual-bg/60 to-transparent" />
 
                 <div className="absolute top-0 left-0 right-0 p-6 z-10">
@@ -142,6 +166,8 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
                         ← Artistas
                     </Link>
                 </div>
+
+                <PhotoCredit credit={heroCredit} className="absolute right-3 bottom-3 z-20" />
 
                 <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10 z-10">
                     <h1 className="font-display text-5xl md:text-8xl leading-[0.85] uppercase text-ritual-bone">
@@ -165,7 +191,18 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
             {/* Contenido */}
             <div className="max-w-4xl mx-auto px-6 md:px-8 py-10 space-y-8">
                 <div className="flex items-center justify-between">
-                    <WishlistButton artistId={artist.id} initialInWishlist={inWishlist} />
+                    {canAddShows ? (
+                        <WishlistButton artistId={artist.id} initialInWishlist={inWishlist} />
+                    ) : (
+                        // Sin cuenta no hay a quién seguir: el botón normal lleva a crearla.
+                        <Link
+                            href={routes.signup}
+                            className="inline-flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/[0.06] px-5 py-2.5 text-sm font-semibold text-zinc-300 transition-all hover:border-white/30 hover:bg-white/10 hover:text-white"
+                        >
+                            <span className="text-base" aria-hidden="true">☆</span>
+                            Seguir
+                        </Link>
+                    )}
 
                     {spotifyUrl && (
                         <a
@@ -187,6 +224,7 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
                     internalUpcoming={internalUpcoming}
                     internalPast={internalPast}
                     timesSeen={timesSeen}
+                    canAddShows={canAddShows}
                     averageRating={averageRating}
                     bestNight={bestNight}
                     stats={{ listeners, spotifyFollowers }}

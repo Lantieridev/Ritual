@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildHomeHeroState, heroEventOf, type FestivalForHero } from '@/src/domains/events/home-view'
+import { buildHomeHeroState, guestHasSuggestions, heroEventOf, type FestivalForHero } from '@/src/domains/events/home-view'
 import type { EventWithAttendance, EventWithRelations } from '@/src/domains/events/service'
 
 function makeEvent(overrides: Partial<EventWithAttendance> & { id: string; date: string }): EventWithAttendance {
@@ -190,5 +190,22 @@ describe('Home View Edge Cases', () => {
       expect(heroEventOf({ kind: 'first-time' })).toBeUndefined()
       expect(heroEventOf({ kind: 'guest', event: undefined })).toBeUndefined()
     })
+  })
+})
+
+describe('guestHasSuggestions', () => {
+  const upcoming = [makeEvent({ id: 'demo-event-6', date: '2026-12-20' }), makeEvent({ id: 'demo-event-7', date: '2026-12-30' })] as unknown as EventWithRelations[]
+
+  it('is false when every upcoming show is already in the sample archive', () => {
+    const mine = [makeEvent({ id: 'demo-event-6', date: '2026-12-20' }), makeEvent({ id: 'demo-event-7', date: '2026-12-30' })]
+    expect(guestHasSuggestions(upcoming, mine)).toBe(false)
+  })
+
+  it('is false when there are no upcoming shows', () => {
+    expect(guestHasSuggestions([], [])).toBe(false)
+  })
+
+  it('is true as soon as one upcoming show is not an attended one', () => {
+    expect(guestHasSuggestions(upcoming, [makeEvent({ id: 'demo-event-6', date: '2026-12-20' })])).toBe(true)
   })
 })

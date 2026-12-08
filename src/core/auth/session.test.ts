@@ -46,6 +46,15 @@ describe('getCurrentUserId', () => {
     expect(id).toBeNull()
   })
 
+  it('rethrows Next.js dynamic-rendering errors instead of hiding them as anonymous', async () => {
+    const dynamicError = Object.assign(new Error('used cookies'), {
+      digest: 'DYNAMIC_SERVER_USAGE',
+    })
+    mockCreateClient.mockReturnValue(Promise.reject(dynamicError))
+
+    await expect(getCurrentUserId()).rejects.toBe(dynamicError)
+  })
+
   it('does not log an error for the expected anonymous-visitor case (no session)', async () => {
     const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     mockCreateClient.mockReturnValue(
@@ -77,7 +86,7 @@ describe('getCurrentUserId', () => {
 
     expect(id).toBeNull()
     expect(consoleError).toHaveBeenCalledWith(
-      'supabase.auth.getUser() failed in getCurrentUserId:',
+      'supabase.auth.getUser() failed in getViewer:',
       realError
     )
     consoleError.mockRestore()

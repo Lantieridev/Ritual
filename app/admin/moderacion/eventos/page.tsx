@@ -1,3 +1,4 @@
+import { requireModeratorPage } from '@/src/core/auth/moderator-guard'
 import { getClient } from '@/src/graphql/client'
 import { cache } from 'react'
 import { ModerationActions } from '@/src/domains/moderation/components'
@@ -38,6 +39,7 @@ const loadEvents = cache(async () => {
 })
 
 export default async function ModerationEventsPage() {
+  await requireModeratorPage()
   const events = await loadEvents()
 
   return (
@@ -48,7 +50,7 @@ export default async function ModerationEventsPage() {
           Eventos
         </h1>
         <p className="font-body italic text-ritual-gray-text mt-2">
-          Recitales creados a mano que no vinieron por APIs externas.
+          Eventos creados manualmente o importados desde fuentes externas que esperan revisión.
         </p>
       </div>
 

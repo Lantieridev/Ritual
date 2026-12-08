@@ -12,6 +12,26 @@ describe('Footer', () => {
   it('renders links to search and the collection', () => {
     render(<Footer />)
     expect(screen.getByRole('link', { name: 'Buscar' })).toHaveAttribute('href', '/buscar')
-    expect(screen.getByRole('link', { name: 'Colección' })).toHaveAttribute('href', '/coleccion')
+    expect(screen.getByRole('link', { name: 'Archivo' })).toHaveAttribute('href', '/coleccion')
+  })
+
+  it('links to the author on Instagram, LinkedIn and GitHub in a new tab', () => {
+    render(<Footer />)
+    const expected = {
+      Instagram: 'https://www.instagram.com/martin.lantieri/',
+      LinkedIn: 'https://www.linkedin.com/in/martin-lantieri/',
+      GitHub: 'https://github.com/Lantieridev',
+    }
+    for (const [name, href] of Object.entries(expected)) {
+      const link = screen.getByRole('link', { name })
+      expect(link).toHaveAttribute('href', href)
+      expect(link).toHaveAttribute('target', '_blank')
+      expect(link).toHaveAttribute('rel', 'noopener noreferrer')
+    }
+  })
+
+  it('credits the author next to the copyright', () => {
+    render(<Footer />)
+    expect(screen.getByText(/Martín Lantieri/)).toBeInTheDocument()
   })
 })
