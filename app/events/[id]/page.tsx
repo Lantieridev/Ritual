@@ -223,11 +223,13 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
         <PhotoCredit credit={hero.credit} className="absolute right-3 bottom-3 z-10" />
 
-        <div className="absolute bottom-0 left-0 right-0 p-6 md:p-10">
-          <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-light-2 mb-1">{dateLabel}</p>
-          <h1 className="font-display text-4xl md:text-7xl leading-[0.9] uppercase text-ritual-bone">
-            {event.name || mainArtist?.name || 'Recital'}
-          </h1>
+        <div className="absolute bottom-0 left-0 right-0 pb-6 md:pb-10">
+          <div className="max-w-3xl mx-auto px-6 md:px-8">
+            <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-light-2 mb-1">{dateLabel}</p>
+            <h1 className="font-display text-4xl md:text-7xl leading-[0.9] uppercase text-ritual-bone">
+              {event.name || mainArtist?.name || 'Recital'}
+            </h1>
+          </div>
         </div>
       </div>
 

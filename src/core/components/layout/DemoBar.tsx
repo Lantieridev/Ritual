@@ -23,7 +23,7 @@ export function DemoBar({ className = '', demoLogin = false }: { className?: str
 
     return (
         <div
-            className={`flex items-center justify-between gap-3 bg-ritual-red px-4 py-2 text-ritual-white ${className}`}
+            className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-2 bg-ritual-red px-4 py-2 text-ritual-white ${className}`}
             data-demo-bar
         >
             <p className="font-label text-[9px] tracking-[0.16em] uppercase leading-tight">
