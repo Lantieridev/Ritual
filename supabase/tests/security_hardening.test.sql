@@ -103,6 +103,7 @@ select is((select status::text from public.artists where id = 'aaaaaaaa-2222-000
 reset role;
 
 -- Sin sesión de usuario (service_role / adapters) también se respeta el status.
+select set_config('request.jwt.claims', '', true);
 insert into public.venues (id, name, status) values ('bbbbbbbb-2222-0000-0000-000000000001', 'Sede Importada', 'verified');
 select is((select status::text from public.venues where id = 'bbbbbbbb-2222-0000-0000-000000000001'), 'verified', 'service_role puede insertar una sede ya verificada');
 
@@ -170,6 +171,7 @@ select is(
 );
 reset role;
 
+select set_config('request.jwt.claims', '', true);
 select is(
   public.get_user_role('33333333-3333-3333-3333-333333333333')::text,
   'admin',
