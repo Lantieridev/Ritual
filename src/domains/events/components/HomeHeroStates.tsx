@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Suspense, use, type CSSProperties, type ReactNode } from 'react'
+import { Suspense, use, type ReactNode } from 'react'
 import { MobileHeroAction } from '@/src/core/components/layout/MobileAction'
 import { TicketEmbed } from '@/src/core/components/ui'
 import { Container } from '@/src/core/components/layout/Container'
@@ -105,34 +105,51 @@ function PhotoHero({
     <section className="relative h-[472px] md:h-auto md:min-h-screen snap-start overflow-hidden bg-ritual-panel">
       <div className="absolute inset-0 ritual-photo-fallback" />
       {image && <PhotoBackdrop image={image} position={position} />}
-      <div className={`absolute inset-0 bg-gradient-to-t ${SCRIMS[scrim]}`} />
+      {/* Mobile fades to the panel at the bottom (text sits there); desktop
+          darkens only the text side (left) so the band stays visible. */}
+      <div className={`absolute inset-0 bg-gradient-to-t md:hidden ${SCRIMS[scrim]}`} />
+      <div className="absolute inset-0 hidden md:block ritual-hero-scrim-x" />
       {children}
     </section>
   )
 }
 
 /**
- * La columna del talón 3D, a la derecha del hero (escritorio). Es su propio
- * bloque —opaco, del color de fondo del propio talón— y no una capa
- * translúcida sobre la foto: encima de la banda quedaba como un glitch y
- * tapaba caras. La foto y el texto viven en el resto del ancho.
+ * The 3D ticket, floating over the photo on the right (desktop only), tilted
+ * and with a drop shadow. It is not a column with its own background: the
+ * ticket page renders transparent (`TicketEmbed transparent`), so the band in
+ * the photo stays visible around it. It lives in the second cell of the hero
+ * grid, aligned with the header container. `drop-shadow` follows the ticket's
+ * alpha, unlike a box shadow on the iframe rectangle.
  */
-export function HeroTicketColumn({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+export function HeroTicketColumn({ children }: { children: ReactNode }) {
   return (
     <div
       data-testid="hero-ticket-column"
-      className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-[42%] overflow-hidden border-l border-ritual-border-subtle md:block"
-      style={{ background: '#0d0d0e', ...style }}
+      className="pointer-events-none relative hidden h-full min-h-0 items-center justify-center md:flex"
     >
-      {children}
+      <div
+        data-testid="hero-ticket-float"
+        className="h-[min(74vh,700px)] w-full max-w-[560px]"
+        style={{ transform: 'rotate(-6deg)', filter: 'drop-shadow(0 50px 60px rgba(0,0,0,.8))' }}
+      >
+        {children}
+      </div>
     </div>
   )
 }
 
-function HeroBottom({ children, withTicket = false }: { children: ReactNode; withTicket?: boolean }) {
-  // Con la columna del talón a la derecha, el texto se queda en la mitad izquierda.
-  const width = withTicket ? 'md:max-w-[50%]' : 'md:max-w-2xl'
-  return <div className={`absolute inset-x-5 bottom-5 md:inset-x-10 md:bottom-16 z-20 ${width}`}>{children}</div>
+/** Small red tag above the hero title (in flow, so it aligns with the text column). */
+export function HeroTag({ children }: { children: ReactNode }) {
+  return (
+    <p className="w-fit bg-ritual-red px-[10px] py-[6px] font-label text-[9px] md:text-[11px] font-bold tracking-[0.26em] md:tracking-[0.2em] uppercase text-ritual-white">
+      {children}
+    </p>
+  )
+}
+
+function HeroBottom({ children }: { children: ReactNode }) {
+  return <div className="absolute inset-x-5 bottom-5 md:inset-x-10 md:bottom-16 z-20 md:max-w-2xl">{children}</div>
 }
 
 /** La mañana después: el show de anoche todavía sin puntuar. */
@@ -411,49 +428,52 @@ export function GuestHero({
   return (
     <>
       {event ? (
-        <PhotoHero image={image} position="50% 28%">
-          {/* El talón 3D es lo mejor del front: sin sesión también se ve, con
-              el mismo show de muestra que protagoniza el hero, en su propia
-              columna. Sólo en escritorio y sin butaca: Ritual no tiene esa
-              data. */}
-          <HeroTicketColumn>
-            <TicketEmbed
-              material="hierro"
-              artistLine1={headlinerOf(event).toUpperCase()}
-              venue={event.venues?.name || 'A confirmar'}
-              address={[event.venues?.city, event.venues?.country].filter(Boolean).join(', ')}
-              when={formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
-              date={event.date.slice(0, 10)}
-              className="w-full h-full"
-              title={`Entrada de muestra — ${headlinerOf(event)}`}
-            />
-          </HeroTicketColumn>
+        <PhotoHero image={image} position="40% 25%">
           <MobileHomeHeader guest />
-          <StateBadge>Se viene</StateBadge>
-          <HeroBottom withTicket>
-            <p className="font-figure text-[19px] tracking-[0.14em] uppercase text-ritual-red">
-              {formatDate(event.date, { weekday: 'short', day: '2-digit', month: 'short' })}
-            </p>
-            <h1 className="font-display text-[66px] md:text-[11vh] leading-[0.95] md:leading-[0.8] tracking-[-0.02em] uppercase text-ritual-bone mt-1">
-              {headlinerOf(event)}
-            </h1>
-            {place && (
-              <p className="font-subtitle font-black text-[22px] leading-none uppercase text-ritual-gray-light-3 mt-2">{place}</p>
-            )}
-            <p className="font-body italic text-[14px] text-ritual-gray-text mt-2 max-w-[296px]">
-              {isDemoId(event.id)
-                ? 'Datos de muestra: así se ve el inicio con shows en tu agenda.'
-                : 'Sin sesión te mostramos lo que se viene. Con sesión, lo que es para vos.'}
-            </p>
-            <div className="hidden md:flex flex-wrap items-center gap-3 mt-8">
-              <Link href={routes.login} className={`inline-flex ${DESKTOP_PRIMARY}`}>
-                Cortar tu talón
-              </Link>
-              <Link href={routes.events.detail(event.id)} className={`inline-flex ${DESKTOP_SECONDARY}`}>
-                Ver el show
-              </Link>
-            </div>
-          </HeroBottom>
+          {/* One DOM for both breakpoints: on mobile the text hugs the bottom
+              of the photo; on desktop it is the left cell of a two-column grid
+              (same container as the header) with the 3D ticket floating in the
+              right cell. The ticket shows for guests too, with the sample show
+              and no seat: Ritual has no such data. */}
+          <div className="absolute inset-x-5 bottom-5 z-20 md:inset-x-0 md:bottom-0 md:top-16 md:flex md:items-center">
+            <Container padded={false} className="md:grid md:h-full md:grid-cols-2 md:items-center md:gap-16">
+              <div className="flex flex-col items-start gap-[10px] md:gap-[14px]">
+                <HeroTag>Se viene</HeroTag>
+                <h1 className="font-display text-[66px] md:text-[clamp(64px,6.7vw,96px)] leading-[0.95] tracking-[-0.02em] uppercase text-ritual-bone">
+                  {headlinerOf(event)}
+                </h1>
+                <p className="font-subtitle font-black text-[22px] md:text-2xl leading-none uppercase text-ritual-gray-light-3">
+                  {[formatDate(event.date, { weekday: 'short', day: '2-digit', month: 'short' }), place].filter(Boolean).join(' · ')}
+                </p>
+                <p className="font-body text-[14px] md:text-[17px] md:leading-normal text-ritual-gray-light-3 max-w-[296px] md:max-w-[460px]">
+                  {isDemoId(event.id)
+                    ? 'Datos de muestra: así se ve el inicio con shows en tu agenda.'
+                    : 'Sin sesión te mostramos lo que se viene. Con sesión, lo que es para vos.'}
+                </p>
+                <div className="hidden md:flex flex-wrap items-center gap-3 mt-4">
+                  <Link href={routes.login} className={`inline-flex ${DESKTOP_PRIMARY}`}>
+                    Cortar tu talón
+                  </Link>
+                  <Link href={routes.events.detail(event.id)} className={`inline-flex ${DESKTOP_SECONDARY}`}>
+                    Ver el show
+                  </Link>
+                </div>
+              </div>
+              <HeroTicketColumn>
+                <TicketEmbed
+                  material="hierro"
+                  transparent
+                  artistLine1={headlinerOf(event).toUpperCase()}
+                  venue={event.venues?.name || 'A confirmar'}
+                  address={[event.venues?.city, event.venues?.country].filter(Boolean).join(', ')}
+                  when={formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
+                  date={event.date.slice(0, 10)}
+                  className="w-full h-full"
+                  title={`Entrada de muestra — ${headlinerOf(event)}`}
+                />
+              </HeroTicketColumn>
+            </Container>
+          </div>
         </PhotoHero>
       ) : (
         // Sin show en el catálogo no hay foto que sostener: el header va en el

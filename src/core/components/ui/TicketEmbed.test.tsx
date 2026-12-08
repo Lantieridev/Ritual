@@ -41,4 +41,16 @@ describe('TicketEmbed', () => {
     const { getByText } = render(<TicketEmbed {...props} />)
     expect(getByText(/Entrada: BANDA/)).toBeTruthy()
   })
+
+  it('asks the ticket page for a transparent backdrop only when requested', () => {
+    const load = (transparent?: boolean) => {
+      const { container, unmount } = render(<TicketEmbed {...props} transparent={transparent} />)
+      act(() => callback([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver))
+      const src = new URL(container.querySelector('iframe')!.getAttribute('src')!, 'http://localhost')
+      unmount()
+      return src
+    }
+    expect(load(true).searchParams.get('bg')).toBe('transparent')
+    expect(load().searchParams.has('bg')).toBe(false)
+  })
 })

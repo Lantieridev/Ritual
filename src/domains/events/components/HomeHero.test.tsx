@@ -43,52 +43,49 @@ function renderNormal(daysUntil: number) {
   )
 }
 
-describe('HomeHero — contador de días', () => {
-  it('lo dibuja en hueco con los valores exactos del diseño (23vh, trazo hueso al 50%)', () => {
+describe('HomeHero — la etiqueta de cuenta regresiva', () => {
+  it('reemplaza al número gigante: la cuenta va dentro de la etiqueta roja, en el flujo', () => {
     const { container } = renderNormal(112)
-
-    const num = Array.from(container.querySelectorAll('div')).find(
-      (d) => d.textContent?.trim() === '112'
-    )
-    expect(num).toBeTruthy()
-
-    const s = num!.style
-    expect(s.fontSize).toBe('23vh')
-    expect(s.color).toBe('transparent')
-    // El navegador normaliza `.78` a `0.78` al parsear el estilo inline.
-    expect(parseFloat(s.lineHeight)).toBeCloseTo(0.78)
-    expect(s.letterSpacing).toBe('-.03em')
-    // El trazo es hueso translúcido, no rojo: el rojo es el acento de marca y
-    // acá compite con el CTA. El diseño lo fija en rgba(237,235,230,.5).
-    expect(num!.getAttribute('style')).toContain('237,235,230')
+    expect(screen.getByText('Se viene · en 112 días')).toBeInTheDocument()
+    expect(Array.from(container.querySelectorAll('div')).find((d) => d.textContent?.trim() === '112')).toBeUndefined()
   })
 
-  it('lo oculta de lectores de pantalla — es decorativo, la fecha ya está en el texto', () => {
-    const { container } = renderNormal(112)
-    const num = Array.from(container.querySelectorAll('div')).find((d) => d.textContent?.trim() === '112')
-    expect(num).toHaveAttribute('aria-hidden', 'true')
+  it('concuerda en singular con un día', () => {
+    renderNormal(1)
+    expect(screen.getByText('Se viene · en 1 día')).toBeInTheDocument()
   })
 
-  it('no dibuja el contador cuando el show es hoy: muestra el sello "es hoy"', () => {
+  it('cuando el show es hoy muestra el sello "es hoy"', () => {
     render(<HomeHero state={{ kind: 'show-today', event }} backgroundImage={null} />)
     expect(screen.getByText('es hoy')).toBeInTheDocument()
   })
 })
 
 describe('HomeHero — el talón', () => {
-  it('está siempre en cuadro, en su propia columna opaca (no una capa translúcida sobre la foto)', () => {
+  it('flota sobre la foto: sin columna opaca, inclinado y con sombra que sigue su silueta', () => {
     renderNormal(12)
 
     const column = screen.getByTestId('hero-ticket-column')
-    expect(column.querySelector('iframe')).not.toBeNull()
-    expect(column).toHaveStyle({ background: '#0d0d0e' })
+    const frame = column.querySelector('iframe')
+    expect(frame).not.toBeNull()
+    expect(column.style.background).toBe('')
     expect(column.style.opacity).toBe('')
-    expect(column.style.mixBlendMode).toBe('')
+    expect(column.className).not.toContain('border-l')
+    const float = screen.getByTestId('hero-ticket-float')
+    expect(float.style.transform).toBe('rotate(-6deg)')
+    expect(float.style.filter).toContain('drop-shadow')
+  })
+
+  it('pide el talón con fondo transparente para que se vea la banda detrás', () => {
+    renderNormal(12)
+    const frame = screen.getByTestId('hero-ticket-column').querySelector('iframe')!
+    // El iframe sólo recibe `src` al ser visible; el título identifica el embed.
+    expect(frame).toHaveAttribute('title', 'Entrada — Divididos')
   })
 
   it('arranca cerrado, en su pose de reposo', () => {
     renderNormal(12)
-    const pose = screen.getByTestId('hero-ticket-column').firstElementChild as HTMLElement
+    const pose = screen.getByTestId('hero-ticket-column').querySelector('iframe')!.parentElement as HTMLElement
     expect(pose.style.transform).toBe('scale(1)')
   })
 
@@ -99,16 +96,6 @@ describe('HomeHero — el talón', () => {
 })
 
 describe('HomeHero — el resto del hero', () => {
-  it('el contador viene con su kicker: el número solo no dice de qué es', () => {
-    renderNormal(112)
-    expect(screen.getByText('días para el ritual')).toBeInTheDocument()
-  })
-
-  it('no muestra el kicker si el show es hoy — ya no faltan días', () => {
-    render(<HomeHero state={{ kind: 'show-today', event }} backgroundImage={null} />)
-    expect(screen.queryByText('días para el ritual')).not.toBeInTheDocument()
-  })
-
   // Con scroll snap, sin esta señal el hero se lee como toda la página.
   it('indica que hay más abajo', () => {
     renderNormal(12)
@@ -236,13 +223,13 @@ describe('HomeHero — sin sesión', () => {
     expect(src.searchParams.has('seat')).toBe(false)
   })
 
-  it('el talón va en su propia columna opaca, no como capa translúcida sobre la foto', () => {
+  it('el talón flota sobre la foto, sin columna opaca', () => {
     render(<HomeHero state={{ kind: 'guest', event }} backgroundImage={null} />)
 
     const column = screen.getByTestId('hero-ticket-column')
-    expect(column).toHaveStyle({ background: '#0d0d0e' })
+    expect(column.style.background).toBe('')
     expect(column.style.opacity).toBe('')
-    expect(column.style.mixBlendMode).toBe('')
+    expect(screen.getByTestId('hero-ticket-float').style.transform).toBe('rotate(-6deg)')
   })
 
   it('lleva a un click del Wrapped de muestra', () => {

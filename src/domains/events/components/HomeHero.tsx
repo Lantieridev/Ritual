@@ -3,6 +3,7 @@
 import { useCallback, useState, use, type ReactNode } from 'react'
 import Link from 'next/link'
 import { TicketEmbed } from '@/src/core/components/ui'
+import { Container } from '@/src/core/components/layout/Container'
 import { MobileHeroAction } from '@/src/core/components/layout/MobileAction'
 import { routes } from '@/src/core/lib/routes'
 import { formatDate } from '@/src/core/lib/utils'
@@ -13,6 +14,7 @@ import { PhotoBackdrop } from '@/src/domains/demo/FallbackImage'
 import {
   FirstTimeHero,
   GuestHero,
+  HeroTag,
   HeroTicketColumn,
   MorningAfterHero,
   PastOnlyHero,
@@ -160,26 +162,26 @@ export function HomeHero({
           no resolvió imagen el hero igual tiene volumen en vez de negro
           plano, que es como el diseño lo piensa sin fotos. */}
       <div className="absolute inset-0 ritual-photo-fallback" />
-      {/* El prototipo encuadra la foto arriba y apenas a la derecha: es donde
-          suele caer la cara, y deja el aire de la izquierda para el contador y
-          el nombre. */}
-      {resolvedBg && <PhotoBackdrop image={resolvedBg} position="52% 26%" />}
-      {/* Al abrir la entrada el scrim se retira casi del todo (1 → .25): la
+      {/* Hero "B1": la foto va a pantalla completa y nítida (gris, apenas
+          contrastada). Se encuadra con la banda al centro-derecha (40% 25%):
+          es donde queda el talón flotando, sin tapar las caras. */}
+      {resolvedBg && <PhotoBackdrop image={resolvedBg} position="40% 25%" />}
+      {/* Degradado oscuro sólo detrás del texto (izquierda → transparente al
+          ~60%). Al abrir la entrada se retira casi del todo (1 → .25): la
           foto se revela justo cuando el talón pasa a ser el protagonista. */}
       <div
         className="pointer-events-none absolute inset-0 ritual-hero-scrim-x motion-safe:transition-opacity motion-safe:duration-700"
         style={{ opacity: open ? 0.25 : 1 }}
       />
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 ritual-hero-scrim-y" />
 
       {/*
-        Todo el texto del hero vive en una sola capa —como el `.layer` del
-        prototipo— para que al abrir la entrada se retire junto: se desvanece
-        y se corre 26px a la izquierda, dejándole la pantalla al talón. Antes
-        se quedaba fijo y competía con el objeto.
+        Todo el texto del hero vive en una sola capa para que al abrir la
+        entrada se retire junto: se desvanece y se corre 26px a la izquierda,
+        dejándole la pantalla al talón. Va en la misma grilla de dos columnas
+        (Container) que el header, así su borde izquierdo coincide con el logo.
       */}
       <div
-        className="absolute inset-0 motion-safe:transition-[opacity,transform] motion-safe:duration-[620ms]"
+        className="absolute inset-0 z-20 pt-16 motion-safe:transition-[opacity,transform] motion-safe:duration-[620ms]"
         style={{
           transitionTimingFunction: 'var(--ease-ritual)',
           opacity: open ? 0 : 1,
@@ -187,109 +189,70 @@ export function HomeHero({
           pointerEvents: open ? 'none' : undefined,
         }}
       >
-
-      {/* El contador va absoluto arriba a la izquierda y en hueco, no en el
-          flujo: en el diseño es la marca de la pantalla, y la foto se lee a
-          través de él. Valores tomados del prototipo, no aproximados. */}
-      {days > 0 && (
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute z-10 font-display select-none"
-          style={{
-            left: '44px',
-            top: '12vh',
-            fontSize: '23vh',
-            lineHeight: '.78',
-            letterSpacing: '-.03em',
-            color: 'transparent',
-            WebkitTextStroke: '2px rgba(237,235,230,.5)',
-          }}
-        >
-          {days}
-        </div>
-      )}
-
-      {/* El kicker cuelga del contador: sin él el número gigante no dice de
-          qué es. Va sobre un bloque opaco para recortarse contra la foto. */}
-      {days > 0 && (
-        <p
-          className="pointer-events-none absolute z-10 font-label uppercase"
-          style={{
-            left: '48px',
-            top: 'calc(12vh + 18vh)',
-            background: 'var(--color-ritual-panel)',
-            padding: '6px 12px',
-            fontSize: '11px',
-            letterSpacing: '.4em',
-            color: 'var(--color-ritual-red)',
-          }}
-        >
-          días para el ritual
-        </p>
-      )}
-
-      {/* El talón vive en su propia columna, opaca, a la derecha: antes era una
-          capa translúcida sobre la foto y tapaba la cara de la banda. Al abrir
-          sólo cambia transform: animar width/height reiniciaría el renderer de
-          three.js del iframe y produce glitch. */}
-      <HeroTicketColumn>
-        <div
-          className="h-full w-full motion-safe:transition-transform motion-safe:duration-[1050ms]"
-          style={{
-            transitionTimingFunction: 'var(--ease-ritual)',
-            transform: open ? 'scale(1.06)' : 'scale(1)',
-          }}
-        >
-          <TicketEmbed
-            material="hierro"
-            artistLine1={headliner.toUpperCase()}
-            venue={venueName || 'A confirmar'}
-            address={venueLocation}
-            when={formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
-            date={event.date.slice(0, 10)}
-            seat="Campo general"
-            seatShort="Campo General"
-            className="w-full h-full"
-            title={`Entrada — ${headliner}`}
-          />
-        </div>
-      </HeroTicketColumn>
-
-      {/* En mobile el aire de abajo es el de la pila fija (talón + acción):
-          sin él el nombre del show queda tapado. */}
-      <div className="relative z-20 flex flex-col justify-end min-h-screen md:max-w-[56%] px-6 md:px-10 pb-[var(--ritual-mobile-clearance)] md:pb-16 pt-24">
-        {days === 0 && (
-          <span className="font-label text-[11px] tracking-[0.32em] bg-ritual-red text-ritual-bone px-3 py-1.5 w-fit uppercase font-bold">
-            es hoy
-          </span>
-        )}
-
-        <h1 className="font-display text-[11vh] leading-[0.95] md:leading-[0.82] uppercase text-ritual-bone mt-2">
-          {headliner}
-        </h1>
-        {venueName && (
-          <p className="font-subtitle font-black text-2xl uppercase text-ritual-gray-light-3 mt-2">
-            {venueName}{venueLocation && ` · ${venueLocation}`} · {formatDate(event.date, { day: 'numeric', month: 'short' })}
-          </p>
-        )}
-
-        <div className="flex flex-wrap items-center gap-3 mt-8">
-          <button
-            type="button"
-            onClick={openTicket}
-            className="hidden md:inline-block ritual-cta font-figure text-xl tracking-wider bg-ritual-red text-ritual-bone px-8 py-3.5"
-          >
-            ABRIR MI ENTRADA
-          </button>
-          <Link
-            href={routes.events.detail(event.id)}
-            className="ritual-btn inline-flex items-center min-h-[44px] font-label text-[10px] tracking-[0.14em] text-ritual-gray-text uppercase border border-ritual-border-2 px-4 py-3"
-          >
-            Ver función
-          </Link>
-        </div>
+        <Container className="grid h-full grid-cols-2 items-center gap-16">
+          <div className="flex flex-col items-start gap-[14px]">
+            <HeroTag>{days === 0 ? 'es hoy' : `Se viene · en ${days} ${days === 1 ? 'día' : 'días'}`}</HeroTag>
+            <h1 className="font-display text-[clamp(64px,6.7vw,96px)] leading-[0.95] uppercase text-ritual-bone">
+              {headliner}
+            </h1>
+            {venueName && (
+              <p className="font-subtitle font-black text-2xl uppercase text-ritual-gray-light-3">
+                {formatDate(event.date, { weekday: 'short', day: 'numeric', month: 'short' })} · {venueName}{venueLocation && ` · ${venueLocation}`}
+              </p>
+            )}
+            <p className="font-body text-[17px] leading-normal text-ritual-gray-light-3 max-w-[460px]">
+              Cada show que vas a ver se guarda como un talón de hierro. Cortalo cuando vuelvas y queda en tu archivo.
+            </p>
+            <div className="flex flex-wrap items-center gap-3 mt-4">
+              <button
+                type="button"
+                onClick={openTicket}
+                className="hidden md:inline-block ritual-cta font-figure text-xl tracking-wider bg-ritual-red text-ritual-bone px-8 py-3.5"
+              >
+                ABRIR MI ENTRADA
+              </button>
+              <Link
+                href={routes.events.detail(event.id)}
+                className="ritual-btn inline-flex items-center min-h-[44px] font-label text-[10px] tracking-[0.14em] text-ritual-gray-text uppercase border border-ritual-border-2 px-4 py-3"
+              >
+                Ver función
+              </Link>
+            </div>
+          </div>
+        </Container>
       </div>
 
+      {/* El talón flota sobre la foto, a la derecha, inclinado y con sombra:
+          ya no es una columna opaca que parte la imagen en dos. Al abrir sólo
+          cambia transform: animar width/height reiniciaría el renderer de
+          three.js del iframe y produce glitch. */}
+      <div className="pointer-events-none absolute inset-0 z-10 pt-16">
+        <Container className="grid h-full grid-cols-2 gap-16">
+          <div />
+          <HeroTicketColumn>
+            <div
+              className="h-full w-full motion-safe:transition-transform motion-safe:duration-[1050ms]"
+              style={{
+                transitionTimingFunction: 'var(--ease-ritual)',
+                transform: open ? 'scale(1.06)' : 'scale(1)',
+              }}
+            >
+              <TicketEmbed
+                material="hierro"
+                transparent
+                artistLine1={headliner.toUpperCase()}
+                venue={venueName || 'A confirmar'}
+                address={venueLocation}
+                when={formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
+                date={event.date.slice(0, 10)}
+                seat="Campo general"
+                seatShort="Campo General"
+                className="w-full h-full"
+                title={`Entrada — ${headliner}`}
+              />
+            </div>
+          </HeroTicketColumn>
+        </Container>
       </div>
 
       {/* Sin esto el scroll snap se lee como que la pantalla termina acá. En

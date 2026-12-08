@@ -14,6 +14,8 @@ interface TicketEmbedProps {
   date: string
   rz?: number
   zoom?: number
+  /** Render without the dark page backdrop so the ticket can float over a photo. */
+  transparent?: boolean
   className?: string
   title?: string
 }
@@ -39,6 +41,7 @@ export function TicketEmbed({
   date,
   rz,
   zoom,
+  transparent = false,
   className = '',
   title = 'Entrada',
 }: TicketEmbedProps) {
@@ -49,6 +52,7 @@ export function TicketEmbed({
   if (seatShort) params.set('seatS', seatShort)
   if (rz !== undefined) params.set('rz', String(rz))
   if (zoom !== undefined) params.set('zoom', String(zoom))
+  if (transparent) params.set('bg', 'transparent')
 
   const src = `/tickets/ticket-${material}.html?${params.toString()}`
 
