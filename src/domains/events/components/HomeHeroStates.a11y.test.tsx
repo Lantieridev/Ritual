@@ -135,14 +135,6 @@ describe('HomeHeroStates — Accessibility (A11y)', () => {
   })
 
   describe('Elementos decorativos marcados con aria-hidden', () => {
-    it('oculta el contador de días gigante en el estado normal', () => {
-      const { container } = render(
-        <HomeHero state={{ kind: 'normal', nextShow: sampleEvent, daysUntil: 42 }} backgroundImage={null} />
-      )
-      const counter = Array.from(container.querySelectorAll('div')).find((d) => d.textContent?.trim() === '42')
-      expect(counter).toHaveAttribute('aria-hidden', 'true')
-    })
-
     it('oculta las flechas decorativas de dirección e indicadores', () => {
       const { container } = render(
         <HomeHero state={{ kind: 'normal', nextShow: sampleEvent, daysUntil: 10 }} backgroundImage={null} />

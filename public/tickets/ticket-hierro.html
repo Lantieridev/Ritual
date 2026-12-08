@@ -76,6 +76,15 @@ const P = {
 };
 
 const stage = document.querySelector('three-d-stage');
+// The stage's built-in "Drag to orbit…" caption is a dev hint, not product copy.
+stage.shadowRoot?.querySelector('.note')?.remove();
+// `?bg=transparent` lets the host page (the home hero) float the ticket over
+// its own photo instead of showing this page's dark backdrop.
+if (Q.get('bg') === 'transparent') {
+  document.documentElement.style.background = 'transparent';
+  document.body.style.background = 'transparent';
+  stage.style.setProperty('--stage-bg', 'transparent');
+}
 const { THREE } = await stage.ready;
 try {
   await Promise.all([

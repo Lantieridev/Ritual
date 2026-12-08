@@ -368,11 +368,14 @@ html {
  * tapar la foto en el medio. Sin ella el hero se veía o ilegible o plano.
  */
 .ritual-hero-scrim-x {
+  /* Hero "B1": dark only behind the text column (left), open on the right so
+     the band stays visible next to the floating ticket. */
   background: linear-gradient(
     90deg,
-    rgba(11, 11, 12, 0.9) 4%,
-    rgba(11, 11, 12, 0.1) 56%,
-    rgba(11, 11, 12, 0.6) 100%
+    rgba(8, 8, 10, 0.94) 0%,
+    rgba(8, 8, 10, 0.8) 38%,
+    rgba(8, 8, 10, 0.2) 62%,
+    rgba(8, 8, 10, 0.45) 100%
   );
 }
 
