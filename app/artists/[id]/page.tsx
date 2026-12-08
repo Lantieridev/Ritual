@@ -7,6 +7,7 @@ import { getClient } from '@/src/graphql/client'
 import type { GraphQLArtistWithEvents } from '@/src/core/types'
 import type { ArtistWithEvents } from '@/src/domains/artists/service'
 import { routes } from '@/src/core/lib/routes'
+import { getCurrentUserId } from '@/src/core/auth/session'
 import { searchSpotifyArtist, isSpotifyConfigured } from '@/src/core/lib/spotify'
 import { getLastFmArtistInfo, isLastFmConfigured } from '@/src/core/lib/lastfm'
 import { isTicketmasterConfigured, searchTicketmasterEvents } from '@/src/core/lib/ticketmaster'
@@ -120,6 +121,7 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
     }
 
     const inWishlist = wishlistIds.includes(artist.id)
+    const canAddShows = (await getCurrentUserId()) !== null
 
     const {
         heroImage: externalHeroImage,
@@ -211,6 +213,7 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
                     internalUpcoming={internalUpcoming}
                     internalPast={internalPast}
                     timesSeen={timesSeen}
+                    canAddShows={canAddShows}
                     averageRating={averageRating}
                     bestNight={bestNight}
                     stats={{ listeners, spotifyFollowers }}

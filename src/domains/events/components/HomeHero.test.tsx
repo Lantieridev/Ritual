@@ -76,26 +76,20 @@ describe('HomeHero — contador de días', () => {
 })
 
 describe('HomeHero — el talón', () => {
-  it('está siempre en cuadro y fundido con la foto, no escondido tras el click', () => {
-    const { container } = renderNormal(12)
+  it('está siempre en cuadro, en su propia columna opaca (no una capa translúcida sobre la foto)', () => {
+    renderNormal(12)
 
-    const ticket = Array.from(container.querySelectorAll('div')).find(
-      (d) => d.style.mixBlendMode === 'screen'
-    )
-    expect(ticket).toBeTruthy()
-    expect(ticket!.style.left).toBe('46%')
-    expect(ticket!.style.top).toBe('-14%')
-    expect(ticket!.style.width).toBe('60%')
-    expect(ticket!.style.height).toBe('128%')
+    const column = screen.getByTestId('hero-ticket-column')
+    expect(column.querySelector('iframe')).not.toBeNull()
+    expect(column).toHaveStyle({ background: '#0d0d0e' })
+    expect(column.style.opacity).toBe('')
+    expect(column.style.mixBlendMode).toBe('')
   })
 
   it('arranca cerrado, en su pose de reposo', () => {
-    const { container } = renderNormal(12)
-    const ticket = Array.from(container.querySelectorAll('div')).find(
-      (d) => d.style.mixBlendMode === 'screen'
-    )
-    expect(ticket!.style.transform).toBe('translateX(0) scale(1)')
-    expect(ticket!.style.opacity).toBe('0.85')
+    renderNormal(12)
+    const pose = screen.getByTestId('hero-ticket-column').firstElementChild as HTMLElement
+    expect(pose.style.transform).toBe('scale(1)')
   })
 
   it('el botón de abrir existe y es el del diseño', () => {
@@ -232,7 +226,7 @@ describe('HomeHero — sin sesión', () => {
   it('muestra el talón 3D con el show de muestra y sin butaca inventada', () => {
     render(<HomeHero state={{ kind: 'guest', event }} backgroundImage={null} />)
 
-    const frame = screen.getByTestId('guest-ticket').querySelector('iframe')
+    const frame = screen.getByTestId('hero-ticket-column').querySelector('iframe')
     expect(frame).not.toBeNull()
     const src = new URL(frame!.getAttribute('src')!, 'http://localhost')
     expect(src.pathname).toBe('/tickets/ticket-hierro.html')
@@ -242,6 +236,15 @@ describe('HomeHero — sin sesión', () => {
     expect(src.searchParams.has('seat')).toBe(false)
   })
 
+  it('el talón va en su propia columna opaca, no como capa translúcida sobre la foto', () => {
+    render(<HomeHero state={{ kind: 'guest', event }} backgroundImage={null} />)
+
+    const column = screen.getByTestId('hero-ticket-column')
+    expect(column).toHaveStyle({ background: '#0d0d0e' })
+    expect(column.style.opacity).toBe('')
+    expect(column.style.mixBlendMode).toBe('')
+  })
+
   it('lleva a un click del Wrapped de muestra', () => {
     render(<HomeHero state={{ kind: 'guest', event }} backgroundImage={null} />)
     expect(screen.getByRole('link', { name: /Wrapped de muestra/ })).toHaveAttribute('href', '/wrapped')
@@ -249,7 +252,7 @@ describe('HomeHero — sin sesión', () => {
 
   it('sin show no monta el talón (no inventa uno)', () => {
     render(<HomeHero state={{ kind: 'guest', event: undefined }} backgroundImage={null} />)
-    expect(screen.queryByTestId('guest-ticket')).not.toBeInTheDocument()
+    expect(screen.queryByTestId('hero-ticket-column')).not.toBeInTheDocument()
   })
 
   it('sin nada en el catálogo no inventa un show', () => {

@@ -1,7 +1,8 @@
 import Link from 'next/link'
-import { Suspense, use, type ReactNode } from 'react'
+import { Suspense, use, type CSSProperties, type ReactNode } from 'react'
 import { MobileHeroAction } from '@/src/core/components/layout/MobileAction'
 import { TicketEmbed } from '@/src/core/components/ui'
+import { Container } from '@/src/core/components/layout/Container'
 import { routes } from '@/src/core/lib/routes'
 import { formatDate } from '@/src/core/lib/utils'
 import { heroBadgeText, weatherTag, type HomeHeroState } from '@/src/domains/events/home-view'
@@ -110,8 +111,28 @@ function PhotoHero({
   )
 }
 
-function HeroBottom({ children }: { children: ReactNode }) {
-  return <div className="absolute inset-x-5 bottom-5 md:inset-x-10 md:bottom-16 z-20 md:max-w-2xl">{children}</div>
+/**
+ * La columna del talón 3D, a la derecha del hero (escritorio). Es su propio
+ * bloque —opaco, del color de fondo del propio talón— y no una capa
+ * translúcida sobre la foto: encima de la banda quedaba como un glitch y
+ * tapaba caras. La foto y el texto viven en el resto del ancho.
+ */
+export function HeroTicketColumn({ children, style }: { children: ReactNode; style?: CSSProperties }) {
+  return (
+    <div
+      data-testid="hero-ticket-column"
+      className="pointer-events-none absolute inset-y-0 right-0 z-10 hidden w-[42%] overflow-hidden border-l border-ritual-border-subtle md:block"
+      style={{ background: '#0d0d0e', ...style }}
+    >
+      {children}
+    </div>
+  )
+}
+
+function HeroBottom({ children, withTicket = false }: { children: ReactNode; withTicket?: boolean }) {
+  // Con la columna del talón a la derecha, el texto se queda en la mitad izquierda.
+  const width = withTicket ? 'md:max-w-[50%]' : 'md:max-w-2xl'
+  return <div className={`absolute inset-x-5 bottom-5 md:inset-x-10 md:bottom-16 z-20 ${width}`}>{children}</div>
 }
 
 /** La mañana después: el show de anoche todavía sin puntuar. */
@@ -392,14 +413,10 @@ export function GuestHero({
       {event ? (
         <PhotoHero image={image} position="50% 28%">
           {/* El talón 3D es lo mejor del front: sin sesión también se ve, con
-              el mismo show de muestra que protagoniza el hero. Sólo en
-              escritorio (igual que el hero con sesión) y sin butaca: Ritual
-              no tiene esa data. */}
-          <div
-            data-testid="guest-ticket"
-            className="pointer-events-none absolute z-10 hidden md:block"
-            style={{ left: '46%', top: '-14%', width: '60%', height: '128%', mixBlendMode: 'screen', opacity: 0.85 }}
-          >
+              el mismo show de muestra que protagoniza el hero, en su propia
+              columna. Sólo en escritorio y sin butaca: Ritual no tiene esa
+              data. */}
+          <HeroTicketColumn>
             <TicketEmbed
               material="hierro"
               artistLine1={headlinerOf(event).toUpperCase()}
@@ -410,10 +427,10 @@ export function GuestHero({
               className="w-full h-full"
               title={`Entrada de muestra — ${headlinerOf(event)}`}
             />
-          </div>
+          </HeroTicketColumn>
           <MobileHomeHeader guest />
           <StateBadge>Se viene</StateBadge>
-          <HeroBottom>
+          <HeroBottom withTicket>
             <p className="font-figure text-[19px] tracking-[0.14em] uppercase text-ritual-red">
               {formatDate(event.date, { weekday: 'short', day: '2-digit', month: 'short' })}
             </p>
@@ -448,7 +465,8 @@ export function GuestHero({
 
       {suggestions}
 
-      <div className="mx-5 mt-6 border-2 border-dashed border-ritual-mobile-dashed px-4 py-[18px] md:mx-10 md:max-w-xl">
+      <Container padded={false} className="mt-6 md:mt-10">
+      <div className="mx-5 border-2 border-dashed border-ritual-mobile-dashed px-4 py-[18px] md:mx-0 md:max-w-xl">
         <p className="font-display text-[26px] leading-[0.94] uppercase text-ritual-bone">
           {/* No decir "vacía": en modo demo esta misma home ya muestra un
               archivo de muestra poblado más abajo ("Tu archivo — N talones"),
@@ -472,6 +490,7 @@ export function GuestHero({
           </Link>
         )}
       </div>
+      </Container>
 
       <MobileHeroAction label="Cortar tu talón" href={routes.login} />
     </>

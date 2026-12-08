@@ -28,7 +28,7 @@ export interface SuggestionsStripProps {
   candidates: readonly SuggestionsStripCandidate[]
 }
 
-const SECTION_CLASSES = 'bg-ritual-bg md:min-h-screen md:snap-start md:flex md:flex-col md:justify-center md:px-10 md:py-20'
+const SECTION_CLASSES = 'bg-ritual-bg md:min-h-screen md:snap-start md:flex md:flex-col md:justify-center md:px-[max(2rem,calc((100%-80rem)/2+2rem))] md:py-20'
 const CARD_CLASSES =
   'group relative flex h-full w-full flex-col justify-end overflow-hidden border border-ritual-mobile-line p-3 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ritual-red'
 

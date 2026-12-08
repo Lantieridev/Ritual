@@ -13,6 +13,7 @@ import { PhotoBackdrop } from '@/src/domains/demo/FallbackImage'
 import {
   FirstTimeHero,
   GuestHero,
+  HeroTicketColumn,
   MorningAfterHero,
   PastOnlyHero,
   RecentSeenList,
@@ -227,39 +228,36 @@ export function HomeHero({
         </p>
       )}
 
-      {/* El talón está siempre en cuadro, fundido con la foto. Al abrir sólo
-          cambian transform y opacity: animar width/height reiniciaría el
-          renderer de three.js del iframe y produce glitch. */}
-      <div
-        className="pointer-events-none absolute z-10 hidden md:block motion-safe:transition-[transform,opacity] motion-safe:duration-[1050ms]"
-        style={{
-          left: '46%',
-          top: '-14%',
-          width: '60%',
-          height: '128%',
-          mixBlendMode: 'screen',
-          transitionTimingFunction: 'var(--ease-ritual)',
-          transform: open ? 'translateX(-16%) scale(1.06)' : 'translateX(0) scale(1)',
-          opacity: open ? 1 : 0.85,
-        }}
-      >
-        <TicketEmbed
-          material="hierro"
-          artistLine1={headliner.toUpperCase()}
-          venue={venueName || 'A confirmar'}
-          address={venueLocation}
-          when={formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
-          date={event.date.slice(0, 10)}
-          seat="Campo general"
-          seatShort="Campo General"
-          className="w-full h-full"
-          title={`Entrada — ${headliner}`}
-        />
-      </div>
+      {/* El talón vive en su propia columna, opaca, a la derecha: antes era una
+          capa translúcida sobre la foto y tapaba la cara de la banda. Al abrir
+          sólo cambia transform: animar width/height reiniciaría el renderer de
+          three.js del iframe y produce glitch. */}
+      <HeroTicketColumn>
+        <div
+          className="h-full w-full motion-safe:transition-transform motion-safe:duration-[1050ms]"
+          style={{
+            transitionTimingFunction: 'var(--ease-ritual)',
+            transform: open ? 'scale(1.06)' : 'scale(1)',
+          }}
+        >
+          <TicketEmbed
+            material="hierro"
+            artistLine1={headliner.toUpperCase()}
+            venue={venueName || 'A confirmar'}
+            address={venueLocation}
+            when={formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
+            date={event.date.slice(0, 10)}
+            seat="Campo general"
+            seatShort="Campo General"
+            className="w-full h-full"
+            title={`Entrada — ${headliner}`}
+          />
+        </div>
+      </HeroTicketColumn>
 
       {/* En mobile el aire de abajo es el de la pila fija (talón + acción):
           sin él el nombre del show queda tapado. */}
-      <div className="relative z-20 flex flex-col justify-end min-h-screen px-6 md:px-10 pb-[var(--ritual-mobile-clearance)] md:pb-16 pt-24">
+      <div className="relative z-20 flex flex-col justify-end min-h-screen md:max-w-[56%] px-6 md:px-10 pb-[var(--ritual-mobile-clearance)] md:pb-16 pt-24">
         {days === 0 && (
           <span className="font-label text-[11px] tracking-[0.32em] bg-ritual-red text-ritual-bone px-3 py-1.5 w-fit uppercase font-bold">
             es hoy

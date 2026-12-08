@@ -12,6 +12,7 @@ import type { GraphQLArtist, GraphQLFestival } from '@/src/core/types'
 import { routes } from '@/src/core/lib/routes'
 import { isPastEvent } from '@/src/core/lib/dates'
 import { StarRating } from '@/src/core/components/ui'
+import { Container } from '@/src/core/components/layout'
 import { getArtistImage } from '@/src/core/lib/artist-image'
 import { findProfile } from '@/src/domains/auth/service'
 import { getCurrentUserId } from '@/src/core/auth/session'
@@ -241,7 +242,8 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
       {!isGuest && suggestionsElement}
 
       {upcomingFestivals.length > 0 && (
-        <section className="min-h-screen snap-start flex flex-col justify-center px-6 md:px-10 py-20 bg-ritual-panel">
+        <section className="snap-start py-20 md:py-28 bg-ritual-panel">
+          <Container>
           <p className="font-label text-[10px] tracking-[0.32em] text-ritual-red-hover uppercase">Se vienen · festivales</p>
           <h2 className="font-display text-[7vh] leading-[0.9] uppercase text-ritual-bone mt-2 mb-10">
             Las romerías<br />del año
@@ -274,13 +276,15 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
               )
             })}
           </ul>
+          </Container>
         </section>
       )}
 
       {/* Sin archivo esta sección no suma: primera vez y sin sesión ya tienen
           su propia invitación arriba, y "0 talones" no le dice nada a nadie. */}
       {hasArchive && (
-      <section className="px-6 md:px-10 py-20 bg-ritual-bg">
+      <section className="py-20 bg-ritual-bg">
+        <Container>
         <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
           <div>
             <p className="font-label text-[10px] tracking-[0.32em] text-ritual-red-hover uppercase">Tu archivo</p>
@@ -342,6 +346,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
             </Link>
           )}
         </div>
+        </Container>
       </section>
       )}
     </>

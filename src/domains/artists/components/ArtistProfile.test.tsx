@@ -116,4 +116,15 @@ describe('ArtistProfile', () => {
     expect(screen.getByText(/Todavía no tenés shows de Bandalos Chinos/)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Cargar uno' })).toHaveAttribute('href', '/events/nuevo')
   })
+
+  it('sends a guest with no shows of this artist to sign up, not to the add-show form', () => {
+    render(<ArtistProfile {...baseProps} internalPast={[]} timesSeen={0} averageRating={null} bestNight={null} canAddShows={false} />)
+    expect(screen.queryByRole('link', { name: 'Cargar uno' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Creá tu cuenta/ })).toHaveAttribute('href', '/signup')
+  })
+
+  it('keeps the add-show link for a signed-in user', () => {
+    render(<ArtistProfile {...baseProps} internalPast={[]} timesSeen={0} averageRating={null} bestNight={null} />)
+    expect(screen.getByRole('link', { name: 'Cargar uno' })).toHaveAttribute('href', '/events/nuevo')
+  })
 })

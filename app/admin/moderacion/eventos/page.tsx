@@ -1,3 +1,4 @@
+import { requireModeratorPage } from '@/src/core/auth/moderator-guard'
 import { getClient } from '@/src/graphql/client'
 import { cache } from 'react'
 import { ModerationActions } from '@/src/domains/moderation/components'
@@ -38,6 +39,7 @@ const loadEvents = cache(async () => {
 })
 
 export default async function ModerationEventsPage() {
+  await requireModeratorPage()
   const events = await loadEvents()
 
   return (
