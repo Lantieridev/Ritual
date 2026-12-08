@@ -17,59 +17,50 @@ export interface Achievement {
     label: string
     description: string
     unlocked: boolean
+    /**
+     * What the badge shows under its name: the value reached when unlocked
+     * ("3 países", "Divididos ×7") or the real progress when locked ("44 / 50").
+     * Always derived from the same numbers as `unlocked`, never invented.
+     */
+    detail: string
+}
+
+/** A numeric threshold achievement: `current` against `target`, in `unit`s. */
+function tier(
+    id: string,
+    label: string,
+    description: string,
+    current: number,
+    target: number,
+    unit: [one: string, many: string]
+): Achievement {
+    const unlocked = current >= target
+    return {
+        id,
+        label,
+        description,
+        unlocked,
+        detail: unlocked ? `${current} ${current === 1 ? unit[0] : unit[1]}` : `${current} / ${target}`,
+    }
 }
 
 export function computeAchievements(stats: StatsData): Achievement[] {
-    const topArtistCount = stats.topArtists[0]?.count ?? 0
+    const topArtist = stats.topArtists[0]
+    const topArtistCount = topArtist?.count ?? 0
+    const fanFiel = tier('fan-fiel', 'Fan fiel', 'Viste al mismo artista 3 veces', topArtistCount, 3, ['vez', 'veces'])
+    if (fanFiel.unlocked && topArtist) fanFiel.detail = `${topArtist.name} ×${topArtist.count}`
 
     return [
-        {
-            id: 'primer-talon',
-            label: 'Primer talón',
-            description: 'Marcá tu primer show como "Fui"',
-            unlocked: stats.showsAttended >= 1,
-        },
-        {
-            id: 'diez-rituales',
-            label: 'Diez rituales',
-            description: '10 shows en tu archivo',
-            unlocked: stats.showsAttended >= 10,
-        },
-        {
-            id: 'veinticinco-rituales',
-            label: 'Veinticinco rituales',
-            description: '25 shows en tu archivo',
-            unlocked: stats.showsAttended >= 25,
-        },
-        {
-            id: 'explorador',
-            label: 'Explorador',
-            description: '5 sedes distintas',
-            unlocked: stats.uniqueVenues >= 5,
-        },
-        {
-            id: 'multi-ciudad',
-            label: 'Multi-ciudad',
-            description: '3 ciudades distintas',
-            unlocked: stats.uniqueCities.length >= 3,
-        },
-        {
-            id: 'trotamundos',
-            label: 'Trotamundos',
-            description: 'Shows en 2 países distintos',
-            unlocked: stats.uniqueCountries.length >= 2,
-        },
-        {
-            id: 'fan-fiel',
-            label: 'Fan fiel',
-            description: 'Viste al mismo artista 3 veces',
-            unlocked: topArtistCount >= 3,
-        },
-        {
-            id: 'critico',
-            label: 'Crítico',
-            description: 'Calificaste 10 shows',
-            unlocked: stats.totalRated >= 10,
-        },
+        tier('primer-talon', 'Primer talón', 'Marcá tu primer show como "Fui"', stats.showsAttended, 1, ['show', 'shows']),
+        tier('diez-rituales', 'Diez rituales', '10 shows en tu archivo', stats.showsAttended, 10, ['show', 'shows']),
+        tier('veinticinco-rituales', 'Veinticinco rituales', '25 shows en tu archivo', stats.showsAttended, 25, ['show', 'shows']),
+        // Next tiers after "Veinticinco": same metric, bigger goal.
+        tier('cincuenta', 'Cincuenta', '50 shows en tu archivo', stats.showsAttended, 50, ['show', 'shows']),
+        tier('cien', 'Cien', '100 shows en tu archivo', stats.showsAttended, 100, ['show', 'shows']),
+        tier('explorador', 'Explorador', '5 sedes distintas', stats.uniqueVenues, 5, ['sede', 'sedes']),
+        tier('multi-ciudad', 'Multi-ciudad', '3 ciudades distintas', stats.uniqueCities.length, 3, ['ciudad', 'ciudades']),
+        tier('trotamundos', 'Trotamundos', 'Shows en 2 países distintos', stats.uniqueCountries.length, 2, ['país', 'países']),
+        fanFiel,
+        tier('critico', 'Crítico', 'Calificaste 10 shows', stats.totalRated, 10, ['show', 'shows']),
     ]
 }

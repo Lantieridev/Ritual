@@ -3,6 +3,7 @@ import { getCurrentUserId } from '@/src/core/auth/session'
 import { isPastEvent, eventYear } from '@/src/core/lib/dates'
 import { readError } from '@/src/core/lib/read-error'
 import { aggregateEventStats, type AggregatableEvent } from '@/src/domains/stats/aggregate'
+import { summarizeUpcoming, type NextShow } from '@/src/domains/stats/upcoming'
 
 export { aggregateEventStats } from '@/src/domains/stats/aggregate'
 export type { AggregatableEvent, AggregatedEventStats } from '@/src/domains/stats/aggregate'
@@ -16,7 +17,13 @@ export interface StatsData {
     uniqueVenues: number
     uniqueCities: string[]
     uniqueCountries: string[]
+    /** Attended shows per country with their cities, biggest first. */
+    countries: Array<{ name: string; count: number; cities: string[] }>
     showsByYear: Record<string, number>
+    /** Upcoming "going" shows per year (the outlined segment of the yearly bars). */
+    upcomingByYear: Record<string, number>
+    /** The soonest upcoming "going" show. */
+    nextShow: NextShow | null
     topArtists: Array<{ name: string; count: number }>
     topVenues: Array<{ name: string; city: string | null; count: number }>
     averageRating: number | null
@@ -138,12 +145,26 @@ export async function getPersonalStats(): Promise<StatsData> {
         showsByYear[year] = (showsByYear[year] ?? 0) + 1
     }
 
-    const agg = aggregateEventStats(userEvents.map(toAggregatable))
+    // Todo número agregado cuenta sólo los shows a los que fui — igual que
+    // el Archivo y el Wrapped. Antes se mezclaban los planeados y los que
+    // "me interesan", y Números no coincidía con ninguno de los dos.
+    const attendedEvents = userEvents.filter((e) => e.myAttendance?.status === 'went')
+    const agg = aggregateEventStats(attendedEvents.map(toAggregatable))
+    const upcoming = summarizeUpcoming(
+        userEvents.map((e) => ({
+            id: e.id,
+            name: e.name,
+            date: e.date,
+            status: e.myAttendance?.status ?? null,
+            venueName: e.venues?.name ?? null,
+            venueCity: e.venues?.city ?? null,
+        }))
+    )
     const topArtists = agg.topArtists.slice(0, 5)
     const topVenues = agg.topVenues.slice(0, 5)
 
-    // Actividad reciente (últimos 10 shows pasados)
-    const recentActivity = userEvents
+    // Actividad reciente (últimos 10 shows a los que fui)
+    const recentActivity = attendedEvents
         .filter((e) => isPastEvent(e.date))
         .slice(0, 10)
         .map((e) => ({
@@ -165,7 +186,10 @@ export async function getPersonalStats(): Promise<StatsData> {
         uniqueVenues: agg.uniqueVenues,
         uniqueCities: agg.uniqueCities,
         uniqueCountries: agg.uniqueCountries,
+        countries: agg.countries,
         showsByYear,
+        upcomingByYear: upcoming.upcomingByYear,
+        nextShow: upcoming.nextShow,
         topArtists,
         topVenues,
         averageRating: agg.averageRating,
@@ -188,7 +212,10 @@ function emptyStats(): StatsData {
         uniqueVenues: 0,
         uniqueCities: [],
         uniqueCountries: [],
+        countries: [],
         showsByYear: {},
+        upcomingByYear: {},
+        nextShow: null,
         topArtists: [],
         topVenues: [],
         averageRating: null,

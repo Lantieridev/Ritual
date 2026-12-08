@@ -47,6 +47,9 @@ const stats: StatsData = {
   totalWithWeather: 0,
   earProtectionShows: 0,
   totalWithEarProtectionAnswer: 0,
+  countries: [],
+  upcomingByYear: {},
+  nextShow: null,
   recentActivity: [
     {
       id: 'e1',

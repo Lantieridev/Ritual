@@ -9,6 +9,7 @@ import type { EventPhoto } from '@/src/domains/events/photo-actions'
 import type { ExpenseSummary, VenueArtistSpendEstimate } from '@/src/domains/expenses/data'
 import type { StatsData } from '@/src/domains/stats/data'
 import { aggregateEventStats } from '@/src/domains/stats/aggregate'
+import { summarizeUpcoming } from '@/src/domains/stats/upcoming'
 import { demoFallbackArtwork, demoPhotoSrc } from './photos'
 
 export const DEMO_USER_ID = 'demo-user'
@@ -466,6 +467,17 @@ export function getDemoStats(now: Date = new Date()): StatsData {
         const year = String(new Date(event.date).getFullYear())
         showsByYear[year] = (showsByYear[year] ?? 0) + 1
     }
+    const upcoming = summarizeUpcoming(
+        data.events.map((event) => ({
+            id: event.id,
+            name: event.name,
+            date: event.date,
+            status: event.attendance[0]?.status ?? null,
+            venueName: event.venues?.name ?? null,
+            venueCity: event.venues?.city ?? null,
+        })),
+        now
+    )
     return {
         totalShows: data.events.length,
         showsAttended: past.length,
@@ -475,7 +487,10 @@ export function getDemoStats(now: Date = new Date()): StatsData {
         uniqueVenues: aggregate.uniqueVenues,
         uniqueCities: aggregate.uniqueCities,
         uniqueCountries: aggregate.uniqueCountries,
+        countries: aggregate.countries,
         showsByYear,
+        upcomingByYear: upcoming.upcomingByYear,
+        nextShow: upcoming.nextShow,
         topArtists: aggregate.topArtists,
         topVenues: aggregate.topVenues,
         averageRating: aggregate.averageRating,
