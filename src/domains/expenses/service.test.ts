@@ -300,6 +300,55 @@ describe('insertExpense', () => {
     expect(lookupBuilder.eq).toHaveBeenCalledWith('client_id', VALID_CLIENT_ID)
   })
 
+  it('returns a transient error when the client_id lookup fails transiently', async () => {
+    const insertBuilder = makeQueryBuilder({
+      data: null,
+      error: { code: '23505', message: 'duplicate key value violates unique constraint' },
+    })
+    const lookupBuilder = makeQueryBuilder({
+      data: null,
+      error: { code: '08006', message: 'connection failure' },
+    })
+    const from = vi.fn().mockReturnValueOnce(insertBuilder).mockReturnValueOnce(lookupBuilder)
+    mockCreateClient.mockReturnValue(Promise.resolve({ from }))
+
+    const result = await insertExpense({
+      amount: 100,
+      category: 'Entrada',
+      date: '2024-01-01',
+      client_id: VALID_CLIENT_ID,
+    })
+
+    expect(result).toEqual({
+      error: 'No se pudo verificar el gasto en el servidor. Reintentando más tarde.',
+    })
+  })
+
+  it('preserves the original 23505 error when the client_id lookup returns PGRST116', async () => {
+    const insertBuilder = makeQueryBuilder({
+      data: null,
+      error: { code: '23505', message: 'duplicate key value violates unique constraint' },
+    })
+    const lookupBuilder = makeQueryBuilder({
+      data: null,
+      error: { code: 'PGRST116', message: 'no rows' },
+    })
+    const from = vi.fn().mockReturnValueOnce(insertBuilder).mockReturnValueOnce(lookupBuilder)
+    mockCreateClient.mockReturnValue(Promise.resolve({ from }))
+
+    const result = await insertExpense({
+      amount: 100,
+      category: 'Entrada',
+      date: '2024-01-01',
+      client_id: VALID_CLIENT_ID,
+    })
+
+    expect(result.error).toBeTruthy()
+    expect(result.error).not.toBe(
+      'No se pudo verificar el gasto en el servidor. Reintentando más tarde.'
+    )
+  })
+
   it('still reports a unique violation when no client_id was sent', async () => {
     const builder = makeQueryBuilder({ data: null, error: { code: '23505', message: 'dup' } })
     mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
@@ -497,6 +546,15 @@ describe('addExpenseSplit', () => {
     const result = await addExpenseSplit(VALID_EXPENSE_ID, 'lucia')
     expect(result.error).toBeTruthy()
     expect(mockCreateClient).not.toHaveBeenCalled()
+  })
+
+  it('escapes LIKE wildcards in username lookup', async () => {
+    const { profileBuilder } = setUpTables({
+      expense: { data: { id: VALID_EXPENSE_ID, user_id: 'user-1', event_id: 'event-1' }, error: null },
+      profile: { data: null, error: null },
+    })
+    await addExpenseSplit(VALID_EXPENSE_ID, 'luc%_\\')
+    expect(profileBuilder.ilike).toHaveBeenCalledWith('username', 'luc\\%\\_\\\\')
   })
 
   it('rejects an empty username without touching the database', async () => {

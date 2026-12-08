@@ -1,5 +1,5 @@
 import { createClient } from '@/src/core/lib/supabase/server'
-import { sanitizeText, sanitizeError } from '@/src/core/lib/validation'
+import { sanitizeText, sanitizeError, escapeLikeWildcards } from '@/src/core/lib/validation'
 import { findOrCreateByName } from '@/src/core/lib/find-or-create'
 import { geocodeVenue } from '@/src/core/lib/nominatim'
 import { getCurrentUserId } from '@/src/core/auth/session'
@@ -176,7 +176,7 @@ export async function insertVenue(
       const { data: existing } = await supabase
         .from('venues')
         .select('id')
-        .ilike('name', name)
+        .ilike('name', escapeLikeWildcards(name))
         .single()
       return { error: 'Ya existe una sede con ese nombre.', existingId: existing?.id, errorCode: 'CONFLICT' }
     }

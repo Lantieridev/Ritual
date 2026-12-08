@@ -4,7 +4,10 @@ import {
   unwrapMutation,
   type UrqlMutationResult,
 } from '@/src/graphql/mutation-result'
-import { EXPENSES_AUTH_REQUIRED_MESSAGE } from '@/src/domains/expenses/messages'
+import {
+  EXPENSES_AUTH_REQUIRED_MESSAGE,
+  EXPENSES_TRANSIENT_ERROR_MESSAGE,
+} from '@/src/domains/expenses/messages'
 import type { SendExpense, SendResult } from './sync'
 
 /** Collapses an urql `createExpense` result into what the flusher branches on. */
@@ -23,9 +26,15 @@ export function toSendResult(result: UrqlMutationResult | null | undefined): Sen
 
   const payload = unwrapMutation<{ id?: string; error?: string }>(result, 'createExpense')
   if (payload.error) {
+    const kind =
+      payload.error === EXPENSES_AUTH_REQUIRED_MESSAGE
+        ? 'auth'
+        : payload.error === EXPENSES_TRANSIENT_ERROR_MESSAGE
+          ? 'network'
+          : 'rejected'
     return {
       ok: false,
-      kind: payload.error === EXPENSES_AUTH_REQUIRED_MESSAGE ? 'auth' : 'rejected',
+      kind,
       message: payload.error,
     }
   }

@@ -47,6 +47,15 @@ describe('toSendResult', () => {
     })
   })
 
+  it('maps transient duplicate-lookup error to "network" so the outbox retries later', () => {
+    const msg = 'No se pudo verificar el gasto en el servidor. Reintentando más tarde.'
+    expect(toSendResult({ data: { createExpense: { error: msg } } })).toEqual({
+      ok: false,
+      kind: 'network',
+      message: msg,
+    })
+  })
+
   it('maps a payload without id or error to "rejected"', () => {
     expect(toSendResult({ data: { createExpense: {} } })).toMatchObject({ ok: false, kind: 'rejected' })
   })
