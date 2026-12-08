@@ -2,11 +2,18 @@
 import { render, screen, fireEvent, act } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { FallbackImage, PhotoBackdrop, isCatalogPhoto } from './FallbackImage'
-import { DEMO_PHOTOS, demoFallbackArtwork, photoChain } from './photos'
+import { DEMO_PHOTOS, demoFallbackArtwork, isDemoPhotoSrc, photoChain } from './photos'
 
 const primary = DEMO_PHOTOS['demo-artist-1'].sources[0].src
 const backup = DEMO_PHOTOS['demo-artist-1'].sources[1].src
 const artwork = demoFallbackArtwork('demo-artist-1')
+
+describe('isDemoPhotoSrc', () => {
+  it('recognises a sample photo and nothing else', () => {
+    expect(isDemoPhotoSrc(primary)).toBe(true)
+    expect(isDemoPhotoSrc('https://i.scdn.co/image/abc')).toBe(false)
+  })
+})
 
 describe('photoChain', () => {
   it('tries every source of a sample photo and ends on local artwork', () => {

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from 'vitest'
+import { isDemoPhotoSrc } from '@/src/domains/demo/photos'
 import { buildDemoSeedPlan, demoUuid, seedDemoUser } from '@/src/domains/demo/seed'
 
 const NOW = new Date('2026-12-07T15:00:00Z')
@@ -15,6 +16,10 @@ describe('demoUuid', () => {
 
 describe('buildDemoSeedPlan', () => {
   const plan = buildDemoSeedPlan(USER, NOW)
+
+  it('seeds every artist with a sample photo the collection grid recognises', () => {
+    for (const a of plan.artists) expect(isDemoPhotoSrc(a.image_url as string) || String(a.image_url).startsWith('/demo/')).toBe(true)
+  })
 
   it('is seeded from the guest-mode fixtures (single source of truth)', () => {
     expect(plan.events.length).toBeGreaterThanOrEqual(40)
