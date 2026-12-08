@@ -12,8 +12,14 @@ export interface WrappedSlidesInput {
   bestNight: { title: string; venue: string | null; rating: number | null; image: string | null } | null
 }
 
-const IRON = "url('/tickets/textures/iron-a.png')"
-const PAPER = "url('/tickets/textures/paper-a.png')"
+/** Fine film grain as an inline SVG, so no texture file is fetched or exported. */
+function grain(rgb: string, alpha: number) {
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 ${rgb} 0 0 0 0 ${rgb} 0 0 0 0 ${rgb} 0 0 0 ${alpha} 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>`
+  return `url("data:image/svg+xml;utf8,${svg}")`
+}
+const IRON = grain('1', 0.22)
+const PAPER = grain('0', 0.16)
+const PAPER_BG = '#EDE9DF'
 
 export function formatARS(amount: number) {
   return `$${amount.toLocaleString('es-AR', { maximumFractionDigits: 0 })}`
@@ -32,7 +38,8 @@ function st(i: number): React.CSSProperties {
 function Backdrop({ image, texture = IRON, push = true }: { image?: string | null; texture?: string; push?: boolean }) {
   return (
     <div className="absolute inset-0 overflow-hidden bg-ritual-bg" aria-hidden="true">
-      <div className="absolute inset-0 opacity-60" style={{ backgroundImage: texture, backgroundSize: 'cover' }} />
+      <div className="absolute inset-0 bg-gradient-to-br from-ritual-panel via-ritual-bg to-ritual-bg" />
+      <div className="absolute inset-0 opacity-70" style={{ backgroundImage: texture, backgroundSize: '160px' }} />
       {image && (
         <div className={`absolute inset-0 ${push ? 'wrp-push' : ''}`}>
           <FallbackImage src={image} alt="" fill sizes="384px" className="object-cover" priority />
@@ -52,7 +59,7 @@ function Eyebrow({ children, i = 0 }: { children: React.ReactNode; i?: number })
 }
 
 function Frame({ children, className = '' }: { children: React.ReactNode; className?: string }) {
-  return <div className={`absolute inset-0 flex flex-col px-6 pt-16 pb-20 ${className}`}>{children}</div>
+  return <div className={`absolute inset-0 flex flex-col px-6 pt-[4.25rem] pb-16 ${className}`}>{children}</div>
 }
 
 function Cover({ d }: { d: WrappedSlidesInput }) {
@@ -73,7 +80,7 @@ function Cover({ d }: { d: WrappedSlidesInput }) {
       )}
       <Frame className="justify-end">
         <Eyebrow>Tu resumen</Eyebrow>
-        <p className="wrp-in font-display text-[8.5rem] leading-[0.82] text-ritual-bone" style={st(1)}>{d.selectedYear}</p>
+        <p className="wrp-in font-display text-[min(8.5rem,22cqh)] leading-[0.85] mt-1 text-ritual-bone" style={st(1)}>{d.selectedYear}</p>
         <div className="wrp-grow h-1 w-24 bg-ritual-red mt-4" style={st(2)} />
         <p className="wrp-in font-label text-xs tracking-[0.18em] uppercase text-ritual-bone/80 mt-4" style={st(3)}>
           {d.showCount} {plural(d.showCount, 'show', 'shows')} · {d.uniqueVenues} {plural(d.uniqueVenues, 'sede', 'sedes')}
@@ -90,7 +97,7 @@ function Shows({ d }: { d: WrappedSlidesInput }) {
       <Backdrop />
       <Frame className="justify-center">
         <Eyebrow>Este año fuiste a</Eyebrow>
-        <CountUp value={d.showCount} className="wrp-in block font-display text-[11rem] leading-[0.85] text-ritual-bone" />
+        <CountUp value={d.showCount} className="wrp-in block font-display text-[min(11rem,30cqh)] leading-[0.85] text-ritual-bone" />
         <p className="wrp-in font-label text-sm tracking-[0.2em] uppercase text-ritual-bone/80 mt-2" style={st(2)}>
           {plural(d.showCount, 'show', 'shows')} en {d.selectedYear}
         </p>
@@ -99,7 +106,7 @@ function Shows({ d }: { d: WrappedSlidesInput }) {
             <div
               key={n}
               className="wrp-pop h-14 w-9 border border-ritual-bg/30"
-              style={{ ...st(n), '--r': `${(n % 2 === 0 ? -1 : 1) * (2 + (n % 3))}deg`, backgroundImage: PAPER, backgroundSize: 'cover', backgroundColor: '#EDE9DF' } as React.CSSProperties}
+              style={{ ...st(n), '--r': `${(n % 2 === 0 ? -1 : 1) * (2 + (n % 3))}deg`, backgroundImage: PAPER, backgroundSize: '160px', backgroundColor: PAPER_BG } as React.CSSProperties}
             >
               <div className="mx-auto mt-1.5 h-1 w-5 bg-ritual-red" />
               <div className="mx-auto mt-1 h-px w-5 bg-ritual-bg/40" />
@@ -120,7 +127,7 @@ function TopArtist({ d }: { d: WrappedSlidesInput }) {
       <Backdrop image={top.image} />
       <Frame className="justify-end">
         <Eyebrow>Tu banda del año</Eyebrow>
-        <p className="wrp-in font-display text-6xl uppercase leading-[0.9] text-ritual-bone break-words mt-2" style={st(1)}>{top.name}</p>
+        <p className="wrp-in font-display text-[min(3.75rem,11cqh)] uppercase leading-[0.9] text-ritual-bone break-words mt-2" style={st(1)}>{top.name}</p>
         <p className="wrp-in font-label text-xs tracking-[0.18em] uppercase text-ritual-bone/80 mt-3" style={st(2)}>
           <CountUp value={top.count} duration={900} /> {plural(top.count, 'show', 'shows')}
         </p>
@@ -143,14 +150,14 @@ function TopArtist({ d }: { d: WrappedSlidesInput }) {
 function BestNight({ d }: { d: WrappedSlidesInput }) {
   const night = d.bestNight!
   return (
-    <div className="absolute inset-0" style={{ backgroundColor: '#EDE9DF', backgroundImage: PAPER, backgroundSize: 'cover' }}>
+    <div className="absolute inset-0" style={{ backgroundColor: PAPER_BG, backgroundImage: PAPER, backgroundSize: '160px' }}>
       <Frame className="text-ritual-bg">
         <p className="wrp-in font-label text-[11px] tracking-[0.3em] uppercase text-ritual-red" style={st(0)}>La mejor noche</p>
         <div className="wrp-in relative mt-3 flex-1 min-h-0 overflow-hidden bg-ritual-bg" style={st(1)}>
           {night.image ? (
             <FallbackImage src={night.image} alt="" fill sizes="340px" className="object-cover wrp-push" priority />
           ) : (
-            <div className="absolute inset-0 opacity-70" style={{ backgroundImage: IRON, backgroundSize: 'cover' }} />
+            <div className="absolute inset-0 opacity-70" style={{ backgroundImage: IRON, backgroundSize: '160px' }} />
           )}
         </div>
         <div className="my-3 border-t-2 border-dashed border-ritual-bg/40" aria-hidden="true" />
@@ -171,7 +178,7 @@ function Venues({ d }: { d: WrappedSlidesInput }) {
       <Backdrop />
       <Frame className="justify-center">
         <Eyebrow>Recorriste</Eyebrow>
-        <CountUp value={d.uniqueVenues} className="wrp-in block font-display text-[10rem] leading-[0.85] text-ritual-bone" />
+        <CountUp value={d.uniqueVenues} className="wrp-in block font-display text-[min(10rem,28cqh)] leading-[0.85] text-ritual-bone" />
         <p className="wrp-in font-label text-sm tracking-[0.2em] uppercase text-ritual-bone/80 mt-2" style={st(2)}>
           {plural(d.uniqueVenues, 'sede distinta', 'sedes distintas')}
         </p>
@@ -196,8 +203,9 @@ function Venues({ d }: { d: WrappedSlidesInput }) {
 function Expenses({ d }: { d: WrappedSlidesInput }) {
   const perShow = d.showCount > 0 ? Math.round(d.spentThisYear / d.showCount) : 0
   return (
-    <div className="absolute inset-0 bg-ritual-red text-ritual-bone">
-      <div className="absolute inset-0 opacity-30 mix-blend-multiply" style={{ backgroundImage: IRON, backgroundSize: 'cover' }} aria-hidden="true" />
+    <div className="absolute inset-0 bg-ritual-red text-ritual-bone overflow-hidden">
+      <div className="absolute inset-0 bg-gradient-to-b from-ritual-red via-ritual-red to-ritual-red-dark" aria-hidden="true" />
+      <div className="absolute inset-0 opacity-60" style={{ backgroundImage: IRON, backgroundSize: '160px' }} aria-hidden="true" />
       <Frame className="justify-center">
         <p className="wrp-in font-label text-[11px] tracking-[0.3em] uppercase" style={st(0)}>Lo que gastaste en {d.selectedYear}</p>
         <CountUp value={d.spentThisYear} duration={1600} format={formatARS} className="wrp-in block font-display text-[4.6rem] leading-[0.95] mt-3 break-words" />
