@@ -37,7 +37,7 @@ export function SearchEventsForm({
 
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    const params = new URLSearchParams(searchParams.toString())
+    const params = new URLSearchParams(searchParams?.toString() ?? '')
     params.delete('artist')
     params.delete('location')
     params.set('source', source)

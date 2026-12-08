@@ -84,7 +84,7 @@ function TabMark({ active }: { active: boolean }) {
 }
 
 export function MobileTabBar({ user, heroAction, bandaAction, demo, demoLogin }: MobileTabBarProps) {
-    const pathname = usePathname()
+    const pathname = usePathname() ?? ''
     const registeredAction = useMobileHeroAction()
     const hero = heroAction ?? registeredAction ?? undefined
     // Sin cuenta, /profile rebota al login: "Vos" abre un menú con lo que sí se puede ver.

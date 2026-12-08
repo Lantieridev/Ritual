@@ -50,7 +50,7 @@ interface NavbarProps {
 }
 
 export function Navbar({ user, unreadNotifications = 0 }: NavbarProps) {
-    const pathname = usePathname()
+    const pathname = usePathname() ?? ''
     const navLinks = user
         ? [...PUBLIC_NAV_LINKS, ...AUTHENTICATED_NAV_LINKS]
         : [...PUBLIC_NAV_LINKS, ...GUEST_NAV_LINKS]

@@ -18,7 +18,7 @@ export function isDemoBarHidden(pathname: string): boolean {
 }
 
 export function DemoBar({ className = '', demoLogin = false }: { className?: string; demoLogin?: boolean }) {
-    const pathname = usePathname()
+    const pathname = usePathname() ?? ''
     if (isDemoBarHidden(pathname)) return null
 
     return (
