@@ -71,7 +71,7 @@ export default async function WrappedPage({ searchParams }: PageProps) {
                         ← Números
                     </Link>
                     <div className="flex items-end gap-4 flex-wrap">
-                        <h1 className="hidden md:block font-display text-5xl uppercase text-ritual-bone">
+                        <h1 className="sr-only md:not-sr-only font-display text-5xl uppercase text-ritual-bone">
                             {selectedYear} <span className="text-ritual-gray-text">Wrapped</span>
                         </h1>
                         {availableYears.length > 1 && (
