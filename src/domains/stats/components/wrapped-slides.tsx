@@ -91,7 +91,7 @@ function Cover({ d }: { d: WrappedSlidesInput }) {
 }
 
 function Shows({ d }: { d: WrappedSlidesInput }) {
-  const stubs = Math.min(d.showCount, 8)
+  const stubs = Math.min(d.showCount, 6)
   return (
     <div className="absolute inset-0">
       <Backdrop />
@@ -101,11 +101,11 @@ function Shows({ d }: { d: WrappedSlidesInput }) {
         <p className="wrp-in font-label text-sm tracking-[0.2em] uppercase text-ritual-bone/80 mt-2" style={st(2)}>
           {plural(d.showCount, 'show', 'shows')} en {d.selectedYear}
         </p>
-        <div className="mt-8 flex flex-wrap gap-2" aria-hidden="true">
+        <div className="mt-6 flex flex-wrap gap-2" aria-hidden="true">
           {Array.from({ length: stubs }, (_, n) => (
             <div
               key={n}
-              className="wrp-pop h-14 w-9 border border-ritual-bg/30"
+              className="wrp-pop h-12 w-8 border border-ritual-bg/30"
               style={{ ...st(n), '--r': `${(n % 2 === 0 ? -1 : 1) * (2 + (n % 3))}deg`, backgroundImage: PAPER, backgroundSize: '160px', backgroundColor: PAPER_BG } as React.CSSProperties}
             >
               <div className="mx-auto mt-1.5 h-1 w-5 bg-ritual-red" />
@@ -150,10 +150,11 @@ function TopArtist({ d }: { d: WrappedSlidesInput }) {
 function BestNight({ d }: { d: WrappedSlidesInput }) {
   const night = d.bestNight!
   return (
-    <div className="absolute inset-0" style={{ backgroundColor: PAPER_BG, backgroundImage: PAPER, backgroundSize: '160px' }}>
-      <Frame className="text-ritual-bg">
-        <p className="wrp-in font-label text-[11px] tracking-[0.3em] uppercase text-ritual-red" style={st(0)}>La mejor noche</p>
-        <div className="wrp-in relative mt-3 flex-1 min-h-0 overflow-hidden bg-ritual-bg" style={st(1)}>
+    <div className="absolute inset-0">
+      <Backdrop />
+      <div className="wrp-pop absolute inset-x-5 top-[3.75rem] bottom-14 flex flex-col px-4 py-4 text-ritual-bg shadow-[0_12px_40px_rgba(0,0,0,.6)]" style={{ ...st(0), backgroundColor: PAPER_BG, backgroundImage: PAPER, backgroundSize: '160px' }}>
+        <p className="wrp-in font-label text-[11px] tracking-[0.3em] uppercase text-ritual-red" style={st(1)}>La mejor noche</p>
+        <div className="wrp-in relative mt-3 flex-1 min-h-0 overflow-hidden bg-ritual-bg" style={st(2)}>
           {night.image ? (
             <FallbackImage src={night.image} alt="" fill sizes="340px" className="object-cover wrp-push" priority />
           ) : (
@@ -161,12 +162,12 @@ function BestNight({ d }: { d: WrappedSlidesInput }) {
           )}
         </div>
         <div className="my-3 border-t-2 border-dashed border-ritual-bg/40" aria-hidden="true" />
-        <p className="wrp-in font-display text-4xl uppercase leading-[0.92] break-words" style={st(2)}>{night.title}</p>
-        <div className="wrp-in mt-2 flex items-center justify-between font-label text-[11px] uppercase tracking-[0.14em]" style={st(3)}>
+        <p className="wrp-in font-display text-[min(2.25rem,8cqh)] uppercase leading-[0.92] break-words" style={st(3)}>{night.title}</p>
+        <div className="wrp-in mt-2 flex items-center justify-between gap-2 font-label text-[11px] uppercase tracking-[0.14em]" style={st(4)}>
           <span className="truncate">{night.venue ?? ''}</span>
           {night.rating !== null && <span className="shrink-0 bg-ritual-red px-2 py-1 text-ritual-bone">{night.rating}/5</span>}
         </div>
-      </Frame>
+      </div>
     </div>
   )
 }
