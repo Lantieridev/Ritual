@@ -1,7 +1,7 @@
 import 'server-only'
 import { createHash } from 'node:crypto'
 import type { SupabaseClient } from '@supabase/supabase-js'
-import { type DemoCredentials } from '@/src/core/auth/demo-account'
+import { isDemoAccount, type DemoCredentials } from '@/src/core/auth/demo-account'
 import { buildDemoData, getDemoWishlistIds, DEMO_USERNAME } from '@/src/domains/demo/data'
 
 const NAMESPACE = 'ritual-demo-seed-v1'
@@ -86,16 +86,30 @@ async function must(label: string, result: PromiseLike<{ error: { message: strin
     if (error) throw new Error(`demo seed: ${label}: ${error.message}`)
 }
 
+/** Walks every page of the admin user list; there is no lookup by email. */
+async function findUserByEmail(admin: SupabaseClient, email: string) {
+    const perPage = 1000
+    for (let page = 1; ; page++) {
+        const { data, error } = await admin.auth.admin.listUsers({ page, perPage })
+        if (error) throw new Error(`demo seed: listUsers: ${error.message}`)
+        const found = data.users.find((u) => u.email?.toLowerCase() === email.toLowerCase())
+        if (found) return found
+        if (data.users.length < perPage) return null
+    }
+}
+
 /** Creates the demo auth user if missing, otherwise resets its credentials, and returns its id. */
 async function ensureDemoUser(admin: SupabaseClient, { email, password }: DemoCredentials): Promise<string> {
     const attrs = { password, email_confirm: true, app_metadata: { is_demo: true }, user_metadata: { username: DEMO_USERNAME } }
     const created = await admin.auth.admin.createUser({ email, ...attrs })
     if (created.data.user) return created.data.user.id
 
-    const { data, error } = await admin.auth.admin.listUsers({ page: 1, perPage: 1000 })
-    if (error) throw new Error(`demo seed: listUsers: ${error.message}`)
-    const existing = data.users.find((u) => u.email?.toLowerCase() === email.toLowerCase())
+    const existing = await findUserByEmail(admin, email)
     if (!existing) throw new Error(`demo seed: createUser: ${created.error?.message ?? 'unknown error'}`)
+    // Never take over a real account because DEMO_USER_EMAIL was misconfigured.
+    if (!isDemoAccount(existing)) {
+        throw new Error('demo seed: DEMO_USER_EMAIL belongs to an account that is not the demo account; refusing to touch it')
+    }
     // Restores email and password too, undoing anything a visitor managed to change.
     await must('updateUser', admin.auth.admin.updateUserById(existing.id, { email, ...attrs }))
     return existing.id

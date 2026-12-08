@@ -55,7 +55,7 @@ export async function getAttendanceForEventsBatch(
 
 export async function getEventPhotos(eventId: string): Promise<EventPhoto[]> {
   const userId = await getCurrentUserId()
-  if (userId === null && isDemoId(eventId)) return getDemoPhotos()
+  if (userId === null && isDemoId(eventId)) return getDemoPhotos(eventId)
   return getEventPhotosData(eventId)
 }
 

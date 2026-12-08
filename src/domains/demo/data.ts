@@ -112,6 +112,8 @@ export function buildDemoData(now: Date = new Date()): DemoData {
         { id: 'demo-venue-8', name: 'Teatro Independencia', address: null, city: 'Mendoza', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
         { id: 'demo-venue-9', name: 'Teatro Coliseo', address: null, city: 'CABA', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
         { id: 'demo-venue-10', name: 'Microestadio Malvinas Argentinas', address: null, city: 'CABA', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
+        { id: 'demo-venue-12', name: 'Estadio Centenario', address: null, city: 'Montevideo', country: 'Uruguay', lat: null, lng: null, status: 'aprobado', events: [] },
+        { id: 'demo-venue-13', name: 'Teatro Caupolicán', address: null, city: 'Santiago', country: 'Chile', lat: null, lng: null, status: 'aprobado', events: [] },
         { id: 'demo-venue-11', name: 'Estadio Ferro', address: null, city: 'CABA', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
     ]
     const venueById = new Map(venues.map((venue) => [venue.id, venue]))
@@ -133,6 +135,8 @@ export function buildDemoData(now: Date = new Date()): DemoData {
         { id: 'demo-event-14', name: 'Babasónicos', days: -270, hour: 21, venueId: 'demo-venue-2', artistIds: ['demo-artist-4'], status: 'went', rating: 4, review: 'Cada vez más teatral. (Reseña de muestra.)', notes: null, ear: true, zone: 'Platea' },
         { id: 'demo-event-15', name: 'Las Pelotas', days: -310, hour: 20, venueId: 'demo-venue-5', artistIds: ['demo-artist-2'], status: 'went', rating: 5, review: 'Viaje a Córdoba que valió la pena. (Reseña de muestra.)', notes: null, ear: true, zone: 'Campo' },
         { id: 'demo-event-16', name: 'Divididos', days: -350, hour: 21, venueId: 'demo-venue-4', artistIds: ['demo-artist-1', 'demo-artist-9'], status: 'went', rating: 5, review: 'Estadio lleno y lluvia fina. (Reseña de muestra.)', notes: null, ear: true, zone: 'Campo' },
+        { id: 'demo-event-17', name: 'Divididos en Montevideo', days: -400, hour: 21, venueId: 'demo-venue-12', artistIds: ['demo-artist-1'], status: 'went', rating: 5, review: 'Cruzamos el charco para verlos. (Reseña de muestra.)', notes: null, ear: true, zone: 'Campo' },
+        { id: 'demo-event-18', name: 'Babasónicos en Santiago', days: -520, hour: 21, venueId: 'demo-venue-13', artistIds: ['demo-artist-4'], status: 'went', rating: 4, review: 'Primera vez cruzando la cordillera por un show. (Reseña de muestra.)', notes: null, ear: false, zone: 'Platea' },
         // Catálogo: shows que existen pero que el visitante todavía no marcó. Alimentan las sugerencias y los festivales.
         { id: 'demo-event-20', name: 'Los Espíritus', days: 12, hour: 21, venueId: 'demo-venue-7', artistIds: ['demo-artist-9'], status: 'catalog', rating: null, review: null, notes: null, ear: null, zone: null },
         { id: 'demo-event-21', name: 'Catupecu Machu', days: 19, hour: 21, venueId: 'demo-venue-1', artistIds: ['demo-artist-8'], status: 'catalog', rating: null, review: null, notes: null, ear: null, zone: null },
@@ -388,8 +392,16 @@ export function getDemoAttendanceBatch(eventIds: readonly string[], now?: Date):
     return eventIds.map((id) => attendance.get(id) ?? null)
 }
 
-export function getDemoPhotos(): EventPhoto[] {
-    return []
+/** Static, license-safe placeholder crowd photos (generated SVGs under public/demo). */
+export function getDemoPhotos(eventId?: string, now?: Date): EventPhoto[] {
+    if (!eventId) return []
+    const attended = buildDemoData(now).attendance.get(eventId)?.status === 'went'
+    if (!attended) return []
+    const n = Number(eventId.replace(/\D/g, '')) || 0
+    return [0, 1].map((k) => {
+        const url = `/demo/demo-photo-${((n + k) % 4) + 1}.svg`
+        return { id: `demo-photo-${eventId}-${k}`, event_id: eventId, storage_path: url, caption: k === 0 ? 'Foto de muestra' : null, created_at: new Date(0).toISOString(), url }
+    })
 }
 
 export function getDemoMessages(eventId: string, now?: Date): EventMessage[] {

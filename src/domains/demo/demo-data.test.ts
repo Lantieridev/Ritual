@@ -53,3 +53,24 @@ describe('demo data is rich enough to look alive without external APIs', () => {
     expect(data.events.filter((e) => e.attendance[0]?.review).every((e) => /muestra/.test(e.attendance[0]!.review!))).toBe(true)
   })
 })
+
+describe('demo data consistency', () => {
+  const now = new Date('2026-12-08T12:00:00Z')
+
+  it('has shows in at least two countries so the Trotamundos achievement agrees with the stats', () => {
+    expect(getDemoStats(now).uniqueCountries.length).toBeGreaterThanOrEqual(2)
+  })
+
+  it('gives attended events static photos and upcoming ones none', async () => {
+    const { getDemoPhotos } = await import('@/src/domains/demo/data')
+    const photos = getDemoPhotos('demo-event-1', now)
+    expect(photos.length).toBeGreaterThan(0)
+    expect(photos.every((p) => p.url.startsWith('/demo/demo-photo-'))).toBe(true)
+    expect(getDemoPhotos('demo-event-6', now)).toEqual([])
+  })
+
+  it('gives every sample artist a local or static image', () => {
+    const names = buildDemoData(now).artists.map((a) => a.name)
+    for (const name of names) expect(getDemoArtwork(name)).toBeTruthy()
+  })
+})

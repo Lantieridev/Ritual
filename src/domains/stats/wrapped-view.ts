@@ -59,8 +59,11 @@ export function buildWrappedSummary(
         })
         : null
 
+    // Los años futuros no tienen Wrapped: los próximos shows no cuentan.
+    const thisYear = new Date().getFullYear()
     const availableYears = Object.keys(lifetimeStats.showsByYear)
         .map(Number)
+        .filter((year) => year <= thisYear)
         .sort((a, b) => b - a)
 
     const ratedThisYear = attendedThisYear.filter((ev) => ev.attendance?.[0]?.rating != null)

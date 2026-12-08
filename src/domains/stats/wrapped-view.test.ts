@@ -83,6 +83,13 @@ describe('buildWrappedSummary', () => {
     expect(summary.availableYears).toEqual([2026, 2024])
   })
 
+  it('never offers a future year (upcoming shows do not count)', () => {
+    const next = new Date().getFullYear() + 1
+    const summary = buildWrappedSummary([], emptyLifetimeStats({ '2024': 2, [String(next)]: 3 }), 2024)
+
+    expect(summary.availableYears).toEqual([2024])
+  })
+
   it('picks the highest-rated show of the year as bestNight', () => {
     const events = [
       makeEvent({ id: 'e1', date: '2026-03-01', attendance: [{ id: 'a1', status: 'went', user_id: 'u1', rating: 3, review: null }] }),

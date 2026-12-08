@@ -54,7 +54,7 @@ describe('buildDemoSeedPlan', () => {
   })
 })
 
-function fakeAdmin({ existing }: { existing: boolean }) {
+function fakeAdmin({ existing, isDemo = true, pages }: { existing: boolean; isDemo?: boolean; pages?: Array<Array<{ id: string; email: string; app_metadata?: Record<string, unknown> }>> }) {
   const calls: string[] = []
   const query = (table: string) => ({
     delete: () => ({ eq: (col: string, val: unknown) => { calls.push(`delete ${table} ${col}=${typeof val === 'boolean' ? val : 'user'}`); return Promise.resolve({ error: null }) } }),
@@ -69,7 +69,10 @@ function fakeAdmin({ existing }: { existing: boolean }) {
           existing
             ? { data: { user: null }, error: { message: 'User already registered' } }
             : { data: { user: { id: USER } }, error: null }),
-        listUsers: vi.fn(async () => ({ data: { users: [{ id: USER, email: 'demo@example.test' }] }, error: null })),
+        listUsers: vi.fn(async ({ page }: { page: number }) => ({
+          data: { users: (pages ?? [[{ id: USER, email: 'demo@example.test', app_metadata: isDemo ? { is_demo: true } : {} }]])[page - 1] ?? [] },
+          error: null,
+        })),
         updateUserById: vi.fn(async () => ({ error: null })),
       },
     },
@@ -98,6 +101,21 @@ describe('seedDemoUser', () => {
     await seedDemoUser(admin as never, creds, NOW)
 
     expect(admin.auth.admin.updateUserById).toHaveBeenCalledWith(USER, expect.objectContaining({ email: creds.email, password: creds.password }))
+  })
+
+  it('refuses to touch an existing account that is not the demo account', async () => {
+    const { admin, calls } = fakeAdmin({ existing: true, isDemo: false })
+    await expect(seedDemoUser(admin as never, creds, NOW)).rejects.toThrow(/not the demo account/)
+    expect(admin.auth.admin.updateUserById).not.toHaveBeenCalled()
+    expect(calls).toEqual([])
+  })
+
+  it('finds the demo user on a later page of the user list', async () => {
+    const filler = Array.from({ length: 1000 }, (_, i) => ({ id: `x${i}`, email: `u${i}@example.test` }))
+    const { admin } = fakeAdmin({ existing: true, pages: [filler, [{ id: USER, email: 'DEMO@example.test', app_metadata: { is_demo: true } }]] })
+    const result = await seedDemoUser(admin as never, creds, NOW)
+    expect(result.userId).toBe(USER)
+    expect(admin.auth.admin.listUsers).toHaveBeenCalledTimes(2)
   })
 
   it('stops with a clear error when a step fails', async () => {
