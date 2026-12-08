@@ -6,6 +6,7 @@ import { createClient } from '@/src/core/lib/supabase/server'
 import { routes } from '@/src/core/lib/routes'
 import { sanitizeAuthError } from '@/src/core/lib/validation'
 import { getDemoCredentials, isDemoAccount } from '@/src/core/auth/demo-account'
+import { MFA_CHALLENGE_PATH, requiresMfaChallenge } from '@/src/core/auth/mfa'
 import { listGenres } from '@/src/domains/taste/service'
 import { parseSignupTaste } from '@/src/domains/taste/parseSignupTaste'
 
@@ -20,7 +21,7 @@ export async function login(prevState: AuthActionState, formData: FormData) {
     const email = formData.get('email') as string
     const password = formData.get('password') as string
 
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
     })
@@ -30,6 +31,11 @@ export async function login(prevState: AuthActionState, formData: FormData) {
     }
 
     revalidatePath('/', 'layout')
+    // The password only earns an aal1 session; with a verified factor the
+    // second step comes before anything else (the proxy enforces it too).
+    if (requiresMfaChallenge(data?.user, 'aal1')) {
+        redirect(MFA_CHALLENGE_PATH)
+    }
     redirect(routes.home)
 }
 
