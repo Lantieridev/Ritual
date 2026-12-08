@@ -17,6 +17,9 @@
 /.next/
 /out/
 
+# service worker copied into public/ by scripts/publish-service-worker.mjs on Vercel
+/public/serwist-static/
+
 # production
 /build
 
