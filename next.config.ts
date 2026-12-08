@@ -93,12 +93,32 @@ const nextConfig: NextConfig = {
     ],
   },
 
+  // On Vercel the worker is a static file (scripts/publish-service-worker.mjs); the rewrite
+  // runs before the /serwist/[path] route, which cannot load @serwist/turbopack there.
+  async rewrites() {
+    if (!process.env.VERCEL) return []
+    return {
+      beforeFiles: [
+        { source: '/serwist/sw.js', destination: '/serwist-static/sw.js' },
+        { source: '/serwist/sw.js.map', destination: '/serwist-static/sw.js.map' },
+      ],
+      afterFiles: [],
+      fallback: [],
+    }
+  },
+
   async headers() {
     return [
       // Apply security headers to all routes
       {
         source: '/(.*)',
         headers: securityHeaders,
+      },
+      // The worker is served as a static file on Vercel (scripts/publish-service-worker.mjs),
+      // so the header the route used to set has to come from here.
+      {
+        source: '/serwist/:path*',
+        headers: [{ key: 'Service-Worker-Allowed', value: '/' }],
       },
       // El talón 3D se embebe como iframe same-origin; va después de la regla
       // global para que su X-Frame-Options pise al DENY heredado.
