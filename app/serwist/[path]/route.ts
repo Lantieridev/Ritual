@@ -37,6 +37,8 @@ function loadLibrary() {
     return createSerwistRoute({
       additionalPrecacheEntries: [{ url: '/~offline', revision }],
       swSrc: 'app/sw.ts',
+      // Only the desktop 3D ticket iframe uses these (~2 MB): not worth precaching on every phone.
+      globIgnores: ['public/tickets/textures/**'],
       useNativeEsbuild: true,
     })
   })

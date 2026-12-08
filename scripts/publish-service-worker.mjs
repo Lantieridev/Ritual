@@ -20,6 +20,8 @@ if (!process.env.VERCEL) {
 const route = createSerwistRoute({
   additionalPrecacheEntries: [{ url: '/~offline', revision: process.env.VERCEL_GIT_COMMIT_SHA || randomUUID() }],
   swSrc: 'app/sw.ts',
+  // Only the desktop 3D ticket iframe uses these (~2 MB): not worth precaching on every phone.
+  globIgnores: ['public/tickets/textures/**'],
   useNativeEsbuild: true,
 })
 
@@ -31,6 +33,12 @@ for (const { path: name } of await route.generateStaticParams()) {
 }
 if (!files.some(([name]) => name === 'sw.js')) {
   console.error('publish-service-worker: the library did not produce sw.js')
+  process.exit(1)
+}
+
+const worker = files.find(([name]) => name === 'sw.js')[1].toString()
+if (worker.includes('tickets/textures')) {
+  console.error('publish-service-worker: the precache manifest still lists tickets/textures')
   process.exit(1)
 }
 
