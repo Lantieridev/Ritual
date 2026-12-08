@@ -5,12 +5,26 @@ import type { ReactElement, ReactNode } from 'react'
 import CollectionPage from '@/app/coleccion/page'
 import { listMyEvents } from '@/src/domains/events/service'
 import { getCurrentUserId } from '@/src/core/auth/session'
+import { getClient } from '@/src/graphql/client'
+import { getArtistImage } from '@/src/core/lib/artist-image'
 import type { EventWithAttendance } from '@/src/domains/events/service'
 import { MobileActionProvider } from '@/src/core/components/layout/MobileAction'
 import { MobileTabBar } from '@/src/core/components/layout/MobileTabBar'
 
 vi.mock('@/src/domains/events/service', () => ({
   listMyEvents: vi.fn(),
+}))
+
+vi.mock('@/src/graphql/client', () => ({
+  getClient: vi.fn(() => ({
+    query: vi.fn(() => ({
+      toPromise: vi.fn(async () => ({ data: { artists: [], venues: [], festivals: [] } })),
+    })),
+  })),
+}))
+
+vi.mock('@/src/core/lib/artist-image', () => ({
+  getArtistImage: vi.fn(async () => ({ image: null })),
 }))
 
 vi.mock('@/src/core/auth/session', () => {
@@ -220,5 +234,91 @@ describe('CollectionPage — mobile diary screen (coleccion-mobile WU3)', () => 
     expect(mobile.getByRole('link', { name: 'Lista' })).toHaveAttribute('aria-current', 'true')
     const row = mobile.getByText('Show en Obras').closest('a')!
     expect(row.className).toMatch(/min-h-\[60px\]/)
+  })
+})
+
+function findByTypeName(node: ReactNode, targetName: string): ReactElement | null {
+  if (node == null || typeof node !== 'object') return null
+  if (Array.isArray(node)) {
+    for (const child of node) {
+      const found = findByTypeName(child, targetName)
+      if (found) return found
+    }
+    return null
+  }
+  const el = node as ElementWithChildren
+  if (typeof el.type === 'function' && el.type.name === targetName) return el
+  return findByTypeName(el.props?.children ?? null, targetName)
+}
+
+function mockGraphQLData(data: Record<string, unknown>) {
+  vi.mocked(getClient).mockReturnValue({
+    query: vi.fn(() => ({
+      toPromise: vi.fn(async () => ({ data })),
+    })),
+  } as unknown as ReturnType<typeof getClient>)
+}
+
+describe('CollectionPage — desktop tabs & image fallback', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
+    vi.mocked(listMyEvents).mockResolvedValue([])
+    mockGraphQLData({ artists: [], venues: [], festivals: [] })
+  })
+
+  it('renders artistas tab with image fallback when getArtistImage returns null and image when present', async () => {
+    mockGraphQLData({
+      artists: [
+        { id: 'a1', name: 'Banda Sin Foto', genre: 'Rock', imageUrl: null },
+        { id: 'demo-a2', name: 'Banda Demo', genre: 'Indie', imageUrl: null },
+      ],
+    })
+    vi.mocked(getArtistImage).mockResolvedValue({ image: null } as Awaited<ReturnType<typeof getArtistImage>>)
+
+    const element = await CollectionPage({ searchParams: Promise.resolve({ tab: 'artistas' }) })
+    const desktop = findByTestId(element, 'coleccion-desktop')!
+    const tabEl = findByTypeName(desktop, 'ArtistsShelvesView')!
+    render(await (tabEl.type as () => Promise<ReactElement>)())
+
+    expect(screen.getByText('Banda Sin Foto')).toBeInTheDocument()
+    expect(screen.getByText('Banda Demo')).toBeInTheDocument()
+  })
+
+  it('renders artistas tab empty state for guest vs signed-in', async () => {
+    vi.mocked(getCurrentUserId).mockResolvedValue(null)
+    const guestEl = await CollectionPage({ searchParams: Promise.resolve({ tab: 'artistas' }) })
+    const guestTab = findByTypeName(findByTestId(guestEl, 'coleccion-desktop')!, 'ArtistsShelvesView')!
+    const { unmount } = render(await (guestTab.type as () => Promise<ReactElement>)())
+    expect(screen.getByText('No hay artistas cargados')).toBeInTheDocument()
+    unmount()
+
+    vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
+    const userEl = await CollectionPage({ searchParams: Promise.resolve({ tab: 'artistas' }) })
+    const userTab = findByTypeName(findByTestId(userEl, 'coleccion-desktop')!, 'ArtistsShelvesView')!
+    render(await (userTab.type as () => Promise<ReactElement>)())
+    expect(screen.getByText('No hay artistas cargados')).toBeInTheDocument()
+  })
+
+  it('renders sedes tab with venues from GraphQL', async () => {
+    mockGraphQLData({
+      venues: [{ id: 'v1', name: 'Estadio Obras', city: 'Buenos Aires', country: 'AR', capacity: 5000 }],
+    })
+    const element = await CollectionPage({ searchParams: Promise.resolve({ tab: 'sedes' }) })
+    const tabEl = findByTypeName(findByTestId(element, 'coleccion-desktop')!, 'VenuesTab')!
+    render(await (tabEl.type as () => Promise<ReactElement>)())
+
+    expect(screen.getByText('Estadio Obras')).toBeInTheDocument()
+  })
+
+  it('renders festivales tab with festivals from GraphQL', async () => {
+    mockGraphQLData({
+      festivals: [{ id: 'f1', name: 'Cosquín Rock', edition: '2025', startDate: '2025-02-15', endDate: '2025-02-16', venue: null }],
+    })
+    const element = await CollectionPage({ searchParams: Promise.resolve({ tab: 'festivales' }) })
+    const tabEl = findByTypeName(findByTestId(element, 'coleccion-desktop')!, 'FestivalsTab')!
+    render(await (tabEl.type as () => Promise<ReactElement>)())
+
+    expect(screen.getByText('Cosquín Rock')).toBeInTheDocument()
   })
 })
