@@ -7,6 +7,7 @@ import type { GraphQLFestival } from '@/src/core/types'
 import { routes } from '@/src/core/lib/routes'
 import { safeHref } from '@/src/core/lib/validation'
 import { formatDate } from '@/src/core/lib/utils'
+import { formatFestivalRange } from '@/src/domains/festivals/format'
 import { todayDateOnly } from '@/src/core/lib/dates'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { isDemoId } from '@/src/domains/demo/data'
@@ -67,8 +68,6 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
     if (!festival) notFound()
 
     const isDemo = isDemoId(festival.id)
-    const start = new Date(festival.startDate)
-    const end = festival.endDate ? new Date(festival.endDate) : null
     const attendance = festival.festivalAttendance?.[0]
     const location = [festival.city, festival.country].filter(Boolean).join(', ')
 
@@ -117,8 +116,7 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
                             </h1>
                             <div className="flex flex-wrap gap-4 font-label text-xs text-ritual-gray-text">
                                 <span>
-                                    {formatDate(start)}
-                                    {end && end.getTime() !== start.getTime() && <> — {formatDate(end, { day: 'numeric', month: 'long' })}</>}
+                                    {formatFestivalRange(festival.startDate, festival.endDate)}
                                 </span>
                                 {location && <span>{location}</span>}
                                 {allArtists.size > 0 && <span>{allArtists.size} artistas</span>}

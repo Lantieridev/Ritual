@@ -29,6 +29,10 @@ const PUBLIC_NAV_LINKS = [
     { label: 'Números', href: routes.stats },
 ]
 
+// Wrapped es la pantalla más vistosa: sin sesión se llega en un click (con
+// datos de muestra). Con sesión sigue colgando de Números.
+const GUEST_NAV_LINKS = [{ label: 'Wrapped', href: routes.wrapped }]
+
 const AUTHENTICATED_NAV_LINKS = [
     { label: 'Gastos', href: routes.expenses.list },
     { label: 'Perfil', href: routes.profile },
@@ -47,7 +51,9 @@ interface NavbarProps {
 
 export function Navbar({ user, unreadNotifications = 0 }: NavbarProps) {
     const pathname = usePathname()
-    const navLinks = user ? [...PUBLIC_NAV_LINKS, ...AUTHENTICATED_NAV_LINKS] : PUBLIC_NAV_LINKS
+    const navLinks = user
+        ? [...PUBLIC_NAV_LINKS, ...AUTHENTICATED_NAV_LINKS]
+        : [...PUBLIC_NAV_LINKS, ...GUEST_NAV_LINKS]
 
     function isActive(href: string) {
         if (href === '/') return pathname === '/'

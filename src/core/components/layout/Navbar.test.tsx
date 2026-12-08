@@ -18,6 +18,15 @@ describe('Navbar', () => {
     expect(screen.getByRole('link', { name: 'Ingresar' })).toHaveAttribute('href', '/login')
   })
 
+  it('links guests to Wrapped in one click, and leaves it out for signed-in users', () => {
+    mockPathname = '/'
+    render(<Navbar user={null} />)
+    expect(screen.getByRole('link', { name: 'Wrapped' })).toHaveAttribute('href', '/wrapped')
+    cleanup()
+    render(<Navbar user={{ email: 'martin@example.com' } as User} />)
+    expect(screen.queryByRole('link', { name: 'Wrapped' })).not.toBeInTheDocument()
+  })
+
   it('shows the profile dropdown trigger when a user is logged in', () => {
     mockPathname = '/'
     render(<Navbar user={{ email: 'martin@example.com' } as User} />)

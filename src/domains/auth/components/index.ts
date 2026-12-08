@@ -8,3 +8,4 @@ export { OnboardingTour } from './OnboardingTour'
 export { ProfileHubHeader } from './ProfileHubHeader'
 export { ProfileHubGrid } from './ProfileHubGrid'
 
+export { DemoLoginButton } from './DemoLoginButton'

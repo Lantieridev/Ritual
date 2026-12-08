@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/src/core/lib/supabase/server'
 import { routes } from '@/src/core/lib/routes'
 import { sanitizeAuthError } from '@/src/core/lib/validation'
+import { getDemoCredentials, isDemoAccount } from '@/src/core/auth/demo-account'
 import { listGenres } from '@/src/domains/taste/service'
 import { parseSignupTaste } from '@/src/domains/taste/parseSignupTaste'
 
@@ -26,6 +27,24 @@ export async function login(prevState: AuthActionState, formData: FormData) {
 
     if (error) {
         return { error: sanitizeAuthError(error) }
+    }
+
+    revalidatePath('/', 'layout')
+    redirect(routes.home)
+}
+
+const DEMO_LOCKED_MESSAGE = 'La cuenta demo es de solo lectura: no se puede cambiar su contraseña.'
+
+/** One-click sign-in to the seeded demo account. Credentials stay on the server. */
+export async function loginAsDemo() {
+    const creds = getDemoCredentials()
+    if (!creds) return
+
+    const supabase = await createClient()
+    const { error } = await supabase.auth.signInWithPassword(creds)
+    if (error) {
+        console.error('Demo sign-in failed:', error.message)
+        redirect(`${routes.login}?demo=unavailable`)
     }
 
     revalidatePath('/', 'layout')
@@ -106,6 +125,12 @@ export async function requestPasswordReset(prevState: AuthActionState, formData:
         return { error: 'El email es obligatorio.' }
     }
 
+    // The demo account's password is managed by the nightly seed: never send a reset for it.
+    const demo = getDemoCredentials()
+    if (demo && demo.email.toLowerCase() === email.trim().toLowerCase()) {
+        return { success: RESET_REQUEST_SUCCESS_MESSAGE }
+    }
+
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/auth/callback?next=${routes.resetPassword}`,
     })
@@ -133,6 +158,11 @@ export async function updatePassword(prevState: AuthActionState, formData: FormD
 
     if (password.length < 6) {
         return { error: 'La contraseña debe tener al menos 6 caracteres.' }
+    }
+
+    const { data: { user } } = await supabase.auth.getUser()
+    if (isDemoAccount(user)) {
+        return { error: DEMO_LOCKED_MESSAGE }
     }
 
     const { error } = await supabase.auth.updateUser({ password })

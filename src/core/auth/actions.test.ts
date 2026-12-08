@@ -35,6 +35,7 @@ function makeSupabase(opts: {
       signOut: vi.fn(() => Promise.resolve({ error: null })),
       resetPasswordForEmail: vi.fn(() => Promise.resolve({ error: opts.resetPasswordError ?? null })),
       updateUser: vi.fn(() => Promise.resolve({ error: opts.updateUserError ?? null })),
+      getUser: vi.fn(() => Promise.resolve({ data: { user: null } })),
     },
   }
 }

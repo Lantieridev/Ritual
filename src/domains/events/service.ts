@@ -55,7 +55,7 @@ export async function getAttendanceForEventsBatch(
 
 export async function getEventPhotos(eventId: string): Promise<EventPhoto[]> {
   const userId = await getCurrentUserId()
-  if (userId === null && isDemoId(eventId)) return getDemoPhotos()
+  if (userId === null && isDemoId(eventId)) return getDemoPhotos(eventId)
   return getEventPhotosData(eventId)
 }
 
@@ -84,10 +84,16 @@ export async function getEventMessages(eventId: string): Promise<EventMessage[]>
  * component que dispara la mutation, con router.push().
  */
 
+/** Los shows de muestra del visitante más los del catálogo que todavía no marcó. */
+function allDemoEvents(): EventWithRelations[] {
+  const data = buildDemoData()
+  return [...data.events, ...data.catalogEvents]
+}
+
 /** Catálogo de eventos, con venue y lineup embebidos. */
 export async function listEvents(options?: { limit?: number; offset?: number }): Promise<EventWithRelations[]> {
   const userId = await getCurrentUserId()
-  if (userId === null) return buildDemoData().events
+  if (userId === null) return allDemoEvents()
   return getEvents(options)
 }
 
@@ -104,7 +110,7 @@ export async function listEventsWithAttendance(
 export async function findEventById(id: string): Promise<EventWithRelations | null> {
   if (!isDemoId(id)) return getEventById(id)
   const userId = await getCurrentUserId()
-  return userId === null ? buildDemoData().events.find((event) => event.id === id) ?? null : null
+  return userId === null ? allDemoEvents().find((event) => event.id === id) ?? null : null
 }
 
 /** Sólo `id` y `date` de cada evento, para el sitemap. */
@@ -132,7 +138,7 @@ export async function listUpcomingEvents(limit?: number): Promise<EventWithRelat
   const userId = await getCurrentUserId()
   if (userId === null) {
     const now = Date.now()
-    return buildDemoData().events
+    return allDemoEvents()
       .filter((event) => new Date(event.date).getTime() >= now)
       .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
       .slice(0, limit ?? 6)

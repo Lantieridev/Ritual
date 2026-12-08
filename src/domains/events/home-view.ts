@@ -90,6 +90,21 @@ export interface HomeHeroContext {
 }
 
 /**
+ * Whether the suggestions strip can show anything to a visitor without a
+ * session. Their only candidates are the sample upcoming shows, and every
+ * sample show is already in their sample archive (`myEvents`), which the
+ * recommendations service excludes as "already attended" — so the strip is
+ * guaranteed empty and must not mount (its skeleton would flash and vanish).
+ */
+export function guestHasSuggestions(
+    catalogUpcoming: readonly EventWithRelations[],
+    myEvents: readonly EventWithAttendance[]
+): boolean {
+    const attended = new Set(myEvents.map((ev) => ev.id))
+    return catalogUpcoming.some((ev) => !attended.has(ev.id))
+}
+
+/**
  * Which Home hero state applies, in priority order:
  * - guest: nobody is signed in, so none of the personal states can apply.
  * - festival: one the user is attending is running right now.
