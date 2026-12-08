@@ -34,6 +34,12 @@ describe('PhotoGallery', () => {
     expect(screen.queryByRole('button', { name: /Ver foto ampliada/ })).not.toBeInTheDocument()
   })
 
+  it('hides the upload control but keeps the gallery when the user cannot upload', () => {
+    render(<PhotoGallery eventId="e1" initialPhotos={[photo]} canUpload={false} />)
+    expect(screen.queryByText(/Agregar foto/)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Ver foto ampliada: Buena toma' })).toBeInTheDocument()
+  })
+
   it('renders a trigger button for each photo', () => {
     render(<PhotoGallery eventId="e1" initialPhotos={[photo]} />)
     expect(screen.getByRole('button', { name: 'Ver foto ampliada: Buena toma' })).toBeInTheDocument()

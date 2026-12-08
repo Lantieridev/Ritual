@@ -60,6 +60,18 @@ describe('insertArtist', () => {
     expect(selectBuilder.ilike).toHaveBeenCalledWith('name', 'Existing Artist')
   })
 
+  it('escapes LIKE wildcards in conflict lookup (23505)', async () => {
+    vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
+    const insertBuilder = makeQueryBuilder({ data: null, error: { code: '23505' } })
+    const selectBuilder = makeQueryBuilder({ data: { id: 'existing-id' }, error: null })
+    mockCreateClient.mockResolvedValue({
+      from: vi.fn().mockReturnValueOnce(insertBuilder).mockReturnValueOnce(selectBuilder),
+    })
+
+    await insertArtist({ name: 'Artist %_\\' })
+    expect(selectBuilder.ilike).toHaveBeenCalledWith('name', 'Artist \\%\\_\\\\')
+  })
+
   it('handles general errors', async () => {
     vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
     

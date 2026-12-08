@@ -43,6 +43,7 @@ function makeQueryBuilder(result: { data: unknown; error: unknown }) {
   builder.order = vi.fn(chain)
   builder.insert = vi.fn(chain)
   builder.delete = vi.fn(chain)
+  builder.maybeSingle = vi.fn(() => Promise.resolve(result))
   builder.single = vi.fn(() => Promise.resolve(result))
   builder.then = (onFulfilled: (v: unknown) => unknown, onRejected?: (e: unknown) => unknown) =>
     Promise.resolve(result).then(onFulfilled, onRejected)
@@ -83,6 +84,11 @@ describe('getEventPhotos', () => {
     expect(result).toEqual([])
   })
 })
+
+function makeUploadClient(dbBuilder: Record<string, unknown>, storage: ReturnType<typeof makeStorageMock>, attends = true) {
+  const attendanceBuilder = makeQueryBuilder({ data: attends ? { id: 'a1' } : null, error: null })
+  return { from: vi.fn((table: string) => (table === 'attendance' ? attendanceBuilder : dbBuilder)), storage }
+}
 
 describe('uploadEventPhoto', () => {
   beforeEach(() => {
@@ -135,7 +141,7 @@ describe('uploadEventPhoto', () => {
       error: null,
     })
     const storage = makeStorageMock()
-    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => dbBuilder), storage }))
+    mockCreateClient.mockReturnValue(Promise.resolve(makeUploadClient(dbBuilder, storage)))
 
     const result = await uploadEventPhoto(makeFormData({ caption: '  Linda  ' }))
 
@@ -146,9 +152,22 @@ describe('uploadEventPhoto', () => {
     expect(result.photo?.url).toContain('https://cdn.test/')
   })
 
+  it('rejects a user who did not attend the show, before touching storage', async () => {
+    const storage = makeStorageMock()
+    mockCreateClient.mockReturnValue(
+      Promise.resolve(makeUploadClient(makeQueryBuilder({ data: null, error: null }), storage, false))
+    )
+
+    const result = await uploadEventPhoto(makeFormData())
+
+    expect(result.error).toBe('Solo quienes fueron a este show pueden subir fotos.')
+    expect(storage.from).not.toHaveBeenCalled()
+    expect(storage.uploadMock).not.toHaveBeenCalled()
+  })
+
   it('gives an actionable error when the storage bucket does not exist', async () => {
     const storage = makeStorageMock({ message: 'Bucket not found', statusCode: '404' })
-    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(), storage }))
+    mockCreateClient.mockReturnValue(Promise.resolve(makeUploadClient(makeQueryBuilder({ data: null, error: null }), storage)))
 
     const result = await uploadEventPhoto(makeFormData())
 
@@ -158,7 +177,7 @@ describe('uploadEventPhoto', () => {
   it('cleans up the uploaded file when the DB insert fails', async () => {
     const dbBuilder = makeQueryBuilder({ data: null, error: { message: 'boom' } })
     const storage = makeStorageMock()
-    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => dbBuilder), storage }))
+    mockCreateClient.mockReturnValue(Promise.resolve(makeUploadClient(dbBuilder, storage)))
 
     const result = await uploadEventPhoto(makeFormData())
 
