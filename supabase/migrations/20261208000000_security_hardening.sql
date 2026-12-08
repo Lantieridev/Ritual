@@ -2,6 +2,24 @@
 -- independent audit of the cumulative migrations (issues #110, #111, #113,
 -- #99, #98).
 
+
+-- ─── Helper: trusted session without an end user ────────────────────────────
+-- auth.uid() is NULL both for service_role / no-JWT sessions (signup trigger,
+-- migrations, seeds) AND for a visitor using the public anon key, whose JWT has
+-- no `sub`. auth.role() (request.jwt.claim.role, falling back to
+-- request.jwt.claims->>'role') tells them apart: it is 'anon' for the visitor
+-- and NULL/'service_role' for the trusted cases. Fails closed on anon.
+CREATE OR REPLACE FUNCTION public.is_trusted_session()
+RETURNS boolean
+LANGUAGE sql
+STABLE
+SET search_path = public
+AS $$
+  SELECT (select auth.uid()) IS NULL
+     AND coalesce((select auth.role()), '') <> 'anon';
+$$;
+
+REVOKE EXECUTE ON FUNCTION public.is_trusted_session() FROM PUBLIC, anon, authenticated;
 -- ─── #110: privilege escalation through profiles.role ───────────────────────
 -- 20260823202400_user_roles.sql ran `REVOKE UPDATE (role)` on profiles, but
 -- 20260826000000_table_grants.sql later granted table-level UPDATE (and default
@@ -14,9 +32,9 @@
 -- enforce_status_change_privilege() for `status`.
 --
 -- Allowed to change the role:
---   * no end user in the session (auth.uid() IS NULL): service_role, the
---     signup trigger handle_new_user(), migrations and seeds. `anon` and
---     `authenticated` requests always carry a uid.
+--   * a trusted session with no end user (public.is_trusted_session()): service_role, the
+--     signup trigger handle_new_user() (no JWT), migrations and seeds. An `anon`
+--     request has no uid either, but its role is anon, so it is NOT trusted.
 --   * an admin, which is how assign_user_role() works: it is SECURITY DEFINER
 --     but auth.uid() still resolves to the calling admin.
 CREATE OR REPLACE FUNCTION public.enforce_role_change_privilege()
@@ -26,7 +44,7 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  IF (select auth.uid()) IS NOT NULL
+  IF NOT public.is_trusted_session()
      AND NOT coalesce(public.get_user_role((select auth.uid())) = 'admin', false) THEN
     IF TG_OP = 'INSERT' THEN
       IF NEW.role IS DISTINCT FROM 'usuario'::public.user_role THEN
@@ -53,7 +71,7 @@ CREATE TRIGGER tr_profiles_role_guard
 -- check_creation_rate_limit() never touched `status`, so a client could insert
 -- a row that is already 'verified' and skip the moderation queue. Force the
 -- pending value ('unverified', see verification_status) unless the caller is a
--- moderator/admin or there is no end user in the session (service_role: the
+-- moderator/admin or the session is trusted with no end user (service_role: the
 -- cron adapters legitimately create verified rows).
 CREATE OR REPLACE FUNCTION public.enforce_unverified_on_insert()
 RETURNS trigger
@@ -62,7 +80,7 @@ SECURITY DEFINER
 SET search_path = public
 AS $$
 BEGIN
-  IF (select auth.uid()) IS NOT NULL AND NOT public.is_moderator() THEN
+  IF NOT public.is_trusted_session() AND NOT public.is_moderator() THEN
     NEW.status := 'unverified';
   END IF;
 
@@ -122,7 +140,7 @@ ON CONFLICT (id) DO UPDATE
 --
 -- get_user_role: only answers about the caller. Every caller in the repo
 -- passes auth.uid() (graphql context, is_moderator, the triggers). With no end
--- user in the session (service_role) it still answers for any id; `anon` has
+-- user in a trusted session (service_role) it still answers for any id; `anon` has
 -- no EXECUTE.
 CREATE OR REPLACE FUNCTION public.get_user_role(user_id uuid)
 RETURNS public.user_role
@@ -133,7 +151,7 @@ STABLE
 AS $$
   SELECT p.role FROM public.profiles p
   WHERE p.id = user_id
-    AND ((select auth.uid()) IS NULL OR user_id = (select auth.uid()));
+    AND (public.is_trusted_session() OR user_id = (select auth.uid()));
 $$;
 
 -- user_attends_event: the one legitimate cross-user caller is addExpenseSplit,
@@ -152,7 +170,7 @@ AS $$
     WHERE a.event_id = check_event_id
       AND a.user_id = check_user_id
       AND (
-        (select auth.uid()) IS NULL
+        public.is_trusted_session()
         OR check_user_id = (select auth.uid())
         OR exists (
           SELECT 1 FROM public.attendance me
@@ -170,3 +188,13 @@ $$;
 -- it (it runs its own GraphQL Yoga server under src/graphql/), so it is only
 -- extra attack surface.
 DROP EXTENSION IF EXISTS pg_graphql;
+
+-- ─── EXECUTE grants ─────────────────────────────────────────────────────────
+-- `revoke ... from public` does not remove the explicit EXECUTE that Supabase's
+-- default privileges give `anon`, so revoke it explicitly (same reason
+-- 20260919060000 revoked get_user_role from anon). The other functions this
+-- migration defines are trigger helpers already revoked from anon above.
+REVOKE EXECUTE ON FUNCTION public.user_attends_event(uuid, uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.user_attends_event(uuid, uuid) TO authenticated, service_role;
+REVOKE EXECUTE ON FUNCTION public.get_user_role(uuid) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.get_user_role(uuid) TO authenticated, service_role;

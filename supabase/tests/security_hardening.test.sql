@@ -5,7 +5,7 @@
 -- Se simula la sesión de PostgREST cambiando de rol y seteando
 -- `request.jwt.claims`, igual que en restrict_rpc_function_privileges.test.sql.
 begin;
-select plan(23);
+select plan(29);
 
 -- handle_new_user() crea el profile de cada usuario.
 insert into auth.users (id) values
@@ -176,6 +176,42 @@ select is(
   public.get_user_role('33333333-3333-3333-3333-333333333333')::text,
   'admin',
   'sin sesión de usuario (service_role) get_user_role sigue respondiendo'
+);
+
+-- ─── anon: sin sub en el JWT, auth.uid() es NULL pero NO es una sesión confiable
+select set_config('request.jwt.claims', '', true);
+select is(public.is_trusted_session(), true, 'sin JWT (trigger de signup, migraciones) la sesión es confiable');
+
+set local role anon;
+select set_config('request.jwt.claims', '{"role":"anon"}', true);
+
+select throws_ok(
+  $$select public.user_attends_event('eeeeeeee-0000-0000-0000-000000000001', '22222222-2222-2222-2222-222222222222')$$,
+  '42501',
+  null,
+  'anon no puede ejecutar user_attends_event'
+);
+select throws_ok(
+  $$select public.get_user_role('33333333-3333-3333-3333-333333333333')$$,
+  '42501',
+  null,
+  'anon no puede ejecutar get_user_role'
+);
+select throws_ok(
+  $$insert into public.artists (name, status) values ('Banda Anon', 'verified')$$,
+  '42501',
+  null,
+  'anon no puede insertar un artista verificado'
+);
+select lives_ok(
+  $$update public.profiles set role = 'admin' where id = '11111111-1111-1111-1111-111111111111'$$,
+  'el UPDATE de anon sobre profiles no falla (RLS lo deja en cero filas)'
+);
+reset role;
+select is(
+  (select role::text from public.profiles where id = '11111111-1111-1111-1111-111111111111'),
+  'usuario',
+  'anon no pudo cambiar ningún rol'
 );
 
 select * from finish();
