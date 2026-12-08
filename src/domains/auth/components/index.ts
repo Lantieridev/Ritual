@@ -1,4 +1,6 @@
 export { LoginForm } from './LoginForm'
+export { MfaChallengeForm } from './MfaChallengeForm'
+export { TwoFactorSection } from './TwoFactorSection'
 export { SignupForm } from './SignupForm'
 export { ForgotPasswordForm } from './ForgotPasswordForm'
 export { ResetPasswordForm } from './ResetPasswordForm'

@@ -24,13 +24,14 @@ import { listGenres } from '@/src/domains/taste/service'
 
 function makeSupabase(opts: {
   signInError?: { message: string } | null
+  signInUser?: Record<string, unknown> | null
   signUpError?: { message: string } | null
   resetPasswordError?: { message: string } | null
   updateUserError?: { message: string } | null
 }) {
   return {
     auth: {
-      signInWithPassword: vi.fn(() => Promise.resolve({ error: opts.signInError ?? null })),
+      signInWithPassword: vi.fn(() => Promise.resolve({ data: { user: opts.signInUser ?? null }, error: opts.signInError ?? null })),
       signUp: vi.fn(() => Promise.resolve({ error: opts.signUpError ?? null })),
       signOut: vi.fn(() => Promise.resolve({ error: null })),
       resetPasswordForEmail: vi.fn(() => Promise.resolve({ error: opts.resetPasswordError ?? null })),
@@ -67,6 +68,25 @@ describe('login', () => {
       email: 'martin@example.com',
       password: 'secret123',
     })
+    expect(mockRedirect).toHaveBeenCalledWith('/')
+  })
+
+  it('sends a user with a verified second factor to the challenge instead of home', async () => {
+    const supabase = makeSupabase({ signInUser: { id: 'u1', app_metadata: {}, factors: [{ factor_type: 'totp', status: 'verified' }] } })
+    mockCreateClient.mockReturnValue(Promise.resolve(supabase))
+
+    await login(null, makeFormData({ email: 'martin@example.com', password: 'secret123' }))
+
+    expect(mockRedirect).toHaveBeenCalledWith('/login/mfa')
+    expect(mockRedirect.mock.calls[0]).toEqual(['/login/mfa']) // the real redirect() throws, ending the action
+  })
+
+  it('goes home when the only factor is unverified', async () => {
+    const supabase = makeSupabase({ signInUser: { id: 'u1', factors: [{ factor_type: 'totp', status: 'unverified' }] } })
+    mockCreateClient.mockReturnValue(Promise.resolve(supabase))
+
+    await login(null, makeFormData({ email: 'martin@example.com', password: 'secret123' }))
+
     expect(mockRedirect).toHaveBeenCalledWith('/')
   })
 

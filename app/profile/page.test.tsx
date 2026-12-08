@@ -43,6 +43,13 @@ vi.mock('next/navigation', () => ({
     redirect: vi.fn(() => {
         throw new Error('NEXT_REDIRECT')
     }),
+    useRouter: () => ({ refresh: vi.fn() }),
+}))
+
+vi.mock('@/src/core/auth/mfa-actions', () => ({
+    startTotpEnrollment: vi.fn(),
+    confirmTotpEnrollment: vi.fn(),
+    disableTotp: vi.fn(),
 }))
 
 const CURRENT_YEAR = new Date().getFullYear()
@@ -177,5 +184,38 @@ describe('ProfilePage — árboles mobile/desktop', () => {
         const element = await ProfilePage()
         const props = (element as ReactElement<{ action?: ReactElement<{ className?: string }> }>).props
         expect(props.action?.props.className).toBe('hidden md:flex')
+    })
+})
+
+describe('ProfilePage — verificación en dos pasos', () => {
+    beforeEach(() => {
+        vi.clearAllMocks()
+        vi.mocked(findProfile).mockResolvedValue(BASE_PROFILE)
+        vi.mocked(listMyEvents).mockResolvedValue([])
+        vi.mocked(getStats).mockResolvedValue(BASE_STATS)
+        vi.mocked(summarizeExpenses).mockResolvedValue(BASE_EXPENSES)
+    })
+
+    it('muestra la sección, desactivada, a una cuenta común sin factores', async () => {
+        mockGetUser.mockResolvedValue({ data: { user: { ...BASE_USER, app_metadata: {}, factors: [] } } })
+        const section = findByTestId(await ProfilePage(), 'perfil-mfa')
+
+        expect(section).not.toBeNull()
+        expect((section!.props.children as ReactElement<{ enabled: boolean }>).props.enabled).toBe(false)
+    })
+
+    it('la muestra activada cuando hay un factor verificado', async () => {
+        mockGetUser.mockResolvedValue({
+            data: { user: { ...BASE_USER, app_metadata: {}, factors: [{ factor_type: 'totp', status: 'verified' }] } },
+        })
+        const section = findByTestId(await ProfilePage(), 'perfil-mfa')
+
+        expect((section!.props.children as ReactElement<{ enabled: boolean }>).props.enabled).toBe(true)
+    })
+
+    it('la cuenta demo no ve la sección', async () => {
+        mockGetUser.mockResolvedValue({ data: { user: { ...BASE_USER, app_metadata: { is_demo: true }, factors: [] } } })
+
+        expect(findByTestId(await ProfilePage(), 'perfil-mfa')).toBeNull()
     })
 })

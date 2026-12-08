@@ -112,6 +112,11 @@ async function ensureDemoUser(admin: SupabaseClient, { email, password }: DemoCr
     }
     // Restores email and password too, undoing anything a visitor managed to change.
     await must('updateUser', admin.auth.admin.updateUserById(existing.id, { email, ...attrs }))
+    // The demo account never has a second factor; remove any a visitor planted through the raw Auth API.
+    const factors = await admin.auth.admin.mfa.listFactors({ userId: existing.id })
+    for (const factor of factors.data?.factors ?? []) {
+        await must('deleteFactor', admin.auth.admin.mfa.deleteFactor({ id: factor.id, userId: existing.id }))
+    }
     return existing.id
 }
 
