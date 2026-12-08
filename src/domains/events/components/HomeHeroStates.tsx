@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { Suspense, use, type ReactNode } from 'react'
 import { MobileHeroAction } from '@/src/core/components/layout/MobileAction'
+import { TicketEmbed } from '@/src/core/components/ui'
 import { routes } from '@/src/core/lib/routes'
 import { formatDate } from '@/src/core/lib/utils'
 import { heroBadgeText, weatherTag, type HomeHeroState } from '@/src/domains/events/home-view'
@@ -390,6 +391,26 @@ export function GuestHero({
     <>
       {event ? (
         <PhotoHero image={image} position="50% 28%">
+          {/* El talón 3D es lo mejor del front: sin sesión también se ve, con
+              el mismo show de muestra que protagoniza el hero. Sólo en
+              escritorio (igual que el hero con sesión) y sin butaca: Ritual
+              no tiene esa data. */}
+          <div
+            data-testid="guest-ticket"
+            className="pointer-events-none absolute z-10 hidden md:block"
+            style={{ left: '46%', top: '-14%', width: '60%', height: '128%', mixBlendMode: 'screen', opacity: 0.85 }}
+          >
+            <TicketEmbed
+              material="hierro"
+              artistLine1={headlinerOf(event).toUpperCase()}
+              venue={event.venues?.name || 'A confirmar'}
+              address={[event.venues?.city, event.venues?.country].filter(Boolean).join(', ')}
+              when={formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
+              date={event.date.slice(0, 10)}
+              className="w-full h-full"
+              title={`Entrada de muestra — ${headlinerOf(event)}`}
+            />
+          </div>
           <MobileHomeHeader guest />
           <StateBadge>Se viene</StateBadge>
           <HeroBottom>
@@ -439,6 +460,12 @@ export function GuestHero({
         <p className="font-body italic text-[13px] text-ritual-gray-text mt-2">
           Cortá tu talón y el inicio pasa a ser tuyo: tu ciudad, tus géneros, tus sedes.
         </p>
+        <Link
+          href={routes.wrapped}
+          className="inline-flex items-center min-h-[44px] mt-3 font-label text-[10px] tracking-[0.16em] uppercase text-ritual-red-hover border-b border-ritual-red"
+        >
+          Ver el Wrapped de muestra →
+        </Link>
         {!event && (
           <Link href={routes.login} className={`hidden md:inline-flex mt-6 ${DESKTOP_PRIMARY}`}>
             Cortar tu talón

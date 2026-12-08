@@ -21,6 +21,7 @@ import { formatDate } from '@/src/core/lib/utils'
 import { EmptyState } from '@/src/core/components/ui/EmptyState'
 import { createClient } from '@/src/core/lib/supabase/server'
 import { findProfile } from '@/src/domains/auth/service'
+import { getCurrentUserId } from '@/src/core/auth/session'
 
 export const metadata: Metadata = {
   title: 'Buscar | RITUAL',
@@ -105,6 +106,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
     }
   }
 
+  const isGuest = (await getCurrentUserId()) === null
   const query = params.q?.trim() ?? ''
   const filtro: SearchFilter = parseSearchFilter(params.filtro)
 
@@ -142,9 +144,16 @@ export default async function BuscarPage({ searchParams }: PageProps) {
     <PageShell
       title="Buscar"
       action={
-        <LinkButton href={routes.events.new} variant="secondary" className="px-4 py-2">
-          + Cargar a mano
-        </LinkButton>
+        // Sin cuenta no hay dónde guardar un show: el form fallaría al enviar.
+        isGuest ? (
+          <LinkButton href={routes.signup} variant="secondary" className="px-4 py-2">
+            Crear mi cuenta
+          </LinkButton>
+        ) : (
+          <LinkButton href={routes.events.new} variant="secondary" className="px-4 py-2">
+            + Cargar a mano
+          </LinkButton>
+        )
       }
     >
       {/* Escritorio: dos tabs (cartelera/archivo) sin cambios de este WU,

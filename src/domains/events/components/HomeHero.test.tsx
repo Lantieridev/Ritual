@@ -229,6 +229,29 @@ describe('HomeHero — sin sesión', () => {
     expect(screen.getByText(/colección \(todavía\)/i)).toBeInTheDocument()
   })
 
+  it('muestra el talón 3D con el show de muestra y sin butaca inventada', () => {
+    render(<HomeHero state={{ kind: 'guest', event }} backgroundImage={null} />)
+
+    const frame = screen.getByTestId('guest-ticket').querySelector('iframe')
+    expect(frame).not.toBeNull()
+    const src = new URL(frame!.getAttribute('src')!, 'http://localhost')
+    expect(src.pathname).toBe('/tickets/ticket-hierro.html')
+    expect(src.searchParams.get('a1')).toBe('DIVIDIDOS')
+    expect(src.searchParams.get('venue')).toBe('Estadio Obras')
+    expect(src.searchParams.get('date')).toBe('2026-12-24')
+    expect(src.searchParams.has('seat')).toBe(false)
+  })
+
+  it('lleva a un click del Wrapped de muestra', () => {
+    render(<HomeHero state={{ kind: 'guest', event }} backgroundImage={null} />)
+    expect(screen.getByRole('link', { name: /Wrapped de muestra/ })).toHaveAttribute('href', '/wrapped')
+  })
+
+  it('sin show no monta el talón (no inventa uno)', () => {
+    render(<HomeHero state={{ kind: 'guest', event: undefined }} backgroundImage={null} />)
+    expect(screen.queryByTestId('guest-ticket')).not.toBeInTheDocument()
+  })
+
   it('sin nada en el catálogo no inventa un show', () => {
     render(<HomeHero state={{ kind: 'guest', event: undefined }} backgroundImage={null} />)
 

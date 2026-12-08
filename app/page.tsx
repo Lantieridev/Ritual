@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { listMyEvents, listUpcomingEvents } from '@/src/domains/events/service'
 import type { EventWithAttendance } from '@/src/domains/events/service'
-import { buildHomeFeed, buildHomeHeroState, heroEventOf, pickRecentSeen, resolveInitialOpen } from '@/src/domains/events/home-view'
+import { buildHomeFeed, buildHomeHeroState, guestHasSuggestions, heroEventOf, pickRecentSeen, resolveInitialOpen } from '@/src/domains/events/home-view'
 import { HomeHero } from '@/src/domains/events/components/HomeHero'
 import { getHeroVenueDetails } from '@/src/domains/events/hero-details'
 import { gql } from 'urql'
@@ -186,8 +186,11 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
   // vive aparte, en FirstTimeHero. Sin sesión la consume el propio GuestHero
   // (JD-006, ver más abajo); el resto de los estados la renderiza la página
   // como sección aparte, justo después del hero.
+  // Un visitante sin sesión sólo tiene shows de muestra, que ya están en su
+  // archivo de muestra: la franja saldría vacía, así que ni se monta.
+  const hasSuggestions = userId !== null || guestHasSuggestions(catalogUpcoming, allEvents)
   const suggestionsElement =
-    heroState.kind === 'first-time' ? null : (
+    heroState.kind === 'first-time' || !hasSuggestions ? null : (
       <React.Suspense fallback={<SuggestionsStripSkeleton />}>
         <SuggestionsSection
           userId={userId}
@@ -219,7 +222,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
           <HomeHero
             state={heroState}
             backgroundImage={null}
-            suggestions={isGuest ? <SuggestionsStripSkeleton /> : undefined}
+            suggestions={isGuest && hasSuggestions ? <SuggestionsStripSkeleton /> : undefined}
             seeds={seedsPromise}
           />
         }

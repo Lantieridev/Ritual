@@ -16,6 +16,7 @@ import { isPastEvent } from '@/src/core/lib/dates'
 import { LinkButton, EmptyState } from '@/src/core/components/ui'
 import { PageShell, MobileHeroAction } from '@/src/core/components/layout'
 import { getArtistImage } from '@/src/core/lib/artist-image'
+import { getCurrentUserId } from '@/src/core/auth/session'
 
 export const metadata: Metadata = {
     title: 'Archivo | RITUAL',
@@ -40,6 +41,7 @@ export default async function CollectionPage({ searchParams }: PageProps) {
     // async pendiente — mismo resultado final en Next.js, pero además
     // renderizable directo por @testing-library bajo Vitest.
     const mobileDiary = await CollectionDiaryView({ vista })
+    const isGuest = (await getCurrentUserId()) === null
 
     return (
         <PageShell title="Archivo" description="Artistas, sedes y festivales — la forma de tu historia.">
@@ -84,7 +86,10 @@ export default async function CollectionPage({ searchParams }: PageProps) {
                 no una pantalla nueva de texto para no tocar PageShell. */}
             <div className="md:hidden" data-testid="coleccion-mobile">
                 {mobileDiary}
-                <MobileHeroAction label="Cargar un show" href={routes.events.new} />
+                {/* Sin cuenta no hay dónde guardar un show: se manda a crearla. */}
+                {isGuest
+                    ? <MobileHeroAction label="Crear mi cuenta" href={routes.signup} />
+                    : <MobileHeroAction label="Cargar un show" href={routes.events.new} />}
             </div>
         </PageShell>
     )
