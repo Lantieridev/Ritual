@@ -72,7 +72,7 @@ export async function signup(prevState: AuthActionState, formData: FormData) {
         email,
         password,
         options: {
-            emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'}/auth/callback`,
+            emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/auth/callback`,
             ...(Object.keys(metadata).length > 0 ? { data: metadata } : {}),
         },
     })
@@ -107,7 +107,7 @@ export async function requestPasswordReset(prevState: AuthActionState, formData:
     }
 
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-        redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'}/auth/callback?next=${routes.resetPassword}`,
+        redirectTo: `${process.env.NEXT_PUBLIC_APP_URL || process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/auth/callback?next=${routes.resetPassword}`,
     })
 
     if (error) {
