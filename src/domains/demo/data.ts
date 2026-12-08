@@ -137,6 +137,9 @@ export function buildDemoData(now: Date = new Date()): DemoData {
         { id: 'demo-event-16', name: 'Divididos', days: -350, hour: 21, venueId: 'demo-venue-4', artistIds: ['demo-artist-1', 'demo-artist-9'], status: 'went', rating: 5, review: 'Estadio lleno y lluvia fina. (Reseña de muestra.)', notes: null, ear: true, zone: 'Campo' },
         { id: 'demo-event-17', name: 'Divididos en Montevideo', days: -400, hour: 21, venueId: 'demo-venue-12', artistIds: ['demo-artist-1'], status: 'went', rating: 5, review: 'Cruzamos el charco para verlos. (Reseña de muestra.)', notes: null, ear: true, zone: 'Campo' },
         { id: 'demo-event-18', name: 'Babasónicos en Santiago', days: -520, hour: 21, venueId: 'demo-venue-13', artistIds: ['demo-artist-4'], status: 'went', rating: 4, review: 'Primera vez cruzando la cordillera por un show. (Reseña de muestra.)', notes: null, ear: false, zone: 'Platea' },
+        { id: 'demo-event-19', name: 'Charly García', days: -440, hour: 21, venueId: 'demo-venue-3', artistIds: ['demo-artist-13'], status: 'went', rating: 5, review: null, notes: null, ear: true, zone: 'Platea' },
+        { id: 'demo-event-32', name: 'Illya Kuryaki and the Valderramas', days: -480, hour: 21, venueId: 'demo-venue-9', artistIds: ['demo-artist-14'], status: 'went', rating: 4, review: null, notes: null, ear: null, zone: 'Campo' },
+        { id: 'demo-event-33', name: 'Airbag', days: -560, hour: 21, venueId: 'demo-venue-11', artistIds: ['demo-artist-15'], status: 'went', rating: null, review: null, notes: null, ear: false, zone: 'Campo' },
         // Catálogo: shows que existen pero que el visitante todavía no marcó. Alimentan las sugerencias y los festivales.
         { id: 'demo-event-20', name: 'Los Espíritus', days: 12, hour: 21, venueId: 'demo-venue-7', artistIds: ['demo-artist-9'], status: 'catalog', rating: null, review: null, notes: null, ear: null, zone: null },
         { id: 'demo-event-21', name: 'Catupecu Machu', days: 19, hour: 21, venueId: 'demo-venue-1', artistIds: ['demo-artist-8'], status: 'catalog', rating: null, review: null, notes: null, ear: null, zone: null },
@@ -153,8 +156,9 @@ export function buildDemoData(now: Date = new Date()): DemoData {
     ]
 
     // Historial largo (fines de 2023 a hoy): un visitante que lleva años usando Ritual.
-    const PAST_ARTISTS = ['demo-artist-12', 'demo-artist-13', 'demo-artist-14', 'demo-artist-15', 'demo-artist-16', 'demo-artist-17', 'demo-artist-1', 'demo-artist-2', 'demo-artist-4', 'demo-artist-5', 'demo-artist-3', 'demo-artist-8', 'demo-artist-9', 'demo-artist-10', 'demo-artist-11', 'demo-artist-6', 'demo-artist-7']
-    const PAST_VENUES = ['demo-venue-1', 'demo-venue-2', 'demo-venue-3', 'demo-venue-6', 'demo-venue-7', 'demo-venue-9', 'demo-venue-10', 'demo-venue-11', 'demo-venue-4', 'demo-venue-5']
+    // Charly, Illya y Airbag se vieron una sola vez (a mano, arriba); Wos y Trueno todavía no.
+    const PAST_ARTISTS = ['demo-artist-12', 'demo-artist-1', 'demo-artist-2', 'demo-artist-4', 'demo-artist-5', 'demo-artist-3', 'demo-artist-8', 'demo-artist-9', 'demo-artist-10', 'demo-artist-11', 'demo-artist-6', 'demo-artist-7']
+    const PAST_VENUES = ['demo-venue-8', 'demo-venue-1', 'demo-venue-2', 'demo-venue-3', 'demo-venue-6', 'demo-venue-7', 'demo-venue-9', 'demo-venue-10', 'demo-venue-11', 'demo-venue-4', 'demo-venue-5']
     const PAST_RATINGS = [5, 4, 4, 3, 5, 4, 5, 2, 4, 5]
     const PAST_REVIEWS = [
         'Sonido impecable y repertorio de lujo. (Reseña de muestra.)',
@@ -179,8 +183,9 @@ export function buildDemoData(now: Date = new Date()): DemoData {
             venueId: PAST_VENUES[i % PAST_VENUES.length]!,
             artistIds: second ? [first, second] : [first],
             status: 'went',
-            rating: PAST_RATINGS[i % PAST_RATINGS.length]!,
-            review: PAST_REVIEWS[i % PAST_REVIEWS.length]!,
+            // Un visitante real no puntúa todo: la mitad de los shows viejos queda sin nota.
+            rating: i % 2 === 1 ? null : PAST_RATINGS[i % PAST_RATINGS.length]!,
+            review: i % 2 === 1 ? null : PAST_REVIEWS[i % PAST_REVIEWS.length]!,
             notes: i % 5 === 0 ? 'Guardé la entrada de este.' : null,
             ear: i % 3 === 0 ? false : i % 3 === 1 ? true : null,
             zone: PAST_ZONES[i % PAST_ZONES.length]!,
@@ -452,7 +457,7 @@ export function getDemoStats(now: Date = new Date()): StatsData {
         usedEarProtection: event.usedEarProtection ?? null,
     })))
     const showsByYear: Record<string, number> = {}
-    for (const event of data.events) {
+    for (const event of past) {
         const year = String(new Date(event.date).getFullYear())
         showsByYear[year] = (showsByYear[year] ?? 0) + 1
     }

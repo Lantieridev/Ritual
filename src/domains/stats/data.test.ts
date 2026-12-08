@@ -103,6 +103,18 @@ describe('getPersonalStats', () => {
     }
   )
 
+  it('counts only attended shows per year, so planned shows do not inflate any year', async () => {
+    mockEvents([
+      { id: 'a', name: 'Fui', date: '2024-05-01', venues: null, lineups: [], attendance: [{ status: 'went', user_id: 'user-1', rating: 4 }] },
+      { id: 'b', name: 'Voy', date: '2099-05-01', venues: null, lineups: [], attendance: [{ status: 'going', user_id: 'user-1', rating: null }] },
+      { id: 'c', name: 'Me interesa', date: '2024-07-01', venues: null, lineups: [], attendance: [{ status: 'interested', user_id: 'user-1', rating: null }] },
+    ])
+
+    const stats = await getPersonalStats()
+
+    expect(stats.showsByYear).toEqual({ '2024': 1 })
+  })
+
   it('breaks down showsAttended/showsGoing/showsInterested by attendance status', async () => {
     const events = [
       {

@@ -49,7 +49,8 @@ export default async function WrappedPage({ searchParams }: PageProps) {
     } = buildWrappedSummary(allEvents, stats, selectedYear)
 
     const spentThisYear = expensesSummary.byYear[String(selectedYear)] ?? 0
-    const handle = profile?.username || 'vos'
+    // Sin sesión no hay @usuario: el visor lo muestra como demo.
+    const handle = userId === null ? null : profile?.username || 'vos'
 
     return (
         <main className="min-h-screen bg-ritual-bg text-ritual-bone">
@@ -253,8 +254,8 @@ function buildSlides(data: {
     slides.push({
         kind: 'expenses',
         content: (
-            <div className="text-center bg-ritual-red text-ritual-bone -m-8 p-8 w-full h-full flex flex-col items-center justify-center">
-                <p className="font-label text-[10px] tracking-[0.3em] uppercase mb-3">Lo que gastaste</p>
+            <div className="absolute inset-0 text-center bg-ritual-red text-ritual-bone p-8 flex flex-col items-center justify-center">
+                <p className="font-label text-[10px] tracking-[0.3em] uppercase mb-3">Lo que gastaste en {data.selectedYear}</p>
                 <p className="font-display text-6xl leading-none">{formatARS(data.spentThisYear)}</p>
             </div>
         ),

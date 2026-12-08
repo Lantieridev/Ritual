@@ -12,7 +12,8 @@ export interface WrappedSlide {
 
 interface WrappedStoriesProps {
   slides: WrappedSlide[]
-  handle: string
+  /** `null` = visitante sin cuenta: no hay @usuario ni perfil al que ir. */
+  handle: string | null
 }
 
 /**
@@ -83,7 +84,7 @@ export function WrappedStories({ slides, handle }: WrappedStoriesProps) {
           </div>
         ))}
       </div>
-      <p className="absolute top-6 left-3 z-20 font-label text-[9px] tracking-[0.14em] uppercase text-ritual-gray-light-2">@{handle}</p>
+      <p className="absolute top-6 left-3 z-20 font-label text-[9px] tracking-[0.14em] uppercase text-ritual-gray-light-2">{handle ? `@${handle}` : 'Demo'}</p>
       <p className="sr-only" aria-live="polite">Placa {index + 1} de {total}</p>
 
       {/* Contenido de la placa activa */}
@@ -116,9 +117,11 @@ export function WrappedStories({ slides, handle }: WrappedStoriesProps) {
         >
           ← Anterior
         </button>
-        <Link href={routes.profile} className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-red-hover">
-          Ver perfil
-        </Link>
+        {handle && (
+          <Link href={routes.profile} className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-red-hover">
+            Ver perfil
+          </Link>
+        )}
         <button
           type="button"
           onClick={handleExport}

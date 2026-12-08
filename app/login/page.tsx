@@ -19,9 +19,8 @@ export default async function LoginPage({ searchParams }: { searchParams?: Promi
                 <div className="border border-ritual-border bg-ritual-panel-2 p-8 border-b-[3px] border-b-ritual-red">
                     <p className="font-label text-[9px] tracking-[0.3em] uppercase text-ritual-red-hover mb-1">Entrada válida</p>
                     <h1 className="font-display text-4xl uppercase text-ritual-bone mb-6">Ingresar</h1>
-                    <LoginForm />
                     {demoAvailable && (
-                        <div className="mt-6 border-t border-dashed border-ritual-border pt-6 space-y-2">
+                        <div className="mb-6 border-b border-dashed border-ritual-border pb-6 space-y-2">
                             <DemoLoginButton />
                             <p className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text text-center">
                                 Una cuenta de muestra con datos inventados: mirá todo sin registrarte.
@@ -33,6 +32,8 @@ export default async function LoginPage({ searchParams }: { searchParams?: Promi
                             )}
                         </div>
                     )}
+                    <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">{demoAvailable ? 'O ingresá con tu cuenta' : 'Con tu cuenta'}</p>
+                    <LoginForm />
                 </div>
                 <div className="border-t border-dashed border-ritual-border mt-0" />
             </div>

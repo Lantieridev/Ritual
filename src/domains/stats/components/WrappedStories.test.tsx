@@ -46,3 +46,22 @@ describe('WrappedStories', () => {
     )
   })
 })
+
+describe('WrappedStories for a guest (no handle)', () => {
+  const guestSlides = [{ kind: 'cover', content: <p>Uno</p> }] as never
+
+  it('shows "Demo" instead of a fake @handle and no dead-end profile link', () => {
+    render(<WrappedStories slides={guestSlides} handle={null} />)
+
+    expect(screen.queryByText('@vos')).not.toBeInTheDocument()
+    expect(screen.getByText('Demo')).toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Ver perfil' })).not.toBeInTheDocument()
+  })
+
+  it('keeps the handle and the profile link for a signed-in user', () => {
+    render(<WrappedStories slides={guestSlides} handle="testuser" />)
+
+    expect(screen.getByText('@testuser')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Ver perfil' })).toBeInTheDocument()
+  })
+})

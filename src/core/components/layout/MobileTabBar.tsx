@@ -87,7 +87,8 @@ export function MobileTabBar({ user, heroAction, bandaAction, demo, demoLogin }:
     const pathname = usePathname()
     const registeredAction = useMobileHeroAction()
     const hero = heroAction ?? registeredAction ?? undefined
-    const vosHref = user ? routes.profile : routes.login
+    // Sin cuenta, /profile rebota al login: "Vos" abre un menú con lo que sí se puede ver.
+    const vosHref = user ? routes.profile : routes.guestMenu
 
     // La banda gana precedencia sobre la acción de página en sus rutas: a lo
     // sumo una acción primaria a la vez sobre el talón (issue #82).

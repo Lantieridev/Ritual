@@ -80,9 +80,9 @@ describe('MobileTabBar', () => {
     }
   })
 
-  it('sin sesión, Vos lleva al login', () => {
+  it('sin sesión, Vos lleva al menú de invitado', () => {
     render(<MobileTabBar user={null} />)
 
-    expect(screen.getByRole('link', { name: 'Vos' })).toHaveAttribute('href', '/login')
+    expect(screen.getByRole('link', { name: 'Vos' })).toHaveAttribute('href', '/vos')
   })
 })

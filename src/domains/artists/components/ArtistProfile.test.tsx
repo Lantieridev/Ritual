@@ -37,6 +37,20 @@ const baseProps = {
 }
 
 describe('ArtistProfile', () => {
+  it('heading matches the rows listed when the list is capped', () => {
+    const many = Array.from({ length: 7 }, (_, i) => ({ ...wentEvent, id: 'e' + i, date: '2020-0' + (i + 1) + '-01' }))
+    render(<ArtistProfile {...baseProps} internalPast={many} timesSeen={7} />)
+
+    expect(screen.getByText('Las últimas 6 de 7 veces que fuiste')).toBeInTheDocument()
+    expect(screen.queryByText('Las 7 veces que fuiste')).not.toBeInTheDocument()
+  })
+
+  it('keeps the plain heading when every show is listed', () => {
+    render(<ArtistProfile {...baseProps} />)
+
+    expect(screen.getByText('La única vez que fuiste')).toBeInTheDocument()
+  })
+
   it('renders the bio, similar artists, and stats', () => {
     render(<ArtistProfile {...baseProps} />)
 

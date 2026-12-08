@@ -27,11 +27,11 @@ describe('demo data is rich enough to look alive without external APIs', () => {
     expect(fresh.length).toBeGreaterThanOrEqual(8)
   })
 
-  it('has a deep archive: many rated past shows, expenses and stats', () => {
+  it('has a deep archive: many past shows, most of them rated, expenses and stats', () => {
     const went = data.events.filter((e) => e.attendance[0]?.status === 'went')
     expect(went.length).toBeGreaterThanOrEqual(30)
     expect(new Set(went.map((e) => e.date.slice(0, 4))).size).toBeGreaterThanOrEqual(4)
-    expect(went.every((e) => e.attendance[0]?.rating != null)).toBe(true)
+    expect(went.filter((e) => e.attendance[0]?.rating != null).length).toBeGreaterThanOrEqual(25)
     expect(getDemoExpenseSummary(NOW).count).toBeGreaterThanOrEqual(30)
     expect(getDemoStats(NOW).uniqueArtists).toBeGreaterThanOrEqual(12)
   })
@@ -72,5 +72,55 @@ describe('demo data consistency', () => {
   it('gives every sample artist a local or static image', () => {
     const names = buildDemoData(now).artists.map((a) => a.name)
     for (const name of names) expect(getDemoArtwork(name)).toBeTruthy()
+  })
+})
+
+describe('demo stats agree with each other', () => {
+  const now = new Date('2026-12-08T12:00:00Z')
+
+  it('showsByYear counts attended shows only and adds up to showsAttended', () => {
+    const stats = getDemoStats(now)
+    const total = Object.values(stats.showsByYear).reduce((a, b) => a + b, 0)
+    expect(total).toBe(stats.showsAttended)
+    expect(stats.showsByYear['2027']).toBeUndefined()
+  })
+
+  it('every sample venue has an attended show, so Sedes and Numeros count the same venues', () => {
+    const data = buildDemoData(now)
+    const stats = getDemoStats(now)
+    const venues = new Set(data.events.map((e) => e.venue_id))
+    const catalogVenues = new Set(data.venues.map((v) => v.id))
+    expect(stats.uniqueVenues).toBe(catalogVenues.size)
+    expect(venues.size).toBeGreaterThanOrEqual(stats.uniqueVenues)
+  })
+
+  it('leaves roughly 70% of attended shows rated, not all of them', () => {
+    const stats = getDemoStats(now)
+    const ratio = stats.totalRated / stats.showsAttended
+    expect(ratio).toBeGreaterThan(0.6)
+    expect(ratio).toBeLessThan(0.8)
+  })
+})
+
+describe('demo artists have their own local image', () => {
+  it('gives each sample artist a different fallback file that exists in public/demo', async () => {
+    const { existsSync } = await import('node:fs')
+    const { demoFallbackArtwork } = await import('@/src/domains/demo/photos')
+    const files = buildDemoData(new Date('2026-12-08T12:00:00Z')).artists.map((a) => demoFallbackArtwork(a.id))
+    expect(new Set(files).size).toBe(files.length)
+    for (const file of files) expect(existsSync(`public${file}`)).toBe(true)
+  })
+})
+
+describe('demo archive does not look synthetic', () => {
+  it('has artists seen only once, so "repetidos" is not 100%', () => {
+    const counts = new Map<string, number>()
+    for (const e of buildDemoData(new Date('2026-12-08T12:00:00Z')).events) {
+      if (e.attendance[0]?.status !== 'went') continue
+      for (const l of e.lineups ?? []) counts.set(l.artists.id, (counts.get(l.artists.id) ?? 0) + 1)
+    }
+    const once = [...counts.values()].filter((n) => n === 1).length
+    expect(once).toBeGreaterThanOrEqual(2)
+    expect(counts.size - once).toBeGreaterThanOrEqual(8)
   })
 })
