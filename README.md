@@ -2,6 +2,16 @@
   <img src="docs/images/cover.png" alt="Ritual: a concert ticket reading La procesión va por dentro" width="100%">
 </p>
 
+<h1 align="center">Ritual</h1>
+
+<p align="center">
+  <strong>Live-music diary, itinerary, and expense tracker for concertgoers.</strong>
+</p>
+
+<p align="center">
+  <a href="https://ritual-red-xi.vercel.app"><strong>🚀 Live Demo (ritual-red-xi.vercel.app)</strong></a>
+</p>
+
 <p align="center">
   <img src="https://img.shields.io/badge/Next.js-16-black?style=flat-square&labelColor=2b0e14&logo=next.js" alt="Next.js">
   <img src="https://img.shields.io/badge/TypeScript-5-blue?style=flat-square&labelColor=2b0e14&logo=typescript" alt="TypeScript">
@@ -9,6 +19,8 @@
   <img src="https://img.shields.io/badge/License-MIT-green?style=flat-square&labelColor=2b0e14" alt="License">
   <img src="https://img.shields.io/github/actions/workflow/status/Lantieridev/Ritual/ci.yml?branch=main&style=flat-square&labelColor=2b0e14&label=CI" alt="CI">
 </p>
+
+Ritual is a full-stack web app for tracking concerts, festivals, and live-music expenses—built with Next.js 16 (App Router), TypeScript, and Supabase (PostgreSQL with Row-Level Security tested via pgTAP). It features an in-process GraphQL API powered by Pothos, GraphQL Yoga, and DataLoader, an offline-first expense outbox with IndexedDB, and PWA support. The repository also includes a custom MCP server for catalog moderation (`mcp/`) and Architecture Decision Records ([`docs/adr/README.md`](./docs/adr/README.md)).
 
 <p align="center">
   <a href="#-características-features">Características Features</a> ·
@@ -85,7 +97,7 @@ Queremos que sea fácil levantar el proyecto.
     ```bash
     NEXT_PUBLIC_SUPABASE_URL=
     NEXT_PUBLIC_SUPABASE_ANON_KEY=
-    NEXT_PUBLIC_SITE_URL=http://localhost:3000
+    NEXT_PUBLIC_APP_URL=http://localhost:3000
 
     # Opcionales — las features que los usan degradan sin romperse si falta la key
     LASTFM_API_KEY=
