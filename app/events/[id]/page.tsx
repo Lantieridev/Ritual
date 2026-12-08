@@ -377,7 +377,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
               Las fotos son parte de tu cuenta. En modo demo no se pueden subir.
             </p>
           ) : (
-            <PhotoGallery eventId={event.id} initialPhotos={photos} />
+            <PhotoGallery eventId={event.id} initialPhotos={photos} canUpload={attendance !== null} />
           )}
         </section>
 
