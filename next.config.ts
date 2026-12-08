@@ -93,6 +93,20 @@ const nextConfig: NextConfig = {
     ],
   },
 
+  // On Vercel the worker is a static file (scripts/publish-service-worker.mjs); the rewrite
+  // runs before the /serwist/[path] route, which cannot load @serwist/turbopack there.
+  async rewrites() {
+    if (!process.env.VERCEL) return []
+    return {
+      beforeFiles: [
+        { source: '/serwist/sw.js', destination: '/serwist-static/sw.js' },
+        { source: '/serwist/sw.js.map', destination: '/serwist-static/sw.js.map' },
+      ],
+      afterFiles: [],
+      fallback: [],
+    }
+  },
+
   async headers() {
     return [
       // Apply security headers to all routes

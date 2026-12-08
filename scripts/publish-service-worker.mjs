@@ -1,5 +1,5 @@
 /**
- * Builds the service worker after `next build` and writes it to `public/serwist/`, so
+ * Builds the service worker after `next build` and writes it to `public/serwist-static/`, so
  * Vercel serves it as a static file instead of invoking the /serwist/[path] function
  * (which cannot load @serwist/turbopack there: it needs next/dist/server/config.js and
  * more that the function bundle does not contain, see app/serwist/[path]/route.ts).
@@ -23,7 +23,7 @@ const route = createSerwistRoute({
   useNativeEsbuild: true,
 })
 
-const outDir = fileURLToPath(new URL('../public/serwist/', import.meta.url))
+const outDir = fileURLToPath(new URL('../public/serwist-static/', import.meta.url))
 const files = []
 for (const { path: name } of await route.generateStaticParams()) {
   const response = await route.GET(null, { params: Promise.resolve({ path: name }) })
@@ -36,4 +36,4 @@ if (!files.some(([name]) => name === 'sw.js')) {
 
 mkdirSync(outDir, { recursive: true })
 for (const [name, content] of files) writeFileSync(outDir + name, content)
-console.log(`publish-service-worker: wrote ${files.map(([name]) => name).join(', ')} to public/serwist/`)
+console.log(`publish-service-worker: wrote ${files.map(([name]) => name).join(', ')} to public/serwist-static/`)
