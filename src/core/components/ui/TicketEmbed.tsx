@@ -1,3 +1,7 @@
+'use client'
+
+import { useEffect, useRef, useState } from 'react'
+
 interface TicketEmbedProps {
   material?: 'hierro' | 'papel'
   artistLine1: string
@@ -48,6 +52,42 @@ export function TicketEmbed({
 
   const src = `/tickets/ticket-${material}.html?${params.toString()}`
 
+  /*
+   * El iframe genera ~14 s de CPU de texturas procedurales (ruido por píxel,
+   * en el hilo principal) y es del mismo origen, así que congela la página
+   * entera —y la navegación siguiente—. Con `loading="lazy"` el navegador lo
+   * cargaba igual dentro de columnas `hidden` (mobile), donde nadie lo ve.
+   * Se le asigna `src` sólo cuando es visible de verdad (un elemento con
+   * display:none nunca intersecta) y recién después del evento `load` de la
+   * página, para no retrasarlo.
+   */
+  const frameRef = useRef<HTMLIFrameElement>(null)
+  const [active, setActive] = useState(false)
+  useEffect(() => {
+    const frame = frameRef.current
+    if (!frame || typeof IntersectionObserver === 'undefined') {
+      setActive(true)
+      return
+    }
+    let cancelled = false
+    const activate = () => {
+      if (cancelled) return
+      if (document.readyState === 'complete') setActive(true)
+      else window.addEventListener('load', () => !cancelled && setActive(true), { once: true })
+    }
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting)) {
+        observer.disconnect()
+        activate()
+      }
+    })
+    observer.observe(frame)
+    return () => {
+      cancelled = true
+      observer.disconnect()
+    }
+  }, [])
+
   return (
     <>
       {/*
@@ -62,7 +102,8 @@ export function TicketEmbed({
         {address ? `, ${address}` : ''}. {when}.{seat ? ` ${seat}.` : ''}
       </p>
       <iframe
-        src={src}
+        ref={frameRef}
+        src={active ? src : undefined}
         title={title}
         aria-hidden="true"
         tabIndex={-1}
