@@ -1,6 +1,6 @@
 -- Demo catalog rows are invisible to everyone except the demo session.
 begin;
-select plan(21);
+select plan(20);
 
 insert into public.venues (id, name, status, is_demo) values
   ('00000000-0000-4000-8000-0000000000d1', 'Sede de muestra', 'verified', true),
