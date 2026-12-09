@@ -74,26 +74,42 @@ export function EventChat({ eventId }: EventChatProps) {
   const isAtBottomRef = useRef<boolean>(true)
   const isFirstLoadRef = useRef<boolean>(true)
 
-  // Polling cada 5s cuando la pestaña está visible
+  // Polling con backoff exponencial (5s -> 10s -> 20s -> 30s) cuando está inactivo;
+  // se pausa cuando la pestaña está oculta y se reinicia a 5s al recibir mensajes nuevos.
+  const pollDelayRef = useRef<number>(5000)
+
   useEffect(() => {
-    const poll = () => {
-      if (document.visibilityState === 'visible') {
-        reexecuteQuery({ requestPolicy: 'network-only' })
-      }
+    pollDelayRef.current = 5000
+  }, [messages.length])
+
+  useEffect(() => {
+    let timeoutId: ReturnType<typeof setTimeout> | null = null
+
+    const scheduleNext = () => {
+      if (timeoutId) clearTimeout(timeoutId)
+      timeoutId = setTimeout(() => {
+        if (document.visibilityState === 'visible') {
+          reexecuteQuery({ requestPolicy: 'network-only' })
+          pollDelayRef.current = Math.min(pollDelayRef.current * 2, 30000)
+        }
+        scheduleNext()
+      }, pollDelayRef.current)
     }
 
-    const intervalId = setInterval(poll, 5000)
+    scheduleNext()
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
+        pollDelayRef.current = 5000
         reexecuteQuery({ requestPolicy: 'network-only' })
+        scheduleNext()
       }
     }
 
     document.addEventListener('visibilitychange', handleVisibilityChange)
 
     return () => {
-      clearInterval(intervalId)
+      if (timeoutId) clearTimeout(timeoutId)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
     }
   }, [reexecuteQuery])

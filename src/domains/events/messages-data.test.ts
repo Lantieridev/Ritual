@@ -20,6 +20,7 @@ function makeBuilder(result: { data: unknown; error: unknown }) {
     builder.eq = vi.fn(chain)
     builder.in = vi.fn(chain)
     builder.order = vi.fn(chain)
+    builder.limit = vi.fn(chain)
     builder.insert = vi.fn(chain)
     builder.single = vi.fn(() => Promise.resolve(result))
     builder.then = (onFulfilled: (v: unknown) => unknown, onRejected?: (e: unknown) => unknown) =>
@@ -35,8 +36,8 @@ describe('getEventMessages', () => {
     it('resuelve el nombre del autor con una segunda consulta a profiles', async () => {
         const messagesBuilder = makeBuilder({
             data: [
-                { id: 'm1', user_id: 'u1', body: 'Nos vemos en la puerta', created_at: '2026-01-01T00:00:00Z' },
                 { id: 'm2', user_id: 'u2', body: 'Dale, ahí llego', created_at: '2026-01-01T00:01:00Z' },
+                { id: 'm1', user_id: 'u1', body: 'Nos vemos en la puerta', created_at: '2026-01-01T00:00:00Z' },
             ],
             error: null,
         })
@@ -53,7 +54,7 @@ describe('getEventMessages', () => {
         const result = await getEventMessages('e1')
 
         expect(messagesBuilder.eq).toHaveBeenCalledWith('event_id', 'e1')
-        expect(profilesBuilder.in).toHaveBeenCalledWith('id', ['u1', 'u2'])
+        expect(profilesBuilder.in).toHaveBeenCalledWith('id', ['u2', 'u1'])
         expect(result).toEqual([
             { id: 'm1', user_id: 'u1', body: 'Nos vemos en la puerta', created_at: '2026-01-01T00:00:00Z', author_username: 'martin' },
             { id: 'm2', user_id: 'u2', body: 'Dale, ahí llego', created_at: '2026-01-01T00:01:00Z', author_username: null },
