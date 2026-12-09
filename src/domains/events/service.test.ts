@@ -453,7 +453,7 @@ describe('insertEvent / modifyEvent / removeEvent — sin redirect', () => {
 
   it('insertEvent returns the new id, leaving navigation to the caller', async () => {
     const eventsBuilder = makeQueryBuilder({ data: { id: VALID_EVENT_ID }, error: null })
-    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder) }))
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder), rpc: moderatorRpc }))
 
     const result = await insertEvent({ name: 'Show', date: '2024-01-01', venue_id: VALID_VENUE_ID } as never)
 
@@ -464,7 +464,7 @@ describe('insertEvent / modifyEvent / removeEvent — sin redirect', () => {
   // un link manual por evento en vez de una integración inventada.
   it('insertEvent trims and stores a provided ticket_url', async () => {
     const eventsBuilder = makeQueryBuilder({ data: { id: VALID_EVENT_ID }, error: null })
-    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder) }))
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder), rpc: moderatorRpc }))
 
     await insertEvent({
       name: 'Show',
@@ -480,7 +480,7 @@ describe('insertEvent / modifyEvent / removeEvent — sin redirect', () => {
 
   it('insertEvent stores null when ticket_url is omitted', async () => {
     const eventsBuilder = makeQueryBuilder({ data: { id: VALID_EVENT_ID }, error: null })
-    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder) }))
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder), rpc: moderatorRpc }))
 
     await insertEvent({ name: 'Show', date: '2024-01-01', venue_id: VALID_VENUE_ID } as never)
 
@@ -489,7 +489,7 @@ describe('insertEvent / modifyEvent / removeEvent — sin redirect', () => {
 
   it('insertEvent schedules the silent enrichment after saving, without running it before responding', async () => {
     const eventsBuilder = makeQueryBuilder({ data: { id: VALID_EVENT_ID }, error: null })
-    const supabase = { from: vi.fn(() => eventsBuilder) }
+    const supabase = { from: vi.fn(() => eventsBuilder), rpc: moderatorRpc }
     mockCreateClient.mockReturnValue(Promise.resolve(supabase))
 
     const result = await insertEvent({ name: 'Show', date: '2024-05-01', venue_id: VALID_VENUE_ID } as never)
@@ -505,7 +505,7 @@ describe('insertEvent / modifyEvent / removeEvent — sin redirect', () => {
 
   it('insertEvent does not schedule the enrichment when the insert fails', async () => {
     const eventsBuilder = makeQueryBuilder({ data: null, error: { message: 'boom' } })
-    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder) }))
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder), rpc: moderatorRpc }))
 
     const result = await insertEvent({ name: 'Show', date: '2024-05-01', venue_id: VALID_VENUE_ID } as never)
 
@@ -517,7 +517,7 @@ describe('insertEvent / modifyEvent / removeEvent — sin redirect', () => {
     const eventsBuilder = makeQueryBuilder({ data: { id: VALID_EVENT_ID }, error: null })
     const lineupsBuilder = makeQueryBuilder({ data: null, error: { message: 'lineup boom' } })
     const fromMock = vi.fn((table: string) => (table === 'events' ? eventsBuilder : lineupsBuilder))
-    mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock, rpc: moderatorRpc }))
 
     await insertEvent({
       name: 'Show',
@@ -531,7 +531,7 @@ describe('insertEvent / modifyEvent / removeEvent — sin redirect', () => {
 
   it('insertEvent stores a date without an hour as local midnight with time_known false', async () => {
     const eventsBuilder = makeQueryBuilder({ data: { id: VALID_EVENT_ID }, error: null })
-    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder) }))
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder), rpc: moderatorRpc }))
 
     await insertEvent({ name: 'Show', date: '2024-05-01', venue_id: VALID_VENUE_ID } as never)
 
@@ -542,7 +542,7 @@ describe('insertEvent / modifyEvent / removeEvent — sin redirect', () => {
 
   it('insertEvent keeps a full timestamp untouched and marks time_known true', async () => {
     const eventsBuilder = makeQueryBuilder({ data: { id: VALID_EVENT_ID }, error: null })
-    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder) }))
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder), rpc: moderatorRpc }))
 
     await insertEvent({ name: 'Show', date: '2024-05-01T21:00:00-03:00', venue_id: VALID_VENUE_ID } as never)
 
@@ -554,7 +554,7 @@ describe('insertEvent / modifyEvent / removeEvent — sin redirect', () => {
   it('modifyEvent updates and returns an empty result', async () => {
     const eventsBuilder = makeQueryBuilder({ data: null, error: null }) as Record<string, unknown>
     eventsBuilder.update = vi.fn(() => eventsBuilder)
-    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder) }))
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder), rpc: moderatorRpc }))
 
     const result = await modifyEvent(VALID_EVENT_ID, { name: 'Nuevo nombre' })
 
@@ -565,7 +565,7 @@ describe('insertEvent / modifyEvent / removeEvent — sin redirect', () => {
   it('modifyEvent trims and stores a provided ticket_url', async () => {
     const eventsBuilder = makeQueryBuilder({ data: null, error: null }) as Record<string, unknown>
     eventsBuilder.update = vi.fn(() => eventsBuilder)
-    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder) }))
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder), rpc: moderatorRpc }))
 
     await modifyEvent(VALID_EVENT_ID, { ticket_url: '  https://www.passline.com/eventos/show  ' })
 
@@ -577,7 +577,7 @@ describe('insertEvent / modifyEvent / removeEvent — sin redirect', () => {
   it('modifyEvent clears ticket_url to null when set to an empty string', async () => {
     const eventsBuilder = makeQueryBuilder({ data: null, error: null }) as Record<string, unknown>
     eventsBuilder.update = vi.fn(() => eventsBuilder)
-    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder) }))
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder), rpc: moderatorRpc }))
 
     await modifyEvent(VALID_EVENT_ID, { ticket_url: '   ' })
 
@@ -587,7 +587,7 @@ describe('insertEvent / modifyEvent / removeEvent — sin redirect', () => {
   it('modifyEvent stores a date without an hour as local midnight with time_known false', async () => {
     const eventsBuilder = makeQueryBuilder({ data: null, error: null }) as Record<string, unknown>
     eventsBuilder.update = vi.fn(() => eventsBuilder)
-    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder) }))
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder), rpc: moderatorRpc }))
 
     await modifyEvent(VALID_EVENT_ID, { date: '2024-05-01' })
 
@@ -599,7 +599,7 @@ describe('insertEvent / modifyEvent / removeEvent — sin redirect', () => {
   it('modifyEvent marks time_known true when the date carries an hour', async () => {
     const eventsBuilder = makeQueryBuilder({ data: null, error: null }) as Record<string, unknown>
     eventsBuilder.update = vi.fn(() => eventsBuilder)
-    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder) }))
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder), rpc: moderatorRpc }))
 
     await modifyEvent(VALID_EVENT_ID, { date: '2024-05-01T23:15:00-03:00' })
 
@@ -611,7 +611,7 @@ describe('insertEvent / modifyEvent / removeEvent — sin redirect', () => {
   it('modifyEvent leaves time_known alone when no date is sent', async () => {
     const eventsBuilder = makeQueryBuilder({ data: null, error: null }) as Record<string, unknown>
     eventsBuilder.update = vi.fn(() => eventsBuilder)
-    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder) }))
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder), rpc: moderatorRpc }))
 
     await modifyEvent(VALID_EVENT_ID, { name: 'Nuevo nombre' })
 
@@ -684,4 +684,35 @@ describe('findShowTonight', () => {
 
     await expect(findShowTonight('user-1')).resolves.toBeNull()
   })
+})
+
+describe('event edit permission and ticket link (#168)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
+  })
+
+  it('refuses an edit the database would not allow, without touching rows', async () => {
+    const from = vi.fn()
+    const rpc = vi.fn(() => Promise.resolve({ data: false, error: null }))
+    mockCreateClient.mockReturnValue(Promise.resolve({ from, rpc }))
+
+    const result = await modifyEvent(VALID_EVENT_ID, { artist_ids: [VALID_ARTIST_ID] })
+
+    expect(result.error).toMatch(/moderador/)
+    expect(rpc).toHaveBeenCalledWith('can_edit_event', { p_event_id: VALID_EVENT_ID })
+    expect(from).not.toHaveBeenCalled()
+  })
+
+  it.each(['javascript:alert(1)', 'ftp://example.com', 'http:example.com', 'not a url'])(
+    'rejects the ticket link %s on create and update',
+    async (ticket_url) => {
+      const created = await insertEvent({ name: 'x', date: '2030-01-01', venue_id: VALID_VENUE_ID, ticket_url })
+      const updated = await modifyEvent(VALID_EVENT_ID, { ticket_url })
+
+      expect(created.error).toMatch(/entradas/)
+      expect(updated.error).toMatch(/entradas/)
+      expect(mockCreateClient).not.toHaveBeenCalled()
+    },
+  )
 })

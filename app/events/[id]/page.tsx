@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { FallbackImage } from '@/src/domains/demo/FallbackImage'
 import { DemoPhotoStrip } from '@/src/domains/events/components/DemoPhotoStrip'
 import type { Metadata } from 'next'
-import { findEventById, getAttendanceForEvent, getEventPhotos } from '@/src/domains/events/service'
+import { canEditEvent, findEventById, getAttendanceForEvent, getEventPhotos } from '@/src/domains/events/service'
 import { groupLineupForDisplay } from '@/src/domains/events/lineup-b2b'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { routes } from '@/src/core/lib/routes'
@@ -99,6 +99,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
   if (!event) notFound()
   const isDemo = isDemoId(event.id)
+  const canEdit = !isDemo && (await canEditEvent(event.id))
 
   const { data } = await getClient().query(EventDetailPageQuery, { eventId: id }).toPromise()
   // GraphQL responde en camelCase (userId, eventId); EventExpensesPanel y
@@ -214,7 +215,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
           >
             ← Volver
           </Link>
-          {!isDemo && (
+          {canEdit && (
             <LinkButton href={routes.events.edit(event.id)} variant="secondary" className="px-4 py-1.5 bg-ritual-bg/40 backdrop-blur-sm">
               Editar
             </LinkButton>

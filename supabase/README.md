@@ -39,3 +39,8 @@ npm run supabase:gen-types
 ```
 
 Eso escribe `src/lib/database.types.ts`. Después podés usarlo en el código o para cruzar con `src/lib/types.ts`.
+
+## Access rules
+
+- **Editing events** (data, lineup, ticket link): moderators and admins can edit any event; the creator can edit their own only while it is `unverified`. `can_edit_event(id)` is the single check.
+- **Two-step verification**: a user with a verified factor needs an `aal2` session to read or write private tables and to write anything else (`mfa_satisfied()`). A new client-writable table needs its own restrictive "Require second factor" policy; `tests/rls_hardening.test.sql` fails without it.
