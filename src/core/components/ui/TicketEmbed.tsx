@@ -2,6 +2,14 @@
 
 import { useEffect, useRef, useState } from 'react'
 
+const MOBILE_TEXTURE_PX = 560
+
+function withPx(params: URLSearchParams, px: number | undefined): string {
+  const next = new URLSearchParams(params)
+  if (px !== undefined) next.set('px', String(px))
+  return next.toString()
+}
+
 interface TicketEmbedProps {
   material?: 'hierro' | 'papel'
   artistLine1: string
@@ -54,7 +62,6 @@ export function TicketEmbed({
   if (zoom !== undefined) params.set('zoom', String(zoom))
   if (transparent) params.set('bg', 'transparent')
 
-  const src = `/tickets/ticket-${material}.html?${params.toString()}`
 
   /*
    * El iframe genera ~14 s de CPU de texturas procedurales (ruido por píxel,
@@ -66,6 +73,8 @@ export function TicketEmbed({
    * página, para no retrasarlo.
    */
   const frameRef = useRef<HTMLIFrameElement>(null)
+  /** Texture resolution: phones show the ticket small, and bake cost grows with its square. */
+  const [texturePx, setTexturePx] = useState<number | undefined>(undefined)
   const [active, setActive] = useState(() => typeof IntersectionObserver === 'undefined')
   useEffect(() => {
     const frame = frameRef.current
@@ -73,8 +82,13 @@ export function TicketEmbed({
     let cancelled = false
     const activate = () => {
       if (cancelled) return
-      if (document.readyState === 'complete') setActive(true)
-      else window.addEventListener('load', () => !cancelled && setActive(true), { once: true })
+      const start = () => {
+        if (cancelled) return
+        if (window.innerWidth < 768) setTexturePx(MOBILE_TEXTURE_PX)
+        setActive(true)
+      }
+      if (document.readyState === 'complete') start()
+      else window.addEventListener('load', start, { once: true })
     }
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) {
@@ -104,7 +118,7 @@ export function TicketEmbed({
       </p>
       <iframe
         ref={frameRef}
-        src={active ? src : undefined}
+        src={active ? `/tickets/ticket-${material}.html?${withPx(params, texturePx)}` : undefined}
         title={title}
         aria-hidden="true"
         tabIndex={-1}
