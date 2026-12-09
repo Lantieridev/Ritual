@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from 'react'
 
 const MOBILE_TEXTURE_PX = 560
+const POSTER_HOLD_MS = 6000
 
 function withPx(params: URLSearchParams, px: number | undefined): string {
   const next = new URLSearchParams(params)
@@ -66,42 +67,69 @@ export function TicketEmbed({
   /*
    * El iframe genera ~14 s de CPU de texturas procedurales (ruido por píxel,
    * en el hilo principal) y es del mismo origen, así que congela la página
-   * entera —y la navegación siguiente—. Con `loading="lazy"` el navegador lo
-   * cargaba igual dentro de columnas `hidden` (mobile), donde nadie lo ve.
-   * Se le asigna `src` sólo cuando es visible de verdad (un elemento con
-   * display:none nunca intersecta) y recién después del evento `load` de la
-   * página, para no retrasarlo.
+   * entera —y la navegación siguiente—. Por eso el objeto 3D es opcional:
+   * mientras no se activa se muestra un talón liviano (HTML/CSS) y el iframe
+   * recibe `src` sólo cuando se cumplen las tres condiciones:
+   *  1. es visible de verdad (un elemento con display:none nunca intersecta),
+   *  2. la página ya terminó de cargar (`load`),
+   *  3. la persona lo pidió (puntero/foco/toque) o el equipo es holgado y
+   *     está ocioso (>= 8 núcleos, sin ahorro de datos ni movimiento reducido).
    */
   const frameRef = useRef<HTMLIFrameElement>(null)
-  /** Texture resolution: phones show the ticket small, and bake cost grows with its square. */
-  const [texturePx, setTexturePx] = useState<number | undefined>(undefined)
-  const [active, setActive] = useState(() => typeof IntersectionObserver === 'undefined')
+  const [visible, setVisible] = useState(() => typeof IntersectionObserver === 'undefined')
+  const [loaded, setLoaded] = useState(false)
+  const [engaged, setEngaged] = useState(false)
+  const [showPoster, setShowPoster] = useState(true)
+  const active = visible && loaded && engaged
+
   useEffect(() => {
     const frame = frameRef.current
     if (!frame || typeof IntersectionObserver === 'undefined') return
-    let cancelled = false
-    const activate = () => {
-      if (cancelled) return
-      const start = () => {
-        if (cancelled) return
-        if (window.innerWidth < 768) setTexturePx(MOBILE_TEXTURE_PX)
-        setActive(true)
-      }
-      if (document.readyState === 'complete') start()
-      else window.addEventListener('load', start, { once: true })
-    }
     const observer = new IntersectionObserver((entries) => {
       if (entries.some((e) => e.isIntersecting)) {
         observer.disconnect()
-        activate()
+        setVisible(true)
       }
     })
     observer.observe(frame)
-    return () => {
-      cancelled = true
-      observer.disconnect()
-    }
+    return () => observer.disconnect()
   }, [])
+
+  useEffect(() => {
+    const onLoad = () => setLoaded(true)
+    if (document.readyState === 'complete') {
+      const id = window.setTimeout(onLoad, 0)
+      return () => window.clearTimeout(id)
+    }
+    window.addEventListener('load', onLoad, { once: true })
+    return () => window.removeEventListener('load', onLoad)
+  }, [])
+
+  useEffect(() => {
+    if (!visible || !loaded || engaged) return
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean }; deviceMemory?: number }
+    const roomy =
+      (nav.hardwareConcurrency ?? 0) >= 8 &&
+      (nav.deviceMemory ?? 8) >= 8 &&
+      !nav.connection?.saveData &&
+      !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    if (!roomy) return
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500))
+    const id = idle(() => setEngaged(true))
+    return () => {
+      if (window.cancelIdleCallback) window.cancelIdleCallback(id)
+      else window.clearTimeout(id)
+    }
+  }, [visible, loaded, engaged])
+
+  // Keep the poster until the 3D bake had time to paint, then drop it.
+  useEffect(() => {
+    if (!active) return
+    const id = window.setTimeout(() => setShowPoster(false), POSTER_HOLD_MS)
+    return () => window.clearTimeout(id)
+  }, [active])
+
+  const engage = () => setEngaged(true)
 
   return (
     <>
@@ -116,16 +144,41 @@ export function TicketEmbed({
         {artistLine2 ? ` ${artistLine2}` : ''} — {venue}
         {address ? `, ${address}` : ''}. {when}.{seat ? ` ${seat}.` : ''}
       </p>
-      <iframe
-        ref={frameRef}
-        src={active ? `/tickets/ticket-${material}.html?${withPx(params, texturePx)}` : undefined}
-        title={title}
-        aria-hidden="true"
-        tabIndex={-1}
-        className={className}
-        style={{ border: 'none', background: 'transparent' }}
-        loading="lazy"
-      />
+      <div
+        className={`relative ${className}`}
+        onPointerEnter={engage}
+        onPointerDown={engage}
+        onFocusCapture={engage}
+      >
+        {showPoster && (
+          <div
+            aria-hidden="true"
+            data-testid="ticket-poster"
+            className="absolute inset-0 flex items-center justify-center"
+          >
+            <div className="flex aspect-[62/152] h-full max-h-full flex-col justify-between rounded-[3%] border border-ritual-gray-mid-2/40 bg-gradient-to-b from-[#3a3a3e] to-[#1c1c20] p-[8%] text-ritual-bone shadow-2xl">
+              <p className="font-display text-[clamp(18px,3.4vw,40px)] leading-[0.92] uppercase">
+                {artistLine1}
+                {artistLine2 ? ` ${artistLine2}` : ''}
+              </p>
+              <div className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text">
+                <p>{venue}</p>
+                <p className="mt-1">{when}</p>
+              </div>
+            </div>
+          </div>
+        )}
+        <iframe
+          ref={frameRef}
+          src={active ? `/tickets/ticket-${material}.html?${withPx(params, active && window.innerWidth < 768 ? MOBILE_TEXTURE_PX : undefined)}` : undefined}
+          title={title}
+          aria-hidden="true"
+          tabIndex={-1}
+          className="h-full w-full"
+          style={{ border: 'none', background: 'transparent' }}
+          loading="lazy"
+        />
+      </div>
     </>
   )
 }

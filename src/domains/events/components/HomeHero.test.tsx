@@ -85,7 +85,7 @@ describe('HomeHero — el talón', () => {
 
   it('arranca cerrado, en su pose de reposo', () => {
     renderNormal(12)
-    const pose = screen.getByTestId('hero-ticket-column').querySelector('iframe')!.parentElement as HTMLElement
+    const pose = screen.getByTestId('hero-ticket-column').querySelector('iframe')!.parentElement!.parentElement as HTMLElement
     expect(pose.style.transform).toBe('scale(1)')
   })
 
