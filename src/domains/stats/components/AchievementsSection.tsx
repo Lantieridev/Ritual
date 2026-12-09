@@ -38,7 +38,7 @@ export function AchievementsSection({
                 <div className="mb-5 border border-ritual-border-2 bg-ritual-panel px-4 py-3.5">
                     <div className="flex items-baseline justify-between gap-3 flex-wrap">
                         <div className="flex items-baseline gap-2.5 flex-wrap">
-                            <span className="font-label text-[10px] tracking-[0.16em] uppercase text-ritual-red">
+                            <span className="font-label text-[11px] tracking-[0.16em] uppercase text-ritual-red">
                                 Próximo talón
                             </span>
                             <span className="font-display text-lg uppercase leading-none text-ritual-bone">
@@ -96,11 +96,11 @@ export function AchievementsSection({
                                     a.unlocked ? 'border-ritual-red/40' : 'border-ritual-border-2'
                                 }`}
                             >
-                                <span className="font-label text-[10px] tracking-[0.16em] uppercase tabular-nums text-ritual-gray-text">
+                                <span className="font-label text-[11px] tracking-[0.16em] uppercase tabular-nums text-ritual-gray-text">
                                     N° {serial}
                                 </span>
                                 <span
-                                    className={`font-label text-[10px] tracking-[0.16em] uppercase ${
+                                    className={`font-label text-[11px] tracking-[0.16em] uppercase ${
                                         a.unlocked ? 'text-ritual-red' : 'text-ritual-gray-text'
                                     }`}
                                 >
@@ -147,7 +147,7 @@ export function AchievementsSection({
                                             {a.detail}
                                         </span>
                                         {!a.unlocked && (
-                                            <span className="font-label text-[10px] tracking-[0.1em] text-ritual-gray-text tabular-nums">
+                                            <span className="font-label text-[11px] tracking-[0.1em] text-ritual-gray-text tabular-nums">
                                                 {pct}%
                                             </span>
                                         )}
