@@ -64,8 +64,8 @@ select ok(
 );
 
 select is(
-  (public.get_guest_community_highlights(5)->'most_attended_event'),
-  null::jsonb,
+  (public.get_guest_community_highlights(5)->>'most_attended_event'),
+  null::text,
   'below higher threshold (5) returns null most_attended_event'
 );
 
