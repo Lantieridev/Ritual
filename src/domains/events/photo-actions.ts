@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/src/core/lib/supabase/server'
 import { routes } from '@/src/core/lib/routes'
 import { validateUUID, sanitizeText, sanitizeError } from '@/src/core/lib/validation'
-import { getCurrentUserId, getViewer } from '@/src/core/auth/session'
+import { getCurrentUserId } from '@/src/core/auth/session'
 import type { ActionResult } from '@/src/core/types'
 
 const MAX_CAPTION_LENGTH = 200
@@ -190,14 +190,18 @@ export async function deleteEventPhoto(
         .eq('id', photoId)
         .single()
 
-    const viewer = await getViewer()
-    const isModerator =
-        viewer.kind === 'authenticated' &&
-        (viewer.role === 'admin' || viewer.role === 'moderador')
-
+    let isModerator = false
     if (fetchErr || !photo) return { error: 'Foto no encontrada o no tienes permiso.' }
-    if (photo.user_id !== userId && !isModerator) {
-        return { error: 'Foto no encontrada o no tienes permiso.' }
+    if (photo.user_id !== userId) {
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', userId)
+            .single()
+        isModerator = profile?.role === 'admin' || profile?.role === 'moderador'
+        if (!isModerator) {
+            return { error: 'Foto no encontrada o no tienes permiso.' }
+        }
     }
 
     // Eliminar de Storage
