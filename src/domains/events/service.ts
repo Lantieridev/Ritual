@@ -1,7 +1,7 @@
 import { cache } from 'react'
 import { after } from 'next/server'
 import { createClient } from '@/src/core/lib/supabase/server'
-import { validateUUID, validateDate, sanitizeText, sanitizeError } from '@/src/core/lib/validation'
+import { validateUUID, validateDate, sanitizeText, sanitizeError, safeHref } from '@/src/core/lib/validation'
 import { findOrCreateByName } from '@/src/core/lib/find-or-create'
 import { parseExternalDateTime, hasTimeOfDay, combineDateAndTime } from '@/src/core/lib/dates'
 import { getCurrentUserId } from '@/src/core/auth/session'
@@ -163,6 +163,15 @@ const MAX_VENUE_NAME_LENGTH = 200
 const MAX_ARTIST_NAME_LENGTH = 200
 const MAX_LOCATION_LENGTH = 100
 const MAX_NOTES_LENGTH = 5000
+const TICKET_URL_ERROR = 'El link de entradas tiene que ser una dirección web que empiece con http:// o https://.'
+const EDIT_FORBIDDEN_ERROR = 'Solo quien cargó el recital (mientras no esté verificado) o un moderador puede editarlo.'
+
+/** Empty means "no link"; anything else must be a real http(s) URL. */
+function validateTicketUrl(value: string | undefined): string | null {
+  const url = value?.trim()
+  if (!url) return null
+  return /^https?:\/\//i.test(url) && safeHref(url) ? null : TICKET_URL_ERROR
+}
 
 function validateCreate(data: EventCreateInput): string | null {
   const name = sanitizeText(data.name, MAX_NAME_LENGTH)
@@ -172,7 +181,7 @@ function validateCreate(data: EventCreateInput): string | null {
   if (!data.venue_id) return 'Debes elegir una sede.'
   const venueIdErr = validateUUID(data.venue_id, 'Sede')
   if (venueIdErr) return venueIdErr
-  return null
+  return validateTicketUrl(data.ticket_url)
 }
 
 /**
@@ -344,6 +353,15 @@ export async function addExternalEvent(
   return { eventId: newEvent.id }
 }
 
+/** Whether the signed-in user may edit this event (same rule RLS applies). */
+export async function canEditEvent(id: string): Promise<boolean> {
+  if (!(await getCurrentUserId()) || validateUUID(id) !== null) return false
+  const supabase = await createClient()
+  const { data, error } = await supabase.rpc('can_edit_event', { p_event_id: id })
+  if (error) console.error('Error checking event edit permission:', error)
+  return data === true
+}
+
 /** Actualiza el evento (y su lineup) sin redirigir — misma razón que insertEvent. */
 export async function modifyEvent(id: string, formData: EventUpdateInput): Promise<ActionResult> {
   const userId = await getCurrentUserId()
@@ -362,8 +380,19 @@ export async function modifyEvent(id: string, formData: EventUpdateInput): Promi
     const venueErr = validateUUID(formData.venue_id, 'Sede')
     if (venueErr) return { error: venueErr }
   }
+  const ticketErr = validateTicketUrl(formData.ticket_url)
+  if (ticketErr) return { error: ticketErr }
 
   const supabase = await createClient()
+
+  // RLS filters a forbidden update silently (0 rows, no error), so ask first.
+  const { data: allowed, error: permissionError } = await supabase.rpc('can_edit_event', { p_event_id: id })
+  if (permissionError) {
+    console.error('Error checking event edit permission:', permissionError)
+    return { error: sanitizeError(permissionError) }
+  }
+  if (!allowed) return { error: EDIT_FORBIDDEN_ERROR }
+
   const payload: {
     name?: string | null
     date?: string
