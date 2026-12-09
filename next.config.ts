@@ -72,6 +72,7 @@ const ticketEmbedHeaders = securityHeaders.map((header) => {
 })
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   images: {
     remotePatterns: [
       // Spotify artist images
