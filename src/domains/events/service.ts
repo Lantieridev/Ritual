@@ -415,11 +415,12 @@ export async function modifyEvent(id: string, formData: EventUpdateInput): Promi
   }
 
   if (Object.keys(payload).length > 0) {
-    const { error } = await supabase.from('events').update(payload).eq('id', id)
+    const { data: updated, error } = await supabase.from('events').update(payload).eq('id', id).select('id')
     if (error) {
       console.error('Error actualizando evento:', error)
       return { error: sanitizeError(error) }
     }
+    if (!updated?.length) return { error: 'No se pudo guardar: el recital no existe o no tenés permiso para editarlo.' }
   }
 
   if (formData.artist_ids !== undefined) {
