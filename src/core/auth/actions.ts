@@ -179,3 +179,23 @@ export async function updatePassword(prevState: AuthActionState, formData: FormD
 
     return { success: 'Tu contraseña fue actualizada correctamente. Ya podés ingresar.' }
 }
+
+export async function signInWithOAuthAction(
+    provider: import('@/src/core/auth/oauth').OAuthProviderId,
+    origin: string,
+    nextPath?: string | null
+): Promise<{ url?: string; error?: string }> {
+    const { buildOAuthRedirectTo } = await import('@/src/core/auth/oauth')
+    const supabase = await createClient()
+    const redirectTo = buildOAuthRedirectTo(origin, nextPath)
+    const { data, error } = await supabase.auth.signInWithOAuth({
+        provider,
+        options: { redirectTo },
+    })
+
+    if (error || !data?.url) {
+        return { error: error ? sanitizeAuthError(error) : 'OAuth error' }
+    }
+
+    return { url: data.url }
+}
