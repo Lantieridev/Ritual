@@ -1,5 +1,6 @@
 import { revalidatePath } from 'next/cache'
 import { createClient } from '@/src/core/lib/supabase/server'
+import { validateUUID } from '@/src/core/lib/validation'
 import { sanitizeError } from '@/src/core/lib/validation'
 import type { ActionResult } from '@/src/core/types'
 
@@ -68,13 +69,23 @@ export async function unfollowUser(targetUserId: string): Promise<ActionResult> 
   return {}
 }
 
+const MAX_REPORT_REASON_LENGTH = 500
+
 export async function reportUserProfile(
   targetUserId: string,
   reason: string
 ): Promise<ActionResult<{ reported?: boolean }>> {
+  const idErr = validateUUID(targetUserId, 'Usuario')
+  if (idErr) {
+    return { error: idErr, errorCode: 'VALIDATION' }
+  }
+
   const trimmed = reason.trim()
   if (!trimmed) {
     return { error: 'Indicá un motivo para el reporte.', errorCode: 'VALIDATION' }
+  }
+  if (trimmed.length > MAX_REPORT_REASON_LENGTH) {
+    return { error: `El motivo no puede superar ${MAX_REPORT_REASON_LENGTH} caracteres.`, errorCode: 'VALIDATION' }
   }
 
   const supabase = await createClient()
@@ -84,6 +95,15 @@ export async function reportUserProfile(
   }
   if (user.id === targetUserId) {
     return { error: 'No podés reportarte a vos mismo.', errorCode: 'VALIDATION' }
+  }
+
+  const { error } = await supabase.from('profile_reports').insert({
+    reporter_id: user.id,
+    target_user_id: targetUserId,
+    reason: trimmed,
+  })
+  if (error) {
+    return { error: 'No se pudo enviar el reporte. Intentá de nuevo.', errorCode: 'INTERNAL' }
   }
 
   return { reported: true }
