@@ -5,11 +5,13 @@
 <h1 align="center">Ritual</h1>
 
 <p align="center">
-  <strong>Live-music diary, itinerary, and expense tracker for concertgoers.</strong>
+  <strong>A live-music diary, itinerary and expense tracker: every show you go to becomes a 3D iron ticket you tear when you get back.</strong>
 </p>
 
 <p align="center">
-  <a href="https://ritual-red-xi.vercel.app"><strong>🚀 Live Demo (ritual-red-xi.vercel.app)</strong></a>
+  <a href="https://ritual-red-xi.vercel.app"><strong>Live demo → ritual-red-xi.vercel.app</strong></a>
+  &nbsp;·&nbsp;
+  <a href="docs/case-study.md">Case study</a>
 </p>
 
 <p align="center">
@@ -20,157 +22,177 @@
   <img src="https://img.shields.io/github/actions/workflow/status/Lantieridev/Ritual/ci.yml?branch=main&style=flat-square&labelColor=2b0e14&label=CI" alt="CI">
 </p>
 
-Ritual is a full-stack web app for tracking concerts, festivals, and live-music expenses—built with Next.js 16 (App Router), TypeScript, and Supabase (PostgreSQL with Row-Level Security tested via pgTAP). It features an in-process GraphQL API powered by Pothos, GraphQL Yoga, and DataLoader, an offline-first expense outbox with IndexedDB, and PWA support. The repository also includes a custom MCP server for catalog moderation (`mcp/`) and Architecture Decision Records ([`docs/adr/README.md`](./docs/adr/README.md)).
-
 <p align="center">
-  <a href="#-características-features">Características Features</a> ·
-  <a href="#-cómo-contribuir">Cómo Contribuir</a> ·
-  <a href="#-stack-tecnológico">Stack Tecnológico</a> ·
-  <a href="#-instalación-local">Instalación Local</a>
+  <img src="docs/images/tour.gif" alt="Tour of Ritual: home, search, archive and stats" width="80%">
 </p>
 
----
+## Try it in one click
 
-**Plataforma de gestión de itinerarios, giras y memoria para recitales. Open Source.**
+Open the [live demo](https://ritual-red-xi.vercel.app), go to the login page and press **"Entrar como demo"**. No signup and no password: the button signs you in to a real account loaded with invented data (47 shows, 63 expenses, a 3D ticket for an upcoming gig). The account is reset every night by a cron job, so feel free to break things.
 
-> *"La procesión va por dentro... y en la app."*
+> The interface is in Spanish (Argentine) because the product is built for Argentine concertgoers. The code, docs and commits are in English.
 
-Ritual es un proyecto de código abierto nacido para centralizar la experiencia de la música en vivo. No es solo una agenda, es la bitácora colectiva de nuestra vida musical.
+## Screenshots
 
-**¿Por qué Open Source?**
-Porque la música es cultura compartida. Queremos que RITUAL sea construido por la comunidad que lo usa: manijas, archivistas, desarrolladores y diseñadores que aman los recitales.
+Desktop (1440 px):
 
-## ✨ Características (Features)
+| Home | Search |
+|---|---|
+| ![Home with the 3D ticket](docs/images/shots/desktop-home.png) | ![Search](docs/images/shots/desktop-search.png) |
+| **Archive** | **Stats ("Números")** |
+| ![Archive](docs/images/shots/desktop-archive.png) | ![Stats](docs/images/shots/desktop-numbers.png) |
 
-### 🗺️ La Procesión (Itinerario)
-- **Buscador de Eventos**: Base de datos de recitales y festivales.
-- **Agenda Personal**: Marcá los shows a los que vas a ir ("Voy").
-- **Wishlist**: Seguí a tus artistas favoritos.
+Mobile (iPhone 13, installable PWA with a bottom tab bar):
 
-### 💰 La Ofrenda (Gastos)
-- **Gestión de Gastos**: Registrá entradas, transporte y consumiciones.
-- **División de Gastos**: (Próximamente) Repartí costos con amigos.
+<p align="center">
+  <img src="docs/images/mobile-strip.png" alt="Mobile home, search and archive" width="90%">
+</p>
 
-### 🏛️ El Santuario (Memoria)
-- **Historial de Shows**: Registro automático de eventos pasados.
-- **Portales**: Páginas ricas de Artistas, Festivales y Venues.
+<details>
+<summary>More: expenses and mobile stats</summary>
 
-### 📱 Hoy (Inicio)
-- **Nativo en el celular**: navegación abajo, al alcance del pulgar (Hoy · Buscar · Archivo · Vos), con la acción del momento fija encima.
-- **Cambia según tu día**: el show de esta noche con tu entrada, la cuenta regresiva al próximo, "¿cómo estuvo?" la mañana después, un recuerdo de hace un año cuando no tenés nada agendado y un arranque guiado la primera vez.
-- **Sin sesión, sin inventos**: te muestra lo que se viene en cartelera y no finge conocerte.
+| Expenses (mobile) | Stats (mobile) |
+|---|---|
+| ![Mobile expenses](docs/images/shots/mobile-expenses.png) | ![Mobile stats](docs/images/shots/mobile-numbers.png) |
 
-## 🎟️ Cuenta demo ("Entrar como demo")
+</details>
 
-Un clic para que cualquiera recorra la app con una cuenta real y datos inventados.
+## Features
 
-- **Datos:** salen de los mismos fixtures del modo demo sin sesión (`src/domains/demo/data.ts`), escritos por `seedDemoUser` (`src/domains/demo/seed.ts`). Es idempotente: borra y recrea sólo las filas de esa cuenta y las del catálogo marcadas `is_demo`.
-- **Aislamiento:** la migración `20261209000000_demo_user.sql` agrega `is_demo` a artistas, sedes, eventos y festivales y los esconde (políticas restrictivas) a todos menos a la sesión demo.
-- **Login:** el botón llama a un server action que lee `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD` del servidor; nada llega al cliente. Sin esas variables el botón no se muestra.
-- **Reset nocturno:** el cron `/api/cron/reset-demo-user` (06:00 UTC, `CRON_SECRET`) vuelve a sembrar y restaura email y contraseña.
-- **Límites:** la cuenta no puede cambiar su contraseña ni pedir un reset por mail; los límites de creación existentes aplican como a cualquier usuario.
+- **Home that adapts to your day**: tonight's show with your ticket, a countdown to the next one, "how was it?" the morning after, a memory from a year ago, a guided first run.
+- **Itinerary and archive**: mark shows as *interested / going / went*, rate and review them, browse artists, venues and festivals as pages of their own.
+- **3D ticket**: every show you plan is an iron ticket rendered with procedural PBR textures in the browser (Three.js, self-hosted, textures baked at build time).
+- **Expenses**: tickets, transport, food and merch per show, with category breakdown. **Offline-first**: the outbox lives in IndexedDB and syncs when the signal comes back ([ADR 0005](docs/adr/0005-offline-expense-outbox.md)).
+- **Stats and Wrapped**: yearly numbers, most repeated band, hearing-protection tracking and an animated *Wrapped* story.
+- **Recommendations**: unified ranking from your taste profile, attendance history and wishlist.
+- **Catalog moderation**: a moderator queue (merge duplicates, approve entities), plus a custom [MCP server](mcp/) for moderation from an AI client.
+- **Daily data pipelines**: Vercel cron jobs scrape and sync external sources, refresh artist importance and Last.fm imports, and deliver notifications.
+- **Security**: TOTP two-step verification, RLS everywhere, hardened headers (see below).
+- **PWA**: installable, with a service worker that opens the app and the expense form with no signal.
 
-## 🤝 Cómo Contribuir
+## Tech stack
 
-¡Toda ayuda es bienvenida! Ya sea reportando bugs, proponiendo ideas o tirando código.
+| Layer | Choice |
+|---|---|
+| Framework | Next.js 16 (App Router, React 19, Server Components + server actions), TypeScript |
+| UI | Tailwind CSS 4, design tokens as CSS variables |
+| API | In-process GraphQL: Pothos (code-first schema, Relay), GraphQL Yoga, DataLoader (no N+1), urql on the client |
+| Data | Supabase: PostgreSQL, Auth with TOTP MFA, Storage, Row-Level Security |
+| Offline / PWA | Serwist service worker, IndexedDB outbox |
+| Observability | Sentry, a `cron_runs` table so jobs report their real outcome |
+| Hosting | Vercel (with Vercel Cron) |
+| Tests | Vitest + Testing Library, pgTAP, Playwright |
+| CI | GitHub Actions (least-privilege token, actions pinned by SHA), Dependabot, OpenSSF Scorecard |
 
-1.  Revisá los [Issues abiertos](https://github.com/Lantieridev/Ritual/issues) para ver qué falta hacer. Los marcados como "good first issue" o "help wanted" son ideales para empezar.
-2.  Leé nuestra [Guía de Contribución](./CONTRIBUTING.md) para conocer los estándares de código.
-3.  Hacé un Fork y mandá tu Pull Request.
-
-## 🛠 Stack Tecnológico
-
-- **Frontend**: [Next.js 16](https://nextjs.org/) (App Router) + TypeScript.
-- **Estilos**: [Tailwind CSS 4](https://tailwindcss.com/) + CSS Variables.
-- **Backend**: [Supabase](https://supabase.com/) (PostgreSQL, Auth, Storage).
-- **APIs Externas**: Last.fm, Spotify, Setlist.fm, Ticketmaster.
-
-## 🎟 Talón 3D
-
-El talón (`public/tickets/ticket-hierro.html` y `ticket-papel.html`, embebidos por `TicketEmbed`) arma sus texturas PBR en el navegador. El ruido procedural que no depende del texto impreso (óxido, desgaste, escurrido, pliegues) está **horneado** en `public/tickets/textures/*.png` (media resolución, suavizado al cargar); la página sólo calcula lo que sí depende del texto. Si cambiás una fórmula de ruido, cambiala en el HTML y en el script y regenerá las imágenes:
-
-```bash
-node scripts/bake-ticket-textures.mjs
-```
-
-## 🚀 Instalación Local
-
-Queremos que sea fácil levantar el proyecto.
-
-1.  **Clonar el repositorio:**
-    ```bash
-    git clone https://github.com/Lantieridev/ritual.git
-    cd ritual
-    ```
-
-2.  **Instalar dependencias:**
-    ```bash
-    npm install
-    # o
-    bun install
-    ```
-
-3.  **Configurar variables de entorno:**
-    Creá un `.env.local` en la raíz con estas variables (pedilas en Discord o usá tu propio proyecto Supabase gratuito):
-    ```bash
-    NEXT_PUBLIC_SUPABASE_URL=
-    NEXT_PUBLIC_SUPABASE_ANON_KEY=
-    NEXT_PUBLIC_APP_URL=http://localhost:3000
-
-    # Opcionales — las features que los usan degradan sin romperse si falta la key
-    LASTFM_API_KEY=
-    SETLISTFM_API_KEY=
-    SPOTIFY_CLIENT_ID=
-    SPOTIFY_CLIENT_SECRET=
-    TICKETMASTER_API_KEY=
-    ```
-
-4.  **Correr el entorno de desarrollo:**
-    ```bash
-    npm run dev
-    ```
-    Abrir [http://localhost:3000](http://localhost:3000).
-
-## 🧭 Arquitectura
+## Architecture
 
 ```mermaid
 flowchart TB
-    Browser["Browser\n(Client Components)"]
+    Browser["Browser / PWA<br/>Client Components · urql · IndexedDB outbox"]
 
-    subgraph NextApp["Next.js App Router"]
-        Middleware["proxy.ts\n(auth guard + cookie refresh)"]
-        Routes["app/\n(rutas y páginas)"]
-        Domains["src/domains/\nartists · events · expenses\nfestivals · venues · auth · stats · taste"]
-        Core["src/core/\nUI base · auth · tipos · lib"]
+    subgraph Vercel["Vercel"]
+        Proxy["proxy.ts<br/>session refresh + auth guard + MFA (aal2) check"]
+        subgraph Next["Next.js 16 · App Router"]
+            RSC["Server Components<br/>(app/)"]
+            Actions["Server actions"]
+            Gql["/api/graphql<br/>Pothos + Yoga + DataLoader"]
+            Domains["src/domains/*<br/>artists · events · expenses · festivals<br/>venues · stats · taste · moderation · ..."]
+        end
+        Cron["Vercel Cron<br/>/api/cron/* (CRON_SECRET)"]
     end
 
-    Supabase[("Supabase\nPostgreSQL + Auth + Storage")]
-    External["APIs externas\nLast.fm · Spotify\nSetlist.fm · Ticketmaster"]
+    subgraph Supa["Supabase"]
+        Auth["Auth + TOTP MFA"]
+        PG[("PostgreSQL<br/>RLS + restrictive aal2 policies")]
+        Storage["Storage<br/>event-photos"]
+    end
 
-    Browser -->|request| Middleware
-    Middleware -->|user autenticado?| Routes
-    Routes --> Domains
-    Domains --> Core
-    Core -->|server.ts / client.ts| Supabase
-    Domains -.->|opcional, degrada sin key| External
+    External["External sources<br/>Last.fm · Spotify · Setlist.fm · Ticketmaster<br/>ticketing-site scrapers"]
+
+    Browser --> Proxy --> RSC
+    Browser --> Actions
+    Browser --> Gql
+    RSC --> Domains
+    Actions --> Domains
+    Gql --> Domains
+    Domains -->|"user JWT (RLS applies)"| PG
+    Domains --> Storage
+    Proxy --> Auth
+    Cron -->|"service role"| PG
+    Cron -.->|"optional, degrades without keys"| External
 ```
 
-Decisiones de arquitectura documentadas en [`docs/adr/`](./docs/adr/README.md) — por qué `core/` vs `domains/`, por qué el cliente de Supabase está partido en tres, y por qué las API keys externas son opcionales.
+Reads and writes go through domain services (`src/domains/*`) that talk to Supabase with the **user's JWT**, so Row-Level Security is the authority and the app code is a convenience layer on top. The service role is used only by cron jobs. More in [`docs/architecture.md`](docs/architecture.md) and the [ADRs](docs/adr/README.md).
 
-## 📂 Estructura del Proyecto
+## Security
 
-- `app/`: Rutas y páginas (Next.js App Router).
-- `src/core/`: Componentes base (UI), librerías (Supabase, API clients) y tipos globales.
-- `src/domains/`: Lógica de negocio dividida por dominio (Artists, Events, Auth, Venues).
-- `supabase/`: Migraciones, configuración de base de datos y tests pgTAP (`supabase/tests/`).
-- `docs/`: Documentación del proyecto (incluye [`adr/`](./docs/adr/README.md), decisiones de arquitectura).
+Security was audited and fixed in the open, with each finding tracked as an issue and closed by a PR that ships a failing-first pgTAP test.
 
-## 📜 Licencia
+- **RLS everywhere, then hardened.** A column-level `REVOKE` that let any user make themselves admin was voided by a later table-level `GRANT` ([#110](https://github.com/Lantieridev/Ritual/issues/110)); it is now enforced by a trigger. Moderation-queue bypass, upload bucket abuse and exposed `SECURITY DEFINER` RPCs were closed in the same pass ([#143](https://github.com/Lantieridev/Ritual/pull/143), [#93](https://github.com/Lantieridev/Ritual/pull/93)).
+- **MFA is enforced by the database, not only by the proxy.** A password-only (`aal1`) session is still a valid JWT, so restrictive RLS policies require `aal2` for users with a verified factor, on private tables and on every write ([#166](https://github.com/Lantieridev/Ritual/issues/166), [#186](https://github.com/Lantieridev/Ritual/pull/186)).
+- **Edit policy on verified data.** Only moderators edit verified events; creators edit their own only while unverified. Ticket links must be http(s) ([#168](https://github.com/Lantieridev/Ritual/issues/168)).
+- **CSP and headers.** `Content-Security-Policy` with `frame-ancestors 'none'`, and `unsafe-eval` allowed **only in development** for React Refresh ([#175](https://github.com/Lantieridev/Ritual/issues/175), [#190](https://github.com/Lantieridev/Ritual/pull/190)).
+- **Silent failures count as bugs.** PostgREST returns no error when RLS blocks a write, so writes now select the affected row and fail loudly ([#170](https://github.com/Lantieridev/Ritual/issues/170)).
+- **Supply chain.** Dependabot, `npm audit` fixes tracked as issues, CI with a read-only token and SHA-pinned actions. See [`SECURITY.md`](SECURITY.md).
 
-Distribuido bajo la licencia MIT. Ver `LICENSE` para más información.
+## Testing
 
----
-*Construido con ❤️ por [Lantieridev](https://github.com/Lantieridev) y la comunidad.*
-## Wrapped: music
+| Layer | What | Size |
+|---|---|---|
+| Unit / component | Vitest + Testing Library: domain services, GraphQL resolvers, UI, scrapers (against saved HTML fixtures) | **2,543 tests in 282 files** |
+| Database | pgTAP: RLS policies, role escalation, MFA `aal2`, RPC privileges, demo-account isolation | **178 assertions in 13 files** |
+| End to end | Playwright: home states, search, archive, profile, band page (mobile and desktop) and an offline-expenses PWA flow | **18 tests in 7 specs** |
 
-The ambient bed of the `/wrapped` stories is generated in the browser with the Web Audio API (a slow, filtered minor-ninth pad). There is no audio file in the repository, so there is nothing to license; the code is covered by the project license. Sound is off by default and only starts when the visitor taps the music button (browsers block autoplay with sound).
+CI runs lint, `tsc --noEmit` and the unit suite, and runs the pgTAP suite against a real local Supabase (`supabase db start` + `supabase test db`) on every push and PR. Security fixes follow a rule: the pgTAP test must fail before the migration and pass after.
+
+## Run it locally
+
+Requirements: a recent Node LTS (CI runs Node 26) and a [Supabase](https://supabase.com) project (free tier is enough) or the Supabase CLI with Docker.
+
+```bash
+git clone https://github.com/Lantieridev/Ritual.git
+cd Ritual
+npm install
+cp .env.example .env.local   # fill in the values below
+npm run dev                  # http://localhost:3000
+```
+
+Minimum environment:
+
+```bash
+NEXT_PUBLIC_SUPABASE_URL=
+NEXT_PUBLIC_SUPABASE_ANON_KEY=
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+# Optional: each feature degrades gracefully if its key is missing (ADR 0003)
+LASTFM_API_KEY=
+SETLISTFM_API_KEY=
+SPOTIFY_CLIENT_ID=
+SPOTIFY_CLIENT_SECRET=
+TICKETMASTER_API_KEY=
+```
+
+Apply the schema with `npx supabase db push` (or `supabase start` for a local stack). Then:
+
+```bash
+npm test               # unit + component
+npm run lint && npx tsc --noEmit
+supabase test db       # pgTAP (needs Docker)
+npm run test:e2e       # Playwright
+```
+
+## Project layout
+
+```
+app/            Next.js routes and pages
+src/core/       shared UI, Supabase clients, utilities
+src/domains/    business logic split by domain
+src/graphql/    Pothos schema and Yoga handler
+supabase/       migrations and pgTAP tests
+mcp/            MCP server for catalog moderation
+docs/           architecture, ADRs, case study
+```
+
+## Contributing and license
+
+Issues and PRs are welcome; read [`CONTRIBUTING.md`](CONTRIBUTING.md) first. MIT licensed, see [`LICENSE`](LICENSE). The 3D ticket texture workflow is documented in `scripts/bake-ticket-textures.mjs`.
