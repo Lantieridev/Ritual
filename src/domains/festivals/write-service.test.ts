@@ -18,11 +18,13 @@ import {
   insertFestival,
   removeFestival,
   saveFestivalAttendance,
+  setFestivalArtistSeen,
   linkEventToFestival,
 } from '@/src/domains/festivals/service'
 import { getCurrentUserId } from '@/src/core/auth/session'
 
 const VALID_FESTIVAL_ID = '11111111-1111-1111-1111-111111111111'
+const VALID_ARTIST_ID = '33333333-3333-3333-3333-333333333333'
 const VALID_EVENT_ID = '22222222-2222-2222-2222-222222222222'
 
 /**
@@ -237,6 +239,55 @@ describe('saveFestivalAttendance', () => {
     const result = await saveFestivalAttendance(VALID_FESTIVAL_ID, 'going')
 
     expect(result.error).toBeTruthy()
+  })
+})
+
+describe('setFestivalArtistSeen', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
+  })
+
+  it('rejects invalid ids without touching the client', async () => {
+    expect((await setFestivalArtistSeen('bad', VALID_ARTIST_ID, true)).error).toBeTruthy()
+    expect((await setFestivalArtistSeen(VALID_FESTIVAL_ID, 'bad', true)).error).toBeTruthy()
+    expect(mockCreateClient).not.toHaveBeenCalled()
+  })
+
+  it('requires a logged-in user', async () => {
+    vi.mocked(getCurrentUserId).mockResolvedValue(null)
+    expect((await setFestivalArtistSeen(VALID_FESTIVAL_ID, VALID_ARTIST_ID, true)).error).toBeTruthy()
+  })
+
+  it('upserts the seen artist without sending a day', async () => {
+    const builder = makeQueryBuilder({ data: null, error: null })
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
+
+    const result = await setFestivalArtistSeen(VALID_FESTIVAL_ID, VALID_ARTIST_ID, true)
+
+    expect(builder.upsert).toHaveBeenCalledWith(
+      { festival_id: VALID_FESTIVAL_ID, user_id: 'user-1', artist_id: VALID_ARTIST_ID },
+      { onConflict: 'user_id,festival_id,artist_id', ignoreDuplicates: true }
+    )
+    expect(result).toEqual({})
+  })
+
+  it('deletes the row when unmarking', async () => {
+    const builder = makeQueryBuilder({ data: null, error: null })
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
+
+    const result = await setFestivalArtistSeen(VALID_FESTIVAL_ID, VALID_ARTIST_ID, false)
+
+    expect(builder.delete).toHaveBeenCalled()
+    expect(builder.eq).toHaveBeenCalledWith('artist_id', VALID_ARTIST_ID)
+    expect(builder.eq).toHaveBeenCalledWith('user_id', 'user-1')
+    expect(result).toEqual({})
+  })
+
+  it('returns a sanitized error when the write fails', async () => {
+    const builder = makeQueryBuilder({ data: null, error: { message: 'boom' } })
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
+    expect((await setFestivalArtistSeen(VALID_FESTIVAL_ID, VALID_ARTIST_ID, true)).error).toBeTruthy()
   })
 })
 
