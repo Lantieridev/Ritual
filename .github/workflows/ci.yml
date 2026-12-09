@@ -21,6 +21,14 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npx tsc --noEmit
+      - name: Validate migrations
+        env:
+          MIGRATIONS_BASE_REF: ${{ github.event_name == 'pull_request' && format('origin/{0}', github.base_ref) || '' }}
+        run: |
+          if [ -n "$MIGRATIONS_BASE_REF" ]; then
+            git fetch --no-tags --depth=1 origin "${{ github.base_ref }}"
+          fi
+          node scripts/validate-migrations.mjs
       - run: npm test
 
   db:
