@@ -33,6 +33,8 @@ export interface Festival {
         rating: number | null
         review: string | null
     }>
+    /** Lineup artists the current user marked as seen (#13). */
+    festival_attendance_artists?: Array<{ artist_id: string }>
 }
 
 export async function getFestivals(): Promise<Festival[]> {
@@ -52,9 +54,11 @@ export async function getFestivals(): Promise<Festival[]> {
                     lineups ( artists ( id, name ), stage, start_time )
                 )
             ),
-            festival_attendance ( status, rating, review )
+            festival_attendance ( status, rating, review ),
+            festival_attendance_artists ( artist_id )
         `)
         .eq('festival_attendance.user_id', userId)
+        .eq('festival_attendance_artists.user_id', userId)
         .order('start_date', { ascending: false })
 
     if (error) {
@@ -80,10 +84,12 @@ export async function getFestivalById(id: string): Promise<Festival | null> {
                     lineups ( artists ( id, name ), stage, start_time )
                 )
             ),
-            festival_attendance ( status, rating, review )
+            festival_attendance ( status, rating, review ),
+            festival_attendance_artists ( artist_id )
         `)
         .eq('id', id)
         .eq('festival_attendance.user_id', userId)
+        .eq('festival_attendance_artists.user_id', userId)
         .single()
 
     if (error) {
@@ -115,6 +121,7 @@ export async function getFestivalsPage(options: { cursor?: string | null; limit?
         .from('festivals')
         .select('id, name, edition, start_date, city, country, festival_attendance ( status )')
         .eq('festival_attendance.user_id', userId)
+        .eq('festival_attendance_artists.user_id', userId)
     if (cursor) query = query.or(afterCursorFilter('start_date', cursor, 'desc'))
     const { data, error } = await query
         .order('start_date', { ascending: false })
