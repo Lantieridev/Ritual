@@ -90,14 +90,14 @@ describe('EventExpensesPanel', () => {
 
   it('shows the soft suggestion as informational text, never as a warning, when given an estimate', () => {
     renderPanel({ spendEstimate: { averageTotal: 12000, eventsConsidered: 3 } })
-    const hint = screen.getByText(/Sueles gastar un promedio de \$12\.000/)
+    const hint = screen.getByText(/Solés gastar un promedio de \$12\.000/)
     expect(hint).toHaveTextContent('solo de referencia, no un límite')
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('renders no soft suggestion when there is no estimate', () => {
     renderPanel({ spendEstimate: null })
-    expect(screen.queryByText(/Sueles gastar/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Solés gastar/)).not.toBeInTheDocument()
   })
 
   it('expands and collapses a category group on click, revealing individual expenses only while expanded', async () => {

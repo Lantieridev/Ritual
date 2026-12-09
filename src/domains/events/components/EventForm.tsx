@@ -185,7 +185,7 @@ export function EventForm({ venues, artists, event }: EventFormProps) {
     setError(null)
 
     if (!selectedVenue) {
-      setError('Debes elegir una sede.')
+      setError('Tenés que elegir una sede.')
       return
     }
 
@@ -465,6 +465,7 @@ export function EventForm({ venues, artists, event }: EventFormProps) {
                 className={`${inputClass} flex-1`}
               />
               <select
+                aria-label="Categoría del gasto"
                 value={expenseCategory}
                 onChange={(e) => setExpenseCategory(e.target.value)}
                 className={`${inputClass} w-40`}

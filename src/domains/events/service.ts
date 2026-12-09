@@ -178,7 +178,7 @@ function validateCreate(data: EventCreateInput): string | null {
   if (!name) return 'El nombre del recital es obligatorio.'
   const dateErr = validateDate(data.date)
   if (dateErr) return dateErr
-  if (!data.venue_id) return 'Debes elegir una sede.'
+  if (!data.venue_id) return 'Tenés que elegir una sede.'
   const venueIdErr = validateUUID(data.venue_id, 'Sede')
   if (venueIdErr) return venueIdErr
   return validateTicketUrl(data.ticket_url)

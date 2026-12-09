@@ -87,7 +87,14 @@ export function FestivalAttendanceButton({ festivalId, initialStatus }: Festival
 
             {open && (
                 <>
-                    <div className="fixed inset-0 z-10" onClick={() => setOpen(false)} />
+                    <div
+                        className="fixed inset-0 z-10"
+                        role="presentation"
+                        onClick={() => setOpen(false)}
+                        onKeyDown={(e) => {
+                            if (e.key === 'Escape') setOpen(false)
+                        }}
+                    />
                     <div role="menu" className="absolute right-0 top-full mt-1 z-20 w-44 border border-ritual-border bg-ritual-panel-2 shadow-xl overflow-hidden">
                         {OPTIONS.map((opt) => (
                             <button

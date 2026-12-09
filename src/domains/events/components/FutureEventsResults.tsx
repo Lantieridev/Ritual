@@ -133,6 +133,7 @@ export function FutureEventsResults({ events, searchQuery, compact }: FutureEven
                         <div className="shrink-0">
                             <button
                                 type="button"
+                                aria-label={isLoading ? 'Agregando show' : isAdded ? 'Show agregado' : 'Agregar show a Ritual'}
                                 disabled={isLoading || isAdded}
                                 onClick={() => handleAdd(ev)}
                                 className={`inline-flex items-center justify-center rounded border px-3 py-1.5 text-ritual-micro font-semibold transition-colors disabled:cursor-not-allowed ${isAdded

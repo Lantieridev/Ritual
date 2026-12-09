@@ -82,6 +82,7 @@ export function AddVenueTipForm({ venueId }: AddVenueTipFormProps) {
             </div>
 
             <textarea
+                aria-label="Tip sobre la sede"
                 value={body}
                 onChange={(e) => setBody(e.target.value.slice(0, MAX_BODY))}
                 placeholder="Ej. Hay estacionamiento gratis a dos cuadras, sobre la calle Corrientes."
