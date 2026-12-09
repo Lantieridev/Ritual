@@ -36,15 +36,16 @@ export function AttendanceStatusButtons({ eventId, currentStatus, isPast }: Stat
 
     function handleSelect(status: AttendanceStatus) {
         if (loadingStatus) return
-        // Toggle: si ya está activo, deseleccionar (no tiene sentido en este contexto, pero por si acaso)
+        // Optimistic: the button reads as selected right away; it rolls back if the server refuses.
+        const previous = activeStatus
+        setActiveStatus(status)
         setLoadingStatus(status)
         setError(null)
         startTransition(async () => {
             const result = await setAttendanceStatus(eventId, status)
             if (result.error) {
+                setActiveStatus(previous)
                 setError(result.error)
-            } else {
-                setActiveStatus(status)
             }
             setLoadingStatus(null)
         })
@@ -55,19 +56,20 @@ export function AttendanceStatusButtons({ eventId, currentStatus, isPast }: Stat
             <div className="flex border border-ritual-border">
                 {options.map(({ value, label }) => {
                     const isActive = activeStatus === value
-                    const isLoading = loadingStatus === value
                     return (
                         <button
                             key={value}
                             type="button"
                             disabled={Boolean(loadingStatus)}
+                            aria-pressed={isActive}
+                            aria-busy={loadingStatus === value}
                             onClick={() => handleSelect(value)}
                             className={`flex-1 px-4 py-3 font-label text-ritual-micro tracking-[0.14em] uppercase transition-all disabled:cursor-not-allowed border-r border-ritual-border last:border-r-0 ${isActive
                                     ? 'bg-ritual-red text-ritual-bone'
                                     : 'text-ritual-gray-text hover:bg-ritual-surface hover:text-ritual-bone'
                                 }`}
                         >
-                            {isLoading ? '…' : label}
+                            {label}
                         </button>
                     )
                 })}

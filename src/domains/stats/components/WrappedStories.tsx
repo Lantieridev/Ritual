@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { toPng } from 'html-to-image'
 import { routes } from '@/src/core/lib/routes'
 import { clampIndex, shouldAutoAdvance, swipeDirection, SLIDE_DURATION_MS } from '@/src/domains/stats/wrapped-motion'
 import { browserAudioContext, createAmbientPlayer, type AmbientPlayer } from '@/src/domains/stats/wrapped-audio'
@@ -119,6 +118,7 @@ export function WrappedStories({ slides, handle }: WrappedStoriesProps) {
     try {
       setIsExporting(true)
       setExportError(null)
+      const { toPng } = await import('html-to-image')
       const dataUrl = await toPng(cardRef.current, {
         cacheBust: true,
         imagePlaceholder: PLACEHOLDER_PIXEL,

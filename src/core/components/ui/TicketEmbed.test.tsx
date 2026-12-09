@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, render } from '@testing-library/react'
+import { act, fireEvent, render } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TicketEmbed } from './TicketEmbed'
 
@@ -21,6 +21,8 @@ beforeEach(() => {
 })
 afterEach(() => vi.unstubAllGlobals())
 
+const settle = () => act(async () => { await new Promise((r) => setTimeout(r, 5)) })
+
 const props = { artistLine1: 'BANDA', venue: 'Luna Park', when: 'HOY', date: '2026-12-16' }
 
 describe('TicketEmbed', () => {
@@ -31,9 +33,18 @@ describe('TicketEmbed', () => {
     expect(observe).toHaveBeenCalledWith(frame)
   })
 
-  it('loads it once the frame intersects the viewport', () => {
-    const { container } = render(<TicketEmbed {...props} />)
+  it('shows a light poster and keeps the frame empty when visible but not requested', () => {
+    const { container, getByTestId } = render(<TicketEmbed {...props} />)
     act(() => callback([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver))
+    expect(getByTestId('ticket-poster')).toBeTruthy()
+    expect(container.querySelector('iframe')!.getAttribute('src')).toBeNull()
+  })
+
+  it('loads the 3D page once visible, loaded and the person engages with it', async () => {
+    const { container } = render(<TicketEmbed {...props} />)
+    await settle()
+    act(() => callback([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver))
+    fireEvent.pointerEnter(container.querySelector('iframe')!.parentElement!)
     expect(container.querySelector('iframe')!.getAttribute('src')).toMatch(/^\/tickets\/ticket-hierro\.html\?/)
   })
 
@@ -42,15 +53,17 @@ describe('TicketEmbed', () => {
     expect(getByText(/Entrada: BANDA/)).toBeTruthy()
   })
 
-  it('asks the ticket page for a transparent backdrop only when requested', () => {
-    const load = (transparent?: boolean) => {
+  it('asks the ticket page for a transparent backdrop only when requested', async () => {
+    const load = async (transparent?: boolean) => {
       const { container, unmount } = render(<TicketEmbed {...props} transparent={transparent} />)
+      await settle()
       act(() => callback([{ isIntersecting: true } as IntersectionObserverEntry], {} as IntersectionObserver))
+      fireEvent.pointerEnter(container.querySelector('iframe')!.parentElement!)
       const src = new URL(container.querySelector('iframe')!.getAttribute('src')!, 'http://localhost')
       unmount()
       return src
     }
-    expect(load(true).searchParams.get('bg')).toBe('transparent')
-    expect(load().searchParams.has('bg')).toBe(false)
+    expect((await load(true)).searchParams.get('bg')).toBe('transparent')
+    expect((await load()).searchParams.has('bg')).toBe(false)
   })
 })
