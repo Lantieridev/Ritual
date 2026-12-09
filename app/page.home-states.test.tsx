@@ -319,6 +319,17 @@ describe('HomePage integration — home states', () => {
     expect(screen.getByText(/Lo que se viene/i)).toBeInTheDocument()
   })
 
+  it('(k3) sin sesión, si los highlights de comunidad son null o vacíos, no crashea y oculta la sección', async () => {
+    vi.mocked(getCurrentUserId).mockResolvedValue(null)
+    vi.mocked(listUpcomingEvents).mockResolvedValue([])
+
+    const element = await HomePage()
+    render(element)
+
+    expect(screen.queryByText(/Comunidad Ritual/i)).toBeNull()
+    expect(screen.queryByText(/En la escena/i)).toBeNull()
+  })
+
   it('(l) primera vez: getFirstTimeSeeds arranca para el usuario y HomeHero recibe `seeds` como Promise, nunca ya resuelta (issue #81)', async () => {
     vi.mocked(getCurrentUserId).mockResolvedValue('user-123')
     vi.mocked(listMyEvents).mockResolvedValue([])
