@@ -92,6 +92,12 @@ const nextConfig: NextConfig = {
         source: '/(.*)',
         headers: securityHeaders,
       },
+      // Allow bfcache on document routes while preventing shared CDN caching of
+      // personalized HTML (Next.js defaults dynamic cookie-reading routes to no-store).
+      {
+        source: '/((?!api|_next/static|_next/image|favicon.ico).*)',
+        headers: [{ key: 'Cache-Control', value: 'private, no-cache' }],
+      },
       // The worker is served as a static file on Vercel (scripts/publish-service-worker.mjs),
       // so the header the route used to set has to come from here.
       {
