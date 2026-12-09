@@ -17,7 +17,7 @@ Issue #268 asks Ritual to learn about upcoming shows in Argentina from ticketing
 - caps a call at 200 items and validates every item (lengths, http(s) URLs, date between yesterday and +2 years); invalid items are counted, not stored;
 - normalises names in SQL (`discovery_key`: lowercase, no accents or punctuation), so the client cannot bypass dedupe;
 - dedupes by `source_url` and by `(artist_key, venue_key, event_day)` (day in `America/Argentina/Buenos_Aires`); a repeat only refreshes `last_seen_at`;
-- matches the artist against the catalogue by normalised name; an unknown artist is created as `unverified` (awaiting moderation), at most 50 per call;
+- matches the artist against the catalogue by normalised name; an unknown artist is not created: the scraped name stays on the staging row with a null `artist_id`, and approval creates it as `unverified` (`artists_created` in the response is always 0);
 - when a catalogue event with that artist on that day (and compatible venue) already exists, the row is stored as `matched` and the event is not touched.
 
 **Showing them.** Anonymous and signed-in users may `select` rows still `pending` ("por confirmar"); moderators see all. `review_discovered_event(id, approve)` is moderator-only: approving creates the venue/event/lineup as verified and marks the row `approved`.
@@ -35,5 +35,5 @@ Ritual's former server-side adapters, their daily cron and their cache reader we
 ## Consequences
 
 - Ritual gains two tables and two functions; production application stays a manual, owner-approved step.
-- A leaked secret allows only inserting pending rows (and unverified artists), rate-bounded by the 200/50 caps per call; it is revoked with one `update`.
-- Unknown artists enter the moderation queue; if that proves noisy, a later change can create them only after a moderator approves the show.
+- A leaked secret allows only inserting pending rows, rate-bounded by the 200-item cap per call; it is revoked with one `update`.
+- At volume, moderators can filter by new or existing artist, sort by date or number of sources, and approve in one confirmed action every show with 2+ sources and a verified artist (`approve_confirmed_discovered_events`, audited per show).

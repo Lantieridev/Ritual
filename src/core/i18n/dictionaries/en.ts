@@ -204,6 +204,20 @@ export const en: Dictionary = {
       statusLabel: "Status",
       statusPending: "To confirm",
       statusMatched: "Already in catalogue",
+      existingArtist: "Artist already on Ritual",
+    },
+    sort: {
+      label: "Sort by",
+      date: "Soonest date",
+      sources: "Number of sources",
+    },
+    bulk: {
+      action: "Approve all confirmed by 2+ sources with an existing artist",
+      title: "Approve confirmed",
+      body: "This approves {count} shows confirmed by 2 or more sources whose artist is already on Ritual. They are published to the catalogue.",
+      confirm: "Approve {count}",
+      cancel: "Cancel",
+      done: "Shows approved: {count}.",
     },
     check: {
       title: "Fact-check",

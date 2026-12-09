@@ -117,6 +117,32 @@ export function spotifyUrl(spotifyId: string): string {
   return `https://open.spotify.com/artist/${encodeURIComponent(spotifyId)}`
 }
 
+/** How many sources agree on this show (its own included). */
+export function sourceCount(row: DiscoveredEventRow): number {
+  return row.other_sources.length + 1
+}
+
+/**
+ * Pending shows eligible for bulk approval: 2+ sources, artist already in Ritual, nothing in the
+ * catalogue yet and not past. `shows` counts one per artist and day, which is what gets published.
+ * The database applies the same rules again.
+ */
+export function bulkCandidates(rows: DiscoveredEventRow[], now: Date): { ids: string[]; shows: number } {
+  const since = now.getTime() - 24 * 60 * 60 * 1000
+  const eligible = rows.filter(
+    (r) =>
+      r.status === 'pending' &&
+      !r.is_new_artist &&
+      !r.catalogue_event_id &&
+      sourceCount(r) >= 2 &&
+      new Date(r.starts_at).getTime() >= since
+  )
+  return {
+    ids: eligible.map((r) => r.id),
+    shows: new Set(eligible.map((r) => `${discoveryKey(r.artist_name)}|${r.event_day}`)).size,
+  }
+}
+
 /** Only http(s) links are ever rendered. */
 export function safeUrl(url: string | null | undefined): string | null {
   return url && /^https?:\/\//i.test(url) ? url : null
