@@ -1,10 +1,6 @@
 import type { Metadata } from "next";
 import {
   Anton,
-  Archivo_Black,
-  Archivo,
-  Big_Shoulders,
-  Bebas_Neue,
   Space_Mono,
   Space_Grotesk,
 } from "next/font/google";
@@ -16,20 +12,12 @@ import { SkipLink, SKIP_TARGET_ID } from "@/src/core/components/layout/SkipLink"
 import { I18nProvider } from "@/src/core/i18n";
 import { getLocale } from "@/src/core/i18n/server";
 
-const anton = Anton({ variable: "--font-anton", weight: "400", subsets: ["latin"] });
-const archivoBlack = Archivo_Black({ variable: "--font-archivo-black", weight: "400", subsets: ["latin"] });
-const archivo = Archivo({ variable: "--font-archivo", weight: ["700", "800", "900"], subsets: ["latin"] });
-const bigShoulders = Big_Shoulders({ variable: "--font-big-shoulders", weight: ["800", "900"], subsets: ["latin"] });
-const bebasNeue = Bebas_Neue({ variable: "--font-bebas-neue", weight: "400", subsets: ["latin"] });
-const spaceMono = Space_Mono({ variable: "--font-space-mono", weight: ["400", "700"], subsets: ["latin"] });
-const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", weight: ["400", "500", "600", "700"], subsets: ["latin"] });
+const anton = Anton({ variable: "--font-anton", weight: "400", subsets: ["latin"], display: "swap" });
+const spaceMono = Space_Mono({ variable: "--font-space-mono", weight: ["400", "700"], subsets: ["latin"], display: "swap" });
+const spaceGrotesk = Space_Grotesk({ variable: "--font-space-grotesk", weight: ["400", "500", "600", "700"], subsets: ["latin"], display: "swap" });
 
 const fontVariables = [
   anton.variable,
-  archivoBlack.variable,
-  archivo.variable,
-  bigShoulders.variable,
-  bebasNeue.variable,
   spaceMono.variable,
   spaceGrotesk.variable,
 ].join(" ");
