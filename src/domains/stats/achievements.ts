@@ -17,6 +17,8 @@ export interface Achievement {
     label: string
     description: string
     unlocked: boolean
+    current: number
+    target: number
     /**
      * What the badge shows under its name: the value reached when unlocked
      * ("3 países", "Divididos ×7") or the real progress when locked ("44 / 50").
@@ -40,8 +42,22 @@ function tier(
         label,
         description,
         unlocked,
+        current,
+        target,
         detail: unlocked ? `${current} ${current === 1 ? unit[0] : unit[1]}` : `${current} / ${target}`,
     }
+}
+
+/**
+ * Returns the locked achievement closest to completion (highest ratio `current / target`),
+ * or `null` when all achievements are unlocked.
+ */
+export function getNextAchievement(achievements: Achievement[]): Achievement | null {
+    const locked = achievements.filter((a) => !a.unlocked && a.target > 0)
+    if (locked.length === 0) return null
+    return locked.reduce((best, item) =>
+        item.current / item.target > best.current / best.target ? item : best
+    )
 }
 
 export function computeAchievements(stats: StatsData): Achievement[] {
