@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { getStats } from '@/src/domains/stats/service'
 import { computeAchievements } from '@/src/domains/stats/achievements'
+import { AchievementsSection } from '@/src/domains/stats/components/AchievementsSection'
 import { buildYearBars, describeScope, wrappedYearFor } from '@/src/domains/stats/numbers-view'
 import { routes } from '@/src/core/lib/routes'
 import { formatDate } from '@/src/core/lib/utils'
@@ -38,7 +39,6 @@ export default async function StatsPage() {
     const scope = describeScope(stats)
     const yearBars = buildYearBars(stats.showsByYear, stats.upcomingByYear)
     const achievements = computeAchievements(stats)
-    const unlockedCount = achievements.filter((a) => a.unlocked).length
     const wrappedYear = wrappedYearFor(stats.showsByYear, now)
     const topArtist = stats.topArtists[0]
     const next = stats.nextShow
@@ -253,24 +253,12 @@ export default async function StatsPage() {
                             </div>
                         </section>
 
-                        {/* 6 — Logros, compactos */}
-                        <section className={SECTION}>
-                            <h2 className={`${H2} mb-5`}>
-                                Logros <span className="font-label text-sm tracking-[0.1em] text-ritual-gray-text">{unlockedCount}/{achievements.length}</span>
-                            </h2>
-                            <ul className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
-                                {achievements.map((a) => (
-                                    <li
-                                        key={a.id}
-                                        title={a.description}
-                                        className={`border px-3.5 py-3.5 text-[13px] ${a.unlocked ? 'border-ritual-red text-ritual-bone' : 'border-ritual-border-2 text-ritual-gray-text'}`}
-                                    >
-                                        <b className="block">{a.label}</b>
-                                        <span className="block mt-0.5 text-ritual-gray-text tabular-nums">{a.detail}</span>
-                                    </li>
-                                ))}
-                            </ul>
-                        </section>
+                        {/* 6 — Logros */}
+                        <AchievementsSection
+                            achievements={achievements}
+                            sectionClassName={SECTION}
+                            headingClassName={H2}
+                        />
 
                         {/* 7 — Últimos 5 shows */}
                         {stats.recentActivity.length > 0 && (

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { computeAchievements } from './achievements'
+import { computeAchievements, getNextAchievement } from './achievements'
 import type { StatsData } from './data'
 
 function makeStats(overrides: Partial<StatsData> = {}): StatsData {
@@ -106,5 +106,27 @@ describe('computeAchievements', () => {
         const a = computeAchievements(makeStats({ showsAttended: 50 }))
         expect(a.find((x) => x.id === 'cincuenta')?.unlocked).toBe(true)
         expect(a.find((x) => x.id === 'cien')?.unlocked).toBe(false)
+    })
+
+    it('getNextAchievement devuelve el logro bloqueado más cercano a completarse', () => {
+        const a = computeAchievements(makeStats({ showsAttended: 44, uniqueVenues: 1 }))
+        const next = getNextAchievement(a)
+        expect(next?.id).toBe('cincuenta')
+        expect(next?.current).toBe(44)
+        expect(next?.target).toBe(50)
+    })
+
+    it('getNextAchievement devuelve null cuando todos los logros están desbloqueados', () => {
+        const a = computeAchievements(
+            makeStats({
+                showsAttended: 100,
+                uniqueVenues: 5,
+                uniqueCities: ['CABA', 'Rosario', 'Córdoba'],
+                uniqueCountries: ['Argentina', 'Uruguay'],
+                topArtists: [{ name: 'Divididos', count: 3 }],
+                totalRated: 10,
+            })
+        )
+        expect(getNextAchievement(a)).toBeNull()
     })
 })
