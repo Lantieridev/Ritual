@@ -104,7 +104,7 @@ function PhotoHero({
   return (
     <section className="relative h-[472px] md:h-auto md:min-h-screen snap-start overflow-hidden bg-ritual-panel">
       <div className="absolute inset-0 ritual-photo-fallback" />
-      {image && <PhotoBackdrop image={image} position={position} />}
+      {image && <PhotoBackdrop image={image} position={position} priority />}
       {/* Mobile fades to the panel at the bottom (text sits there); desktop
           darkens only the text side (left) so the band stays visible. */}
       <div className={`absolute inset-0 bg-gradient-to-t md:hidden ${SCRIMS[scrim]}`} />
@@ -533,7 +533,7 @@ export function TonightMobileHero({
   return (
     <section className="relative h-[500px] overflow-hidden bg-ritual-panel">
       <div className="absolute inset-0 ritual-photo-fallback" />
-      {image && <PhotoBackdrop image={image} position="56% 22%" />}
+      {image && <PhotoBackdrop image={image} position="56% 22%" priority />}
       <div className={`absolute inset-0 bg-gradient-to-t ${TONIGHT_SCRIM}`} />
       <p className="absolute left-5 top-[104px] z-20 font-label text-ritual-micro font-bold tracking-[0.26em] uppercase px-[9px] py-[5px] bg-ritual-red text-ritual-white">
         {heroBadgeText(state)}

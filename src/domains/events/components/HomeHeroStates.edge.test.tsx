@@ -68,7 +68,7 @@ describe('HomeHeroStates Edge Cases', () => {
       const { container: containerUrl } = render(<GuestHero event={emptyEvent} image="https://example.com/img.jpg" />)
       const photo = containerUrl.querySelector('.ritual-photo')
       expect(photo).toBeInTheDocument()
-      expect(photo).toHaveStyle('background-image: url(https://example.com/img.jpg)')
+      expect(photo?.querySelector('img')?.getAttribute('src')).toContain('example.com')
     })
 
     it('handles rating null and undefined in PastOnlyHero', () => {
