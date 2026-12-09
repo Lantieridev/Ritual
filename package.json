@@ -54,6 +54,7 @@
     "urql": "^5.0.4"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
     "@playwright/test": "^1.65.2",
     "@serwist/turbopack": "^9.5.12",
     "@tailwindcss/postcss": "^4",
