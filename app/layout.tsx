@@ -8,6 +8,7 @@ import "./globals.css";
 import { Navbar, MobileTabBar, Footer, MobileActionProvider } from "@/src/core/components/layout";
 import { getDemoCredentials } from "@/src/core/auth/demo-account";
 import { DemoBar } from "@/src/core/components/layout/DemoBar";
+import { HideOnAdmin } from "@/src/core/components/layout/HideOnAdmin";
 import { SkipLink, SKIP_TARGET_ID } from "@/src/core/components/layout/SkipLink";
 import { I18nProvider } from "@/src/core/i18n";
 import { getLocale } from "@/src/core/i18n/server";
@@ -76,8 +77,11 @@ export default async function RootLayout({
             {user && <OutboxSync userId={user.id} />}
             <MobileActionProvider>
               <SkipLink />
-              <Navbar user={user} unreadNotifications={unreadNotifications} />
+              <HideOnAdmin>
+                <Navbar user={user} unreadNotifications={unreadNotifications} />
+              </HideOnAdmin>
               <div id={SKIP_TARGET_ID} tabIndex={-1}>{children}</div>
+              <HideOnAdmin>
               <Footer />
               {isDemo && (
                 <div className="hidden md:block fixed inset-x-0 bottom-0 z-40">
@@ -85,6 +89,7 @@ export default async function RootLayout({
                 </div>
               )}
               <MobileTabBar user={user} bandaAction={bandaAction} demo={isDemo} demoLogin={demoLogin} />
+              </HideOnAdmin>
               {showOnboarding && <OnboardingTour />}
             </MobileActionProvider>
           </GraphQLProvider>

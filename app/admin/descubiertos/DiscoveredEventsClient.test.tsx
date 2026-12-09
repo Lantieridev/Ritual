@@ -1,23 +1,17 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DiscoveredEventsClient, type DiscoveredEventRow } from './DiscoveredEventsClient'
 
 const mockRefresh = vi.fn()
-const mockReviewAction = vi.fn()
-const mockBulkReviewAction = vi.fn()
+const reviewAction = vi.fn()
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ refresh: mockRefresh }),
 }))
 
-vi.mock('./actions', () => ({
-  reviewDiscoveredEventAction: (...args: unknown[]) => mockReviewAction(...args),
-  bulkReviewDiscoveredEventsAction: (...args: unknown[]) => mockBulkReviewAction(...args),
-}))
-
-const FIXTURE_EVENTS: DiscoveredEventRow[] = [
-  {
+function row(overrides: Partial<DiscoveredEventRow>): DiscoveredEventRow {
+  return {
     id: 'disc-1',
     artist_name: 'Él Mató a un Policía Motorizado',
     venue_name: 'Estadio Obras',
@@ -29,102 +23,130 @@ const FIXTURE_EVENTS: DiscoveredEventRow[] = [
     source_url: 'https://passline.com/el-mato',
     status: 'pending',
     matched_event_id: null,
-  },
-  {
+    first_seen_at: '2026-12-09T10:41:00-03:00',
+    is_new_artist: true,
+    spotify_id: null,
+    venue_website: null,
+    other_sources: [],
+    catalogue_event_id: null,
+    ...overrides,
+  }
+}
+
+const EVENTS = [
+  row({}),
+  row({
     id: 'disc-2',
     artist_name: 'Babasónicos',
     venue_name: 'Quality Espacio',
     city: 'Córdoba',
-    starts_at: '2026-12-28T21:00:00-03:00',
-    event_day: '2026-12-28',
-    ticket_url: null,
-    source: 'allaccess',
-    source_url: 'https://allaccess.com/babasonicos',
-    status: 'pending',
-    matched_event_id: null,
-  },
-  {
-    id: 'disc-3',
-    artist_name: 'Wos',
-    venue_name: 'Movistar Arena',
-    city: 'Buenos Aires',
-    starts_at: '2026-12-30T21:00:00-03:00',
-    event_day: '2026-12-30',
-    ticket_url: null,
-    source: 'passline',
-    source_url: 'https://passline.com/wos',
-    status: 'matched',
-    matched_event_id: 'evt-999',
-  },
+    is_new_artist: false,
+    spotify_id: 'abc123',
+    venue_website: 'https://quality.example.com/agenda',
+    other_sources: ['allaccess'],
+  }),
+  row({ id: 'disc-3', artist_name: 'Wos', status: 'matched', matched_event_id: 'evt-999', catalogue_event_id: 'evt-999' }),
 ]
+
+const renderClient = () => render(<DiscoveredEventsClient initialEvents={EVENTS} reviewAction={reviewAction} />)
+const title = () => screen.getByRole('heading', { level: 2 })
+const queue = () => screen.getByRole('list', { name: /cola de revisión/i })
+const checks = () => screen.getByRole('region', { name: /constatar/i })
 
 describe('DiscoveredEventsClient', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockReviewAction.mockResolvedValue({ ok: true, eventId: 'evt-new' })
-    mockBulkReviewAction.mockResolvedValue({ processed: 2, failed: [] })
+    reviewAction.mockResolvedValue({ ok: true, eventId: 'evt-new' })
   })
 
-  it('renders pending events with source and ticket links', () => {
-    render(<DiscoveredEventsClient initialEvents={FIXTURE_EVENTS} />)
-
-    expect(screen.getByText('Él Mató a un Policía Motorizado')).toBeInTheDocument()
-    expect(screen.getByText('Babasónicos')).toBeInTheDocument()
+  it('shows the first pending event and lists only pending ones', () => {
+    renderClient()
+    expect(title()).toHaveTextContent('Él Mató a un Policía Motorizado')
+    expect(within(queue()).getAllByRole('button')).toHaveLength(2)
     expect(screen.queryByText('Wos')).not.toBeInTheDocument()
-
-    const sourceLinks = screen.getAllByRole('link', { name: /fuente/i })
-    expect(sourceLinks[0]).toHaveAttribute('href', 'https://passline.com/el-mato')
-    expect(screen.getByRole('link', { name: /entradas/i })).toHaveAttribute(
-      'href',
-      'https://tickets.example.com/el-mato'
-    )
   })
 
-  it('filters by search, source, city, date range, and status', () => {
-    render(<DiscoveredEventsClient initialEvents={FIXTURE_EVENTS} />)
+  it('offers external checks in new tabs, only for data that exists', () => {
+    renderClient()
+    const google = within(checks()).getByRole('link', { name: /buscar en google/i })
+    expect(decodeURIComponent(google.getAttribute('href')!)).toContain(
+      'Él Mató a un Policía Motorizado Estadio Obras, Buenos Aires 20/12/2026'
+    )
+    expect(google).toHaveAttribute('target', '_blank')
+    expect(within(checks()).getByRole('link', { name: /página original/i })).toHaveAttribute('href', 'https://passline.com/el-mato')
+    expect(within(checks()).getByRole('link', { name: /venta de entradas/i })).toBeInTheDocument()
+    expect(within(checks()).queryByRole('link', { name: /spotify/i })).not.toBeInTheDocument()
+    expect(within(checks()).queryByRole('link', { name: /agenda/i })).not.toBeInTheDocument()
+    expect(within(checks()).queryByText(/confirmado por/i)).not.toBeInTheDocument()
+  })
 
-    fireEvent.change(screen.getByRole('searchbox', { name: /buscar eventos descubiertos/i }), {
-      target: { value: 'babasónicos' },
-    })
-    expect(screen.queryByText('Él Mató a un Policía Motorizado')).not.toBeInTheDocument()
-    expect(screen.getByText('Babasónicos')).toBeInTheDocument()
+  it('shows Spotify, venue agenda and agreement between sources', () => {
+    renderClient()
+    fireEvent.click(within(queue()).getByRole('button', { name: /babasónicos/i }))
+    expect(within(checks()).getByRole('link', { name: /spotify/i })).toHaveAttribute('href', 'https://open.spotify.com/artist/abc123')
+    expect(within(checks()).getByRole('link', { name: /agenda de la sede/i })).toHaveAttribute('href', 'https://quality.example.com/agenda')
+    expect(within(checks()).getByText(/confirmado por 2 fuentes: passline, allaccess/i)).toBeInTheDocument()
+  })
 
-    fireEvent.click(screen.getByRole('button', { name: /limpiar filtros/i }))
-    expect(screen.getByText('Él Mató a un Policía Motorizado')).toBeInTheDocument()
+  it('filters by chip and search', () => {
+    renderClient()
+    fireEvent.click(screen.getByRole('button', { name: /córdoba · 1/i }))
+    expect(title()).toHaveTextContent('Babasónicos')
+    fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'nadie' } })
+    expect(screen.getByText(/no hay fechas/i)).toBeInTheDocument()
+  })
 
+  it('reaches already-matched events through the filters panel', () => {
+    renderClient()
+    fireEvent.click(screen.getByRole('button', { name: /^filtros$/i }))
     fireEvent.change(screen.getByLabelText(/estado/i), { target: { value: 'matched' } })
-    expect(screen.getByText('Wos')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /ver evento en catálogo/i })).toHaveAttribute(
-      'href',
-      '/events/evt-999'
-    )
+    expect(title()).toHaveTextContent('Wos')
+    expect(screen.getByRole('link', { name: /ver evento/i })).toHaveAttribute('href', '/events/evt-999')
+    expect(screen.queryByRole('button', { name: /^aprobar/i })).not.toBeInTheDocument()
   })
 
-  it('approves a single pending event', async () => {
-    render(<DiscoveredEventsClient initialEvents={FIXTURE_EVENTS} />)
-
-    const approveButtons = screen.getAllByRole('button', { name: /^aprobar$/i })
-    fireEvent.click(approveButtons[0])
-
-    await waitFor(() => {
-      expect(mockReviewAction).toHaveBeenCalledWith('disc-1', true)
-    })
+  it('approves without edits, then moves focus to the next item', async () => {
+    renderClient()
+    fireEvent.click(screen.getByRole('button', { name: /^aprobar/i }))
+    await waitFor(() => expect(title()).toHaveTextContent('Babasónicos'))
+    expect(reviewAction).toHaveBeenCalledWith('disc-1', true, undefined)
+    expect(title()).toHaveFocus()
     expect(mockRefresh).toHaveBeenCalled()
   })
 
-  it('supports bulk select with confirmation dialog', async () => {
-    render(<DiscoveredEventsClient initialEvents={FIXTURE_EVENTS} />)
+  it('sends only the edited fields when approving', async () => {
+    renderClient()
+    fireEvent.change(screen.getByRole('textbox', { name: /sede/i }), { target: { value: 'Obras Sanitarias, CABA' } })
+    fireEvent.change(screen.getByLabelText(/^fecha$/i, { selector: 'input' }), { target: { value: '2026-12-21T22:00' } })
+    fireEvent.click(screen.getByRole('button', { name: /^aprobar/i }))
+    await waitFor(() =>
+      expect(reviewAction).toHaveBeenCalledWith('disc-1', true, {
+        venueName: 'Obras Sanitarias',
+        city: 'CABA',
+        startsAt: '2026-12-21T22:00:00-03:00',
+      })
+    )
+  })
 
-    fireEvent.click(screen.getByLabelText(/seleccionar todos los pendientes visibles/i))
-    fireEvent.click(screen.getByRole('button', { name: /aprobar seleccionados/i }))
+  it('supports A, R and J, ignoring keys typed into fields', async () => {
+    renderClient()
+    fireEvent.keyDown(screen.getByRole('searchbox'), { key: 'a' })
+    expect(reviewAction).not.toHaveBeenCalled()
 
-    const dialog = screen.getByRole('dialog')
-    expect(dialog).toBeInTheDocument()
+    fireEvent.keyDown(window, { key: 'j' })
+    expect(title()).toHaveTextContent('Babasónicos')
+    expect(title()).toHaveFocus()
 
-    fireEvent.click(screen.getByRole('button', { name: /^confirmar$/i }))
+    fireEvent.keyDown(window, { key: 'r' })
+    await waitFor(() => expect(reviewAction).toHaveBeenCalledWith('disc-2', false, undefined))
+    await waitFor(() => expect(title()).toHaveTextContent('Él Mató'))
+  })
 
-    await waitFor(() => {
-      expect(mockBulkReviewAction).toHaveBeenCalledWith(['disc-1', 'disc-2'], true)
-    })
+  it('keeps the item and explains when editing is not enabled in the database', async () => {
+    reviewAction.mockResolvedValue({ ok: false, editUnavailable: true, error: 'x' })
+    renderClient()
+    fireEvent.click(screen.getByRole('button', { name: /^aprobar/i }))
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/todavía no está habilitado/i))
+    expect(title()).toHaveTextContent('Él Mató')
   })
 })
