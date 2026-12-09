@@ -3,6 +3,9 @@ import { readError } from '@/src/core/lib/read-error'
 import { Profile } from '@/src/core/types'
 import { DEMO_USERNAME, DEMO_USER_ID, isDemoId } from '@/src/domains/demo/data'
 
+const PROFILE_SELECT =
+    'id, role, username, full_name, avatar_url, website, bio, location, updated_at, onboarding_completed_at'
+
 export async function getProfile(userId?: string): Promise<Profile | null> {
     const supabase = await createClient()
 
@@ -16,7 +19,7 @@ export async function getProfile(userId?: string): Promise<Profile | null> {
 
     const { data, error } = await supabase
         .from('profiles')
-        .select('*')
+        .select(PROFILE_SELECT)
         .eq('id', targetId)
         .single()
 

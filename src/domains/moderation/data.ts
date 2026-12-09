@@ -14,11 +14,14 @@ export interface MergeTarget {
 
 const MERGE_TARGET_LIMIT = 8
 
+const ARTIST_SELECT = 'id, name, genre, image_url, spotify_id, status'
+const VENUE_SELECT = 'id, name, address, city, country, lat, lng, status'
+
 export async function getUnverifiedArtists(): Promise<Artist[]> {
     const supabase = await createClient()
     const { data, error } = await supabase
         .from('artists')
-        .select('*')
+        .select(ARTIST_SELECT)
         .eq('status', 'unverified')
         .order('created_at', { ascending: false })
 
@@ -30,7 +33,7 @@ export async function getUnverifiedVenues(): Promise<Venue[]> {
     const supabase = await createClient()
     const { data, error } = await supabase
         .from('venues')
-        .select('*')
+        .select(VENUE_SELECT)
         .eq('status', 'unverified')
         .order('created_at', { ascending: false })
 
