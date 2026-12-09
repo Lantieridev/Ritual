@@ -21,7 +21,7 @@ import type { FutureEvent } from '@/src/core/types'
 import { MutationResultRef, toMutationResult, ErrorCode, ErrorCodeRef } from './shared'
 
 export const AttendanceStatusEnum = builder.enumType('AttendanceStatus', {
-    values: ['interested', 'going', 'went'] as const,
+    values: ['interested', 'going', 'went', 'missed'] as const,
 })
 
 const EventVenueSummaryRef = builder.objectRef<NonNullable<EventWithRelations['venues']>>('EventVenueSummary')
@@ -57,7 +57,7 @@ const AttendanceRowRef = builder.objectRef<NonNullable<EventWithAttendance['atte
 AttendanceRowRef.implement({
     fields: (t) => ({
         id: t.exposeID('id'),
-        status: t.field({ type: AttendanceStatusEnum, resolve: (a) => a.status as 'interested' | 'going' | 'went' }),
+        status: t.field({ type: AttendanceStatusEnum, resolve: (a) => a.status as 'interested' | 'going' | 'went' | 'missed' }),
         rating: t.exposeInt('rating', { nullable: true }),
         review: t.exposeString('review', { nullable: true }),
     }),
@@ -65,7 +65,7 @@ AttendanceRowRef.implement({
 
 const EventAttendanceRef = builder.objectRef<{
     id: string
-    status: 'interested' | 'going' | 'went'
+    status: 'interested' | 'going' | 'went' | 'missed'
     rating: number | null
     review: string | null
     notes: string | null
