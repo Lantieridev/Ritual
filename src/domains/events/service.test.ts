@@ -401,7 +401,15 @@ describe('modifyEvent', () => {
     expect(lineupsBuilder.delete).not.toHaveBeenCalled()
     expect(rpcMock).toHaveBeenCalledWith('replace_event_lineup', {
       p_event_id: VALID_EVENT_ID,
-      p_rows: [{ artist_id: VALID_ARTIST_ID, b2b_group: null }],
+      p_rows: [
+        {
+          artist_id: VALID_ARTIST_ID,
+          b2b_group: null,
+          stage: null,
+          start_time: null,
+          is_headliner: false,
+        },
+      ],
     })
   })
 

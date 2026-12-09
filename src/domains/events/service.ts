@@ -431,14 +431,42 @@ export async function modifyEvent(id: string, formData: EventUpdateInput): Promi
 
   if (formData.artist_ids !== undefined) {
     const lineupRows =
-      formData.artist_ids.length > 0 ? buildLineupRows(formData.artist_ids, formData.b2b_groups) : []
+      formData.artist_ids.length > 0
+        ? buildLineupRows(formData.artist_ids, formData.b2b_groups).map((row) => ({
+            ...row,
+            stage: null as string | null,
+            start_time: null as string | null,
+            is_headliner: false,
+          }))
+        : []
     const { error: lineupErr } = await supabase.rpc('replace_event_lineup', {
       p_event_id: id,
       p_rows: lineupRows,
     })
     if (lineupErr) {
-      console.error('Error reemplazando lineups:', lineupErr)
-      return { error: sanitizeError(lineupErr) }
+      const isMissingRpc =
+        lineupErr.code === 'PGRST202' ||
+        lineupErr.code === '42883' ||
+        lineupErr.message?.includes('Could not find the function')
+      if (!isMissingRpc) {
+        console.error('Error reemplazando lineups:', lineupErr)
+        return { error: sanitizeError(lineupErr) }
+      }
+      // Graceful fallback until 20261219000000_replace_event_lineup_rpc.sql is applied
+      const { error: delErr } = await supabase.from('lineups').delete().eq('event_id', id)
+      if (delErr) {
+        console.error('Error eliminando lineups:', delErr)
+        return { error: sanitizeError(delErr) }
+      }
+      if (lineupRows.length > 0) {
+        const { error: insErr } = await supabase.from('lineups').insert(
+          lineupRows.map((row) => ({ event_id: id, ...row }))
+        )
+        if (insErr) {
+          console.error('Error insertando lineups:', insErr)
+          return { error: sanitizeError(insErr) }
+        }
+      }
     }
   }
 
