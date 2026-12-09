@@ -42,7 +42,7 @@ export function buildCollectionDiary(
       year: eventYear(ev.date),
       rating: ev.attendance?.[0]?.rating ?? null,
       href: routes.events.detail(ev.id),
-      type: ev.festival_id ? 'festival' : 'recital',
+      type: (ev as { festival_id?: string | null }).festival_id ? 'festival' : 'recital',
       genres: Array.from(
         new Set(
           (ev.lineups ?? [])
