@@ -4,14 +4,10 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { SocialLoginButtons } from './SocialLoginButtons'
 import { getEnabledOAuthProviders, buildOAuthRedirectTo } from '@/src/core/auth/oauth'
 
-const signInWithOAuthMock = vi.fn()
+const signInWithOAuthActionMock = vi.fn()
 
-vi.mock('@/src/core/lib/supabase/client', () => ({
-    createClient: () => ({
-        auth: {
-            signInWithOAuth: signInWithOAuthMock,
-        },
-    }),
+vi.mock('@/src/core/auth/actions', () => ({
+    signInWithOAuthAction: (...args: unknown[]) => signInWithOAuthActionMock(...args),
 }))
 
 let mockLocale: 'es-AR' | 'en' = 'es-AR'
@@ -79,25 +75,24 @@ describe('SocialLoginButtons', () => {
         expect(screen.getByRole('button', { name: 'Continue with GitHub' })).toBeInTheDocument()
     })
 
-    it('calls signInWithOAuth with PKCE callback URL when clicked', async () => {
-        signInWithOAuthMock.mockResolvedValue({ error: null })
+    it('calls signInWithOAuthAction with origin and nextPath when clicked', async () => {
+        signInWithOAuthActionMock.mockResolvedValue({ url: 'https://accounts.google.com/o/oauth2/auth' })
         render(<SocialLoginButtons enabledProviders={['google']} nextPath="/agenda" />)
 
         const btn = screen.getByRole('button', { name: 'Continuar con Google' })
         fireEvent.click(btn)
 
         await waitFor(() => {
-            expect(signInWithOAuthMock).toHaveBeenCalledWith({
-                provider: 'google',
-                options: {
-                    redirectTo: `${window.location.origin}/auth/callback?next=%2Fagenda`,
-                },
-            })
+            expect(signInWithOAuthActionMock).toHaveBeenCalledWith(
+                'google',
+                window.location.origin,
+                '/agenda'
+            )
         })
     })
 
-    it('shows an accessible error alert when signInWithOAuth fails', async () => {
-        signInWithOAuthMock.mockResolvedValue({ error: { message: 'Provider disabled' } })
+    it('shows an accessible error alert when signInWithOAuthAction fails', async () => {
+        signInWithOAuthActionMock.mockResolvedValue({ error: 'Provider disabled' })
         render(<SocialLoginButtons enabledProviders={['facebook']} />)
 
         fireEvent.click(screen.getByRole('button', { name: 'Continuar con Facebook' }))
