@@ -48,8 +48,8 @@ select is(
       'starts_at', (((current_date + 60) + time '15:00') at time zone 'America/Argentina/Buenos_Aires')::text, 'ticket_url', 'https://tickets.example/piojos',
       'source', 'fuente-a.example', 'source_url', 'https://tickets.example/piojos')
   )),
-  '{"inserted":1,"duplicates":0,"matched":0,"invalid":0,"artists_created":1}'::jsonb,
-  'a valid event is inserted and its unknown artist created');
+  '{"inserted":1,"duplicates":0,"matched":0,"invalid":0,"artists_created":0}'::jsonb,
+  'a valid event is inserted without creating its unknown artist');
 
 select is(
   public.ingest_discovered_events('test-secret-0123456789-0123456789-abcd', jsonb_build_array(
@@ -96,8 +96,8 @@ select is(
   (select ticket_url from public.events where id = 'e0000000-2222-0000-0000-000000000001'),
   'https://example.com/original', 'the verified event was never overwritten');
 select is(
-  (select status::text from public.artists where name = 'Los Piojos'),
-  'unverified', 'an unknown artist is created awaiting moderation');
+  (select count(*)::int from public.artists where name = 'Los Piojos'),
+  0, 'an unknown artist is not created before moderation');
 select is(
   (select count(*)::int from public.events), 1, 'ingestion created no event');
 
