@@ -124,10 +124,10 @@ describe('MobileTabBar — clearance de la banda (data-mobile-banda)', () => {
 })
 
 describe('MobileTabBar — franja de modo demo (sin duplicar barras rojas)', () => {
-  it('muestra la franja de demo cuando no hay hero ni banda', () => {
+  it('no apila la franja de demo sobre la barra de navegación móvil', () => {
     setPath('/profile')
     render(<MobileTabBar demo />)
-    expect(screen.getByText('Modo demo')).toBeInTheDocument()
+    expect(screen.queryByText('Modo demo')).toBeNull()
   })
 
   it('oculta la franja de demo cuando hay un hero sobre el talón, para no apilar dos barras rojas', () => {
