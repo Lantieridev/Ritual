@@ -13,6 +13,8 @@ import { Navbar, MobileTabBar, Footer, MobileActionProvider } from "@/src/core/c
 import { getDemoCredentials } from "@/src/core/auth/demo-account";
 import { DemoBar } from "@/src/core/components/layout/DemoBar";
 import { SkipLink, SKIP_TARGET_ID } from "@/src/core/components/layout/SkipLink";
+import { I18nProvider } from "@/src/core/i18n";
+import { getLocale } from "@/src/core/i18n/server";
 
 const anton = Anton({ variable: "--font-anton", weight: "400", subsets: ["latin"] });
 const archivoBlack = Archivo_Black({ variable: "--font-archivo-black", weight: "400", subsets: ["latin"] });
@@ -69,16 +71,18 @@ export default async function RootLayout({
   // La banda de "Tu entrada de hoy" (issue #82) se resuelve en paralelo con
   // el mismo user.id ya validado más arriba — loadBandaAction nunca vuelve a
   // llamar a auth.getUser() (R1-002).
-  const [profile, bandaAction, unreadNotifications] = await Promise.all([
+  const [profile, bandaAction, unreadNotifications, locale] = await Promise.all([
     user ? findProfile(user.id) : Promise.resolve(null),
     loadBandaAction(user?.id ?? null),
     user ? countMyUnreadNotifications() : Promise.resolve(0),
+    getLocale(),
   ]);
   const showOnboarding = shouldShowOnboarding(user, profile);
 
   return (
-    <html lang="es" className="dark" data-demo={isDemo ? 'true' : undefined}>
+    <html lang={locale} className="dark" data-demo={isDemo ? 'true' : undefined}>
       <body className={`${fontVariables} antialiased font-sans`}>
+        <I18nProvider initialLocale={locale}>
         <PwaProvider>
           <GraphQLProvider>
             {user && <OutboxSync userId={user.id} />}
@@ -97,6 +101,7 @@ export default async function RootLayout({
             </MobileActionProvider>
           </GraphQLProvider>
         </PwaProvider>
+        </I18nProvider>
       </body>
     </html>
   );

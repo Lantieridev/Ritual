@@ -1,10 +1,9 @@
+"use client";
+
 import Link from 'next/link'
 import { routes } from '@/src/core/lib/routes'
-
-const FOOTER_LINKS = [
-    { label: 'Buscar', href: routes.events.search },
-    { label: 'Archivo', href: routes.collection },
-]
+import { useDictionary } from '@/src/core/i18n'
+import { LanguageSwitcher } from './LanguageSwitcher'
 
 /** The author's profiles: Ritual doubles as a portfolio piece. */
 const SOCIAL_LINKS = [
@@ -24,6 +23,11 @@ const linkClass =
  * detrás del talón fijo y de la acción principal, si la pantalla tiene una.
  */
 export function Footer() {
+    const dict = useDictionary()
+    const footerLinks = [
+        { label: dict.layout.nav.buscar, href: routes.events.search },
+        { label: dict.layout.footer.archivo, href: routes.collection },
+    ]
     return (
         <footer className="border-t border-ritual-border-subtle bg-ritual-panel pb-[var(--ritual-mobile-clearance)] md:pb-0">
             <div className="max-w-7xl mx-auto px-6 md:px-8 py-4 md:py-8 flex flex-col sm:flex-row items-center justify-between gap-2 md:gap-4">
@@ -31,7 +35,7 @@ export function Footer() {
                     © {new Date().getFullYear()} RITUAL · Martín Lantieri
                 </p>
                 <nav aria-label="Secciones" className="flex items-center gap-4">
-                    {FOOTER_LINKS.map(({ label, href }) => (
+                    {footerLinks.map(({ label, href }) => (
                         <Link
                             key={href}
                             href={href}
@@ -41,19 +45,22 @@ export function Footer() {
                         </Link>
                     ))}
                 </nav>
-                <nav aria-label="Autor" className="flex items-center gap-4">
-                    {SOCIAL_LINKS.map(({ label, href }) => (
-                        <a
-                            key={href}
-                            href={href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className={linkClass}
-                        >
-                            {label}
-                        </a>
-                    ))}
-                </nav>
+                <div className="flex items-center gap-4">
+                    <nav aria-label="Autor" className="flex items-center gap-4">
+                        {SOCIAL_LINKS.map(({ label, href }) => (
+                            <a
+                                key={href}
+                                href={href}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className={linkClass}
+                            >
+                                {label}
+                            </a>
+                        ))}
+                    </nav>
+                    <LanguageSwitcher />
+                </div>
             </div>
         </footer>
     )
