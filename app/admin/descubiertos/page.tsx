@@ -1,23 +1,20 @@
 import { requireModeratorPage } from '@/src/core/auth/moderator-guard'
 import { createClient } from '@/src/core/lib/supabase/server'
-import { getServerDictionary } from '@/src/core/i18n/server'
-import {
-  DiscoveredEventsClient,
-  type DiscoveredEventRow,
-} from './DiscoveredEventsClient'
+import { DiscoveredEventsClient } from './DiscoveredEventsClient'
+import { reviewDiscoveredEventAction } from './actions'
+import { buildReviewRows, type RawDiscovered } from './review-data'
 
 export default async function AdminDiscoveredPage() {
   await requireModeratorPage()
-  const { dict } = await getServerDictionary()
-  const t = dict.adminDiscovered
 
   const supabase = await createClient()
+  // Approved rows are only context for "confirmed by two sources"; they are not listed.
   const { data, error } = await supabase
     .from('discovered_events')
     .select(
-      'id, artist_name, venue_name, city, starts_at, event_day, ticket_url, source, source_url, status, matched_event_id'
+      'id, artist_name, artist_id, artist_key, venue_name, city, starts_at, event_day, ticket_url, source, source_url, status, matched_event_id, first_seen_at'
     )
-    .in('status', ['pending', 'matched'])
+    .in('status', ['pending', 'matched', 'approved'])
     .order('event_day', { ascending: true })
     .order('first_seen_at', { ascending: false })
 
@@ -25,23 +22,28 @@ export default async function AdminDiscoveredPage() {
     throw new Error(error.message)
   }
 
-  const events = (data ?? []) as DiscoveredEventRow[]
+  const raw = (data ?? []) as RawDiscovered[]
+  const artistIds = Array.from(new Set(raw.map((r) => r.artist_id).filter((id): id is string => Boolean(id))))
 
-  return (
-    <div className="p-6 md:p-10 max-w-6xl">
-      <div className="mb-10">
-        <p className="font-label text-ritual-micro tracking-[0.32em] text-ritual-red-hover uppercase">
-          {t.eyebrow}
-        </p>
-        <h1 className="font-display text-5xl uppercase text-ritual-bone mt-2">
-          {t.title}
-        </h1>
-        <p className="font-body italic text-ritual-gray-text mt-2">
-          {t.subtitle}
-        </p>
-      </div>
+  // Fact-check context is best effort: a failed lookup only hides a hint, never the queue.
+  const [artists, venues, events] = await Promise.all([
+    artistIds.length
+      ? supabase.from('artists').select('id, status, spotify_id').in('id', artistIds)
+      : Promise.resolve({ data: [] }),
+    // `*` because venues.website only exists once its migration is applied.
+    supabase.from('venues').select('*'),
+    artistIds.length
+      ? supabase.from('events').select('id, date, lineups!inner(artist_id)').in('lineups.artist_id', artistIds)
+      : Promise.resolve({ data: [] }),
+  ])
 
-      <DiscoveredEventsClient initialEvents={events} />
-    </div>
+  const catalogue = ((events.data ?? []) as Array<{ id: string; date: string; lineups: Array<{ artist_id: string }> }>).map(
+    (e) => ({ id: e.id, date: e.date, artistIds: e.lineups.map((l) => l.artist_id) })
   )
+
+  const rows = buildReviewRows(raw, artists.data ?? [], venues.data ?? [], catalogue).filter(
+    (r) => r.status !== 'approved'
+  )
+
+  return <DiscoveredEventsClient initialEvents={rows} reviewAction={reviewDiscoveredEventAction} />
 }

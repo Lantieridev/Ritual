@@ -10,6 +10,7 @@ import { defineConfig, devices } from '@playwright/test'
 export default defineConfig({
   testDir: './e2e',
   testMatch: [
+    'admin-descubiertos.spec.ts',
     'buscar-mobile.spec.ts',
     'demo-bar-mobile.spec.ts',
     'onboarding.spec.ts',
@@ -32,6 +33,8 @@ export default defineConfig({
     command: 'npm run start -- -p 3100',
     url: 'http://localhost:3100',
     reuseExistingServer: false,
+    // Serves the mock-data harness used by admin-descubiertos.spec.ts.
+    env: { E2E_HARNESS: '1' },
     timeout: 120_000,
   },
 })

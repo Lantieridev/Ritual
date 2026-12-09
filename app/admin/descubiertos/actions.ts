@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/src/core/lib/supabase/server'
 import { requireModeratorPage } from '@/src/core/auth/moderator-guard'
 import { getCurrentUserId } from '@/src/core/auth/session'
+import type { ReviewEdits } from './review-data'
 
 async function logDiscoveredAudit(
   actorId: string,
@@ -23,27 +24,35 @@ async function logDiscoveredAudit(
 
 export async function reviewDiscoveredEventAction(
   id: string,
-  approve: boolean
-): Promise<{ ok: boolean; eventId?: string | null; error?: string }> {
+  approve: boolean,
+  edits?: ReviewEdits
+): Promise<{ ok: boolean; eventId?: string | null; error?: string; editUnavailable?: boolean }> {
   await requireModeratorPage()
   const actorId = await getCurrentUserId()
   if (!actorId) return { ok: false, error: 'No session' }
 
   const supabase = await createClient()
-  const { data, error } = await supabase.rpc('review_discovered_event', {
-    p_id: id,
-    p_approve: approve,
-  })
+  const applied = approve ? edits : undefined
+  const { data, error } = applied
+    ? await supabase.rpc('review_discovered_event_edited', {
+        p_id: id,
+        p_artist_name: applied.artistName ?? null,
+        p_venue_name: applied.venueName ?? null,
+        p_city: applied.city ?? null,
+        p_starts_at: applied.startsAt ?? null,
+      })
+    : await supabase.rpc('review_discovered_event', { p_id: id, p_approve: approve })
 
   if (error) {
-    return { ok: false, error: error.message }
+    // PGRST202: the edit function is not in the database yet (migration pending).
+    return { ok: false, error: error.message, editUnavailable: Boolean(applied) && error.code === 'PGRST202' }
   }
 
   await logDiscoveredAudit(
     actorId,
     approve ? 'approve_discovered_event' : 'reject_discovered_event',
     id,
-    { approved_event_id: data ?? null }
+    { approved_event_id: data ?? null, ...(applied ? { edits: applied } : {}) }
   )
 
   revalidatePath('/admin/descubiertos')
@@ -51,51 +60,4 @@ export async function reviewDiscoveredEventAction(
   if (approve) revalidatePath('/')
 
   return { ok: true, eventId: data ?? null }
-}
-
-export async function bulkReviewDiscoveredEventsAction(
-  ids: string[],
-  approve: boolean
-): Promise<{
-  processed: number
-  failed: Array<{ id: string; error: string }>
-}> {
-  await requireModeratorPage()
-  const actorId = await getCurrentUserId()
-  if (!actorId) {
-    return {
-      processed: 0,
-      failed: ids.map((id) => ({ id, error: 'No session' })),
-    }
-  }
-
-  const supabase = await createClient()
-  let processed = 0
-  const failed: Array<{ id: string; error: string }> = []
-
-  for (const id of ids) {
-    const { data, error } = await supabase.rpc('review_discovered_event', {
-      p_id: id,
-      p_approve: approve,
-    })
-
-    if (error) {
-      failed.push({ id, error: error.message })
-      continue
-    }
-
-    await logDiscoveredAudit(
-      actorId,
-      approve ? 'approve_discovered_event' : 'reject_discovered_event',
-      id,
-      { approved_event_id: data ?? null, bulk: true }
-    )
-    processed += 1
-  }
-
-  revalidatePath('/admin/descubiertos')
-  revalidatePath('/admin')
-  if (approve && processed > 0) revalidatePath('/')
-
-  return { processed, failed }
 }
