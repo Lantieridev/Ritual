@@ -225,3 +225,27 @@ export async function getExpenseSplitsBatch(
   }
   return expenseIds.map((id) => byExpense.get(id) ?? []);
 }
+
+/**
+ * Own expenses attached to a whole festival (#13), newest first.
+ * Reads `festival_id`, so it needs migration 20261228000000; until that is
+ * applied it fails soft with an empty list instead of breaking the festival page.
+ */
+export async function getExpensesForFestival(
+  festivalId: string,
+  userId: string | null,
+): Promise<Expense[]> {
+  if (!userId) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("expenses")
+    .select("id, user_id, amount, category, note, event_id, festival_id, date, created_at")
+    .eq("festival_id", festivalId)
+    .eq("user_id", userId)
+    .order("date", { ascending: false });
+  if (error) {
+    console.error("No se pudieron leer los gastos del festival:", error);
+    return [];
+  }
+  return (data ?? []) as Expense[];
+}

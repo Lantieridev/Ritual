@@ -7,6 +7,7 @@ import {
   getExpenses,
   getExpenseById,
   getExpensesForEvent,
+  getExpensesForFestival,
   getExpensesSummary,
   getVenueArtistSpendEstimate,
   getExpenseSplitsBatch,
@@ -58,6 +59,12 @@ export async function findExpenseById(id: string, userId: string | null): Promis
 export async function listExpensesForEvent(eventId: string, userId: string | null): Promise<Expense[]> {
   if (userId === null) return buildDemoData().expenses.filter((expense) => expense.event_id === eventId)
   return getExpensesForEvent(eventId, userId)
+}
+
+/** Lists the user's expenses attached to a whole festival (#13). */
+export async function listExpensesForFestival(festivalId: string, userId: string | null): Promise<Expense[]> {
+  if (userId === null) return []
+  return getExpensesForFestival(festivalId, userId)
 }
 
 /**
@@ -144,6 +151,12 @@ export async function insertExpense(formData: ExpenseCreateInput): Promise<Actio
     if (eventIdErr) return { error: eventIdErr }
   }
 
+  if (formData.festival_id) {
+    const festivalIdErr = validateUUID(formData.festival_id, 'Festival')
+    if (festivalIdErr) return { error: festivalIdErr }
+    if (formData.event_id) return { error: 'Un gasto va a un día o al festival completo, no a los dos.' }
+  }
+
   if (formData.client_id) {
     const clientIdErr = validateUUID(formData.client_id, 'Cliente')
     if (clientIdErr) return { error: clientIdErr }
@@ -159,6 +172,8 @@ export async function insertExpense(formData: ExpenseCreateInput): Promise<Actio
       category,
       note: sanitizeText(formData.note, MAX_NOTE_LENGTH),
       event_id: formData.event_id || null,
+      // Only sent when set, so creating a normal expense never touches a column the DB might not have yet.
+      ...(formData.festival_id ? { festival_id: formData.festival_id } : {}),
       date: formData.date,
       ...(formData.client_id ? { client_id: formData.client_id } : {}),
     })

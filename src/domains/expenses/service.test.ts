@@ -6,6 +6,7 @@ vi.mock('./data', () => ({
   getExpenses: vi.fn(),
   getExpenseById: vi.fn(),
   getExpensesForEvent: vi.fn(),
+  getExpensesForFestival: vi.fn(),
   getExpensesSummary: vi.fn(),
   getVenueArtistSpendEstimate: vi.fn(),
   getExpenseSplitsBatch: vi.fn(),
@@ -197,6 +198,47 @@ describe('insertExpense', () => {
 
     expect(result.error).toBeTruthy()
     expect(mockCreateClient).not.toHaveBeenCalled()
+  })
+
+  it('rejects an invalid festival_id and an expense with both event and festival', async () => {
+    const bad = await insertExpense({ amount: 100, category: 'Alojamiento', date: '2024-01-01', festival_id: 'nope' })
+    expect(bad.error).toBeTruthy()
+
+    const both = await insertExpense({
+      amount: 100,
+      category: 'Alojamiento',
+      date: '2024-01-01',
+      festival_id: '11111111-1111-1111-1111-111111111111',
+      event_id: VALID_EVENT_ID,
+    })
+    expect(both.error).toBeTruthy()
+    expect(mockCreateClient).not.toHaveBeenCalled()
+  })
+
+  it('attaches a festival-wide expense with festival_id and no event', async () => {
+    const builder = makeQueryBuilder({ data: { id: 'expense-2' }, error: null })
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
+
+    const result = await insertExpense({
+      amount: 900,
+      category: 'Alojamiento',
+      date: '2024-01-01',
+      festival_id: '11111111-1111-1111-1111-111111111111',
+    })
+
+    expect(builder.insert).toHaveBeenCalledWith(
+      expect.objectContaining({ festival_id: '11111111-1111-1111-1111-111111111111', event_id: null })
+    )
+    expect(result).toEqual({ id: 'expense-2' })
+  })
+
+  it('does not send festival_id for a normal expense', async () => {
+    const builder = makeQueryBuilder({ data: { id: 'expense-3' }, error: null })
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
+
+    await insertExpense({ amount: 10, category: 'Entrada', date: '2024-01-01', event_id: VALID_EVENT_ID })
+
+    expect((builder.insert as ReturnType<typeof vi.fn>).mock.calls[0][0]).not.toHaveProperty('festival_id')
   })
 
   it('rejects a missing or unparseable date', async () => {
