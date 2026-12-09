@@ -20,26 +20,29 @@ import { findProfile } from '@/src/domains/auth/service'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { isDemoAccount } from '@/src/core/auth/demo-flag'
 import { createClient } from '@/src/core/lib/supabase/server'
-import { esAR } from '@/src/core/i18n/dictionaries/es-AR'
+import { getServerDictionary } from '@/src/core/i18n/server'
 import { getOnboardingState } from '@/src/domains/onboarding/service'
 import { HomeOnboardingClient } from '@/src/domains/onboarding/components/HomeOnboardingClient'
 
-async function HomeOnboardingSection({ userId }: { userId: string }) {
+export async function HomeOnboardingSection({ userId }: { userId: string }) {
   const supabase = await createClient()
   const {
     data: { user },
   } = await supabase.auth.getUser()
   const isDemo = isDemoAccount(user)
   if (isDemo) return null
-  const onboardingState = await getOnboardingState(supabase, userId, isDemo).catch(() => null)
+  const [onboardingState, { dict }] = await Promise.all([
+    getOnboardingState(supabase, userId, isDemo).catch(() => null),
+    getServerDictionary(),
+  ])
   if (!onboardingState) return null
   return (
     <div className="mx-auto max-w-5xl px-4 pt-4">
       <HomeOnboardingClient
         initialState={onboardingState}
         isDemo={isDemo}
-        onboardingCopy={esAR.onboarding}
-        checklistCopy={esAR.onboarding.checklist}
+        onboardingCopy={dict.onboarding}
+        checklistCopy={dict.onboarding.checklist}
       />
     </div>
   )
