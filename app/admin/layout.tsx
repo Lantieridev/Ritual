@@ -73,7 +73,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                 >
                   <span>{dict.adminDiscovered.navLabel}</span>
                   <span
-                    className="font-label text-[10px] tracking-[0.08em] px-2 py-0.5 border border-ritual-red-hover/40 bg-ritual-red-hover/15 text-ritual-red-hover"
+                    className="font-label text-ritual-micro tracking-[0.08em] px-2 py-0.5 border border-ritual-red-hover/40 bg-ritual-red-hover/15 text-ritual-red-hover"
                     aria-label={`${pendingCount} ${dict.adminDiscovered.navBadgeLabel}`}
                   >
                     {pendingCount} {dict.adminDiscovered.navBadgeLabel}
