@@ -18,6 +18,9 @@ export interface WrappedSummary {
     hasData: boolean
     /** El show mejor calificado del año, para la placa de "la mejor noche". Null sin ningún rating. */
     bestNight: EventWithAttendance | null
+    firstTimeArtists: number
+    firstTimeVenues: number
+    firstTimeCities: number
 }
 
 /**
@@ -73,6 +76,29 @@ export function buildWrappedSummary(
         ? ratedThisYear.reduce((best, ev) => (ev.attendance![0].rating! > best.attendance![0].rating! ? ev : best))
         : null
 
+    const priorAttended = allEvents.filter(
+        (ev) => eventYear(ev.date) < selectedYear && ev.attendance?.[0]?.status === 'went'
+    )
+    const priorArtists = new Set<string>()
+    const priorVenues = new Set<string>()
+    const priorCities = new Set<string>()
+    for (const ev of priorAttended) {
+        for (const l of ev.lineups ?? []) {
+            if (l.artists?.name) priorArtists.add(l.artists.name)
+        }
+        if (ev.venues?.name) priorVenues.add(ev.venues.name)
+        if (ev.venues?.city) priorCities.add(ev.venues.city)
+    }
+
+    const currentCities = new Set<string>()
+    for (const ev of attendedThisYear) {
+        if (ev.venues?.city) currentCities.add(ev.venues.city)
+    }
+
+    const firstTimeArtists = agg.topArtists.filter((a) => !priorArtists.has(a.name)).length
+    const firstTimeVenues = agg.topVenues.filter((v) => !priorVenues.has(v.name)).length
+    const firstTimeCities = [...currentCities].filter((c) => !priorCities.has(c)).length
+
     return {
         attendedThisYear,
         uniqueArtists: agg.uniqueArtists,
@@ -85,5 +111,8 @@ export function buildWrappedSummary(
         availableYears,
         hasData: attendedThisYear.length > 0,
         bestNight,
+        firstTimeArtists,
+        firstTimeVenues,
+        firstTimeCities,
     }
 }
