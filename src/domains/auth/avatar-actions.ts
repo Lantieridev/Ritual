@@ -1,6 +1,7 @@
 'use server'
 
 import { createClient } from '@/src/core/lib/supabase/server'
+import { EXTENSION_BY_TYPE, validateImageMagicBytes } from '@/src/core/lib/image-validation'
 import type { ActionResult } from '@/src/core/types'
 
 /**
@@ -37,10 +38,21 @@ export async function uploadAvatar(formData: FormData): Promise<ActionResult<{ a
         return { error: 'Formato no soportado. Usá JPG, PNG, WebP o GIF.' }
     }
 
-    const fileExt = file.name.split('.').pop()
+    const fileExt = EXTENSION_BY_TYPE[file.type]
+    if (!fileExt) {
+        return { error: 'Formato no soportado. Usá JPG, PNG, WebP o GIF.' }
+    }
+
+    const arrayBuffer = await file.arrayBuffer()
+    if (!validateImageMagicBytes(new Uint8Array(arrayBuffer), file.type)) {
+        return { error: 'El archivo no coincide con un formato de imagen válido.' }
+    }
+
     const filePath = `${user.id}-${Math.random()}.${fileExt}`
 
-    const { error: uploadError } = await supabase.storage.from('avatars').upload(filePath, file)
+    const { error: uploadError } = await supabase.storage.from('avatars').upload(filePath, arrayBuffer, {
+        contentType: file.type,
+    })
     if (uploadError) {
         console.error('Upload error:', uploadError)
         return { error: 'Error al subir la imagen. Asegúrate de que el bucket "avatars" exista y sea público.' }
