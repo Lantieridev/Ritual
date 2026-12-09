@@ -14,6 +14,8 @@ import { demoPhotoSrc } from '@/src/domains/demo/photos'
 import { AddVenueTipForm } from '@/src/domains/venues/components'
 import { tallyZonesVisited } from '@/src/domains/venues/zones'
 import { eventSubtitleArtists } from '@/src/domains/venues/event-subtitle'
+import { generateMusicVenueJsonLd } from '@/src/core/seo/jsonld'
+import { getAppBaseUrl } from '@/src/core/lib/app-url'
 
 const VenueDetailQuery = gql`
   query VenueDetail($id: ID!) {
@@ -86,6 +88,14 @@ export default async function VenueDetailPage({ params }: VenueDetailPageProps) 
 
     return (
         <main className="min-h-screen bg-ritual-bg text-ritual-bone">
+            {!isDemo && (
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify(generateMusicVenueJsonLd(venue, getAppBaseUrl())),
+                    }}
+                />
+            )}
             <div className="max-w-3xl mx-auto px-6 md:px-8 py-16">
                 <Link
                     href={routes.venues.list}

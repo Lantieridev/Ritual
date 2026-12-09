@@ -1,6 +1,8 @@
 import * as React from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { generateWebApplicationJsonLd } from '@/src/core/seo/jsonld'
+import { getAppBaseUrl } from '@/src/core/lib/app-url'
 import { listMyEvents, listUpcomingEvents } from '@/src/domains/events/service'
 import { getGuestCommunityHighlights } from '@/src/domains/events/community-highlights'
 import { listActiveFeaturedEvents } from '@/src/domains/events/featured-events'
@@ -253,6 +255,12 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
 
   return (
     <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(generateWebApplicationJsonLd(getAppBaseUrl(), locale)),
+        }}
+      />
       {userId && (
         <React.Suspense fallback={null}>
           <HomeOnboardingSection userId={userId} />
