@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import Image, { type ImageProps } from 'next/image'
 import { photoChain, wikimediaLoader } from './photos'
 
@@ -19,6 +19,11 @@ function usePhotoChain(src: string) {
 }
 
 type FallbackImageProps = Omit<ImageProps, 'src' | 'loader' | 'unoptimized' | 'onError'> & { src: string }
+
+/** Wikimedia originals are huge; Next's optimizer resizes them once and the CDN caches the result. */
+function isOptimizableOriginal(src: string): boolean {
+  return URL.canParse(src) && new URL(src).hostname === 'upload.wikimedia.org'
+}
 
 const CATALOG_HOSTS = new Set(['i.scdn.co', 'cdn-images.dzcdn.net'])
 
@@ -45,35 +50,43 @@ export function FallbackImage({ src, alt, ...props }: FallbackImageProps) {
       src={current}
       alt={alt}
       loader={resizable ? wikimediaLoader : undefined}
-      unoptimized={(isSample && !resizable) || isCatalogPhoto(current)}
+      unoptimized={(isSample && !resizable && !isOptimizableOriginal(current)) || isCatalogPhoto(current)}
       onError={() => (hasNext ? next() : setFailed(current))}
     />
   )
 }
 
 /**
- * Full-bleed background photo. CSS backgrounds report no errors, so the current
- * source is probed on the side and replaced if it does not load.
+ * Full-bleed background photo. It is an optimized `next/image` (right size per
+ * viewport, modern format, CDN cached) instead of a CSS background that
+ * downloaded the original file; `onError` moves on to the next source.
  */
-export function PhotoBackdrop({ image, position = 'center' }: { image: string; position?: string }) {
-  const { current, hasNext, next } = usePhotoChain(image)
-
-  useEffect(() => {
-    if (!hasNext) return
-    const probe = new window.Image()
-    probe.onerror = next
-    probe.src = current
-    return () => {
-      probe.onerror = null
-    }
-    // `next` is rebuilt on every render; the probe only depends on the URL.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [current, hasNext])
-
+export function PhotoBackdrop({
+  image,
+  position = 'center',
+  priority = false,
+}: {
+  image: string
+  position?: string
+  priority?: boolean
+}) {
+  const { current, hasNext, isSample, next } = usePhotoChain(image)
+  const resizable = current.includes('/1920px-')
   return (
-    <div
-      className="absolute inset-0 ritual-photo ritual-photo-bg"
-      style={{ backgroundImage: `url("${current}")`, backgroundSize: 'cover', backgroundPosition: position }}
-    />
+    <div className="absolute inset-0 ritual-photo ritual-photo-bg">
+      <Image
+        key={current}
+        src={current}
+        alt=""
+        fill
+        sizes="100vw"
+        priority={priority}
+        loader={resizable ? wikimediaLoader : undefined}
+        unoptimized={(isSample && !resizable && !isOptimizableOriginal(current)) || isCatalogPhoto(current)}
+        className="object-cover !filter-none"
+        style={{ objectPosition: position }}
+        onError={() => hasNext && next()}
+      />
+    </div>
   )
 }
