@@ -74,8 +74,8 @@ describe('MobileTabBar', () => {
   it('son cuatro palabras y la actual queda marcada como página', () => {
     render(<MobileTabBar />)
 
-    expect(screen.getByRole('link', { name: 'Hoy' })).toHaveAttribute('aria-current', 'page')
-    for (const name of ['Buscar', 'Archivo', 'Vos']) {
+    expect(screen.getByRole('link', { name: 'Inicio' })).toHaveAttribute('aria-current', 'page')
+    for (const name of ['Archivo', 'Números', 'Perfil']) {
       expect(screen.getByRole('link', { name })).not.toHaveAttribute('aria-current')
     }
   })
@@ -83,6 +83,6 @@ describe('MobileTabBar', () => {
   it('sin sesión, Vos lleva al menú de invitado', () => {
     render(<MobileTabBar user={null} />)
 
-    expect(screen.getByRole('link', { name: 'Vos' })).toHaveAttribute('href', '/vos')
+    expect(screen.getByRole('link', { name: 'Perfil' })).toHaveAttribute('href', '/vos')
   })
 })
