@@ -11,6 +11,7 @@ import { formatFestivalRange } from '@/src/domains/festivals/format'
 import { todayDateOnly } from '@/src/core/lib/dates'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { isDemoId } from '@/src/domains/demo/data'
+import { FestivalExpensesPanel, type FestivalExpense } from '@/src/domains/expenses/components/FestivalExpensesPanel'
 import { FestivalArtistSeenToggle } from '@/src/domains/festivals/components/FestivalArtistSeenToggle'
 import { FestivalAttendanceButton } from '@/src/domains/festivals/components/FestivalAttendanceButton'
 
@@ -39,15 +40,25 @@ const FestivalDetailQuery = gql`
       festivalAttendance { status rating review }
       seenArtistIds
     }
+    festivalExpenses(festivalId: $id) { id amount category note date }
   }
 `
 
-async function fetchFestival(id: string): Promise<GraphQLFestival | null> {
-    const { data } = await getClient().query<{ festival: GraphQLFestival | null }>(
+interface FestivalDetail {
+    festival: GraphQLFestival | null
+    expenses: FestivalExpense[]
+}
+
+async function fetchFestivalDetail(id: string): Promise<FestivalDetail> {
+    const { data } = await getClient().query<{ festival: GraphQLFestival | null; festivalExpenses?: FestivalExpense[] | null }>(
         FestivalDetailQuery,
         { id }
     ).toPromise()
-    return data?.festival ?? null
+    return { festival: data?.festival ?? null, expenses: data?.festivalExpenses ?? [] }
+}
+
+async function fetchFestival(id: string): Promise<GraphQLFestival | null> {
+    return (await fetchFestivalDetail(id)).festival
 }
 
 interface FestivalDetailPageProps {
@@ -66,7 +77,7 @@ export async function generateMetadata({ params }: FestivalDetailPageProps): Pro
 
 export default async function FestivalDetailPage({ params }: FestivalDetailPageProps) {
     const { id } = await params
-    const [festival, userId] = await Promise.all([fetchFestival(id), getCurrentUserId()])
+    const [{ festival, expenses }, userId] = await Promise.all([fetchFestivalDetail(id), getCurrentUserId()])
     if (!festival) notFound()
 
     const isDemo = isDemoId(festival.id)
@@ -227,6 +238,14 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
                             })}
                         </div>
                     </section>
+                )}
+
+                {canMark && (
+                    <FestivalExpensesPanel
+                        festivalId={festival.id}
+                        defaultDate={(festival.startDate ?? todayDateOnly()).slice(0, 10)}
+                        initialExpenses={expenses}
+                    />
                 )}
 
                 {safeHref(festival.website) && (

@@ -130,6 +130,8 @@ export interface Expense {
   category: string
   note?: string | null
   event_id?: string | null
+  /** Set instead of event_id for festival-wide expenses (#13). */
+  festival_id?: string | null
   date: string
   created_at?: string
 }
@@ -140,6 +142,8 @@ export interface ExpenseCreateInput {
   category: string
   note?: string
   event_id?: string
+  /** Festival-wide expense; mutually exclusive with event_id (#13). */
+  festival_id?: string
   date: string
   /** Client-generated UUID that makes a retried create idempotent (issue #10). */
   client_id?: string
