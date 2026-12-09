@@ -3,6 +3,7 @@
 export interface DiscoveredEventRow {
   id: string
   artist_name: string
+  raw_title?: string | null
   venue_name: string | null
   city: string | null
   starts_at: string
@@ -18,6 +19,8 @@ export interface DiscoveredEventRow {
   venue_website: string | null
   /** Other sources that detected the same artist on the same day. */
   other_sources: string[]
+  /** All source evidence links for this discovered event. */
+  sources?: Array<{ source: string; source_url: string }>
   /** A catalogue event with this artist on the same day, if any. */
   catalogue_event_id: string | null
 }
@@ -122,6 +125,7 @@ export function safeUrl(url: string | null | undefined): string | null {
 export interface RawDiscovered {
   id: string
   artist_name: string
+  raw_title?: string | null
   artist_id: string | null
   artist_key: string
   venue_name: string | null
@@ -140,14 +144,21 @@ export function buildReviewRows(
   raw: RawDiscovered[],
   artists: Array<{ id: string; status: string | null; spotify_id: string | null }>,
   venues: Array<{ name: string; website?: string | null }>,
-  catalogue: Array<{ id: string; date: string; artistIds: string[] }>
+  catalogue: Array<{ id: string; date: string; artistIds: string[] }>,
+  eventSources: Array<{ discovered_event_id: string; source: string; source_url: string }> = []
 ): DiscoveredEventRow[] {
   const artistById = new Map(artists.map((a) => [a.id, a]))
   const websiteByKey = new Map(
     venues.filter((v) => safeUrl(v.website)).map((v) => [discoveryKey(v.name), v.website as string])
   )
+  const sourcesByEventId = new Map<string, Array<{ source: string; source_url: string }>>()
+  for (const s of eventSources) {
+    const list = sourcesByEventId.get(s.discovered_event_id) ?? []
+    list.push({ source: s.source, source_url: s.source_url })
+    sourcesByEventId.set(s.discovered_event_id, list)
+  }
 
-  return raw.map(({ artist_id, artist_key, ...row }) => {
+  return raw.map(({ artist_id, artist_key, raw_title, ...row }) => {
     const artist = artist_id ? artistById.get(artist_id) : undefined
     const others = raw.filter(
       (o) =>
@@ -157,16 +168,33 @@ export function buildReviewRows(
         o.event_day === row.event_day &&
         o.source.toLowerCase() !== row.source.toLowerCase()
     )
+    const byUrl = new Map<string, { source: string; source_url: string }>()
+    byUrl.set(row.source_url, { source: row.source, source_url: row.source_url })
+    for (const s of sourcesByEventId.get(row.id) ?? []) {
+      if (!byUrl.has(s.source_url)) byUrl.set(s.source_url, s)
+    }
+    for (const o of others) {
+      if (!byUrl.has(o.source_url)) byUrl.set(o.source_url, { source: o.source, source_url: o.source_url })
+    }
+    const sources = Array.from(byUrl.values()).sort((a, b) => a.source.localeCompare(b.source))
+    const otherSources = Array.from(
+      new Set([
+        ...others.map((o) => o.source),
+        ...sources.map((s) => s.source).filter((s) => s.toLowerCase() !== row.source.toLowerCase()),
+      ])
+    ).sort()
     const match = artist_id
       ? catalogue.find((e) => e.artistIds.includes(artist_id) && argentinaDay(e.date) === row.event_day)
       : undefined
 
     return {
       ...row,
+      raw_title: raw_title ?? null,
       is_new_artist: artist ? artist.status === 'unverified' : true,
       spotify_id: artist?.spotify_id ?? null,
       venue_website: websiteByKey.get(discoveryKey(row.venue_name)) ?? null,
-      other_sources: Array.from(new Set(others.map((o) => o.source))).sort(),
+      other_sources: otherSources,
+      sources,
       catalogue_event_id: row.matched_event_id ?? match?.id ?? null,
     }
   })
