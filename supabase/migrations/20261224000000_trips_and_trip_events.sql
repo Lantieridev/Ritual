@@ -12,7 +12,7 @@ create index if not exists idx_trips_user_id on public.trips(user_id);
 
 alter table public.trips enable row level security;
 
-create policy "trips_require_mfa"
+create policy "Require second factor on trips"
   on public.trips as restrictive
   for all
   to authenticated
@@ -51,7 +51,7 @@ create index if not exists idx_trip_events_event_id on public.trip_events(event_
 
 alter table public.trip_events enable row level security;
 
-create policy "trip_events_require_mfa"
+create policy "Require second factor on trip_events"
   on public.trip_events as restrictive
   for all
   to authenticated
