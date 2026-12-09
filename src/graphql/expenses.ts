@@ -1,5 +1,5 @@
 import { builder } from './builder'
-import { listExpenses, findExpenseById, summarizeExpenses } from '@/src/domains/expenses/service'
+import { listExpenses, findExpenseById, summarizeExpenses, listExpensesForFestival } from '@/src/domains/expenses/service'
 import type { ExpenseSummary, ExpenseSplitUser } from '@/src/domains/expenses/service'
 import { insertExpense, modifyExpense, removeExpense, addExpenseSplit, removeExpenseSplit } from '@/src/domains/expenses/service'
 import { MutationResultRef, toMutationResult, ErrorCode, ErrorCodeRef } from './shared'
@@ -14,6 +14,7 @@ export const ExpenseRef = builder.objectRef<{
     category: string
     note?: string | null
     event_id?: string | null
+    festival_id?: string | null
     date: string
     created_at?: string
 }>('Expense')
@@ -34,6 +35,7 @@ ExpenseRef.implement({
         category: t.exposeString('category'),
         note: t.exposeString('note', { nullable: true }),
         eventId: t.exposeID('event_id', { nullable: true }),
+        festivalId: t.exposeID('festival_id', { nullable: true }),
         date: t.exposeString('date'),
         createdAt: t.exposeString('created_at', { nullable: true }),
         // Issue #58 ("Crew") — con quién se comparte este gasto.
@@ -80,6 +82,16 @@ builder.queryField('expenses', (t) =>
     })
 )
 
+builder.queryField('festivalExpenses', (t) =>
+    t.field({
+        type: [ExpenseRef],
+        args: {
+            festivalId: t.arg.id({ required: true }),
+        },
+        resolve: (_root, args, ctx) => listExpensesForFestival(String(args.festivalId), ctx.userId),
+    })
+)
+
 builder.queryField('expense', (t) =>
     t.field({
         type: ExpenseRef,
@@ -104,6 +116,7 @@ const ExpenseCreateInput = builder.inputType('ExpenseCreateInput', {
         category: t.string({ required: true }),
         note: t.string(),
         eventId: t.id(),
+        festivalId: t.id(),
         date: t.string({ required: true }),
         // Client-generated UUID: makes a retried offline sync idempotent (issue #10).
         clientId: t.id(),
@@ -141,6 +154,7 @@ builder.mutationField('createExpense', (t) =>
                 category: args.input.category,
                 note: args.input.note ?? undefined,
                 event_id: args.input.eventId ? String(args.input.eventId) : undefined,
+                festival_id: args.input.festivalId ? String(args.input.festivalId) : undefined,
                 date: args.input.date,
                 client_id: args.input.clientId ? String(args.input.clientId) : undefined,
             }),
