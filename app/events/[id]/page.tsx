@@ -19,6 +19,9 @@ import { RatingAndReviewForm } from '@/src/domains/events/components/RatingAndRe
 import { PhotoGallery } from '@/src/domains/events/components/PhotoGallery'
 import { searchSpotifyArtist, getBestSpotifyImage, isSpotifyConfigured } from '@/src/core/lib/spotify'
 import { generateEventJsonLd } from '@/src/domains/events/jsonld'
+import { buildShowShareMessage } from '@/src/domains/events/share'
+import { ShareShowButton } from '@/src/domains/events/components/ShareShowButton'
+import { getAppBaseUrl } from '@/src/core/lib/app-url'
 import { getEventWeather } from '@/src/domains/weather/weather-service'
 import { getClient } from '@/src/graphql/client'
 import { getDemoArtwork, isDemoId } from '@/src/domains/demo/data'
@@ -113,6 +116,7 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
 
   if (!event) notFound()
   const isDemo = isDemoId(event.id)
+  const shareUrl = `${getAppBaseUrl()}${routes.events.detail(event.id)}`
   const mainArtist = event.lineups?.[0]?.artists
   // These four reads are independent of each other: run them together instead of one after another.
   const [canEdit, { data }, artistImage, weather] = await Promise.all([
@@ -241,11 +245,20 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
           >
             ← Volver
           </Link>
-          {canEdit && (
-            <LinkButton href={routes.events.edit(event.id)} variant="secondary" className="px-4 py-1.5 bg-ritual-bg/40 backdrop-blur-sm">
-              Editar
-            </LinkButton>
-          )}
+          <div className="flex items-center gap-2">
+            {!isDemo && (
+              <ShareShowButton
+                title={mainArtist?.name ?? event.name ?? 'Recital'}
+                url={shareUrl}
+                message={buildShowShareMessage(event, shareUrl)}
+              />
+            )}
+            {canEdit && (
+              <LinkButton href={routes.events.edit(event.id)} variant="secondary" className="px-4 py-1.5 bg-ritual-bg/40 backdrop-blur-sm">
+                Editar
+              </LinkButton>
+            )}
+          </div>
         </div>
 
         <PhotoCredit credit={hero.credit} className="absolute right-3 bottom-3 z-10" />
