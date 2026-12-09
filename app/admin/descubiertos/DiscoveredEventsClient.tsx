@@ -384,7 +384,7 @@ export function DiscoveredEventsClient({
                     <dt className="text-ritual-gray-light">{t.fields.venue}</dt>
                     <dd className="text-ritual-bone">{draft.venue || t.noVenue}</dd>
                     <dt className="text-ritual-gray-light">{t.fields.title}</dt>
-                    <dd className="text-ritual-gray-light break-words">«{current.artist_name}»</dd>
+                    <dd className="text-ritual-gray-light break-words">«{current.raw_title ?? current.artist_name}»</dd>
                   </dl>
                 )}
 
@@ -447,7 +447,7 @@ export function DiscoveredEventsClient({
 
                 <div className="hidden md:flex flex-col gap-2 border border-ritual-mobile-ghost px-5 py-4 text-sm">
                   <span className={MONO}>{t.originalTitle}</span>
-                  <span className="font-body text-ritual-bone break-words">«{current.artist_name}»</span>
+                  <span className="font-body text-ritual-bone break-words">«{current.raw_title ?? current.artist_name}»</span>
                   <div className="flex flex-wrap gap-4">
                     {sourceUrl && <ExternalLink href={sourceUrl}>{t.sourceLink}</ExternalLink>}
                     {ticketUrl && (
@@ -494,7 +494,21 @@ export function DiscoveredEventsClient({
                 {current.other_sources.length > 0 && (
                   <p className="font-body font-bold text-emerald-400">
                     ✓ {t.check.confirmedBy.replace('{count}', String(current.other_sources.length + 1))}:{' '}
-                    {[current.source, ...current.other_sources].join(', ')}
+                    {(current.sources && current.sources.length > 0
+                      ? current.sources
+                      : [
+                          { source: current.source, source_url: current.source_url },
+                          ...current.other_sources.map((s) => ({ source: s, source_url: '' })),
+                        ]
+                    ).map((s, idx) => {
+                      const url = safeUrl(s.source_url)
+                      return (
+                        <span key={`${s.source}-${idx}`}>
+                          {idx > 0 && ', '}
+                          {url ? <ExternalLink href={url}>{s.source}</ExternalLink> : s.source}
+                        </span>
+                      )
+                    })}
                   </p>
                 )}
               </section>
