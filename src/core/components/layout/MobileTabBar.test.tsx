@@ -88,12 +88,12 @@ describe('MobileTabBar — banda vs. acción de página (#82)', () => {
     // datos serializables, sin onClick — nunca podría llevar una función.
     const serverSafeBanda: { subtitle: string; title: string; actionLabel: string; href: string } = {
       subtitle: 'Tu entrada de hoy',
-      title: 'Wos en venue-c',
+      title: 'Wos en Arena Central',
       actionLabel: 'Abrir',
       href: '/?entrada=hoy',
     }
     expect(() => render(<MobileTabBar bandaAction={serverSafeBanda} />)).not.toThrow()
-    expect(screen.getByRole('link', { name: /Wos en venue-c/i })).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Wos en Arena Central/i })).toBeInTheDocument()
   })
 })
 

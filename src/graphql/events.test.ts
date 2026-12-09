@@ -69,7 +69,7 @@ const event: EventWithAttendance = {
   venue_id: 'v1',
   status: 'confirmed',
   created_at: '2026-01-01T00:00:00Z',
-  ticket_url: 'https://fuente-a.com.ar/e/1',
+  ticket_url: 'https://fuente-a.example/e/1',
   venues: { name: 'Niceto', city: 'CABA', country: 'AR' },
   lineups: [{ artists: { id: 'a1', name: 'Bandalos Chinos', genre: 'Indie' }, is_headliner: true }],
 }
@@ -175,7 +175,7 @@ describe('events GraphQL schema', () => {
     const body = await query('{ event(id: "e1") { ticketUrl } }')
 
     expect(body.errors).toBeUndefined()
-    expect(body.data).toEqual({ event: { ticketUrl: 'https://fuente-a.com.ar/e/1' } })
+    expect(body.data).toEqual({ event: { ticketUrl: 'https://fuente-a.example/e/1' } })
   })
 
   it('resolves eventsWithAttendance from the batched join, without calling getAttendanceForEvent per event (no N+1)', async () => {
@@ -320,11 +320,11 @@ describe('events GraphQL mutations', () => {
     vi.mocked(insertEvent).mockResolvedValue({ id: 'e-new' })
 
     await query(`mutation {
-      createEvent(input: { name: "Show", date: "2026-03-01", venueId: "v1", ticketUrl: "https://fuente-a.com.ar/e/1" }) { id error }
+      createEvent(input: { name: "Show", date: "2026-03-01", venueId: "v1", ticketUrl: "https://fuente-a.example/e/1" }) { id error }
     }`)
 
     expect(insertEvent).toHaveBeenCalledWith(
-      expect.objectContaining({ ticket_url: 'https://fuente-a.com.ar/e/1' })
+      expect.objectContaining({ ticket_url: 'https://fuente-a.example/e/1' })
     )
   })
 

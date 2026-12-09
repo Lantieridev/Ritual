@@ -73,7 +73,7 @@ export interface Event {
   status?: string
   created_at?: string
   /**
-   * Link manual a un proveedor de ticketing (fuente-a, fuente-b, etc.).
+   * Link manual a un proveedor de venta de entradas.
    * No auto-generado: ninguno de los dos expone una API o un patrón de URL
    * de búsqueda documentado (a diferencia de Ticketmaster), así que lo
    * completa quien carga el evento — ver issue #19.

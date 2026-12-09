@@ -66,7 +66,7 @@ Mobile (iPhone 13, installable PWA with a bottom tab bar):
 - **Stats and Wrapped**: yearly numbers, most repeated band, hearing-protection tracking and an animated *Wrapped* story.
 - **Recommendations**: unified ranking from your taste profile, attendance history and wishlist.
 - **Catalog moderation**: a moderator queue (merge duplicates, approve entities), plus a custom [MCP server](mcp/) for moderation from an AI client.
-- **Daily data pipelines**: Vercel cron jobs scrape and sync external sources, refresh artist importance and Last.fm imports, and deliver notifications.
+- **Daily data pipelines**: an external job ingests discovered events into the database for moderator review; Vercel cron jobs refresh artist importance and Last.fm imports, and deliver notifications.
 - **Security**: TOTP two-step verification, RLS everywhere, hardened headers (see below).
 - **PWA**: installable, with a service worker that opens the app and the expense form with no signal.
 
@@ -107,7 +107,7 @@ flowchart TB
         Storage["Storage<br/>event-photos"]
     end
 
-    External["External sources<br/>Last.fm · Spotify · Setlist.fm · Ticketmaster<br/>ticketing-site scrapers"]
+    External["External sources<br/>Last.fm · Spotify · Setlist.fm · Ticketmaster"]
 
     Browser --> Proxy --> RSC
     Browser --> Actions
@@ -139,7 +139,7 @@ Security was audited and fixed in the open, with each finding tracked as an issu
 
 | Layer | What | Size |
 |---|---|---|
-| Unit / component | Vitest + Testing Library: domain services, GraphQL resolvers, UI, scrapers (against saved HTML fixtures) | **2,543 tests in 282 files** |
+| Unit / component | Vitest + Testing Library: domain services, GraphQL resolvers, UI | **2,543 tests in 282 files** |
 | Database | pgTAP: RLS policies, role escalation, MFA `aal2`, RPC privileges, demo-account isolation | **178 assertions in 13 files** |
 | End to end | Playwright: home states, search, archive, profile, band page (mobile and desktop) and an offline-expenses PWA flow | **18 tests in 7 specs** |
 

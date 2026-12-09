@@ -26,7 +26,7 @@ const CANDIDATES: HeuristicEventCandidate[] = [
     id: 'ev-future-match',
     name: 'Divididos 2027',
     date: '2027-03-15',
-    venueName: 'venue-c',
+    venueName: 'Arena Central',
     artists: [{ id: 'a-1', name: 'Divididos', spotifyId: 'sp-divididos' }],
   },
   {

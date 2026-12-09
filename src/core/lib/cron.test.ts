@@ -62,33 +62,7 @@ describe('recordCronRun', () => {
             started_at: '2026-08-19T00:00:00.000Z',
             ok: true,
             details: { processed: 3, stopped_reason: 'deadline' },
-            adapters_total: 0,
-            adapters_failed: 0,
-            failed_adapter_ids: [],
-            events_inserted: 0,
         })
-    })
-
-    it('writes the caller-supplied legacy counters instead of the defaults when given', async () => {
-        const insert = vi.fn().mockResolvedValue({ error: null })
-        const supabase = { from: () => ({ insert }) } as never
-
-        await recordCronRun(supabase, {
-            job: 'sync-external-sources',
-            startedAt: new Date('2026-08-19T00:00:00.000Z'),
-            ok: false,
-            legacy: { adaptersTotal: 2, adaptersFailed: 1, failedAdapterIds: ['b'], eventsInserted: 5 },
-        })
-
-        expect(insert).toHaveBeenCalledWith(
-            expect.objectContaining({
-                details: {},
-                adapters_total: 2,
-                adapters_failed: 1,
-                failed_adapter_ids: ['b'],
-                events_inserted: 5,
-            })
-        )
     })
 
     it('logs the error instead of throwing when the insert fails', async () => {

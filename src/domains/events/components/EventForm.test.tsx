@@ -222,11 +222,11 @@ describe('EventForm — create mode', () => {
 
     await userEvent.type(screen.getByLabelText(/Nombre del recital/), 'Show')
     await userEvent.type(screen.getByLabelText(/Fecha/), '2024-05-01')
-    await userEvent.type(screen.getByLabelText(/Sede/), 'venue-c')
-    await userEvent.click(await screen.findByRole('option', { name: /Crear "venue-c"/ }))
+    await userEvent.type(screen.getByLabelText(/Sede/), 'Arena Central')
+    await userEvent.click(await screen.findByRole('option', { name: /Crear "Arena Central"/ }))
 
-    expect(findOrCreateVenueMock).toHaveBeenCalledWith({ name: 'venue-c' })
-    expect(await screen.findByText('venue-c')).toBeInTheDocument()
+    expect(findOrCreateVenueMock).toHaveBeenCalledWith({ name: 'Arena Central' })
+    expect(await screen.findByText('Arena Central')).toBeInTheDocument()
 
     await userEvent.click(screen.getByRole('button', { name: 'Guardar y generar el talón' }))
 
@@ -317,7 +317,7 @@ describe('EventForm — create mode', () => {
     })
   })
 
-  // fuente-a/fuente-b no tienen API de búsqueda — issue #19 lo resuelve con
+  // No hay búsqueda automática de entradas — issue #19 lo resuelve con
   // un link manual por evento en vez de una integración inventada.
   it('includes the ticket link when filled', async () => {
     render(<EventForm venues={venues} artists={artists} />)
@@ -325,12 +325,12 @@ describe('EventForm — create mode', () => {
     await userEvent.type(screen.getByLabelText(/Nombre del recital/), 'Show')
     await userEvent.type(screen.getByLabelText(/Fecha/), '2024-05-01')
     await pickVenue('Niceto')
-    await userEvent.type(screen.getByLabelText(/Link de entradas/), 'https://www.fuente-a.com.ar/event/show')
+    await userEvent.type(screen.getByLabelText(/Link de entradas/), 'https://fuente-a.example/event/show')
     await userEvent.click(screen.getByRole('button', { name: 'Guardar y generar el talón' }))
 
     await waitFor(() => {
       expect(createEventMock).toHaveBeenCalledWith({
-        input: expect.objectContaining({ ticketUrl: 'https://www.fuente-a.com.ar/event/show' }),
+        input: expect.objectContaining({ ticketUrl: 'https://fuente-a.example/event/show' }),
       })
     })
   })
@@ -440,18 +440,18 @@ describe('EventForm — edit mode', () => {
     expect(screen.getByLabelText(/Hora/)).toHaveValue('20:00')
   })
 
-  // fuente-a/fuente-b no tienen API de búsqueda — issue #19 lo resuelve con
+  // No hay búsqueda automática de entradas — issue #19 lo resuelve con
   // un link manual por evento en vez de una integración inventada.
   it('pre-fills the ticket link when the event already has one', () => {
     render(
       <EventForm
         venues={venues}
         artists={artists}
-        event={{ ...event, ticket_url: 'https://www.fuente-b.com/eventos/show' }}
+        event={{ ...event, ticket_url: 'https://venue-b.example/eventos/show' }}
       />
     )
 
-    expect(screen.getByLabelText(/Link de entradas/)).toHaveValue('https://www.fuente-b.com/eventos/show')
+    expect(screen.getByLabelText(/Link de entradas/)).toHaveValue('https://venue-b.example/eventos/show')
   })
 
   it('links "Cancelar" to the event detail page', () => {
@@ -474,8 +474,8 @@ describe('EventForm — transport failures', () => {
 
     await userEvent.type(screen.getByLabelText(/Nombre del recital/), 'Show')
     await userEvent.type(screen.getByLabelText(/Fecha/), '2024-05-01')
-    await userEvent.type(screen.getByLabelText(/Sede/), 'venue-c')
-    await userEvent.click(await screen.findByRole('option', { name: /Crear "venue-c"/ }))
+    await userEvent.type(screen.getByLabelText(/Sede/), 'Arena Central')
+    await userEvent.click(await screen.findByRole('option', { name: /Crear "Arena Central"/ }))
 
     await waitFor(() => {
       expect(screen.getByRole('alert')).toHaveTextContent(TRANSPORT_ERROR_MESSAGE)

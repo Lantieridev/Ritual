@@ -183,13 +183,11 @@ export function eventTimeOfDay(dateStr: string): string {
 }
 
 /**
- * Los adaptadores de fuentes externas emiten la fecha en el formato que usa
- * cada sitio, no en ISO: `enigma` y `quehacemos` mandan ISO, pero
- * `entradaweb` manda prosa ("Domingo 30 de Agosto, 2026 - 21:00hs.") y
- * `fuente-e` manda día + mes abreviado sin año ("13 SEP"). `new Date()` no
- * entiende ninguno de los dos últimos, así que el valor crudo terminaba
- * renderizado como el texto "Invalid Date" en la cartelera y rechazado por
- * Postgres al importar (`events.date` es `timestamptz not null`).
+ * Las fuentes externas no siempre emiten la fecha en ISO: algunas mandan prosa
+ * ("Domingo 30 de Agosto, 2026 - 21:00hs.") y otras día + mes abreviado sin año
+ * ("13 SEP"). `new Date()` no entiende ninguno de los dos, así que el valor
+ * crudo terminaba renderizado como el texto "Invalid Date" en la cartelera y
+ * rechazado por Postgres al importar (`events.date` es `timestamptz not null`).
  */
 const SPANISH_MONTHS: Record<string, number> = {
     ene: 0, feb: 1, mar: 2, abr: 3, may: 4, jun: 5,

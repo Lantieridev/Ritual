@@ -3,12 +3,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import BuscarPage from '@/app/buscar/page'
 import { getCurrentUserId } from '@/src/core/auth/session'
-import { searchCatalog, searchNearby } from '@/src/domains/search/service'
+import { searchCatalog, searchNearby, searchUpcomingEvents } from '@/src/domains/search/service'
 import type { CatalogSearchResults, NearbySearchResult } from '@/src/domains/search/service'
 
 vi.mock('@/src/domains/search/service', () => ({
   searchCatalog: vi.fn(),
   searchNearby: vi.fn(),
+  searchUpcomingEvents: vi.fn(async () => []),
 }))
 
 vi.mock('@/src/core/lib/supabase/server', () => ({
@@ -194,5 +195,26 @@ describe('BuscarPage — manual add action', () => {
 
     expect(screen.getByRole('link', { name: '+ Cargar a mano' })).toHaveAttribute('href', '/events/nuevo')
     expect(screen.queryByRole('link', { name: 'Crear mi cuenta' })).not.toBeInTheDocument()
+  })
+})
+
+describe('BuscarPage — upcoming shows from the database', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(searchCatalog).mockResolvedValue(EMPTY)
+  })
+
+  it('lists matching upcoming shows with a link to each one', async () => {
+    vi.mocked(searchUpcomingEvents).mockResolvedValue([
+      { id: 'e9', name: 'Divididos en vivo', date: '2027-01-09T21:00:00Z', venueName: 'Sala B', venueCity: 'Córdoba' },
+    ])
+
+    render(await BuscarPage({ searchParams: Promise.resolve({ artist: 'Divididos' }) }))
+    const desktop = within(screen.getByTestId('buscar-desktop'))
+
+    expect(searchUpcomingEvents).toHaveBeenCalledWith({ keyword: 'Divididos', city: undefined })
+    expect(desktop.getByRole('link', { name: /Divididos en vivo/ })).toHaveAttribute('href', '/events/e9')
+    expect(desktop.getByText('Sala B, Córdoba')).toBeInTheDocument()
+    expect(desktop.queryByText(/No se encontraron shows futuros/)).not.toBeInTheDocument()
   })
 })

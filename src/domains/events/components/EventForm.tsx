@@ -295,7 +295,7 @@ export function EventForm({ venues, artists, event }: EventFormProps) {
           type="text"
           required
           defaultValue={event?.name ?? ''}
-          placeholder="Ej: Coldplay en venue-c"
+          placeholder="Ej: Coldplay en Arena Central"
           className={inputClass}
         />
       </FormField>
@@ -423,14 +423,14 @@ export function EventForm({ venues, artists, event }: EventFormProps) {
       <FormField
         label="Link de entradas"
         id="ticket_url"
-        hint="Opcional — fuente-a, fuente-b o donde se consigan. No hay búsqueda automática, pegá el link del evento a mano."
+        hint="Opcional — donde se consigan las entradas. No hay búsqueda automática, pegá el link del evento a mano."
       >
         <input
           id="ticket_url"
           name="ticket_url"
           type="url"
           defaultValue={event?.ticket_url ?? ''}
-          placeholder="https://www.fuente-a.com.ar/event/..."
+          placeholder="https://..."
           className={inputClass}
         />
       </FormField>

@@ -224,7 +224,7 @@ describe('parseExternalDateTime', () => {
   // Argentina, corriendo el punto de referencia mismo de estos tests.
   const reference = new Date('2026-08-25T12:00:00-03:00')
 
-  it('acepta el ISO que mandan enigma y quehacemos', () => {
+  it('acepta el ISO que mandan algunas fuentes externas', () => {
     expect(parseExternalDateTime('2026-08-26T20:00:00')?.getTime())
       .toBe(new Date('2026-08-26T20:00:00').getTime())
   })
@@ -234,7 +234,7 @@ describe('parseExternalDateTime', () => {
       .toBe('2026-09-26T03:00:00.000Z')
   })
 
-  it('lee la prosa de entradaweb con año', () => {
+  it('lee fechas en prosa con año', () => {
     const d = parseExternalDateTime('Domingo 30 de Agosto, 2026', reference)
     const p = argParts(d!)
     expect([p.year, p.month, p.day]).toEqual([2026, 7, 30])
@@ -246,7 +246,7 @@ describe('parseExternalDateTime', () => {
     expect([p.month, p.day, p.hours, p.minutes]).toEqual([8, 11, 21, 0])
   })
 
-  it('lee el "13 SEP" de fuente-e, sin año', () => {
+  it('lee un "13 SEP" sin año', () => {
     const d = parseExternalDateTime('13 SEP', reference)
     const p = argParts(d!)
     expect([p.year, p.month, p.day]).toEqual([2026, 8, 13])

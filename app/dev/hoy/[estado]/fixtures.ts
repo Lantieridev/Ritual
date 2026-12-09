@@ -58,7 +58,7 @@ export const STRIP_PERSONAL_CANDIDATES: SuggestionsStripCandidate[] = [
     key: 'strip-personal-3',
     href: '/events/strip-personal-3',
     headliner: 'Nathy Peluso',
-    venueName: 'venue-c',
+    venueName: 'Arena Central',
     startsAt: daysFromNow(21),
     reason: null,
     image: null,

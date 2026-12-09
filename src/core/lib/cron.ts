@@ -1,8 +1,7 @@
 /**
  * Shared cron plumbing: bearer-secret authorization (fails closed), a
- * service-role Supabase client, and one `cron_runs` row per execution.
- * Extracted from sync-external-sources so the taste crons reuse the same
- * fail-closed guard instead of re-implementing it.
+ * service-role Supabase client, and one `cron_runs` row per execution, so
+ * every cron reuses the same fail-closed guard instead of re-implementing it.
  */
 import 'server-only'
 import { timingSafeEqual } from 'node:crypto'
@@ -50,22 +49,12 @@ export function createCronSupabase(): CronSupabaseClient | null {
     return createClient(supabaseUrl, supabaseServiceKey)
 }
 
-/** The legacy sync-external-sources counters — `not null` columns that now default to 0 for every other job. */
-export interface CronRunLegacyCounters {
-    adaptersTotal: number
-    adaptersFailed: number
-    failedAdapterIds: string[]
-    eventsInserted: number
-}
-
 export interface RecordCronRunInput {
     job: string
     startedAt: Date
     ok: boolean
     /** Job-specific counters (see design "Details written per run"). Defaults to `{}`. */
     details?: object
-    /** Only sync-external-sources still writes these; every other job leaves them at their 0 default. */
-    legacy?: CronRunLegacyCounters
 }
 
 /** One `cron_runs` row per execution. Never throws — a failed insert is logged, not propagated. */
@@ -75,10 +64,6 @@ export async function recordCronRun(supabase: CronSupabaseClient, input: RecordC
         started_at: input.startedAt.toISOString(),
         ok: input.ok,
         details: input.details ?? {},
-        adapters_total: input.legacy?.adaptersTotal ?? 0,
-        adapters_failed: input.legacy?.adaptersFailed ?? 0,
-        failed_adapter_ids: input.legacy?.failedAdapterIds ?? [],
-        events_inserted: input.legacy?.eventsInserted ?? 0,
     })
     if (error) console.error('No se pudo persistir la corrida del cron:', error)
 }

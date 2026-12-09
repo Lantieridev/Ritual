@@ -298,7 +298,7 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
           )}
         </section>
 
-        {/* Entradas — link manual (fuente-a, fuente-b, etc.), no hay búsqueda automática, ver issue #19 */}
+        {/* Entradas — link manual a la venta de entradas, no hay búsqueda automática, ver issue #19 */}
         {!isPast && safeHref(event.ticket_url) && (
           <section>
             <a

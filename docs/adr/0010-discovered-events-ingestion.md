@@ -28,6 +28,10 @@ Issue #268 asks Ritual to learn about upcoming shows in Argentina from ticketing
 
 Only sources allowed by `robots.txt` and their terms, read through the existing Guard (honest User-Agent, per-host gap, daily cap, robots.txt cache). No proxies, login or evasion. One pass a day at a random time, inside the same budget logic as the price pass. The secret sits only in `~/.config/moto/ritual.json` (mode 600), created by the owner; without that file the pass does nothing.
 
+## Update: Ritual no longer reads sources itself
+
+Ritual's former server-side adapters, their daily cron and their cache reader were removed. The scraper side is the only reader of external sources; Ritual works from `events` and `discovered_events`. The upcoming-shows search lists matching `events` from the database, so a discovered show appears there once a moderator approves it. The old cache table is left in place, unused.
+
 ## Consequences
 
 - Ritual gains two tables and two functions; production application stays a manual, owner-approved step.

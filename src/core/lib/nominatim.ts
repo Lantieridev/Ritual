@@ -7,9 +7,8 @@
  * show —construido y testeado— quedaba apagado en todos los eventos.
  *
  * Como Deezer, no necesita credenciales: es la única fuente de geocodificación
- * usable sin registrarse ni pagar. Medido sobre sedes argentinas reales
- * (Vorterix, Niceto, Luna Park, El Teatro Flores, Obras, Quality Córdoba):
- * 6 de 6, con el tipo de lugar correcto.
+ * usable sin registrarse ni pagar. Medido sobre seis sedes
+ * argentinas reales: 6 de 6, con el tipo de lugar correcto.
  *
  * Su política de uso exige dos cosas, y las dos se cumplen acá:
  *   1. Un User-Agent identificatorio con forma de contacto — sin él bloquean.

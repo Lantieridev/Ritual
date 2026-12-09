@@ -15,7 +15,7 @@ update public.profiles set role = 'moderador' where id = 'bbbbbbbb-2222-0000-000
 insert into public.artists (id, name, status) values
   ('a0000000-2222-0000-0000-000000000001', 'Babasónicos', 'verified');
 insert into public.venues (id, name, city, status) values
-  ('c0000000-2222-0000-0000-000000000001', 'venue-c', 'Buenos Aires', 'verified');
+  ('c0000000-2222-0000-0000-000000000001', 'Arena Central', 'Buenos Aires', 'verified');
 insert into public.events (id, name, date, venue_id, status, ticket_url) values
   ('e0000000-2222-0000-0000-000000000001', 'Babasónicos en vivo',
    (((current_date + 40) + time '21:00') at time zone 'America/Argentina/Buenos_Aires'),
@@ -46,7 +46,7 @@ select is(
   public.ingest_discovered_events('test-secret-0123456789-0123456789-abcd', jsonb_build_array(
     jsonb_build_object('artist', 'Los Piojos', 'venue', 'Estadio Único', 'city', 'La Plata',
       'starts_at', (((current_date + 60) + time '15:00') at time zone 'America/Argentina/Buenos_Aires')::text, 'ticket_url', 'https://tickets.example/piojos',
-      'source', 'fuente-a', 'source_url', 'https://tickets.example/piojos')
+      'source', 'fuente-a.example', 'source_url', 'https://tickets.example/piojos')
   )),
   '{"inserted":1,"duplicates":0,"matched":0,"invalid":0,"artists_created":1}'::jsonb,
   'a valid event is inserted and its unknown artist created');
@@ -57,7 +57,7 @@ select is(
       'starts_at', (((current_date + 60) + time '16:00') at time zone 'America/Argentina/Buenos_Aires')::text,
       'source', 'Otro', 'source_url', 'https://other.example/piojos-2'),
     jsonb_build_object('artist', 'Otro', 'starts_at', (now() + interval '61 days')::text,
-      'source', 'fuente-a', 'source_url', 'https://tickets.example/piojos')
+      'source', 'fuente-a.example', 'source_url', 'https://tickets.example/piojos')
   )),
   '{"inserted":0,"duplicates":2,"matched":0,"invalid":0,"artists_created":0}'::jsonb,
   'the same (artist, venue, day) and the same URL are duplicates');
@@ -80,9 +80,9 @@ select throws_ok(
 
 select is(
   public.ingest_discovered_events('test-secret-0123456789-0123456789-abcd', jsonb_build_array(
-    jsonb_build_object('artist', 'Babasonicos', 'venue', 'venue-c', 'city', 'Buenos Aires',
+    jsonb_build_object('artist', 'Babasonicos', 'venue', 'ARENA CENTRAL', 'city', 'Buenos Aires',
       'starts_at', (((current_date + 40) + time '20:00') at time zone 'America/Argentina/Buenos_Aires')::text,
-      'ticket_url', 'https://tickets.example/baba', 'source', 'venue-c', 'source_url', 'https://tickets.example/baba')
+      'ticket_url', 'https://tickets.example/baba', 'source', 'Arena Central', 'source_url', 'https://tickets.example/baba')
   )),
   '{"inserted":0,"duplicates":0,"matched":1,"invalid":0,"artists_created":0}'::jsonb,
   'a show already in the catalogue is linked, not duplicated');

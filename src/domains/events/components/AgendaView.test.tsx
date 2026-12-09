@@ -42,7 +42,7 @@ const mockEvents: EventWithAttendance[] = [
         name: 'Show Futuro Interested',
         date: inNextYear(10),
         venue_id: 'v3',
-        venues: { name: 'venue-c', city: 'CABA', country: 'AR' },
+        venues: { name: 'Arena Central', city: 'CABA', country: 'AR' },
         lineups: [{ artists: { id: 'a3', name: 'Artista 3', genre: 'Pop' } }],
         attendance: [
             { id: 'att3', user_id: 'u1', status: 'interested', rating: null, review: null },
