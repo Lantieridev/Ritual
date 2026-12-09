@@ -4,9 +4,10 @@ import { getCurrentUserId } from '@/src/core/auth/session'
 import { validateUUID, validateRating, sanitizeText, sanitizeError } from '@/src/core/lib/validation'
 import { routes } from '@/src/core/lib/routes'
 import type { ActionResult } from '@/src/core/types'
-import { getFestivals, getFestivalById } from './data'
-import type { Festival } from './data'
+import { getFestivals, getFestivalsPage, getFestivalById } from './data'
+import type { Festival, FestivalListItem } from './data'
 import { buildDemoData, isDemoId } from '@/src/domains/demo/data'
+import { pageFromSorted, type Page } from '@/src/core/pagination/cursor'
 
 export type { Festival }
 
@@ -239,4 +240,22 @@ export async function linkEventToFestival(
 
     revalidatePath(routes.festivals.detail(festivalId))
     return {}
+}
+
+/** One page of the user's festivals, newest first; sample data pages the same way for visitors. */
+export async function listFestivalsPage(options: { cursor?: string | null; limit?: number } = {}): Promise<Page<FestivalListItem>> {
+  const userId = await getCurrentUserId()
+  if (userId === null) {
+    const rows: FestivalListItem[] = buildDemoData().festivals.map((f) => ({
+      id: f.id,
+      name: f.name,
+      edition: f.edition,
+      start_date: f.start_date,
+      city: f.city,
+      country: f.country,
+      festival_attendance: f.festival_attendance.map((a) => ({ status: a.status })),
+    }))
+    return pageFromSorted(rows, (f) => ({ k: f.start_date, id: f.id }), { ...options, direction: 'desc' })
+  }
+  return getFestivalsPage(options)
 }

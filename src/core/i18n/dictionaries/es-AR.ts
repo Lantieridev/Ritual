@@ -1,4 +1,12 @@
 export const esAR = {
+  pagination: {
+    loadMore: "Cargar más",
+    loading: "Cargando…",
+    loaded: "{count} cargados",
+    allLoaded: "Ya viste todo",
+    error: "No pudimos cargar más.",
+    retry: "Reintentar",
+  },
   common: {
     appName: "RITUAL",
     language: "Idioma",
