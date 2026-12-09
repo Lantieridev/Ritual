@@ -69,34 +69,20 @@ describe('FallbackImage', () => {
 })
 
 describe('PhotoBackdrop', () => {
-  afterEach(() => vi.unstubAllGlobals())
+  const shown = (container: HTMLElement) => container.querySelector('img') as HTMLImageElement
 
-  function stubImage(broken: string[]) {
-    vi.stubGlobal(
-      'Image',
-      class {
-        onerror: (() => void) | null = null
-        set src(value: string) {
-          if (broken.includes(value)) queueMicrotask(() => this.onerror?.())
-        }
-      },
-    )
-  }
-
-  const background = (container: HTMLElement) => (container.firstElementChild as HTMLElement).style.backgroundImage
-
-  it('paints the primary source while it loads fine', async () => {
-    stubImage([])
+  it('renders the primary source as an optimized image inside the branded wrapper', () => {
     const { container } = render(<PhotoBackdrop image={primary} />)
-    await act(async () => {})
-    expect(background(container)).toBe(`url("${primary}")`)
+    expect(container.firstElementChild?.className).toContain('ritual-photo-bg')
+    expect(shown(container).getAttribute('src')).toContain('wikimedia')
+    expect(shown(container).getAttribute('sizes')).toBe('100vw')
   })
 
-  it('walks down the chain when hosts are unreachable', async () => {
-    stubImage([primary, backup])
+  it('walks down the chain when a source fails to load', async () => {
     const { container } = render(<PhotoBackdrop image={primary} />)
-    await act(async () => {})
-    await act(async () => {})
-    expect(background(container)).toBe(`url("${artwork}")`)
+    await act(async () => {
+      fireEvent.error(shown(container))
+    })
+    expect(shown(container).getAttribute('src')).toContain(new URL(backup).hostname.split('.')[0])
   })
 })
