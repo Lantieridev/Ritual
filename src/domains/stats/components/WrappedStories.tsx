@@ -1,5 +1,7 @@
 'use client'
 
+import { trackEvent } from '@/src/core/analytics'
+
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { routes } from '@/src/core/lib/routes'
@@ -128,6 +130,7 @@ export function WrappedStories({ slides, handle }: WrappedStoriesProps) {
       link.download = `ritual-wrapped-${handle ?? 'demo'}-placa-${index + 1}.png`
       link.href = dataUrl
       link.click()
+      trackEvent('wrapped_downloaded', { slide: index + 1 })
     } catch (err) {
       console.error('Error al exportar la placa como imagen:', err)
       setExportError('No se pudo descargar la imagen. Probá de nuevo.')
