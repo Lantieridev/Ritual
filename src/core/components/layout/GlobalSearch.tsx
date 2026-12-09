@@ -178,10 +178,21 @@ function SearchPanel({ model, listboxId, activeIndex, onPick, label }: PanelProp
     const dict = useDictionary().layout.search
     const { groups, seeAll, searching, loading, results, term, flat } = model
     const indexOf = (key: string) => flat.findIndex((e) => e.key === key)
+    const idle = !searching
+    const chips = [
+        { label: dict.chipListing, href: `${routes.events.search}?tab=cartelera&source=future` },
+        { label: dict.chipNearby, href: `${routes.events.search}?tab=archivo&filtro=cerca` },
+        { label: dict.chipFestivals, href: `${routes.events.search}?tab=archivo&filtro=festivales` },
+        { label: dict.chipRock, href: searchHref('Rock') },
+        { label: dict.chipElectronic, href: searchHref('Electrónica') },
+    ]
     const showEmpty = searching && !loading && results !== null && groups.length === 0
 
     return (
         <div>
+            {idle && (
+                <p className="px-4 pt-4 pb-1 font-body text-[14px] text-ritual-gray-light-3">{dict.hint}</p>
+            )}
             <ul id={listboxId} role="listbox" aria-label={label} className="m-0 p-0 list-none">
                 {groups.map((group) => (
                     <li key={group.id} role="presentation" className="border-t border-dashed border-ritual-border-subtle first:border-t-0">
@@ -206,6 +217,27 @@ function SearchPanel({ model, listboxId, activeIndex, onPick, label }: PanelProp
                     </li>
                 )}
             </ul>
+            {idle && (
+                <div className="px-4 pt-3 pb-4">
+                    <p className="font-label text-ritual-micro tracking-[0.12em] text-ritual-gray-text pb-2">{dict.shortcuts}</p>
+                    <ul className="m-0 p-0 list-none flex flex-wrap gap-2">
+                        {chips.map((chip) => (
+                            <li key={chip.href}>
+                                <Link
+                                    href={chip.href}
+                                    onClick={() => onPick({ key: 'chip', id: chip.href, label: chip.label, meta: null, href: chip.href })}
+                                    className="inline-flex items-center min-h-[44px] md:min-h-[32px] px-4 md:px-3 border border-ritual-border-subtle font-figure text-[16px] md:text-[14px] tracking-[0.06em] uppercase text-ritual-bone hover:border-ritual-red"
+                                >
+                                    {chip.label}
+                                </Link>
+                            </li>
+                        ))}
+                    </ul>
+                    {groups.length === 0 && (
+                        <p className="pt-4 font-body text-[13px] text-ritual-gray-text">{dict.emptyFallback}</p>
+                    )}
+                </div>
+            )}
             <p role="status" aria-live="polite" className="px-4 py-3 font-body text-[13px] text-ritual-gray-text empty:hidden">
                 {loading ? dict.loading : showEmpty ? dict.noResults.replace('{query}', term) : ''}
             </p>
@@ -415,7 +447,7 @@ export function GlobalSearch() {
                     />
                     <kbd aria-hidden="true" className={`font-label text-ritual-micro text-ritual-gray-text border border-ritual-border-subtle px-1 ${desktopExpanded ? 'hidden' : ''}`}>/</kbd>
                 </div>
-                {desktopExpanded && (model.flat.length > 0 || model.searching) && (
+                {desktopExpanded && (
                     <div className="absolute right-0 top-full mt-1 w-[26rem] max-w-[90vw] max-h-[70vh] overflow-y-auto bg-ritual-panel border border-ritual-border-subtle shadow-xl">
                         <SearchPanel model={model} listboxId={desktopListId} activeIndex={desktopKeys.activeIndex} onPick={(e) => { model.remember(e.key.startsWith('recent:') ? e.label : model.term); closeAll() }} label={dict.inputLabel} />
                     </div>
