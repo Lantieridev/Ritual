@@ -8,6 +8,7 @@ vi.mock('@/src/core/lib/supabase/server', () => ({
 
 vi.mock('@/src/core/auth/session', () => ({
   getCurrentUserId: vi.fn(),
+  getViewer: vi.fn().mockResolvedValue({ kind: 'authenticated', userId: 'user-1', role: 'usuario' }),
 }))
 
 vi.mock('next/cache', () => ({
@@ -254,5 +255,24 @@ describe('deleteEventPhoto', () => {
     const result = await deleteEventPhoto(VALID_PHOTO_ID, VALID_EVENT_ID)
 
     expect(result.error).toBeTruthy()
+  })
+
+  it('allows a moderator to delete another user photo', async () => {
+    const { getViewer } = await import('@/src/core/auth/session')
+    vi.mocked(getViewer).mockResolvedValueOnce({
+      kind: 'authenticated',
+      userId: 'mod-1',
+      role: 'moderador',
+    } as Awaited<ReturnType<typeof getViewer>>)
+
+    const dbBuilder = makeQueryBuilder({ data: { storage_path: 'a/b.jpg', user_id: 'someone-else' }, error: null })
+    const storage = makeStorageMock()
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => dbBuilder), storage }))
+
+    const result = await deleteEventPhoto(VALID_PHOTO_ID, VALID_EVENT_ID)
+
+    expect(storage.removeMock).toHaveBeenCalledWith(['a/b.jpg'])
+    expect(dbBuilder.delete).toHaveBeenCalled()
+    expect(result).toEqual({})
   })
 })
