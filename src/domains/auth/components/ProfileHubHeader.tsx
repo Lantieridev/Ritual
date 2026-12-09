@@ -29,7 +29,7 @@ export function ProfileHubHeader({ eyebrow, displayName, monogram, avatarUrl, st
         <>
             <div className="px-5 pt-14 pb-[22px] border-b border-ritual-surface-high">
                 <div className="flex items-center justify-between">
-                    <p className="font-label text-[9px] tracking-[0.24em] uppercase text-ritual-red-hover">{eyebrow}</p>
+                    <p className="font-label text-ritual-micro tracking-[0.24em] uppercase text-ritual-red-hover">{eyebrow}</p>
                     <button
                         type="button"
                         onClick={() => setOpen(true)}
@@ -51,7 +51,7 @@ export function ProfileHubHeader({ eyebrow, displayName, monogram, avatarUrl, st
                     )}
                     <div className="min-w-0">
                         <p className="font-display text-[38px] leading-[0.92] uppercase text-ritual-bone">{displayName}</p>
-                        <p className="mt-1.5 font-label text-[9px] tracking-[0.14em] uppercase text-ritual-gray-mid-2">{statsLine}</p>
+                        <p className="mt-1.5 font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-mid-2">{statsLine}</p>
                     </div>
                 </div>
             </div>

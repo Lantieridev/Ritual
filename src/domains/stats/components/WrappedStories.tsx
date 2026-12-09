@@ -168,7 +168,7 @@ export function WrappedStories({ slides, handle }: WrappedStoriesProps) {
           </div>
         ))}
       </div>
-      <p className="absolute top-6 left-3 z-20 font-label text-[10px] tracking-[0.14em] uppercase text-ritual-bone/80">{handle ? `@${handle}` : 'Demo'}</p>
+      <p className="absolute top-6 left-3 z-20 font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-bone/80">{handle ? `@${handle}` : 'Demo'}</p>
       <p className="sr-only" aria-live="polite">Placa {index + 1} de {total}</p>
 
       {/* Controles superiores: pausa y música */}
@@ -253,7 +253,7 @@ export function WrappedStories({ slides, handle }: WrappedStoriesProps) {
         <p
           role="alert"
           data-no-export="true"
-          className="absolute bottom-14 left-3 right-3 z-30 text-center font-label text-[10px] tracking-[0.06em] text-red-400"
+          className="absolute bottom-14 left-3 right-3 z-30 text-center font-label text-ritual-micro tracking-[0.06em] text-red-400"
         >
           {exportError}
         </p>

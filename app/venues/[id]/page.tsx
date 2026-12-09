@@ -89,7 +89,7 @@ export default async function VenueDetailPage({ params }: VenueDetailPageProps) 
             <div className="max-w-3xl mx-auto px-6 md:px-8 py-16">
                 <Link
                     href={routes.venues.list}
-                    className="inline-flex items-center gap-2 font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text hover:text-ritual-gray-text transition-colors mb-10"
+                    className="inline-flex items-center gap-2 font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text hover:text-ritual-gray-text transition-colors mb-10"
                 >
                     ← Sedes
                 </Link>
@@ -103,7 +103,7 @@ export default async function VenueDetailPage({ params }: VenueDetailPageProps) 
                 )}
 
                 <div className="mb-10">
-                    <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-2">
+                    <p className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-2">
                         {[venue.city, venue.country].filter(Boolean).join(' · ')}
                     </p>
                     <h1 className="font-display text-6xl md:text-8xl leading-[0.85] uppercase text-ritual-bone mb-2">
@@ -125,7 +125,7 @@ export default async function VenueDetailPage({ params }: VenueDetailPageProps) 
                     ].map(({ label, value }) => (
                         <div key={label} className="border border-ritual-border bg-ritual-surface p-4 text-center">
                             <p className="font-display text-3xl text-ritual-bone tabular-nums">{value}</p>
-                            <p className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-gray-text mt-1">{label}</p>
+                            <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mt-1">{label}</p>
                         </div>
                     ))}
                 </div>
@@ -137,7 +137,7 @@ export default async function VenueDetailPage({ params }: VenueDetailPageProps) 
                     cargaste. */}
                 {zoneTally.length > 0 && (
                     <section className="mb-12">
-                        <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-5">
+                        <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-5">
                             Zonas donde estuviste
                         </h2>
                         <div className="space-y-3">
@@ -167,13 +167,13 @@ export default async function VenueDetailPage({ params }: VenueDetailPageProps) 
                     <div className="space-y-10">
                         {upcomingEvents.length > 0 && (
                             <section>
-                                <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-5">Próximos</h2>
+                                <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-5">Próximos</h2>
                                 <EventList events={upcomingEvents} />
                             </section>
                         )}
                         {pastEvents.length > 0 && (
                             <section>
-                                <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-5">Tus noches acá</h2>
+                                <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-5">Tus noches acá</h2>
                                 <EventList events={pastEvents} />
                             </section>
                         )}
@@ -183,7 +183,7 @@ export default async function VenueDetailPage({ params }: VenueDetailPageProps) 
                 {/* Tips crowdsourced — issue #60. Lectura pública siempre; el
                     form de alta sólo si hay sesión, la escritura la bloquea RLS igual. */}
                 <section className="mt-16 pt-10 border-t border-ritual-border-subtle">
-                    <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-5">
+                    <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-5">
                         Tips de quienes ya fueron
                     </h2>
                     {venue.tips.length === 0 ? (
@@ -192,7 +192,7 @@ export default async function VenueDetailPage({ params }: VenueDetailPageProps) 
                         <ul className="divide-y divide-ritual-border-subtle mb-6">
                             {venue.tips.map((tip: GraphQLVenueTip) => (
                                 <li key={tip.id} className="py-4">
-                                    <span className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-red-hover">
+                                    <span className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-red-hover">
                                         {TIP_CATEGORY_LABELS[tip.category] ?? tip.category}
                                     </span>
                                     <p className="font-body text-sm text-ritual-bone mt-1">{tip.body}</p>
@@ -232,13 +232,13 @@ function EventList({ events }: { events: GraphQLVenueEvent[] }) {
                             className="group flex items-center gap-5 py-4 transition-colors"
                         >
                             <div className="w-12 shrink-0 text-center">
-                                <p className="font-label text-[10px] font-bold text-ritual-gray-text uppercase">
+                                <p className="font-label text-ritual-micro font-bold text-ritual-gray-text uppercase">
                                     {formatDate(dateObj, { month: 'short' })}
                                 </p>
                                 <p className="font-display text-2xl text-ritual-bone leading-none mt-0.5">
                                     {dateObj.getDate()}
                                 </p>
-                                <p className="font-label text-[9px] text-ritual-gray-text">{dateObj.getFullYear()}</p>
+                                <p className="font-label text-ritual-micro text-ritual-gray-text">{dateObj.getFullYear()}</p>
                             </div>
 
                             <div className="flex-1 min-w-0">
@@ -250,7 +250,7 @@ function EventList({ events }: { events: GraphQLVenueEvent[] }) {
                                 )}
                             </div>
 
-                            <span className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-red-hover opacity-0 group-hover:opacity-100 transition-opacity shrink-0">Ver →</span>
+                            <span className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-red-hover opacity-0 group-hover:opacity-100 transition-opacity shrink-0">Ver →</span>
                         </Link>
                     </li>
                 )

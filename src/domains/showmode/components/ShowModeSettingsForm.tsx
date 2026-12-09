@@ -97,7 +97,7 @@ export function ShowModeSettingsForm({
     <div className="max-w-2xl space-y-12">
       {/* Ventana */}
       <section>
-        <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
+        <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
           La ventana
         </h2>
         <p className="font-body text-sm text-ritual-gray-text mb-6">
@@ -141,7 +141,7 @@ export function ShowModeSettingsForm({
               {isPending ? 'Guardando...' : 'Guardar ventana'}
             </Button>
             {savedAt && (
-              <p role="status" className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-light-3">
+              <p role="status" className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-light-3">
                 Guardado
               </p>
             )}
@@ -151,7 +151,7 @@ export function ShowModeSettingsForm({
 
       {/* Plantilla base */}
       <section className="border-t border-ritual-border-subtle pt-10">
-        <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
+        <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
           Tu plantilla base
         </h2>
         <p className="font-body text-sm text-ritual-gray-text mb-6">
@@ -195,7 +195,7 @@ export function ShowModeSettingsForm({
                 <button
                   type="button"
                   onClick={() => handleRemoveItem(item.id)}
-                  className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text hover:text-ritual-red-hover transition-colors shrink-0"
+                  className="min-h-6 min-w-6 font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text hover:text-ritual-red-hover transition-colors shrink-0"
                 >
                   Borrar
                 </button>

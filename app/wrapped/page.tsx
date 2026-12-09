@@ -67,7 +67,7 @@ export default async function WrappedPage({ searchParams }: PageProps) {
         <main className="min-h-screen bg-ritual-bg text-ritual-bone pt-6 md:pt-20 pb-[var(--ritual-mobile-clearance)] md:pb-16">
             <div className="max-w-2xl mx-auto px-6 md:px-8">
                 <div className="mb-4 md:mb-10">
-                    <Link href={routes.stats} className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text hover:text-ritual-gray-text transition-colors mb-4 inline-block">
+                    <Link href={routes.stats} className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text hover:text-ritual-gray-text transition-colors mb-4 inline-block">
                         ← Números
                     </Link>
                     <div className="flex items-end gap-4 flex-wrap">
@@ -132,7 +132,7 @@ export default async function WrappedPage({ searchParams }: PageProps) {
 
                             {topArtistsThisYear.length > 0 && (
                                 <section>
-                                    <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-5">Tus artistas del año</h2>
+                                    <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-5">Tus artistas del año</h2>
                                     <ol className="space-y-3">
                                         {topArtistsThisYear.map(([name, count], i) => (
                                             <li key={name} className="flex items-center gap-4">
@@ -147,7 +147,7 @@ export default async function WrappedPage({ searchParams }: PageProps) {
 
                             {topVenuesThisYear.length > 0 && (
                                 <section>
-                                    <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-5">Tus sedes del año</h2>
+                                    <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-5">Tus sedes del año</h2>
                                     <ol className="space-y-3">
                                         {topVenuesThisYear.map(([name, count], i) => (
                                             <li key={name} className="flex items-center gap-4">
@@ -161,7 +161,7 @@ export default async function WrappedPage({ searchParams }: PageProps) {
                             )}
 
                             <section>
-                                <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-5">Todos los shows de {selectedYear}</h2>
+                                <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-5">Todos los shows de {selectedYear}</h2>
                                 <ul className="divide-y divide-ritual-border-subtle">
                                     {attendedThisYear.map((ev) => {
                                         const date = new Date(ev.date)
@@ -170,7 +170,7 @@ export default async function WrappedPage({ searchParams }: PageProps) {
                                             <li key={ev.id}>
                                                 <Link href={routes.events.detail(ev.id)} className="flex items-center gap-4 py-3">
                                                     <div className="w-10 shrink-0 text-center">
-                                                        <p className="font-label text-[9px] font-bold text-ritual-gray-text uppercase">{formatDate(date, { month: 'short' })}</p>
+                                                        <p className="font-label text-ritual-micro font-bold text-ritual-gray-text uppercase">{formatDate(date, { month: 'short' })}</p>
                                                         <p className="font-display text-lg text-ritual-bone leading-none">{date.getDate()}</p>
                                                     </div>
                                                     <p className="flex-1 font-dense font-extrabold text-ritual-bone truncate text-sm">{ev.name || artists[0] || 'Recital'}</p>
@@ -192,7 +192,7 @@ function StatBox({ label, value }: { label: string; value: string | number }) {
     return (
         <div className="border border-ritual-border bg-ritual-surface p-4">
             <p className="font-display text-2xl text-ritual-bone truncate">{value}</p>
-            <p className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-gray-text mt-1">{label}</p>
+            <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mt-1">{label}</p>
         </div>
     )
 }

@@ -120,7 +120,7 @@ export function MobileTabBar({ user, heroAction, bandaAction, demo, demoLogin }:
 
     const bandaClassName = 'relative flex w-full items-center gap-[12px] bg-ritual-mobile-banda-bg border-t border-ritual-mobile-banda-border border-l-[3px] border-l-ritual-red px-[16px] py-[10px] pl-[13px] min-h-[60px] text-left'
     const heroClassName = 'flex w-full items-center justify-center gap-[10px] h-[58px] bg-ritual-red text-ritual-white font-display text-[22px] tracking-[0.05em] uppercase'
-    const heroAltClassName = 'flex w-full items-center justify-center h-[50px] mt-[8px] font-label text-[10px] tracking-[0.2em] text-ritual-gray-text uppercase'
+    const heroAltClassName = 'flex w-full items-center justify-center h-[50px] mt-[8px] font-label text-ritual-micro tracking-[0.2em] text-ritual-gray-text uppercase'
 
     // Mostrar la franja de "modo demo" apilada sobre el hero/banda duplica el
     // mismo mensaje con dos barras rojas pegadas (ambas llevan, directa o
@@ -141,7 +141,7 @@ export function MobileTabBar({ user, heroAction, bandaAction, demo, demoLogin }:
                 // botón con onClick (R1-004).
                 <Link href={bandaAction.href} className={bandaClassName} data-mobile-primary>
                     <div className="flex-1 min-w-0">
-                        <div className="font-label text-[9px] tracking-[0.24em] text-ritual-gray-mid-2 uppercase">
+                        <div className="font-label text-ritual-micro tracking-[0.24em] text-ritual-gray-mid-2 uppercase">
                             {bandaAction.subtitle}
                         </div>
                         <div className="font-subtitle font-black text-[21px] uppercase leading-none mt-[3px]">

@@ -211,7 +211,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         <div className="absolute top-0 left-0 right-0 flex items-center justify-between p-6">
           <Link
             href={routes.home}
-            className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-light-3 hover:text-ritual-bone transition-colors bg-ritual-bg/40 backdrop-blur-sm px-3 py-1.5"
+            className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-light-3 hover:text-ritual-bone transition-colors bg-ritual-bg/40 backdrop-blur-sm px-3 py-1.5"
           >
             ← Volver
           </Link>
@@ -226,7 +226,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
         <div className="absolute bottom-0 left-0 right-0 pb-6 md:pb-10">
           <div className="max-w-3xl mx-auto px-6 md:px-8">
-            <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-light-2 mb-1">{dateLabel}</p>
+            <p className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-light-2 mb-1">{dateLabel}</p>
             <h1 className="font-display text-4xl md:text-7xl leading-[0.9] uppercase text-ritual-bone">
               {event.name || mainArtist?.name || 'Recital'}
             </h1>
@@ -251,7 +251,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
         {/* Banda de asistencia */}
         <section>
-          <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-3">
+          <p className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-3">
             {isPast ? '¿Fuiste?' : '¿Vas a ir?'}
           </p>
           {isDemo ? (
@@ -279,7 +279,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
               href={safeHref(event.ticket_url)!}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center justify-center font-label text-[10px] tracking-[0.14em] uppercase bg-ritual-red text-ritual-bone hover:bg-ritual-red-hover transition-colors px-6 py-3"
+              className="inline-flex items-center justify-center font-label text-ritual-micro tracking-[0.14em] uppercase bg-ritual-red text-ritual-bone hover:bg-ritual-red-hover transition-colors px-6 py-3"
             >
               Comprar entradas →
             </a>
@@ -289,12 +289,12 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         {/* Info */}
         <section className="grid sm:grid-cols-2 gap-6 border-t border-ritual-border-subtle pt-8">
           <div>
-            <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-1">Sede</p>
+            <p className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-1">Sede</p>
             <p className="font-subtitle font-black text-xl uppercase text-ritual-bone">{venueLabel}</p>
             {event.venues?.country && <p className="font-body text-sm text-ritual-gray-text mt-0.5">{event.venues.country}</p>}
           </div>
           <div>
-            <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-1">Fecha</p>
+            <p className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-1">Fecha</p>
             <p className="font-subtitle font-black text-xl uppercase text-ritual-bone">{dateLabel}</p>
           </div>
         </section>
@@ -306,7 +306,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         {/* Checklist pre-show — issue #9, solo mientras la ventana previa está abierta */}
         {showsChecklist && (
           <section className="border-t border-ritual-border-subtle pt-8">
-            <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
+            <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
               Antes de salir
             </h2>
             <PreShowChecklist
@@ -322,7 +322,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         {/* Lineup — quién tocó */}
         {event.lineups && event.lineups.length > 0 && (
           <section className="border-t border-ritual-border-subtle pt-8">
-            <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Quién tocó</h2>
+            <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Quién tocó</h2>
             <ul className="flex flex-wrap gap-2">
               {groupLineupForDisplay(event.lineups).map((group) => (
                 <li key={group.artists.map((a) => a.id).join('-')}>
@@ -349,7 +349,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         {/* El recorte — reseña */}
         {reviewVariant !== 'none' && (
           <section className="border-t border-ritual-border-subtle pt-8">
-            <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Tu reseña</h2>
+            <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Tu reseña</h2>
             <div
               className="bg-ritual-paper text-ritual-paper-ink border-l-[3px] border-ritual-paper-red px-6 py-6 md:px-8 md:py-8"
               style={{ clipPath: 'polygon(0 0, 100% 0, 100% 97%, 98% 100%, 94% 97%, 90% 100%, 86% 97%, 82% 100%, 78% 97%, 74% 100%, 70% 97%, 66% 100%, 62% 97%, 58% 100%, 54% 97%, 50% 100%, 46% 97%, 42% 100%, 38% 97%, 34% 100%, 30% 97%, 26% 100%, 22% 97%, 18% 100%, 14% 97%, 10% 100%, 6% 97%, 2% 100%, 0 97%)' }}
@@ -374,7 +374,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
         {/* Fotos */}
         <section className="border-t border-ritual-border-subtle pt-8">
-          <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
+          <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
             Fotos {photos.length > 0 && <span className="text-ritual-gray-text">({photos.length})</span>}
           </h2>
           {isDemo ? (
@@ -389,7 +389,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         {/* La cuenta de esa noche — issue #7: resumen inline + carga rápida, sin salir de la página */}
         {userId && (
           <section className="border-t border-ritual-border-subtle pt-8">
-            <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">La cuenta de esa noche</h2>
+            <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">La cuenta de esa noche</h2>
             <EventExpensesPanel
               eventId={event.id}
               initialExpenses={expenses}
@@ -404,10 +404,10 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         {/* Rating, reseña y notas — form, solo si fue */}
         {!isDemo && attendance?.status === 'went' && (
           <section className="border-t border-ritual-border-subtle pt-8">
-            <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Tu memoria del show</h2>
+            <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Tu memoria del show</h2>
             {attendance?.notes && (
               <div className="mb-6 bg-ritual-surface border border-ritual-border-subtle px-4 py-3">
-                <p className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-gray-text mb-2">Notas / Setlist</p>
+                <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mb-2">Notas / Setlist</p>
                 <pre className="font-label text-sm text-ritual-gray-text whitespace-pre-wrap leading-relaxed">{attendance.notes}</pre>
               </div>
             )}
@@ -426,7 +426,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
             como imagen. No es una función social: no se publica ni se comparte. */}
         {memoryCard && (
           <section className="border-t border-ritual-border-subtle pt-8">
-            <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
+            <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
               Tarjeta recuerdo
             </h2>
             <MemoryCard
@@ -442,7 +442,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
             confuso en vez de directamente no aparecer. */}
         {!isDemo && attendance && (
           <section className="border-t border-ritual-border-subtle pt-8">
-            <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
+            <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
               Coordiná con quienes van
             </h2>
             <EventChat eventId={event.id} />
@@ -452,7 +452,7 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
         {/* Zona de peligro */}
         {!isDemo && (
           <section className="border-t border-ritual-border-subtle pt-8">
-            <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-3">Acciones</h2>
+            <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-3">Acciones</h2>
             <DeleteEventAction event={event} />
           </section>
         )}

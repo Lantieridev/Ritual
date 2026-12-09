@@ -65,18 +65,18 @@ function TicketPass({
 }) {
   return (
     <div className="max-w-md border-l-[3px] border-ritual-red bg-ritual-surface/95 px-6 py-6 backdrop-blur-sm">
-      <p className="font-label text-[10px] tracking-[0.16em] text-ritual-red-hover uppercase mb-2">Entrada válida</p>
+      <p className="font-label text-ritual-micro tracking-[0.16em] text-ritual-red-hover uppercase mb-2">Entrada válida</p>
       <p className="font-display text-4xl uppercase text-ritual-bone">{headliner}</p>
       <p className="font-subtitle font-black uppercase text-ritual-gray-light-3 mt-1">
         {venueName}{venueLocation && ` · ${venueLocation}`}
       </p>
-      <p className="font-label text-[10px] tracking-[0.16em] text-ritual-gray-text uppercase mt-3">
+      <p className="font-label text-ritual-micro tracking-[0.16em] text-ritual-gray-text uppercase mt-3">
         {dateLine}
       </p>
       <button
         type="button"
         onClick={onClose}
-        className="font-label text-[10px] tracking-[0.16em] text-ritual-gray-text uppercase border border-ritual-border px-4 py-2 mt-6 min-h-[44px] md:min-h-0"
+        className="font-label text-ritual-micro tracking-[0.16em] text-ritual-gray-text uppercase border border-ritual-border px-4 py-2 mt-6 min-h-[44px] md:min-h-0"
       >
         Cerrar ✕
       </button>
@@ -112,7 +112,7 @@ export function HomeHero({
   if (state.kind === 'festival') {
     return (
       <section className="relative min-h-screen snap-start flex flex-col justify-center px-6 md:px-10 pt-16 overflow-hidden bg-ritual-panel">
-        <p className="font-label text-[10px] tracking-[0.32em] text-ritual-red-hover uppercase">
+        <p className="font-label text-ritual-micro tracking-[0.32em] text-ritual-red-hover uppercase">
           Está pasando ahora
         </p>
         <h1 className="font-display text-[13vh] leading-[0.95] md:leading-[0.82] uppercase text-ritual-bone mt-2">
@@ -213,7 +213,7 @@ export function HomeHero({
               </button>
               <Link
                 href={routes.events.detail(event.id)}
-                className="ritual-btn inline-flex items-center min-h-[44px] font-label text-[10px] tracking-[0.14em] text-ritual-gray-text uppercase border border-ritual-border-2 px-4 py-3"
+                className="ritual-btn inline-flex items-center min-h-[44px] font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase border border-ritual-border-2 px-4 py-3"
               >
                 Ver función
               </Link>
@@ -258,7 +258,7 @@ export function HomeHero({
       {/* Sin esto el scroll snap se lee como que la pantalla termina acá. En
           mobile no hace falta: ahí abajo ya está la pila fija. */}
       <div className="pointer-events-none absolute inset-x-0 bottom-6 z-20 hidden md:flex flex-col items-center gap-1.5 ritual-bob">
-        <span className="font-label text-[9px] tracking-[0.24em] uppercase text-ritual-gray-mid-2">
+        <span className="font-label text-ritual-micro tracking-[0.24em] uppercase text-ritual-gray-mid-2">
           seguí bajando
         </span>
         <span className="font-figure text-[18px] leading-none text-ritual-gray-mid-2" aria-hidden="true">

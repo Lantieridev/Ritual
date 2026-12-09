@@ -38,7 +38,7 @@ export function SignupForm({ genres = [] }: SignupFormProps) {
                 </p>
                 <Link
                     href="/login"
-                    className="inline-block bg-ritual-red px-5 py-2.5 font-label text-[10px] tracking-[0.14em] uppercase text-ritual-bone hover:bg-ritual-red-hover"
+                    className="inline-block bg-ritual-red px-5 py-2.5 font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-bone hover:bg-ritual-red-hover"
                 >
                     Ir a Ingresar
                 </Link>
@@ -49,7 +49,7 @@ export function SignupForm({ genres = [] }: SignupFormProps) {
     return (
         <form action={action} className="space-y-5">
             <div className="space-y-1.5">
-                <label className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="email">
+                <label className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="email">
                     Email
                 </label>
                 <input
@@ -64,7 +64,7 @@ export function SignupForm({ genres = [] }: SignupFormProps) {
             </div>
 
             <div className="space-y-1.5">
-                <label className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="password">
+                <label className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="password">
                     Contraseña
                 </label>
                 <input
@@ -80,7 +80,7 @@ export function SignupForm({ genres = [] }: SignupFormProps) {
             </div>
 
             <div className="space-y-1.5">
-                <label className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="location">
+                <label className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="location">
                     Ubicación <span className="normal-case text-ritual-gray-mid">(opcional)</span>
                 </label>
                 <input
@@ -98,7 +98,7 @@ export function SignupForm({ genres = [] }: SignupFormProps) {
 
             {genres.length > 0 && (
                 <div className="space-y-1.5">
-                    <p id="signup-genres-heading" className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text">
+                    <p id="signup-genres-heading" className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text">
                         Géneros favoritos <span className="normal-case text-ritual-gray-mid">(opcional)</span>
                     </p>
                     <GenrePicker genres={genres} labelledBy="signup-genres-heading" />
@@ -109,7 +109,7 @@ export function SignupForm({ genres = [] }: SignupFormProps) {
             )}
 
             <div className="space-y-1.5">
-                <label className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="birthYear">
+                <label className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="birthYear">
                     Año de nacimiento <span className="normal-case text-ritual-gray-mid">(opcional)</span>
                 </label>
                 <input

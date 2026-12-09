@@ -60,7 +60,7 @@ export function StarRating({
                     onClick={() => onChange(star)}
                     onMouseEnter={() => setHovered(star)}
                     onMouseLeave={() => setHovered(0)}
-                    className={`${SIZE_CLASS[size]} transition-transform hover:scale-110 focus:outline-none`}
+                    className={`${SIZE_CLASS[size]} inline-flex items-center justify-center min-h-6 min-w-6 transition-transform hover:scale-110 focus:outline-none`}
                     aria-label={`${star} estrella${star > 1 ? 's' : ''}`}
                 >
                     <span aria-hidden="true" className={displayValue >= star ? 'text-ritual-red' : 'text-ritual-border-2'}>★</span>

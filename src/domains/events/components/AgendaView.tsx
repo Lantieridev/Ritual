@@ -41,7 +41,7 @@ export function AgendaView({ events }: AgendaViewProps) {
                             key={tab.id}
                             type="button"
                             onClick={() => setFilter(tab.id)}
-                            className={`px-3 py-1.5 font-label text-[10px] tracking-[0.14em] uppercase transition-colors whitespace-nowrap ${
+                            className={`px-3 py-1.5 font-label text-ritual-micro tracking-[0.14em] uppercase transition-colors whitespace-nowrap ${
                                 active
                                     ? 'text-white bg-ritual-surface-high'
                                     : 'text-ritual-gray-text hover:text-white hover:bg-ritual-surface'
@@ -79,7 +79,7 @@ export function AgendaView({ events }: AgendaViewProps) {
                 <div key={filter} className="space-y-10 ritual-rise">
                     {years.map((year) => (
                         <div key={year}>
-                            <p className="font-label text-[10px] tracking-[0.14em] text-ritual-gray-text uppercase mb-3">
+                            <p className="font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase mb-3">
                                 {year}
                             </p>
                             <ul className="divide-y divide-ritual-border-subtle">
@@ -97,7 +97,7 @@ export function AgendaView({ events }: AgendaViewProps) {
                                                 className="group flex items-center gap-4 py-3"
                                             >
                                                 <div className="w-16 shrink-0">
-                                                    <p className="font-label text-[10px] text-ritual-gray-text uppercase">
+                                                    <p className="font-label text-ritual-micro text-ritual-gray-text uppercase">
                                                         {formatDate(ev.date, { day: 'numeric', month: 'short' })}
                                                     </p>
                                                 </div>
@@ -105,7 +105,7 @@ export function AgendaView({ events }: AgendaViewProps) {
                                                     <p className="font-dense font-extrabold text-ritual-bone truncate">
                                                         {ev.name || artists[0] || 'Recital'}
                                                     </p>
-                                                    <p className="font-label text-[10px] text-ritual-gray-text mt-0.5 truncate">
+                                                    <p className="font-label text-ritual-micro text-ritual-gray-text mt-0.5 truncate">
                                                         {ev.venues?.name}
                                                     </p>
                                                     {review && (
@@ -117,11 +117,11 @@ export function AgendaView({ events }: AgendaViewProps) {
                                                 {status === 'went' ? (
                                                     rating != null ? <StarRating value={rating} size="xs" /> : null
                                                 ) : status === 'going' || status === 'interested' ? (
-                                                    <span className="font-label text-[9px] tracking-[0.14em] uppercase px-2 py-0.5 border border-ritual-border bg-ritual-surface text-ritual-gray-text shrink-0">
+                                                    <span className="font-label text-ritual-micro tracking-[0.14em] uppercase px-2 py-0.5 border border-ritual-border bg-ritual-surface text-ritual-gray-text shrink-0">
                                                         {status === 'going' ? 'Voy a ir' : 'Me interesa'}
                                                     </span>
                                                 ) : null}
-                                                <span className="font-label text-[9px] tracking-[0.16em] text-ritual-red-hover uppercase opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                                                <span className="font-label text-ritual-micro tracking-[0.16em] text-ritual-red-hover uppercase opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                                                     Ver →
                                                 </span>
                                             </Link>

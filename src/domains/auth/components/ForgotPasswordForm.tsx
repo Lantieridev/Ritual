@@ -31,7 +31,7 @@ export function ForgotPasswordForm() {
                 </p>
                 <Link
                     href={routes.login}
-                    className="inline-block bg-ritual-red px-5 py-2.5 font-label text-[10px] tracking-[0.14em] uppercase text-ritual-bone hover:bg-ritual-red-hover"
+                    className="inline-block bg-ritual-red px-5 py-2.5 font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-bone hover:bg-ritual-red-hover"
                 >
                     Volver a Ingresar
                 </Link>
@@ -46,7 +46,7 @@ export function ForgotPasswordForm() {
             </p>
 
             <div className="space-y-1.5">
-                <label className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="email">
+                <label className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="email">
                     Email
                 </label>
                 <input

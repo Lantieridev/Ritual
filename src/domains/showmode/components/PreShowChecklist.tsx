@@ -208,13 +208,13 @@ export function PreShowChecklist({
                 <button
                   type="button"
                   onClick={() => handleRemove(item)}
-                  className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text hover:text-ritual-red-hover transition-colors shrink-0"
+                  className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text hover:text-ritual-red-hover transition-colors shrink-0"
                 >
                   Quitar
                 </button>
               ) : (
                 <span
-                  className="font-label text-[9px] tracking-[0.1em] uppercase text-ritual-gray-muted-2 shrink-0"
+                  className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-muted-2 shrink-0"
                   title="Viene de tu plantilla base"
                 >
                   Plantilla

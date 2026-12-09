@@ -167,7 +167,7 @@ export function EventExpensesPanel({
         <div className="flex items-center gap-4">
           <Link
             href={detailHref}
-            className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text hover:text-ritual-bone transition-colors underline underline-offset-4"
+            className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text hover:text-ritual-bone transition-colors underline underline-offset-4"
           >
             Ver desglose completo →
           </Link>
@@ -191,7 +191,7 @@ export function EventExpensesPanel({
           pagos reales. Partes iguales entre quien pagó y cada tageado. */}
       {(owedToMe.length > 0 || iOwe.length > 0) && (
         <div className="border border-ritual-border-subtle bg-ritual-surface px-4 py-3 space-y-1.5">
-          <p className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text mb-1">
+          <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mb-1">
             Entre la crew
           </p>
           {owedToMe.map((d) => (
@@ -269,7 +269,7 @@ export function EventExpensesPanel({
                                   <p className="font-label text-xs text-ritual-gray-text mt-0.5">{expense.note}</p>
                                 )}
                                 {expense.user_id !== currentUserId && (
-                                  <p className="font-label text-[10px] uppercase text-ritual-gray-text mt-0.5">
+                                  <p className="font-label text-ritual-micro uppercase text-ritual-gray-text mt-0.5">
                                     Compartido por @{expense.ownerUsername || 'alguien'}
                                   </p>
                                 )}
@@ -279,7 +279,7 @@ export function EventExpensesPanel({
                                   <button
                                     type="button"
                                     onClick={() => setEditingId(expense.id)}
-                                    className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text hover:text-ritual-bone transition-colors"
+                                    className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text hover:text-ritual-bone transition-colors"
                                   >
                                     Editar
                                   </button>

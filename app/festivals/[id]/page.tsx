@@ -92,7 +92,7 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
                 <div className="max-w-3xl mx-auto px-6 md:px-8 py-14">
                     <Link
                         href={routes.festivals.list}
-                        className="inline-flex items-center gap-2 font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text hover:text-ritual-gray-text transition-colors mb-8"
+                        className="inline-flex items-center gap-2 font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text hover:text-ritual-gray-text transition-colors mb-8"
                     >
                         ← Festivales
                     </Link>
@@ -100,13 +100,13 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
                     <div className="flex flex-col sm:flex-row sm:items-start gap-6">
                         <div className="flex-1 min-w-0">
                             {isRunningToday && (
-                                <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-red-hover mb-2">
+                                <p className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-red-hover mb-2">
                                     Día {todayIndex + 1} de {Math.max(1, eventsByDay.length)} · en curso
                                 </p>
                             )}
                             <div className="flex items-center gap-3 flex-wrap mb-2">
                                 {festival.edition && (
-                                    <span className="font-label text-[10px] uppercase tracking-[0.1em] text-ritual-gray-text border border-ritual-border px-2.5 py-0.5">
+                                    <span className="font-label text-ritual-micro uppercase tracking-[0.1em] text-ritual-gray-text border border-ritual-border px-2.5 py-0.5">
                                         {festival.edition}
                                     </span>
                                 )}
@@ -131,7 +131,7 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
                         ) : (
                             <Link
                                 href={isDemo ? routes.signup : routes.login}
-                                className="shrink-0 font-label text-[10px] tracking-[0.1em] uppercase border border-ritual-border text-ritual-gray-text hover:text-ritual-bone hover:border-ritual-border-2 px-3 py-2 transition-colors"
+                                className="shrink-0 font-label text-ritual-micro tracking-[0.1em] uppercase border border-ritual-border text-ritual-gray-text hover:text-ritual-bone hover:border-ritual-border-2 px-3 py-2 transition-colors"
                             >
                                 {isDemo ? 'Creá tu cuenta para marcarlo' : 'Ingresá para marcarlo'}
                             </Link>
@@ -150,14 +150,14 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
                     ].map(({ label, value }) => (
                         <div key={label} className="border border-ritual-border bg-ritual-surface p-4 text-center">
                             <p className="font-display text-2xl text-ritual-bone tabular-nums">{value}</p>
-                            <p className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-gray-text mt-1">{label}</p>
+                            <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mt-1">{label}</p>
                         </div>
                     ))}
                 </div>
 
                 {festival.notes && (
                     <section>
-                        <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-3">Notas</h2>
+                        <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-3">Notas</h2>
                         <p className="font-body text-sm text-ritual-gray-light-3 leading-relaxed whitespace-pre-wrap">{festival.notes}</p>
                     </section>
                 )}
@@ -170,7 +170,7 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
 
                 {eventsByDay.length > 0 && (
                     <section>
-                        <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-5">Días del festival</h2>
+                        <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-5">Días del festival</h2>
                         <div className="space-y-4">
                             {eventsByDay.map((fe, i) => {
                                 const ev = fe.event
@@ -184,7 +184,7 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
                                         <div className="flex items-start justify-between gap-4 mb-2">
                                             <div>
                                                 {fe.dayLabel && (
-                                                    <p className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-gray-text mb-1">{fe.dayLabel}</p>
+                                                    <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mb-1">{fe.dayLabel}</p>
                                                 )}
                                                 <p className="font-subtitle font-black uppercase text-ritual-bone">
                                                     {formatDate(date, { weekday: 'long', day: 'numeric', month: 'long' })}
@@ -192,7 +192,7 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
                                             </div>
                                             <Link
                                                 href={routes.events.detail(ev.id)}
-                                                className="shrink-0 font-label text-[10px] tracking-[0.1em] uppercase border border-ritual-border text-ritual-gray-text hover:text-ritual-bone hover:border-ritual-border-2 px-3 py-1.5 transition-colors"
+                                                className="shrink-0 font-label text-ritual-micro tracking-[0.1em] uppercase border border-ritual-border text-ritual-gray-text hover:text-ritual-bone hover:border-ritual-border-2 px-3 py-1.5 transition-colors"
                                             >
                                                 Ver día →
                                             </Link>

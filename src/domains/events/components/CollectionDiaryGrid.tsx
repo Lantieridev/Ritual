@@ -27,7 +27,7 @@ export function CollectionDiaryGrid({ rows }: CollectionDiaryGridProps) {
               aria-hidden="true"
               className="absolute inset-0 bg-gradient-to-t from-ritual-panel from-[8%] to-ritual-panel/[.05] to-[65%]"
             />
-            <span className="absolute top-[9px] left-[9px] font-label text-[8px] tracking-[0.16em] text-ritual-paper-2 bg-ritual-panel/70 px-[5px] py-[3px]">
+            <span className="absolute top-[9px] left-[9px] font-label text-ritual-micro tracking-[0.16em] text-ritual-paper-2 bg-ritual-panel/70 px-[5px] py-[3px]">
               {row.year}
             </span>
             <span className="absolute left-[9px] right-[9px] bottom-[9px]">
@@ -36,7 +36,7 @@ export function CollectionDiaryGrid({ rows }: CollectionDiaryGridProps) {
               </span>
               <span className="flex items-baseline justify-between mt-1">
                 {row.venue && (
-                  <span className="font-label text-[8px] tracking-[0.1em] uppercase text-ritual-gray-text">
+                  <span className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text">
                     {row.venue}
                   </span>
                 )}

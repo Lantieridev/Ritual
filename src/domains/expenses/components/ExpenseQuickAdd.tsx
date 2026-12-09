@@ -132,7 +132,7 @@ export function ExpenseQuickAdd({ eventId, defaultDate, insertExpense, onAdded, 
         <button
           type="button"
           onClick={() => setShowNote(true)}
-          className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text hover:text-ritual-bone transition-colors"
+          className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text hover:text-ritual-bone transition-colors"
         >
           + Agregar nota
         </button>

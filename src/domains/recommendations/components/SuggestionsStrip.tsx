@@ -48,7 +48,7 @@ function SuggestionCard({ candidate }: { candidate: SuggestionsStripCandidate })
         )}
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ritual-panel from-[5%] to-ritual-panel/10 to-[60%]" />
         <p className="relative font-display text-[25px] leading-[0.92] uppercase text-ritual-bone">{candidate.headliner}</p>
-        <p className="relative font-label text-[9px] tracking-[0.1em] uppercase text-ritual-gray-text mt-[6px]">{candidate.venueName}</p>
+        <p className="relative font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text mt-[6px]">{candidate.venueName}</p>
         <time
           dateTime={candidate.startsAt}
           className="absolute left-3 top-3 bg-ritual-red px-2 font-figure text-[17px] tracking-[0.06em] text-ritual-white"
@@ -71,11 +71,11 @@ export function SuggestionsStrip({ heading, candidates }: SuggestionsStripProps)
           <h2 id="suggestions-strip-heading" className="font-display text-[28px] leading-[0.9] uppercase text-ritual-bone md:text-[7vh]">
             {title}
           </h2>
-          <p className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-gray-mid-2 mt-2">{note}</p>
+          <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-mid-2 mt-2">{note}</p>
         </div>
         <Link
           href={routes.events.search}
-          className="inline-flex min-h-[44px] items-end pb-[3px] font-label text-[9px] tracking-[0.16em] uppercase text-ritual-gray-text border-b border-ritual-mobile-line"
+          className="inline-flex min-h-[44px] items-end pb-[3px] font-label text-ritual-micro tracking-[0.16em] uppercase text-ritual-gray-text border-b border-ritual-mobile-line"
         >
           Ver todo
         </Link>

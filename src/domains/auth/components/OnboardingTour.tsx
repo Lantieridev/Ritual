@@ -106,7 +106,7 @@ export function OnboardingTour() {
       aria-label="Tour de bienvenida"
       className="fixed bottom-6 right-6 z-50 w-[calc(100vw-3rem)] max-w-md border-l-[3px] border-ritual-red bg-ritual-panel p-6 shadow-2xl motion-safe:transition-all motion-safe:duration-300"
     >
-      <p aria-hidden="true" className="font-label text-[10px] tracking-[0.16em] uppercase text-ritual-red-hover mb-2">
+      <p aria-hidden="true" className="font-label text-ritual-micro tracking-[0.16em] uppercase text-ritual-red-hover mb-2">
         {step.kicker}
       </p>
 
@@ -131,7 +131,7 @@ export function OnboardingTour() {
               type="button"
               onClick={() => setCurrentStep((prev) => prev - 1)}
               disabled={isPending}
-              className="border border-ritual-border text-ritual-gray-text uppercase font-label text-[10px] tracking-[0.1em] px-3 py-2 hover:bg-ritual-surface hover:text-ritual-bone transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+              className="border border-ritual-border text-ritual-gray-text uppercase font-label text-ritual-micro tracking-[0.1em] px-3 py-2 hover:bg-ritual-surface hover:text-ritual-bone transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Anterior
             </button>
@@ -152,7 +152,7 @@ export function OnboardingTour() {
           type="button"
           onClick={handleFinishOrSkip}
           disabled={isPending}
-          className="border border-ritual-border text-ritual-gray-text uppercase font-label text-[10px] tracking-[0.1em] px-3 py-2 hover:bg-ritual-surface hover:text-ritual-bone transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          className="border border-ritual-border text-ritual-gray-text uppercase font-label text-ritual-micro tracking-[0.1em] px-3 py-2 hover:bg-ritual-surface hover:text-ritual-bone transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
         >
           Saltear
         </button>

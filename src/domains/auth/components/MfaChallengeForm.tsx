@@ -26,7 +26,7 @@ export function MfaChallengeForm({ next }: { next: string }) {
             <form action={action} className="space-y-5">
                 <input type="hidden" name="next" value={next} />
                 <div className="space-y-1.5">
-                    <label className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="code">
+                    <label className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="code">
                         Código de 6 dígitos
                     </label>
                     <input

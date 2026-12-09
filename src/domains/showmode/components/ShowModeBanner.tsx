@@ -37,7 +37,7 @@ export function ShowModeBanner({ window, phaseLabel }: ShowModeBannerProps) {
       className="border-l-[3px] border-ritual-red bg-ritual-surface px-5 py-4"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-red-hover">
+        <p className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-red-hover">
           {PHASE_COPY[phase]}
         </p>
         {phaseLabel && (
@@ -45,7 +45,7 @@ export function ShowModeBanner({ window, phaseLabel }: ShowModeBannerProps) {
         )}
       </div>
       <p className="font-body text-sm text-ritual-gray-text mt-1.5">{PHASE_HINT[phase]}</p>
-      <p className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text mt-3">
+      <p className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text mt-3">
         Ventana: {window.preferences.daysBefore}d antes · {window.preferences.daysAfter}d después ·{' '}
         <Link
           href={routes.showMode}
