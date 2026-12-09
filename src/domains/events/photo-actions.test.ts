@@ -87,7 +87,7 @@ describe('getEventPhotos', () => {
 
 function makeUploadClient(dbBuilder: Record<string, unknown>, storage: ReturnType<typeof makeStorageMock>, attends = true) {
   const attendanceBuilder = makeQueryBuilder({ data: attends ? { id: 'a1' } : null, error: null })
-  return { from: vi.fn((table: string) => (table === 'attendance' ? attendanceBuilder : dbBuilder)), storage }
+  return { from: vi.fn((table: string) => (table === 'attendance' ? attendanceBuilder : dbBuilder)), storage, attendanceBuilder }
 }
 
 describe('uploadEventPhoto', () => {
@@ -163,6 +163,24 @@ describe('uploadEventPhoto', () => {
     expect(result.error).toBe('Solo quienes fueron a este show pueden subir fotos.')
     expect(storage.from).not.toHaveBeenCalled()
     expect(storage.uploadMock).not.toHaveBeenCalled()
+  })
+
+  it('only counts attendance marked as went', async () => {
+    const client = makeUploadClient(makeQueryBuilder({ data: { id: 'p1' }, error: null }), makeStorageMock())
+    mockCreateClient.mockReturnValue(Promise.resolve(client))
+
+    await uploadEventPhoto(makeFormData())
+
+    expect(client.attendanceBuilder.eq).toHaveBeenCalledWith('status', 'went')
+  })
+
+  it('names the stored object after the validated MIME type, not the client file name', async () => {
+    const storage = makeStorageMock()
+    mockCreateClient.mockReturnValue(Promise.resolve(makeUploadClient(makeQueryBuilder({ data: { id: 'p1' }, error: null }), storage)))
+
+    await uploadEventPhoto(makeFormData({ file: makeFile('page.html', 100, 'image/png') }))
+
+    expect(storage.uploadMock).toHaveBeenCalledWith(expect.stringMatching(new RegExp(`^${VALID_EVENT_ID}/\\d+\\.png$`)), expect.anything(), expect.anything())
   })
 
   it('gives an actionable error when the storage bucket does not exist', async () => {
