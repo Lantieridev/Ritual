@@ -99,7 +99,8 @@ const PERF_STEP = 0.00185;            // paso del troquelado
 const hw = W / 2, hh = H / 2;
 
 /* textura: 1 px ≈ 0.06 mm */
-const PX = 900, PY = Math.round(PX * H / W);
+/* `px` lets small screens bake smaller textures: cost grows with PX². */
+const PX = Math.min(900, Math.max(360, Number(Q.get('px')) || 900)), PY = Math.round(PX * H / W);
 const toX = (x) => (x + hw) / W * PX;
 const toY = (y) => (hh - y) / H * PY;
 const S = PX / W;                      // px por metro
