@@ -118,7 +118,7 @@ interface HomePageProps {
 export default async function HomePage({ searchParams }: HomePageProps = {}) {
   const params = searchParams ? await searchParams : {}
   const userId = await getCurrentUserId()
-  const [allEvents, homeResult, catalogUpcoming, communityHighlights] = await Promise.all([
+  const [allEvents, homeResult, catalogUpcoming, communityHighlights, profile, featuredEvents] = await Promise.all([
     userId ? listMyEvents() : Promise.resolve([]),
     getClient().query<{
       wishlistArtists: Array<Pick<GraphQLArtist, 'id' | 'name'>>
@@ -126,18 +126,18 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
     }>(HomePageQuery, {}).toPromise(),
     userId ? Promise.resolve([]) : listUpcomingEvents(),
     userId ? Promise.resolve(null) : getGuestCommunityHighlights(),
+    userId ? findProfile(userId) : Promise.resolve(null),
+    userId ? Promise.resolve([]) : listActiveFeaturedEvents(),
   ])
   if (homeResult.error) throw homeResult.error
   const data = homeResult.data
   // getCurrentUserId() ya va cacheado por request (ver session.ts) — layout.tsx
   // y listMyEvents() ya pagan este costo, así que este llamado no suma una
   // validación de JWT nueva.
-  const profile = userId ? await findProfile(userId) : null
   const festivals = (data?.festivals ?? []).map(toHeroFestival)
   const now = new Date()
 
   const { nextShow, byYear, years } = buildHomeFeed(allEvents, 'went', now)
-  const featuredEvents = userId ? [] : await listActiveFeaturedEvents()
   const sliderEvents = featuredEvents.length > 0 ? featuredEvents : catalogUpcoming
   const heroState = buildHomeHeroState(nextShow, festivals, now, {
     myEvents: allEvents,
