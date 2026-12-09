@@ -5,10 +5,10 @@ const NEXT_STATIC = path.resolve(process.cwd(), '.next', 'static');
 const MEDIA_DIR = path.join(NEXT_STATIC, 'media');
 const CHUNKS_DIR = path.join(NEXT_STATIC, 'chunks');
 
-// Measured baseline after #218 (onboarding + social login): ~1,200,000 B JS chunks.
-const MAX_FONT_FILES = 14;
-const MAX_FONT_BYTES = 160 * 1024;
-const MAX_JS_BYTES = 1300 * 1024;
+// Measured on main (2026-12-09): 12 woff2 files (133,288 B), 42 JS chunks (1,228,860 B). Budgets keep ~5% headroom.
+const MAX_FONT_FILES = 13;
+const MAX_FONT_BYTES = 144 * 1024;
+const MAX_JS_BYTES = 1260 * 1024;
 
 function sumFiles(dir, ext) {
   if (!fs.existsSync(dir)) {

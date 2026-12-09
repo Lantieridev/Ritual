@@ -1,7 +1,6 @@
 'use client'
 
 import { useRef, useState } from 'react'
-import { toPng } from 'html-to-image'
 import { Button } from '@/src/core/components/ui'
 import { memoryCardFileName } from '@/src/domains/showmode/memory-card'
 import type { MemoryCardData } from '@/src/domains/showmode/memory-card'
@@ -44,6 +43,7 @@ export function MemoryCard({ card, pendingLabels }: MemoryCardProps) {
     try {
       setIsExporting(true)
       setExportError(null)
+      const { toPng } = await import('html-to-image')
       const dataUrl = await toPng(cardRef.current, {
         cacheBust: true,
         // 2x para que el stub no salga borroso en pantallas densas ni al
