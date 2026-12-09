@@ -21,7 +21,10 @@
     "postcss": "^8.5.18",
     "sharp": "^0.35.4",
     "browserslist": "^4.29.0",
-    "baseline-browser-mapping": "^2.11.0"
+    "baseline-browser-mapping": "^2.11.0",
+    "@sentry/bundler-plugin-core": {
+      "glob": "^14.0.8"
+    }
   },
   "dependencies": {
     "@pothos/core": "^4.13.1",
