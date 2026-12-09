@@ -103,7 +103,7 @@ builder.mutationField('assignRole', (t) =>
         },
         resolve: async (_root, args, context) => {
             if (context.role !== 'admin') {
-                return toMutationResult({ error: 'No tenés permisos para realizar esta acción.' })
+                return toMutationResult({ error: 'No tenés permisos para realizar esta acción.', errorCode: 'UNAUTHENTICATED' })
             }
             return toMutationResult(
                 await assignUserRole(String(args.userId), args.role)
