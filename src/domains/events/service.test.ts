@@ -375,6 +375,19 @@ describe('modifyEvent', () => {
     expect(mockCreateClient).not.toHaveBeenCalled()
   })
 
+  it('reports an update that touched no rows, leaving the lineup alone', async () => {
+    const eventsBuilder = makeQueryBuilder({ data: [], error: null }) as Record<string, unknown>
+    eventsBuilder.update = vi.fn(() => eventsBuilder)
+    const lineupsBuilder = makeQueryBuilder({ data: null, error: null })
+    const fromMock = vi.fn((table: string) => (table === 'events' ? eventsBuilder : lineupsBuilder))
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock, rpc: moderatorRpc }))
+
+    const result = await modifyEvent(VALID_EVENT_ID, { name: 'New name', artist_ids: [VALID_ARTIST_ID] })
+
+    expect(result.error).toBeTruthy()
+    expect(lineupsBuilder.delete).not.toHaveBeenCalled()
+  })
+
   it('replaces the lineup atomically: deletes then re-inserts', async () => {
     const eventsBuilder = makeQueryBuilder({ data: null, error: null })
     const lineupsBuilder = makeQueryBuilder({ data: null, error: null })
@@ -552,7 +565,7 @@ describe('insertEvent / modifyEvent / removeEvent — sin redirect', () => {
   })
 
   it('modifyEvent updates and returns an empty result', async () => {
-    const eventsBuilder = makeQueryBuilder({ data: null, error: null }) as Record<string, unknown>
+    const eventsBuilder = makeQueryBuilder({ data: [{ id: VALID_EVENT_ID }], error: null }) as Record<string, unknown>
     eventsBuilder.update = vi.fn(() => eventsBuilder)
     mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder), rpc: moderatorRpc }))
 
