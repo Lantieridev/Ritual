@@ -4,7 +4,7 @@ create policy "event_photos_delete_moderator"
   on public.event_photos
   for delete
   to authenticated
-  using (public.is_moderator_or_admin());
+  using (public.is_moderator());
 
 drop policy if exists "event_photos_storage_delete_moderator" on storage.objects;
 create policy "event_photos_storage_delete_moderator"
@@ -13,5 +13,5 @@ create policy "event_photos_storage_delete_moderator"
   to authenticated
   using (
     bucket_id = 'event-photos'
-    and public.is_moderator_or_admin()
+    and public.is_moderator()
   );
