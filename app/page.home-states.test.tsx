@@ -353,3 +353,14 @@ describe('HomePage integration — home states', () => {
     expect(getFirstTimeSeeds).not.toHaveBeenCalled()
   })
 })
+
+describe('HomePage landmarks', () => {
+  it('renders exactly one main landmark (WCAG 1.3.1)', async () => {
+    vi.mocked(getCurrentUserId).mockResolvedValue('user-123')
+    vi.mocked(listMyEvents).mockResolvedValue([] as never)
+
+    const { container } = render(await HomePage())
+
+    expect(container.querySelectorAll('main')).toHaveLength(1)
+  })
+})

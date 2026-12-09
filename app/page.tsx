@@ -212,7 +212,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
   const seedsPromise = heroState.kind === 'first-time' && userId ? getFirstTimeSeeds(userId) : undefined
 
   return (
-    <>
+    <main>
       <React.Suspense
         fallback={
           // El talón de acá abajo sólo dura hasta que resuelva
@@ -349,6 +349,6 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
         </Container>
       </section>
       )}
-    </>
+    </main>
   )
 }
