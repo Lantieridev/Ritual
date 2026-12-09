@@ -13,6 +13,10 @@ export const HISTORICAL_EXCEPTIONS = new Set([
   '20260216230434_remote_schema.sql',
 ])
 
+/**
+ * @param {{ files: string[]; baseFiles?: string[] | null }} opts
+ * @returns {string[]}
+ */
 export function validateMigrations({ files, baseFiles = null }) {
   const errors = []
   const byVersion = new Map()
