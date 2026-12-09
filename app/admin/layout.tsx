@@ -47,6 +47,14 @@ export default async function AdminLayout({ children }: { children: ReactNode })
                   Eventos
                 </Link>
               </li>
+              <li>
+                <Link
+                  href={routes.admin.featured}
+                  className="font-dense text-ritual-bone hover:text-ritual-red-hover uppercase transition-colors"
+                >
+                  Destacados
+                </Link>
+              </li>
             </ul>
           </div>
           

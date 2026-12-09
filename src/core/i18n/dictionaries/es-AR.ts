@@ -41,6 +41,15 @@ export const esAR = {
       createAccount: "Crear mi cuenta",
       exit: "Salir del demo",
     },
+    heroSlider: {
+      regionLabel: "Eventos destacados",
+      previous: "Evento anterior",
+      next: "Siguiente evento",
+      pause: "Pausar rotación",
+      play: "Reanudar rotación",
+      slideOf: "Evento {current} de {total}",
+      goToSlide: "Ir al evento {index}",
+    },
   },
 } as const;
 
