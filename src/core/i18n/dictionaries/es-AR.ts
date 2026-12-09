@@ -229,6 +229,9 @@ export const esAR = {
       errorPrefix: "Error:",
     },
   },
+  expenses: {
+    offlineQueuedNotice: "Guardado en tu dispositivo. Se sincroniza cuando vuelva la señal.",
+  },
 } as const;
 
 type DeepStringify<T> = {

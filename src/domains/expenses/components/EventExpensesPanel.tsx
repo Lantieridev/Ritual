@@ -16,7 +16,8 @@ import { ExpenseInlineEdit } from './ExpenseInlineEdit'
 import { DeleteExpenseButton } from './DeleteExpenseButton'
 import { ExpenseSplitControl } from './ExpenseSplitControl'
 import { Button } from '@/src/core/components/ui'
-import type { Expense } from '@/src/core/types'
+import { useDictionary } from '@/src/core/i18n'
+import type { Expense, ExpenseUpdateInput } from '@/src/core/types'
 import type { VenueArtistSpendEstimate, ExpenseSplitUser } from '@/src/domains/expenses/service'
 
 /** El gasto tal como llega de GraphQL, con lo que agrega el issue #58 ("Crew"). */
@@ -71,6 +72,7 @@ export function EventExpensesPanel({
   detailHref,
   currentUserId,
 }: EventExpensesPanelProps) {
+  const dict = useDictionary()
   const [expenses, setExpenses] = useState<ExpenseWithSplits[]>(initialExpenses)
   const [showQuickAdd, setShowQuickAdd] = useState(false)
   const [expandedCategory, setExpandedCategory] = useState<string | null>(null)
@@ -90,11 +92,10 @@ export function EventExpensesPanel({
 
   function handleQueued() {
     setShowQuickAdd(false)
-    setNotice('Guardado en tu dispositivo. Se sincroniza cuando vuelva la señal.')
+    setNotice(dict.expenses.offlineQueuedNotice)
   }
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  async function handleModify(id: string, expenseData: any) {
+  async function handleModify(id: string, expenseData: ExpenseUpdateInput) {
     const result = await updateExpenseM({ id, input: expenseData })
     return unwrapMutation(result, 'updateExpense')
   }
