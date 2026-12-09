@@ -32,6 +32,14 @@ create policy featured_events_public_read
     and (ends_at is null or ends_at >= now())
   );
 
+create policy "Require second factor on featured_events"
+  on public.featured_events
+  as restrictive
+  for all
+  to authenticated
+  using (public.mfa_satisfied())
+  with check (public.mfa_satisfied());
+
 create policy featured_events_staff_all
   on public.featured_events
   for all
@@ -59,6 +67,14 @@ create index if not exists admin_audit_log_created_at_idx
   on public.admin_audit_log (created_at desc);
 
 alter table public.admin_audit_log enable row level security;
+
+create policy "Require second factor on admin_audit_log"
+  on public.admin_audit_log
+  as restrictive
+  for all
+  to authenticated
+  using (public.mfa_satisfied())
+  with check (public.mfa_satisfied());
 
 create policy admin_audit_log_staff_select
   on public.admin_audit_log

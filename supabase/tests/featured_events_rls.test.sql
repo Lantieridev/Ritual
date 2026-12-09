@@ -14,7 +14,7 @@ UPDATE public.profiles SET role = 'moderador' WHERE id = '22222222-2222-2222-222
 UPDATE public.profiles SET role = 'admin' WHERE id = '33333333-3333-3333-3333-333333333333';
 
 -- Seed test events
-INSERT INTO public.events (id, title, date)
+INSERT INTO public.events (id, name, date)
 VALUES
   ('aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa', 'Active Featured Show', now() + interval '5 days'),
   ('bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb', 'Inactive Featured Show', now() + interval '6 days')
