@@ -52,3 +52,9 @@ revoke all on function public.festival_attendance_artists_infer_day() from publi
 create trigger festival_attendance_artists_infer_day
   before insert on public.festival_attendance_artists
   for each row execute function public.festival_attendance_artists_infer_day();
+
+-- Same second-factor rule as every other private table (#166).
+create policy "Require second factor" on public.festival_attendance_artists
+  as restrictive for all to authenticated
+  using ((select public.mfa_satisfied()))
+  with check ((select public.mfa_satisfied()));
