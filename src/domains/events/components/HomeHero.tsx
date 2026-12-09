@@ -229,7 +229,7 @@ export function HomeHero({
               </button>
               <Link
                 href={routes.events.detail(event.id)}
-                className="ritual-btn inline-flex items-center min-h-[44px] font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase border border-ritual-border-2 px-4 py-3"
+                className="ritual-btn inline-flex items-center min-h-[44px] font-label text-ritual-micro tracking-[0.14em] text-ritual-bone bg-ritual-ink/85 backdrop-blur-sm uppercase border border-ritual-border-2 hover:border-ritual-bone/60 hover:bg-ritual-ink px-4 py-3"
               >
                 Ver función
               </Link>
