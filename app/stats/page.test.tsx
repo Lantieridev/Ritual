@@ -64,7 +64,7 @@ describe('Números', () => {
             'Shows por año',
             'Top 5 artistas',
             'Dónde',
-            'Logros 8/10',
+            'Logros',
             'Últimos 5 shows',
         ])
     })
