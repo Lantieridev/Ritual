@@ -181,7 +181,7 @@ export function HomeHero({
       {/* Hero "B1": la foto va a pantalla completa y nítida (gris, apenas
           contrastada). Se encuadra con la banda al centro-derecha (40% 25%):
           es donde queda el talón flotando, sin tapar las caras. */}
-      {resolvedBg && <PhotoBackdrop image={resolvedBg} position="40% 25%" />}
+      {resolvedBg && <PhotoBackdrop image={resolvedBg} position="40% 25%" priority />}
       {/* Degradado oscuro sólo detrás del texto (izquierda → transparente al
           ~60%). Al abrir la entrada se retira casi del todo (1 → .25): la
           foto se revela justo cuando el talón pasa a ser el protagonista. */}
