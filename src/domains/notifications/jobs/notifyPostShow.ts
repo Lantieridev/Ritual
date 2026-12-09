@@ -54,6 +54,22 @@ interface AttendanceRow {
     review: string | null
 }
 
+/** Matches the PostgREST `max_rows` cap (supabase/config.toml), so a full page means there may be more. */
+const PAGE_SIZE = 1000
+
+type PageResult = PromiseLike<{ data: unknown[] | null; error: unknown }>
+
+/** Reads every row by paging with `range`, instead of silently stopping at the response cap. */
+async function readAllPages(page: (from: number, to: number) => PageResult): Promise<{ data: unknown[]; error: unknown }> {
+    const rows: unknown[] = []
+    for (let from = 0; ; from += PAGE_SIZE) {
+        const { data, error } = await page(from, from + PAGE_SIZE - 1)
+        if (error) return { data: rows, error }
+        rows.push(...(data ?? []))
+        if ((data ?? []).length < PAGE_SIZE) return { data: rows, error: null }
+    }
+}
+
 export async function notifyPostShow(
     supabase: CronSupabaseClient,
     options: NotifyPostShowOptions = {}
@@ -82,12 +98,18 @@ export async function notifyPostShow(
 
     const eventIds = events.map((event) => event.id)
     const [attendanceResult, expensesResult] = await Promise.all([
-        supabase
-            .from('attendance')
-            .select('user_id, event_id, status, rating, review')
-            .in('event_id', eventIds)
-            .in('status', ['going', 'went']),
-        supabase.from('expenses').select('user_id, event_id').in('event_id', eventIds),
+        readAllPages((from, to) =>
+            supabase
+                .from('attendance')
+                .select('user_id, event_id, status, rating, review')
+                .in('event_id', eventIds)
+                .in('status', ['going', 'went'])
+                .order('id')
+                .range(from, to)
+        ),
+        readAllPages((from, to) =>
+            supabase.from('expenses').select('user_id, event_id').in('event_id', eventIds).order('id').range(from, to)
+        ),
     ])
     if (attendanceResult.error || expensesResult.error) {
         console.error('notifyPostShow: could not read attendance/expenses:', attendanceResult.error ?? expensesResult.error)
