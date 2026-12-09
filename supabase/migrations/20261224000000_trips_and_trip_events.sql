@@ -20,18 +20,18 @@ create policy "Users can view their own trips"
 create policy "Users can insert their own trips"
   on public.trips for insert
   to authenticated
-  with check (auth.uid() = user_id);
+  with check (auth.uid() = user_id and public.mfa_satisfied());
 
 create policy "Users can update their own trips"
   on public.trips for update
   to authenticated
-  using (auth.uid() = user_id)
-  with check (auth.uid() = user_id);
+  using (auth.uid() = user_id and public.mfa_satisfied())
+  with check (auth.uid() = user_id and public.mfa_satisfied());
 
 create policy "Users can delete their own trips"
   on public.trips for delete
   to authenticated
-  using (auth.uid() = user_id);
+  using (auth.uid() = user_id and public.mfa_satisfied());
 
 create table if not exists public.trip_events (
   trip_id uuid not null references public.trips(id) on delete cascade,
@@ -58,7 +58,8 @@ create policy "Users can insert their own trip events"
   on public.trip_events for insert
   to authenticated
   with check (
-    exists (
+    public.mfa_satisfied()
+    and exists (
       select 1 from public.trips
       where trips.id = trip_events.trip_id and trips.user_id = auth.uid()
     )
@@ -68,7 +69,8 @@ create policy "Users can delete their own trip events"
   on public.trip_events for delete
   to authenticated
   using (
-    exists (
+    public.mfa_satisfied()
+    and exists (
       select 1 from public.trips
       where trips.id = trip_events.trip_id and trips.user_id = auth.uid()
     )
