@@ -201,40 +201,21 @@ describe('HomeHero — primera vez', () => {
 })
 
 describe('HomeHero — sin sesión', () => {
-  it('muestra el próximo show del catálogo y la puerta de entrada', () => {
+  it('muestra el próximo show del catálogo y la puerta de entrada sin talón', () => {
     render(<HomeHero state={{ kind: 'guest', event }} backgroundImage={null} />)
 
     expect(screen.getByText('Se viene')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Divididos')
     expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/login')
-    expect(screen.getByText(/propia colección/i)).toBeInTheDocument()
+    expect(screen.getByText(/Sumate a/i)).toBeInTheDocument()
+    expect(screen.queryByTestId('hero-ticket-column')).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Cortar tu talón' })).not.toBeInTheDocument()
   })
 
-  it('muestra el talón 3D con el show de muestra y sin butaca inventada', () => {
+  it('ofrece CTA claros para crear cuenta y probar la demo', () => {
     render(<HomeHero state={{ kind: 'guest', event }} backgroundImage={null} />)
-
-    const frame = screen.getByTestId('hero-ticket-column').querySelector('iframe')
-    expect(frame).not.toBeNull()
-    const src = new URL(frame!.getAttribute('src')!, 'http://localhost')
-    expect(src.pathname).toBe('/tickets/ticket-hierro.html')
-    expect(src.searchParams.get('a1')).toBe('DIVIDIDOS')
-    expect(src.searchParams.get('venue')).toBe('Estadio Obras')
-    expect(src.searchParams.get('date')).toBe('2026-12-24')
-    expect(src.searchParams.has('seat')).toBe(false)
-  })
-
-  it('el talón flota sobre la foto, sin columna opaca', () => {
-    render(<HomeHero state={{ kind: 'guest', event }} backgroundImage={null} />)
-
-    const column = screen.getByTestId('hero-ticket-column')
-    expect(column.style.background).toBe('')
-    expect(column.style.opacity).toBe('')
-    expect(screen.getByTestId('hero-ticket-float').style.transform).toBe('rotate(-6deg)')
-  })
-
-  it('lleva a un click del Wrapped de muestra', () => {
-    render(<HomeHero state={{ kind: 'guest', event }} backgroundImage={null} />)
-    expect(screen.getByRole('link', { name: /Wrapped de muestra/ })).toHaveAttribute('href', '/wrapped')
+    expect(screen.getAllByRole('link', { name: 'Crear cuenta' }).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getByRole('link', { name: 'Probar la demo' })).toHaveAttribute('href', '/login')
   })
 
   it('sin show no monta el talón (no inventa uno)', () => {
@@ -246,11 +227,11 @@ describe('HomeHero — sin sesión', () => {
     render(<HomeHero state={{ kind: 'guest', event: undefined }} backgroundImage={null} />)
 
     expect(screen.queryByRole('heading', { level: 1 })).not.toBeInTheDocument()
-    expect(screen.getByText(/propia colección/i)).toBeInTheDocument()
+    expect(screen.getByText(/Sumate a/i)).toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Entrar' })).toBeInTheDocument()
   })
 
-  it('con un show, la franja de sugerencias (issue #81) queda entre la foto del hero y "propia colección"', () => {
+  it('con un show, la franja de sugerencias (issue #81) queda entre la foto del hero y el CTA', () => {
     render(
       <HomeHero
         state={{ kind: 'guest', event }}
@@ -261,13 +242,13 @@ describe('HomeHero — sin sesión', () => {
 
     const heading = screen.getByRole('heading', { level: 1 })
     const stub = screen.getByTestId('stub-suggestions')
-    const card = screen.getByText(/propia colección/i)
+    const card = screen.getByText(/Sumate a/i)
 
     expect(heading.compareDocumentPosition(stub) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
     expect(stub.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
 
-  it('sin `suggestions`, no agrega nada entre la foto y "propia colección" (slot opcional)', () => {
+  it('sin `suggestions`, no agrega nada entre la foto y el CTA (slot opcional)', () => {
     render(<HomeHero state={{ kind: 'guest', event }} backgroundImage={null} />)
 
     expect(screen.queryByTestId('stub-suggestions')).not.toBeInTheDocument()

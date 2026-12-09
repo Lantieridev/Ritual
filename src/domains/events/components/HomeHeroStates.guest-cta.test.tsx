@@ -39,13 +39,10 @@ describe('GuestHero mobile CTA (issue #117)', () => {
   it.each([
     ['with a catalog event', event],
     ['without a catalog event', undefined],
-  ])('renders an inline mobile "Cortar tu talón" link to login %s', (_label, ev) => {
+  ])('renders inline "Crear cuenta" and "Probar la demo" links and no "Cortar tu talón" %s', (_label, ev) => {
     render(<GuestHero event={ev} image={null} />)
-    const mobileLinks = screen
-      .getAllByRole('link', { name: 'Cortar tu talón' })
-      .filter((a) => a.className.includes('md:hidden'))
-    expect(mobileLinks).toHaveLength(1)
-    expect(mobileLinks[0]).toHaveAttribute('href', '/login')
-    expect(mobileLinks[0].className).not.toMatch(/\bfixed\b/)
+    expect(screen.queryByRole('link', { name: 'Cortar tu talón' })).toBeNull()
+    expect(screen.getAllByRole('link', { name: 'Crear cuenta' }).length).toBeGreaterThanOrEqual(1)
+    expect(screen.getAllByRole('link', { name: 'Probar la demo' }).length).toBeGreaterThanOrEqual(1)
   })
 })

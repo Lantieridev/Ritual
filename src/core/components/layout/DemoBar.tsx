@@ -25,26 +25,28 @@ export function DemoBar({ className = '', demoLogin = false }: { className?: str
 
     return (
         <div
-            className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-2 bg-ritual-red px-4 py-2 text-ritual-white ${className}`}
+            className={`flex flex-nowrap md:flex-wrap items-center justify-between gap-x-2 md:gap-x-3 gap-y-2 bg-ritual-red px-3 md:px-4 py-1.5 md:py-2 text-ritual-white ${className}`}
             data-demo-bar
         >
-            <p className="font-label text-ritual-micro tracking-[0.16em] uppercase leading-tight">
+            <p className="min-w-0 truncate font-label text-ritual-micro tracking-[0.12em] md:tracking-[0.16em] uppercase leading-tight">
                 <span className="font-bold">{dict.layout.demo.badge}</span>
-                <span> · {dict.layout.demo.message}</span>
+                <span className="hidden md:inline"> · {dict.layout.demo.message}</span>
             </p>
-            <Link
-                href={routes.credits}
-                className="ml-auto shrink-0 font-label text-ritual-micro tracking-[0.14em] uppercase underline underline-offset-2"
-            >
-                {dict.layout.demo.photos}
-            </Link>
-            {demoLogin && <DemoLoginButton variant="bar" />}
-            <Link
-                href={routes.signup}
-                className="shrink-0 border border-ritual-white px-3 py-1 font-label text-ritual-micro tracking-[0.14em] uppercase hover:bg-ritual-white hover:text-ritual-red transition-colors"
-            >
-                {dict.layout.demo.createAccount}
-            </Link>
+            <div className="flex shrink-0 items-center gap-2 md:ml-auto">
+                <Link
+                    href={routes.credits}
+                    className="hidden md:inline-flex min-h-[24px] items-center shrink-0 font-label text-ritual-micro tracking-[0.14em] uppercase underline underline-offset-2"
+                >
+                    {dict.layout.demo.photos}
+                </Link>
+                {demoLogin && <DemoLoginButton variant="bar" />}
+                <Link
+                    href={routes.signup}
+                    className="inline-flex min-h-[24px] items-center shrink-0 border border-ritual-white px-2.5 md:px-3 py-1 font-label text-ritual-micro tracking-[0.1em] md:tracking-[0.14em] uppercase whitespace-nowrap hover:bg-ritual-white hover:text-ritual-red transition-colors"
+                >
+                    {dict.layout.demo.createAccount}
+                </Link>
+            </div>
         </div>
     )
 }
