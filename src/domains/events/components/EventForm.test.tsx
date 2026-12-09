@@ -540,4 +540,49 @@ describe('EventForm — transport failures', () => {
     })
     expect(push).not.toHaveBeenCalled()
   })
+
+  it('navigates with partial=attendance when setAttendanceStatus fails', async () => {
+    setAttendanceStatusMock.mockResolvedValue({ data: { setAttendanceStatus: { error: 'Error de asistencia' } } })
+    render(<EventForm venues={venues} artists={artists} />)
+
+    await userEvent.type(screen.getByLabelText(/Nombre del recital/), 'Show')
+    await userEvent.type(screen.getByLabelText(/Fecha/), '2024-05-01')
+    await pickVenue('Niceto')
+    await userEvent.click(screen.getByRole('button', { name: '4 estrellas' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar y generar el talón' }))
+
+    await waitFor(() => {
+      expect(push).toHaveBeenCalledWith('/events/e-new?partial=attendance')
+    })
+  })
+
+  it('navigates with partial=memory when saveMemory fails', async () => {
+    saveMemoryMock.mockResolvedValue({ data: { saveMemory: { error: 'Error guardando reseña' } } })
+    render(<EventForm venues={venues} artists={artists} />)
+
+    await userEvent.type(screen.getByLabelText(/Nombre del recital/), 'Show')
+    await userEvent.type(screen.getByLabelText(/Fecha/), '2024-05-01')
+    await pickVenue('Niceto')
+    await userEvent.click(screen.getByRole('button', { name: '4 estrellas' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar y generar el talón' }))
+
+    await waitFor(() => {
+      expect(push).toHaveBeenCalledWith('/events/e-new?partial=memory')
+    })
+  })
+
+  it('navigates with partial=expense when createExpense fails', async () => {
+    createExpenseMock.mockResolvedValue({ data: { createExpense: { id: null, error: 'Error guardando gasto' } } })
+    render(<EventForm venues={venues} artists={artists} />)
+
+    await userEvent.type(screen.getByLabelText(/Nombre del recital/), 'Show')
+    await userEvent.type(screen.getByLabelText(/Fecha/), '2024-05-01')
+    await pickVenue('Niceto')
+    await userEvent.type(screen.getByLabelText(/Gasto de la noche/i), '5000')
+    await userEvent.click(screen.getByRole('button', { name: 'Guardar y generar el talón' }))
+
+    await waitFor(() => {
+      expect(push).toHaveBeenCalledWith('/events/e-new?partial=expense')
+    })
+  })
 })

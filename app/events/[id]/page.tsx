@@ -56,6 +56,7 @@ const EventDetailPageQuery = gql`
 
 interface EventDetailPageProps {
   params: Promise<{ id: string }>
+  searchParams?: Promise<{ partial?: string }>
 }
 
 export async function generateMetadata({ params }: EventDetailPageProps): Promise<Metadata> {
@@ -88,8 +89,21 @@ export async function generateMetadata({ params }: EventDetailPageProps): Promis
   }
 }
 
-export default async function EventDetailPage({ params }: EventDetailPageProps) {
+export default async function EventDetailPage({ params, searchParams }: EventDetailPageProps) {
   const { id } = await params
+  const resolvedSearchParams = searchParams ? await searchParams : {}
+  const partialParts = (resolvedSearchParams.partial ?? '')
+    .split(',')
+    .map((part) => part.trim())
+    .filter((part): part is 'attendance' | 'memory' | 'expense' =>
+      part === 'attendance' || part === 'memory' || part === 'expense'
+    )
+  const partialLabels: Record<'attendance' | 'memory' | 'expense', string> = {
+    attendance: 'asistencia',
+    memory: 'puntaje/reseña',
+    expense: 'gasto',
+  }
+  const uniquePartialLabels = Array.from(new Set(partialParts.map((part) => partialLabels[part])))
   const userId = await getCurrentUserId()
   const [event, attendance, photos] = await Promise.all([
     findEventById(id),
@@ -190,6 +204,16 @@ export default async function EventDetailPage({ params }: EventDetailPageProps) 
 
   return (
     <main className="min-h-screen bg-ritual-bg text-ritual-bone">
+      {uniquePartialLabels.length > 0 && (
+        <div
+          role="alert"
+          className="border-b border-ritual-red/40 bg-ritual-red/15 px-4 py-3 text-sm text-ritual-bone"
+        >
+          <div className="mx-auto max-w-5xl">
+            El recital se creó, pero no se pudo guardar: {uniquePartialLabels.join(', ')}. Podés completarlo desde esta página.
+          </div>
+        </div>
+      )}
       {jsonLd && (
         <script
           type="application/ld+json"
