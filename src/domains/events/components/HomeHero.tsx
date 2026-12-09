@@ -21,6 +21,8 @@ import {
   RecentSeenList,
   TonightMobileHero,
 } from './HomeHeroStates'
+import { FeaturedHeroSlider } from '@/src/domains/events/components/FeaturedHeroSlider'
+import type { EventWithRelations } from '@/src/core/types'
 
 interface HomeHeroProps {
   state: HomeHeroState
@@ -41,6 +43,7 @@ interface HomeHeroProps {
   suggestions?: ReactNode
   /** First-time hero's seed ladder (issue #81) — Promise-aware like `details`: `FirstTimeHero` resolves it in its own Suspense, never a hardcoded fallback list. */
   seeds?: Promise<{ names: string[]; note: string }>
+  featuredEvents?: EventWithRelations[]
 }
 
 /**
@@ -99,6 +102,7 @@ export function HomeHero({
   details = null,
   suggestions,
   seeds,
+  featuredEvents,
 }: HomeHeroProps) {
   const resolvedBg = backgroundImage instanceof Promise ? use(backgroundImage) : backgroundImage
   const [open, setOpen] = useState(initialOpen)
@@ -137,7 +141,19 @@ export function HomeHero({
   if (state.kind === 'morning-after') return <MorningAfterHero event={state.event} image={resolvedBg} />
   if (state.kind === 'past-only') return <PastOnlyHero event={state.event} yearsAgo={state.yearsAgo} image={resolvedBg} />
   if (state.kind === 'first-time') return <FirstTimeHero seeds={seeds} />
-  if (state.kind === 'guest') return <GuestHero event={state.event} image={resolvedBg} suggestions={suggestions} />
+  if (state.kind === 'guest') {
+    if (featuredEvents && featuredEvents.length > 1) {
+      return (
+        <FeaturedHeroSlider
+          events={featuredEvents}
+          renderSlide={(ev) => (
+            <GuestHero event={ev} image={ev.image_url ?? resolvedBg} suggestions={suggestions} />
+          )}
+        />
+      )
+    }
+    return <GuestHero event={featuredEvents?.[0] ?? state.event} image={resolvedBg} suggestions={suggestions} />
+  }
 
   const event = state.kind === 'show-today' ? state.event : state.nextShow
   const artists = event.lineups?.map((l) => l.artists.name) ?? []

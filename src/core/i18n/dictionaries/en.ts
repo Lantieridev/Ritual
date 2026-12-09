@@ -43,5 +43,14 @@ export const en: Dictionary = {
       createAccount: "Create my account",
       exit: "Exit demo",
     },
+    heroSlider: {
+      regionLabel: "Featured events",
+      previous: "Previous event",
+      next: "Next event",
+      pause: "Pause rotation",
+      play: "Resume rotation",
+      slideOf: "Event {current} of {total}",
+      goToSlide: "Go to event {index}",
+    },
   },
 };
