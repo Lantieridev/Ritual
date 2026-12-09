@@ -448,7 +448,7 @@ describe('modifyExpense', () => {
     'scopes the update to both the expense id and the owning user_id ' +
       "(defense in depth against updating someone else's expense)",
     async () => {
-      const builder = makeQueryBuilder({ data: null, error: null })
+      const builder = makeQueryBuilder({ data: [{ id: VALID_EXPENSE_ID }], error: null })
       mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
 
       const result = await modifyExpense(VALID_EXPENSE_ID, { category: 'Comida y bebida' })
@@ -503,7 +503,7 @@ describe('removeExpense', () => {
   })
 
   it('scopes the delete to both the expense id and the owning user_id', async () => {
-    const builder = makeQueryBuilder({ data: null, error: null })
+    const builder = makeQueryBuilder({ data: [{ id: VALID_EXPENSE_ID }], error: null })
     mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
 
     const result = await removeExpense(VALID_EXPENSE_ID)
@@ -704,5 +704,22 @@ describe('removeExpenseSplit', () => {
     const result = await removeExpenseSplit(VALID_EXPENSE_ID, 'user-2')
 
     expect(result).toEqual({ error: 'No se pudo sacar el gasto compartido.' })
+  })
+})
+
+describe('writes that affect no rows', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
+    const builder = makeQueryBuilder({ data: [], error: null })
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
+  })
+
+  it('reports an update that touched nothing', async () => {
+    expect((await modifyExpense(VALID_EXPENSE_ID, { amount: 10 })).error).toBeTruthy()
+  })
+
+  it('reports a delete that removed nothing', async () => {
+    expect((await removeExpense(VALID_EXPENSE_ID)).error).toBeTruthy()
   })
 })

@@ -122,6 +122,8 @@ function validateAmount(amount: number): string | null {
   return null
 }
 
+const EXPENSE_NOT_FOUND_ERROR = 'No se encontró el gasto o no tenés permiso para modificarlo.'
+
 export async function insertExpense(formData: ExpenseCreateInput): Promise<ActionResult<{ id?: string }>> {
   const r = await requireUserId()
   if ('error' in r) return r
@@ -241,14 +243,16 @@ export async function modifyExpense(
   if (Object.keys(payload).length === 0) return { noChanges: true }
 
   const supabase = await createClient()
-  const { error } = await supabase
+  const { data: updated, error } = await supabase
     .from('expenses')
     .update(payload)
     .eq('id', id)
     .eq('user_id', r.userId)
+    .select('id')
   if (error) {
     return { error: sanitizeError(error) }
   }
+  if (!updated?.length) return { error: EXPENSE_NOT_FOUND_ERROR }
   return {}
 }
 
@@ -260,14 +264,16 @@ export async function removeExpense(id: string): Promise<ActionResult> {
   if (idErr) return { error: idErr }
 
   const supabase = await createClient()
-  const { error } = await supabase
+  const { data: deleted, error } = await supabase
     .from('expenses')
     .delete()
     .eq('id', id)
     .eq('user_id', r.userId)
+    .select('id')
   if (error) {
     return { error: sanitizeError(error) }
   }
+  if (!deleted?.length) return { error: EXPENSE_NOT_FOUND_ERROR }
   return {}
 }
 
