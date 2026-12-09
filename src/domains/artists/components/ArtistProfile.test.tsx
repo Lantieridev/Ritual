@@ -109,7 +109,7 @@ describe('ArtistProfile', () => {
     render(<ArtistProfile {...baseProps} upcomingEvents={[externalEvent]} />)
 
     expect(screen.getByText('Estadio')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: 'Tickets →' })).toHaveAttribute('href', 'https://tickets.example.com')
+    expect(screen.getByRole('link', { name: 'Comprar entradas →' })).toHaveAttribute('href', 'https://tickets.example.com')
   })
 
   it('lists the venues seen at, deduplicated', () => {
