@@ -1,4 +1,5 @@
 import { createClient } from '@/src/core/lib/supabase/server'
+import { readError } from '@/src/core/lib/read-error'
 import { Profile } from '@/src/core/types'
 import { DEMO_USERNAME, DEMO_USER_ID, isDemoId } from '@/src/domains/demo/data'
 
@@ -20,10 +21,10 @@ export async function getProfile(userId?: string): Promise<Profile | null> {
         .single()
 
     if (error) {
-        // If profile doesn't exist, we might want to return a basic object or null
-        // But for "My Profile", we usually expect it or creating it on the fly.
-        // Let's return null to let UI handle "Create/Edit" state.
-        return null
+        if (error.code === 'PGRST116') {
+            return null
+        }
+        throw readError('el perfil', error)
     }
 
     return data as Profile
