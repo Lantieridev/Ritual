@@ -12,6 +12,13 @@ create index if not exists idx_trips_user_id on public.trips(user_id);
 
 alter table public.trips enable row level security;
 
+create policy "trips_require_mfa"
+  on public.trips as restrictive
+  for all
+  to authenticated
+  using (public.mfa_satisfied())
+  with check (public.mfa_satisfied());
+
 create policy "Users can view their own trips"
   on public.trips for select
   to authenticated
@@ -43,6 +50,13 @@ create table if not exists public.trip_events (
 create index if not exists idx_trip_events_event_id on public.trip_events(event_id);
 
 alter table public.trip_events enable row level security;
+
+create policy "trip_events_require_mfa"
+  on public.trip_events as restrictive
+  for all
+  to authenticated
+  using (public.mfa_satisfied())
+  with check (public.mfa_satisfied());
 
 create policy "Users can view their own trip events"
   on public.trip_events for select
