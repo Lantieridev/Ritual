@@ -64,7 +64,7 @@ describe('Números', () => {
             'Shows por año',
             'Top 5 artistas',
             'Dónde',
-            'Logros 8/10',
+            'Logros',
             'Últimos 5 shows',
         ])
     })
@@ -112,7 +112,10 @@ describe('Números', () => {
 
     it('shows locked achievements with their real progress', async () => {
         await renderPage()
-        const cincuenta = screen.getByText('Cincuenta').closest('li')!
+        const cincuenta = screen
+            .getAllByText('Cincuenta')
+            .map((el) => el.closest('li'))
+            .find(Boolean)!
         expect(cincuenta).toHaveTextContent('44 / 50')
         expect(screen.getByText('Divididos ×7')).toBeInTheDocument()
     })

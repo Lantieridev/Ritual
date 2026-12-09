@@ -66,13 +66,10 @@ export function TicketEmbed({
    * página, para no retrasarlo.
    */
   const frameRef = useRef<HTMLIFrameElement>(null)
-  const [active, setActive] = useState(false)
+  const [active, setActive] = useState(() => typeof IntersectionObserver === 'undefined')
   useEffect(() => {
     const frame = frameRef.current
-    if (!frame || typeof IntersectionObserver === 'undefined') {
-      setActive(true)
-      return
-    }
+    if (!frame || typeof IntersectionObserver === 'undefined') return
     let cancelled = false
     const activate = () => {
       if (cancelled) return
