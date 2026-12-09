@@ -5,9 +5,10 @@ import { sanitizeText, sanitizeError, validateUUID, escapeLikeWildcards } from '
 import { findOrCreateByName } from '@/src/core/lib/find-or-create'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import type { ActionResult, Artist, ArtistCreateInput } from '@/src/core/types'
-import { getArtists, getArtistById, getArtistEventsBatch } from './data'
+import { getArtists, getCollectionArtists, getCatalogArtistsPage, getArtistById, getArtistEventsBatch } from './data'
 import { buildDemoData, getDemoWishlistArtists, getDemoWishlistIds, isDemoId } from '@/src/domains/demo/data'
-import type { ArtistWithEvents, ArtistEvent } from './data'
+import type { CatalogArtist, ArtistWithEvents, ArtistEvent } from './data'
+import { pageFromSorted, type Page } from '@/src/core/pagination/cursor'
 
 export type { ArtistWithEvents, ArtistEvent }
 
@@ -218,4 +219,28 @@ export async function toggleWishlist(
     revalidatePath('/wishlist')
     return { inWishlist: true }
   }
+}
+
+/** The artists the collection shelves are built from (seen or wishlisted), not the whole catalog. */
+export async function listCollectionArtists(names: readonly string[], wishlistIds: readonly string[]): Promise<Artist[]> {
+  const userId = await getCurrentUserId()
+  if (userId === null) {
+    const wanted = new Set(names)
+    const wishlist = new Set(wishlistIds)
+    return buildDemoData().artists.filter((a) => wanted.has(a.name) || wishlist.has(a.id))
+  }
+  return getCollectionArtists(names, wishlistIds)
+}
+
+/** One page of the catalog without the artists already on a shelf. */
+export async function listCatalogArtistsPage(
+  options: { cursor?: string | null; limit?: number; excludeIds?: readonly string[] } = {},
+): Promise<Page<CatalogArtist>> {
+  const userId = await getCurrentUserId()
+  if (userId === null) {
+    const excluded = new Set(options.excludeIds ?? [])
+    const rows = buildDemoData().artists.filter((a) => !excluded.has(a.id))
+    return pageFromSorted(rows, (a) => ({ k: a.name, id: a.id }), options)
+  }
+  return getCatalogArtistsPage(options)
 }

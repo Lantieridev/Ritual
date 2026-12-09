@@ -2,9 +2,6 @@ import type { Metadata } from 'next'
 import { FallbackImage } from '@/src/domains/demo/FallbackImage'
 import { Poster, nameLines } from '@/src/core/components/ui/Poster'
 import Link from 'next/link'
-import { gql } from 'urql'
-import { getClient } from '@/src/graphql/client'
-import type { GraphQLArtist, GraphQLFestival, GraphQLVenue } from '@/src/core/types'
 import type { Artist } from '@/src/core/types'
 import { listMyEvents } from '@/src/domains/events/service'
 import { aggregateEventStats } from '@/src/domains/stats/aggregate'
@@ -12,7 +9,15 @@ import { buildArtistShelves, buildCollectionTerritory, type CollectionArtist } f
 import { buildCollectionDiary, diaryHeadline, parseCollectionView } from '@/src/domains/events/collection-diary'
 import { CollectionDiaryHeader, CollectionFilterableDiary } from '@/src/domains/events/components'
 import { routes } from '@/src/core/lib/routes'
-import { isPastEvent } from '@/src/core/lib/dates'
+import { listVenuesPage } from '@/src/domains/venues/service'
+import { listFestivalsPage } from '@/src/domains/festivals/service'
+import { listCollectionArtists, listCatalogArtistsPage, getWishlistArtists } from '@/src/domains/artists/service'
+import { loadMoreVenues } from '@/src/domains/venues/pagination-actions'
+import { loadMoreFestivals } from '@/src/domains/festivals/pagination-actions'
+import { loadMoreCatalogArtists } from '@/src/domains/artists/pagination-actions'
+import { VenuesPagedList } from '@/src/domains/venues/components/VenuesPagedList'
+import { FestivalsPagedList } from '@/src/domains/festivals/components/FestivalsPagedList'
+import { CatalogArtistsPagedList } from '@/src/domains/artists/components/CatalogArtistsPagedList'
 import { LinkButton, EmptyState } from '@/src/core/components/ui'
 import { PageShell, MobileHeroAction } from '@/src/core/components/layout'
 import { getArtistImage } from '@/src/core/lib/artist-image'
@@ -143,24 +148,6 @@ async function CollectionDiaryView({ vista }: { vista?: string }) {
     )
 }
 
-const ArtistsTabQuery = gql`
-  query CollectionArtists {
-    artists { id name genre imageUrl spotifyId }
-    wishlistArtistIds
-  }
-`
-
-/** buildArtistShelves/buildCollectionTerritory consumen la forma del dominio. */
-function toDomainArtist(artist: GraphQLArtist): Artist {
-    return {
-        id: artist.id,
-        name: artist.name,
-        genre: artist.genre,
-        image_url: artist.imageUrl,
-        spotify_id: artist.spotifyId,
-    }
-}
-
 async function ArtistsShelvesView() {
     // Issue #63: listEventsWithAttendance() barría el catálogo COMPARTIDO
     // completo (hasta MAX_EVENTS, sin paginar) para después descartar todo lo
@@ -168,19 +155,22 @@ async function ArtistsShelvesView() {
     // había arreglado en getPersonalStats/getMyEvents. listMyEvents() parte
     // de `attendance` filtrada por user_id, así que el tamaño de esta query
     // depende del historial propio, no del catálogo entero.
-    const [artistsResult, wentEvents] = await Promise.all([
-        getClient().query<{ artists: GraphQLArtist[]; wishlistArtistIds: string[] }>(
-            ArtistsTabQuery,
-            {}
-        ).toPromise(),
+    const [wentEvents, wishlist] = await Promise.all([
         listMyEvents().then((events) => events.filter((e) => e.attendance?.[0]?.status === 'went')),
+        getWishlistArtists(),
     ])
-    if (artistsResult.error) throw artistsResult.error
-    const { data } = artistsResult
-    const artists = (data?.artists ?? []).map(toDomainArtist)
-    const wishlistIds = data?.wishlistArtistIds ?? []
+    const agg = aggregateEventStats(wentEvents.map((e) => ({ lineups: e.lineups, venues: e.venues, rating: e.attendance?.[0]?.rating ?? null })))
+    const wishlistIds = wishlist.map((a) => a.id)
 
-    if (artists.length === 0) {
+    // The shelves only need the artists the user saw or wishlisted; the rest of
+    // the catalog is paged in below instead of being loaded whole.
+    const artists = await listCollectionArtists(agg.topArtists.map((a) => a.name), wishlistIds)
+    const shelves = buildArtistShelves(artists, agg.topArtists, new Set(wishlistIds))
+    const territory = buildCollectionTerritory(artists, agg.topArtists, agg.topVenues)
+    const shelfIds = artists.map((a) => a.id)
+    const catalogPage = await listCatalogArtistsPage({ excludeIds: shelfIds })
+
+    if (artists.length === 0 && catalogPage.items.length === 0) {
         return (
             <EmptyState
                 title="No hay artistas cargados"
@@ -189,10 +179,6 @@ async function ArtistsShelvesView() {
             />
         )
     }
-
-    const agg = aggregateEventStats(wentEvents.map((e) => ({ lineups: e.lineups, venues: e.venues, rating: e.attendance?.[0]?.rating ?? null })))
-    const shelves = buildArtistShelves(artists, agg.topArtists, new Set(wishlistIds))
-    const territory = buildCollectionTerritory(artists, agg.topArtists, agg.topVenues)
 
     const [core, returned, once, gaps] = await Promise.all([
         Promise.all(shelves.core.map(withImage)),
@@ -221,18 +207,14 @@ async function ArtistsShelvesView() {
             <ArtistShelf title="Las viste una vez" artists={once} />
             <ArtistShelf title="Los huecos — en tu wishlist" artists={gaps} />
 
-            {shelves.catalog.length > 0 && (
+            {catalogPage.items.length > 0 && (
                 <section>
                     <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Resto del catálogo</h2>
-                    <ul className="flex flex-wrap gap-2">
-                        {shelves.catalog.map((a) => (
-                            <li key={a.id}>
-                                <Link href={routes.artists.detail(a.id)} className="font-label text-xs text-ritual-gray-text hover:text-ritual-gray-text border border-ritual-border px-3 py-1.5 block">
-                                    {a.name}
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
+                    <CatalogArtistsPagedList
+                        initialItems={catalogPage.items}
+                        initialCursor={catalogPage.nextCursor}
+                        loadMore={loadMoreCatalogArtists.bind(null, shelfIds)}
+                    />
                 </section>
             )}
         </div>
@@ -283,18 +265,10 @@ function ArtistShelf({ title, artists }: { title: string; artists: Array<Collect
     )
 }
 
-const VenuesTabQuery = gql`
-  query CollectionVenues {
-    venues { id name city country address }
-  }
-`
-
 async function VenuesTab() {
-    const { data, error } = await getClient().query<{ venues: GraphQLVenue[] }>(VenuesTabQuery, {}).toPromise()
-    if (error) throw error
-    const venues = data?.venues ?? []
+    const firstPage = await listVenuesPage()
 
-    if (venues.length === 0) {
+    if (firstPage.items.length === 0) {
         return (
             <EmptyState
                 title="No hay sedes cargadas"
@@ -309,62 +283,15 @@ async function VenuesTab() {
             <LinkButton href={routes.venues.new} variant="secondary" className="px-4 py-2 w-fit">
                 + Nueva sede
             </LinkButton>
-            <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                {venues.map((v) => (
-                    <li key={v.id}>
-                        <Link
-                            href={routes.venues.detail(v.id)}
-                            className="group flex flex-col gap-1 border border-ritual-border bg-ritual-surface p-5 hover:border-ritual-border-2 transition-colors"
-                        >
-                            <p className="font-subtitle font-black uppercase text-ritual-bone">{v.name}</p>
-                            {(v.city || v.country) && (
-                                <p className="font-label text-xs text-ritual-gray-text">{[v.city, v.country].filter(Boolean).join(', ')}</p>
-                            )}
-                            {v.address && <p className="font-body text-xs text-ritual-gray-text mt-0.5">{v.address}</p>}
-                        </Link>
-                    </li>
-                ))}
-            </ul>
+            <VenuesPagedList initialItems={firstPage.items} initialCursor={firstPage.nextCursor} loadMore={loadMoreVenues} />
         </div>
     )
 }
 
-const FESTIVAL_STATUS_LABEL: Record<string, string> = {
-    interested: 'Me interesa',
-    going: 'Voy',
-    went: 'Fui ✓',
-}
-
-const FestivalsTabQuery = gql`
-  query CollectionFestivals {
-    festivals {
-      id
-      name
-      edition
-      startDate
-      city
-      country
-      festivalAttendance { status }
-    }
-  }
-`
-
-type CollectionFestival = Pick<GraphQLFestival, 'id' | 'name' | 'edition' | 'city' | 'country'> & {
-    startDate: string
-    festivalAttendance: Array<{ status: string }>
-}
-
 async function FestivalsTab() {
-    const { data, error } = await getClient().query<{ festivals: CollectionFestival[] }>(
-        FestivalsTabQuery,
-        {}
-    ).toPromise()
-    if (error) throw error
-    const festivals = data?.festivals ?? []
-    const upcoming = festivals.filter((f) => !isPastEvent(f.startDate))
-    const past = festivals.filter((f) => isPastEvent(f.startDate))
+    const firstPage = await listFestivalsPage()
 
-    if (festivals.length === 0) {
+    if (firstPage.items.length === 0) {
         return (
             <EmptyState
                 title="Todavía no hay festivales"
@@ -379,39 +306,7 @@ async function FestivalsTab() {
             <LinkButton href={routes.festivals.new} variant="secondary" className="px-4 py-2 w-fit">
                 + Nuevo festival
             </LinkButton>
-            {upcoming.length > 0 && <FestivalList title="Próximos" festivals={upcoming} />}
-            {past.length > 0 && <FestivalList title="Historial" festivals={past} />}
+            <FestivalsPagedList initialItems={firstPage.items} initialCursor={firstPage.nextCursor} loadMore={loadMoreFestivals} />
         </div>
-    )
-}
-
-function FestivalList({ title, festivals }: { title: string; festivals: CollectionFestival[] }) {
-    return (
-        <section>
-            <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">{title}</h2>
-            <ul className="divide-y divide-ritual-border-subtle">
-                {festivals.map((festival) => {
-                    const status = festival.festivalAttendance?.[0]?.status
-                    return (
-                        <li key={festival.id}>
-                            <Link href={routes.festivals.detail(festival.id)} className="group flex items-center gap-5 py-4">
-                                <div className="flex-1 min-w-0">
-                                    <p className="font-subtitle font-black uppercase text-ritual-bone truncate">
-                                        {festival.name} {festival.edition && <span className="text-ritual-red-hover">{festival.edition}</span>}
-                                    </p>
-                                    <p className="font-label text-xs text-ritual-gray-text mt-0.5">{[festival.city, festival.country].filter(Boolean).join(', ')}</p>
-                                </div>
-                                {status && FESTIVAL_STATUS_LABEL[status] && (
-                                    <span className="font-label text-ritual-micro uppercase tracking-[0.1em] text-ritual-red-hover border border-ritual-red/40 px-2 py-0.5 shrink-0">
-                                        {FESTIVAL_STATUS_LABEL[status]}
-                                    </span>
-                                )}
-                                <span className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text opacity-0 group-hover:opacity-100 transition-opacity shrink-0">Ver →</span>
-                            </Link>
-                        </li>
-                    )
-                })}
-            </ul>
-        </section>
     )
 }
