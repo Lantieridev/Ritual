@@ -87,14 +87,14 @@ describe('ArtistProfile', () => {
       id: 'e2',
       name: null,
       date: '2099-01-01',
-      venues: { name: 'Movistar Arena', city: 'CABA' },
+      venues: { name: 'Arena Central', city: 'CABA' },
       event_photos: [],
       attendance: [],
     }
     render(<ArtistProfile {...baseProps} internalUpcoming={[upcoming]} />)
 
-    expect(screen.getByText('Movistar Arena')).toBeInTheDocument()
-    expect(screen.getByRole('link', { name: /Movistar Arena/ })).toHaveAttribute('href', '/events/e2')
+    expect(screen.getByText('Arena Central')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: /Arena Central/ })).toHaveAttribute('href', '/events/e2')
   })
 
   it('shows external (Ticketmaster) upcoming shows with a Tickets link', () => {

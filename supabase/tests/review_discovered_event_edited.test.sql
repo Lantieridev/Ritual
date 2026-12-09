@@ -11,7 +11,7 @@ insert into public.discovered_events
   (id, artist_name, venue_name, city, starts_at, event_day, source, source_url, artist_key, venue_key)
 values
   ('d0000000-3333-0000-0000-000000000001', 'El Mato Gira', 'Obras', 'Buenos Aires',
-   now() + interval '30 days', current_date + 30, 'Passline', 'https://example.com/edit-1', 'el mato gira', 'obras');
+   now() + interval '30 days', current_date + 30, 'fuente-a.example', 'https://example.com/edit-1', 'el mato gira', 'obras');
 
 create function pg_temp.login(uid text) returns text language sql as $$
   select set_config('request.jwt.claims', json_build_object('sub', uid, 'role', 'authenticated', 'aal', 'aal1')::text, true)

@@ -64,7 +64,7 @@ export function VenueForm() {
         </div>
       )}
       <FormField label="Nombre de la sede" id="name" required>
-        <input id="name" name="name" type="text" required placeholder="Ej: Movistar Arena" className={inputClass} />
+        <input id="name" name="name" type="text" required placeholder="Ej: Arena Central" className={inputClass} />
       </FormField>
       <FormField label="Ciudad" id="city">
         <input id="city" name="city" type="text" placeholder="Ej: Buenos Aires" className={inputClass} />

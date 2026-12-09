@@ -8,9 +8,8 @@ import { SearchEventsForm } from '@/src/domains/events/components/SearchEventsFo
 import { SetlistResults } from '@/src/domains/events/components/SetlistResults'
 import { FutureEventsResults } from '@/src/domains/events/components/FutureEventsResults'
 import { isTicketmasterConfigured, searchTicketmasterEvents } from '@/src/core/lib/ticketmaster'
-import { searchCachedExternalEvents } from '@/src/core/lib/external-sources/cache'
 import { isSetlistFmConfigured, getSetlistsByArtist } from '@/src/core/lib/setlistfm'
-import { searchCatalog, searchNearby } from '@/src/domains/search/service'
+import { searchCatalog, searchNearby, searchUpcomingEvents, type UpcomingEvent } from '@/src/domains/search/service'
 import { festivalMetaLine } from '@/src/domains/search/festivalMeta'
 import { toSearchRows, nearbyToSearchRows, filterLabel, parseSearchFilter, type SearchFilter } from '@/src/domains/search/rows'
 import { SearchField } from '@/src/domains/search/components/SearchField'
@@ -25,7 +24,7 @@ import { getCurrentUserId } from '@/src/core/auth/session'
 
 export const metadata: Metadata = {
   title: 'Buscar | RITUAL',
-  description: 'En cartelera vía Ticketmaster/Setlist.fm, o en tu archivo ya guardado.',
+  description: 'Shows en cartelera e historial, o en tu archivo ya guardado.',
 }
 
 type SearchParams = {
@@ -62,28 +61,25 @@ export default async function BuscarPage({ searchParams }: PageProps) {
 
   const tmConfigured = isTicketmasterConfigured()
   const slConfigured = isSetlistFmConfigured()
-  const anyConfigured = true // We always have the local cache now
 
   let tmEvents: Awaited<ReturnType<typeof searchTicketmasterEvents>>['events'] = []
   let tmError: string | undefined
+  let upcoming: UpcomingEvent[] = []
   let slSetlists: Awaited<ReturnType<typeof getSetlistsByArtist>>['setlists'] = []
   let slError: string | undefined
 
   if (tab === 'cartelera') {
     if (hasQuery && source === 'future') {
-      const [tmResult, cacheResult] = await Promise.all([
-        tmConfigured 
+      const [tmResult, upcomingResult] = await Promise.all([
+        tmConfigured
           ? searchTicketmasterEvents({ keyword: params.artist, city: params.location })
           : Promise.resolve({ events: [], total: 0, error: undefined }),
-        searchCachedExternalEvents({ keyword: params.artist, city: params.location })
+        searchUpcomingEvents({ keyword: params.artist, city: params.location }),
       ])
-      
-      // Combine events
-      tmEvents = [...tmResult.events, ...cacheResult.events]
-      // Sort by date ascending to interleave TM and Cached events properly
-      tmEvents.sort((a, b) => new Date(a.datetime).getTime() - new Date(b.datetime).getTime())
 
-      tmError = tmResult.error // We prefer to show TM errors if any, cache errors are just logged internally for now
+      tmEvents = tmResult.events
+      tmError = tmResult.error
+      upcoming = upcomingResult
     }
     if (hasQuery && source === 'past' && slConfigured && params.artist?.trim()) {
       const result = await getSetlistsByArtist(params.artist.trim())
@@ -182,16 +178,6 @@ export default async function BuscarPage({ searchParams }: PageProps) {
 
       {tab === 'cartelera' ? (
         <>
-          {!anyConfigured && (
-            <div className="border border-ritual-border bg-ritual-surface px-5 py-4 mb-6 space-y-2">
-              <p className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text">APIs no configuradas</p>
-              <p className="font-body text-sm text-ritual-gray-text">
-                Para shows futuros necesitás <strong className="text-ritual-gray-text">TICKETMASTER_API_KEY</strong>, para historial{' '}
-                <strong className="text-ritual-gray-text">SETLISTFM_API_KEY</strong> en <code className="bg-ritual-surface-high px-1">.env.local</code>.
-              </p>
-            </div>
-          )}
-
           <div className="flex gap-1 mb-6">
             <Link
               href={`/buscar?${new URLSearchParams({ ...(params.artist ? { artist: params.artist } : {}), source: 'future', tab: 'cartelera' }).toString()}`}
@@ -209,7 +195,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
 
           <Suspense fallback={<div className="h-24 animate-pulse bg-ritual-surface max-w-md" />}>
             <SearchEventsForm
-              configured={anyConfigured}
+              configured
               initialArtist={params.artist}
               initialLocation={params.location ?? profileLocation}
               showLocationTab={source === 'future'}
@@ -227,9 +213,36 @@ export default async function BuscarPage({ searchParams }: PageProps) {
             <p className="mt-4 font-body text-sm text-ritual-gray-text">La búsqueda de historial solo funciona por artista.</p>
           )}
 
+          {source === 'future' && upcoming.length > 0 && (
+            <section className="mt-6">
+              <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mb-3">
+                En Ritual ({upcoming.length})
+              </p>
+              <ul className="divide-y divide-ritual-border-subtle">
+                {upcoming.map((ev) => (
+                  <li key={ev.id}>
+                    <Link href={routes.events.detail(ev.id)} className="flex items-center justify-between gap-4 py-3">
+                      <span className="min-w-0">
+                        <span className="block font-dense font-extrabold text-ritual-bone truncate">{ev.name || 'Recital'}</span>
+                        <span className="block font-label text-xs text-ritual-gray-text truncate">
+                          {[ev.venueName, ev.venueCity].filter(Boolean).join(', ')}
+                        </span>
+                      </span>
+                      <span className="font-label text-xs text-ritual-gray-text whitespace-nowrap">
+                        {formatDate(ev.date, { day: 'numeric', month: 'short', year: 'numeric' })}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {hasQuery && !tmError && !slError && (
             <>
-              {source === 'future' && <FutureEventsResults events={tmEvents} searchQuery={params.artist || params.location} />}
+              {source === 'future' && (tmEvents.length > 0 || upcoming.length === 0) && (
+                <FutureEventsResults events={tmEvents} searchQuery={params.artist || params.location} />
+              )}
               {source === 'past' && slConfigured && params.artist?.trim() && <SetlistResults setlists={slSetlists} />}
             </>
           )}

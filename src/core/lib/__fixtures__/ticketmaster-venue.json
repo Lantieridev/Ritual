@@ -16,7 +16,7 @@
         "_embedded": {
           "venues": [
             {
-              "name": "Movistar Arena",
+              "name": "Arena Central",
               "city": { "name": "Buenos Aires" },
               "country": { "name": "Argentina" },
               "location": { "longitude": "-58.435175", "latitude": "-34.601076" }

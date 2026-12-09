@@ -23,7 +23,7 @@ interface FutureEventsResultsProps {
 }
 
 /**
- * Lista de eventos futuros (Ticketmaster).
+ * Lista de eventos futuros de la fuente externa.
  * Reutilizable en Buscar, Wishlist y la ficha de artista.
  */
 export function FutureEventsResults({ events, searchQuery, compact }: FutureEventsResultsProps) {
@@ -114,7 +114,7 @@ export function FutureEventsResults({ events, searchQuery, compact }: FutureEven
                             <div className="flex items-center gap-2 min-w-0">
                                 <p className="font-semibold text-white truncate text-sm">{ev.title}</p>
                                 <span
-                                    title="Dato verificado por Ticketmaster, no cargado a mano por un usuario"
+                                    title="Dato de una fuente externa, no cargado a mano por un usuario"
                                     className="shrink-0 inline-flex items-center gap-1 rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-ritual-micro font-semibold uppercase tracking-wide text-sky-300"
                                 >
                                     🎟️ Verificado

@@ -497,7 +497,7 @@ describe('insertEvent / modifyEvent / removeEvent — sin redirect', () => {
     expect(result).toEqual({ id: VALID_EVENT_ID })
   })
 
-  // AllAccess/Passline no tienen API de búsqueda — issue #19 lo resuelve con
+  // No hay búsqueda automática de entradas — issue #19 lo resuelve con
   // un link manual por evento en vez de una integración inventada.
   it('insertEvent trims and stores a provided ticket_url', async () => {
     const eventsBuilder = makeQueryBuilder({ data: { id: VALID_EVENT_ID }, error: null })
@@ -507,11 +507,11 @@ describe('insertEvent / modifyEvent / removeEvent — sin redirect', () => {
       name: 'Show',
       date: '2024-01-01',
       venue_id: VALID_VENUE_ID,
-      ticket_url: '  https://www.allaccess.com.ar/event/show  ',
+      ticket_url: '  https://fuente-a.example/event/show  ',
     } as never)
 
     expect(eventsBuilder.insert).toHaveBeenCalledWith(
-      expect.objectContaining({ ticket_url: 'https://www.allaccess.com.ar/event/show' })
+      expect.objectContaining({ ticket_url: 'https://fuente-a.example/event/show' })
     )
   })
 
@@ -604,10 +604,10 @@ describe('insertEvent / modifyEvent / removeEvent — sin redirect', () => {
     eventsBuilder.update = vi.fn(() => eventsBuilder)
     mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => eventsBuilder), rpc: moderatorRpc }))
 
-    await modifyEvent(VALID_EVENT_ID, { ticket_url: '  https://www.passline.com/eventos/show  ' })
+    await modifyEvent(VALID_EVENT_ID, { ticket_url: '  https://venue-b.example/eventos/show  ' })
 
     expect(eventsBuilder.update).toHaveBeenCalledWith(
-      expect.objectContaining({ ticket_url: 'https://www.passline.com/eventos/show' })
+      expect.objectContaining({ ticket_url: 'https://venue-b.example/eventos/show' })
     )
   })
 

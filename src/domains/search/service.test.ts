@@ -11,7 +11,7 @@ vi.mock('@/src/domains/taste/service', () => ({
   findRankingContext: (userId: string) => mockFindRankingContext(userId),
 }))
 
-import { searchCatalog, searchNearby } from '@/src/domains/search/service'
+import { searchCatalog, searchNearby, searchUpcomingEvents } from '@/src/domains/search/service'
 import { haversineKm } from '@/src/core/lib/geo'
 
 function makeQueryBuilder(result: { data: unknown; error: unknown }) {
@@ -228,5 +228,55 @@ describe('searchNearby', () => {
     expect(result.status).toBe('ok')
     if (result.status !== 'ok') throw new Error('expected ok')
     expect(result.venues).toHaveLength(8)
+  })
+})
+
+describe('searchUpcomingEvents', () => {
+  function upcomingSupabase(...results: Array<{ data: unknown; error: unknown }>) {
+    const builders: Array<Record<string, ReturnType<typeof vi.fn>>> = []
+    const from = vi.fn(() => {
+      const result = results[builders.length] ?? { data: [], error: null }
+      const builder: Record<string, ReturnType<typeof vi.fn>> = {}
+      for (const method of ['select', 'gte', 'ilike', 'order']) builder[method] = vi.fn(() => builder)
+      builder.limit = vi.fn(() => Promise.resolve(result))
+      builders.push(builder)
+      return builder
+    })
+    return { client: { from }, builders }
+  }
+
+  const row = (id: string, date: string) => ({ id, name: id, date, venues: { name: 'Sala B', city: 'Córdoba' } })
+
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+  })
+
+  it('returns nothing without a keyword or a city', async () => {
+    expect(await searchUpcomingEvents({ keyword: '  ' })).toEqual([])
+    expect(mockCreateClient).not.toHaveBeenCalled()
+  })
+
+  it('merges matches by show name and by lineup, without duplicates, soonest first', async () => {
+    const { client, builders } = upcomingSupabase(
+      { data: [row('b', '2027-02-01')], error: null },
+      { data: [row('a', '2027-01-01'), row('b', '2027-02-01')], error: null },
+    )
+    mockCreateClient.mockReturnValue(Promise.resolve(client))
+
+    const result = await searchUpcomingEvents({ keyword: 'div', city: 'cordoba' })
+
+    expect(result.map((e) => e.id)).toEqual(['a', 'b'])
+    expect(result[0]).toMatchObject({ venueName: 'Sala B', venueCity: 'Córdoba' })
+    expect(builders[0].ilike).toHaveBeenCalledWith('venues.city', '%cordoba%')
+    expect(builders[1].ilike).toHaveBeenCalledWith('lineups.artists.name', '%div%')
+  })
+
+  it('searches by city alone with a single query and survives a database error', async () => {
+    const { client, builders } = upcomingSupabase({ data: null, error: new Error('boom') })
+    mockCreateClient.mockReturnValue(Promise.resolve(client))
+
+    expect(await searchUpcomingEvents({ city: 'cordoba' })).toEqual([])
+    expect(builders).toHaveLength(1)
   })
 })

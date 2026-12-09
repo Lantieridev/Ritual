@@ -120,8 +120,7 @@ export function parseSetlistDate(dateStr: string): string {
 }
 
 /**
- * Normaliza un setlist al formato compatible con BandsintownEvent
- * para poder importarlo con addEventFromBandsintown.
+ * Normaliza un setlist al formato de evento externo para poder importarlo.
  */
 export function normalizeSetlist(setlist: Setlist) {
     // Guardas defensivas, no la reparación de un fallo observado. Medido

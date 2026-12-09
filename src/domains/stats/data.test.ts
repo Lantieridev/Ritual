@@ -319,7 +319,7 @@ describe('getPersonalStats', () => {
     const lineup = (name: string) => [{ artists: { name } }]
     mockEvents([
       { id: 'w1', name: 'A', date: '2020-01-01', venues: venue('Niceto', 'CABA', 'Argentina'), lineups: lineup('Divididos'), attendance: [{ status: 'went', user_id: 'user-1', rating: 4 }] },
-      { id: 'g1', name: 'B', date: '2099-01-01', venues: venue('Movistar Arena', 'Santiago', 'Chile'), lineups: lineup('Babasónicos'), attendance: [{ status: 'going', user_id: 'user-1', rating: null }] },
+      { id: 'g1', name: 'B', date: '2099-01-01', venues: venue('Arena Central', 'Santiago', 'Chile'), lineups: lineup('Babasónicos'), attendance: [{ status: 'going', user_id: 'user-1', rating: null }] },
       { id: 'i1', name: 'C', date: '2099-02-01', venues: venue('Antel Arena', 'Montevideo', 'Uruguay'), lineups: lineup('Louta'), attendance: [{ status: 'interested', user_id: 'user-1', rating: null }] },
       { id: 'p1', name: 'D', date: '2020-02-01', venues: venue('Teatro', 'Rosario', 'Argentina'), lineups: lineup('Las Pelotas'), attendance: [{ status: 'interested', user_id: 'user-1', rating: null }] },
     ])

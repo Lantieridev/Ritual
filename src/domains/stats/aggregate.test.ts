@@ -121,7 +121,7 @@ describe('aggregateEventStats', () => {
       { venues: { name: 'Luna Park', city: 'CABA', country: 'Argentina' } },
       { venues: { name: 'Niceto', city: 'CABA', country: 'Argentina' } },
       { venues: { name: 'Teatro Vorterix', city: 'La Plata', country: 'Argentina' } },
-      { venues: { name: 'Movistar Arena', city: 'Santiago', country: 'Chile' } },
+      { venues: { name: 'Arena Central', city: 'Santiago', country: 'Chile' } },
       { venues: { name: 'Sin país', city: 'Montevideo', country: null } },
       { venues: null },
     ])

@@ -1,10 +1,9 @@
 -- Historial de corridas del cron de fuentes externas.
 --
--- El cron respondía `{ success: true, ... }` sin importar cuántos de los 13
--- adaptadores de scraping fallaran: sólo quedaba un `console.error` por
--- adaptador, sin nada que sobreviva más que los logs de Vercel. Si el cron
--- falla varios días seguidos nadie se entera hasta que el cache vence a los
--- 7 días y la home muestra una lista vacía sin ningún aviso de degradación.
+-- El cron respondía `{ success: true, ... }` sin importar cuántas fuentes
+-- fallaran: sólo quedaba un `console.error` por fuente, sin nada que
+-- sobreviva más que los logs de Vercel, y nadie se enteraba hasta que el cache
+-- vencía y la lista quedaba vacía sin ningún aviso de degradación.
 --
 -- Sin presupuesto para monitoreo pago (Sentry/Datadog no están integrados),
 -- la corrida queda persistida acá: un vistazo a esta tabla desde el propio

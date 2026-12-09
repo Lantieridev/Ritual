@@ -19,8 +19,8 @@ function row(overrides: Partial<DiscoveredEventRow>): DiscoveredEventRow {
     starts_at: '2026-12-20T21:00:00-03:00',
     event_day: '2026-12-20',
     ticket_url: 'https://tickets.example.com/el-mato',
-    source: 'passline',
-    source_url: 'https://passline.com/el-mato',
+    source: 'fuente-a.example',
+    source_url: 'https://fuente-a.example/el-mato',
     status: 'pending',
     matched_event_id: null,
     first_seen_at: '2026-12-09T10:41:00-03:00',
@@ -38,12 +38,12 @@ const EVENTS = [
   row({
     id: 'disc-2',
     artist_name: 'Babasónicos',
-    venue_name: 'Quality Espacio',
+    venue_name: 'Sala Norte',
     city: 'Córdoba',
     is_new_artist: false,
     spotify_id: 'abc123',
-    venue_website: 'https://quality.example.com/agenda',
-    other_sources: ['allaccess'],
+    venue_website: 'https://venue-b.example/agenda',
+    other_sources: ['fuente-c.example'],
   }),
   row({ id: 'disc-3', artist_name: 'Wos', status: 'matched', matched_event_id: 'evt-999', catalogue_event_id: 'evt-999' }),
 ]
@@ -73,7 +73,7 @@ describe('DiscoveredEventsClient', () => {
       'Él Mató a un Policía Motorizado Estadio Obras, Buenos Aires 20/12/2026'
     )
     expect(google).toHaveAttribute('target', '_blank')
-    expect(within(checks()).getByRole('link', { name: /página original/i })).toHaveAttribute('href', 'https://passline.com/el-mato')
+    expect(within(checks()).getByRole('link', { name: /página original/i })).toHaveAttribute('href', 'https://fuente-a.example/el-mato')
     expect(within(checks()).getByRole('link', { name: /venta de entradas/i })).toBeInTheDocument()
     expect(within(checks()).queryByRole('link', { name: /spotify/i })).not.toBeInTheDocument()
     expect(within(checks()).queryByRole('link', { name: /agenda/i })).not.toBeInTheDocument()
@@ -84,9 +84,9 @@ describe('DiscoveredEventsClient', () => {
     renderClient()
     fireEvent.click(within(queue()).getByRole('button', { name: /babasónicos/i }))
     expect(within(checks()).getByRole('link', { name: /spotify/i })).toHaveAttribute('href', 'https://open.spotify.com/artist/abc123')
-    expect(within(checks()).getByRole('link', { name: /agenda de la sede/i })).toHaveAttribute('href', 'https://quality.example.com/agenda')
+    expect(within(checks()).getByRole('link', { name: /agenda de la sede/i })).toHaveAttribute('href', 'https://venue-b.example/agenda')
     expect(within(checks()).getByText(/confirmado por 2 fuentes/i)).toBeInTheDocument()
-    expect(within(checks()).getByRole('link', { name: /passline/i })).toHaveAttribute('href', 'https://passline.com/el-mato')
+    expect(within(checks()).getByRole('link', { name: /fuente-a\.example/i })).toHaveAttribute('href', 'https://fuente-a.example/el-mato')
   })
 
   it('shows raw_title under Título original and falls back to artist_name when null', () => {

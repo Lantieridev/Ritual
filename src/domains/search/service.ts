@@ -82,6 +82,74 @@ export async function searchCatalog(query: string): Promise<CatalogSearchResults
     }
 }
 
+export interface UpcomingEvent {
+    id: string
+    name: string | null
+    date: string
+    venueName: string | null
+    venueCity: string | null
+}
+
+const MAX_UPCOMING_RESULTS = 30
+
+interface UpcomingRow {
+    id: string
+    name: string | null
+    date: string
+    venues: { name: string; city: string | null } | null
+}
+
+/**
+ * Shows futuros ya guardados en la base, por artista (nombre del show o del
+ * lineup) y/o ciudad. Es la parte de "En cartelera" que sale de la propia
+ * base: lo que ingresa por la ingesta de descubiertos aparece acá una vez
+ * aprobado (ADR 0010).
+ */
+export async function searchUpcomingEvents(query: { keyword?: string; city?: string }): Promise<UpcomingEvent[]> {
+    const keyword = query.keyword?.trim()
+    const city = query.city?.trim()
+    if (!keyword && !city) return []
+
+    const supabase = await createClient()
+    const venues = city ? 'venues!inner ( name, city )' : 'venues ( name, city )'
+    const base = (extra = '') => {
+        let builder = supabase
+            .from('events')
+            .select(`id, name, date, ${venues}${extra}`)
+            .gte('date', new Date().toISOString())
+        if (city) builder = builder.ilike('venues.city', `%${escapeLikeWildcards(city)}%`)
+        return builder
+    }
+
+    const pattern = keyword ? `%${escapeLikeWildcards(keyword)}%` : null
+    const queries = pattern
+        ? [
+              base().ilike('name', pattern),
+              base(', lineups!inner ( artists!inner ( name ) )').ilike('lineups.artists.name', pattern),
+          ]
+        : [base()]
+
+    const results = await Promise.all(queries.map((q) => q.order('date', { ascending: true }).limit(MAX_UPCOMING_RESULTS)))
+
+    const byId = new Map<string, UpcomingEvent>()
+    for (const { data, error } of results) {
+        if (error) console.error('Error buscando shows futuros:', error)
+        for (const row of (data ?? []) as unknown as UpcomingRow[]) {
+            byId.set(row.id, {
+                id: row.id,
+                name: row.name,
+                date: row.date,
+                venueName: row.venues?.name ?? null,
+                venueCity: row.venues?.city ?? null,
+            })
+        }
+    }
+
+    return [...byId.values()]
+        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+        .slice(0, MAX_UPCOMING_RESULTS)
+}
+
 /**
  * Resultado del filtro "Cerca", con el motivo de degradación explícito en
  * vez de una lista vacía indistinguible de "no hay nada cerca" (D-4 del

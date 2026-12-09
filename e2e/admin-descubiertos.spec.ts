@@ -50,7 +50,7 @@ test.describe('Discovered events review flow', () => {
   test('phones get one card with large actions', async ({ page, isMobile }) => {
     test.skip(!isMobile, 'Phone layout only');
     await page.goto('/dev/descubiertos');
-    await expect(page.getByText('1 de 8 · passline')).toBeVisible();
+    await expect(page.getByText('1 de 8 · fuente-a.example')).toBeVisible();
     const approve = page.getByRole('button', { name: 'Aprobar', exact: true });
     expect((await approve.boundingBox())!.height).toBeGreaterThanOrEqual(52);
     await expect(async () => {

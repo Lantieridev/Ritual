@@ -80,7 +80,7 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: 'lastfm.freetls.fastly.net' },
       // Ticketmaster event images
       { protocol: 'https', hostname: 's1.ticketm.net' },
-      // Songkick / Setlist.fm static images
+      // Setlist.fm static images
       { protocol: 'https', hostname: 'images.sk-static.com' },
       // Wikipedia / Wikimedia placeholders
       { protocol: 'https', hostname: 'upload.wikimedia.org' },

@@ -64,7 +64,7 @@ describe('searchTicketmasterEvents', () => {
                   { url: 'big.jpg', width: 1024, ratio: '16_9' },
                 ],
                 _embedded: {
-                  venues: [{ name: 'Movistar Arena', city: { name: 'Buenos Aires' }, country: { name: 'Argentina' } }],
+                  venues: [{ name: 'Arena Central', city: { name: 'Buenos Aires' }, country: { name: 'Argentina' } }],
                   attractions: [{ name: 'Bandalos Chinos' }],
                 },
               },
@@ -85,7 +85,7 @@ describe('searchTicketmasterEvents', () => {
         id: 'tm-1',
         title: 'Bandalos Chinos en Buenos Aires',
         datetime: '2024-05-01T23:00:00Z',
-        venue: { name: 'Movistar Arena', city: 'Buenos Aires', country: 'Argentina', lat: null, lng: null },
+        venue: { name: 'Arena Central', city: 'Buenos Aires', country: 'Argentina', lat: null, lng: null },
         lineup: ['Bandalos Chinos'],
         url: 'https://ticketmaster.com/tm-1',
         image: 'big.jpg',
