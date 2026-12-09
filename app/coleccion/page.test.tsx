@@ -166,12 +166,10 @@ describe('CollectionPage — mobile diary screen (coleccion-mobile WU3)', () => 
     expect(mobile.getByText('Los que ya viste también cuentan.')).toBeInTheDocument()
   })
 
-  // JD-002: EmptyState traía su propio botón "Cargar un show" además del que
-  // ya registra <MobileHeroAction/> en el talón fijo de abajo — el mismo
-  // talón aparecía dos veces en la pantalla. Se prueba con el talón real
-  // montado (MobileActionProvider + MobileTabBar), no aislado, porque
-  // MobileHeroAction no renderiza nada por sí solo (ver HomeHero.test.tsx).
-  it('registers exactly one "Cargar un show" CTA — the fixed one, not a second one inside the empty state', async () => {
+  // JD-002: el CTA no debe duplicarse. Ahora vive arriba de la lista, en el
+  // flujo de la página (nunca flotante): ni el EmptyState ni el talón fijo
+  // traen uno propio.
+  it('renders exactly one "Cargar show" CTA, inline at the top — none in the empty state or the fixed bar', async () => {
     vi.mocked(listMyEvents).mockResolvedValue([])
 
     const element = await CollectionPage({ searchParams: Promise.resolve({}) })
@@ -183,7 +181,9 @@ describe('CollectionPage — mobile diary screen (coleccion-mobile WU3)', () => 
       </MobileActionProvider>
     )
 
-    expect(screen.getAllByRole('link', { name: 'Cargar un show' })).toHaveLength(1)
+    expect(screen.getAllByRole('link', { name: 'Cargar show' })).toHaveLength(1)
+    expect(screen.getByRole('link', { name: 'Cargar show' })).toHaveAttribute('href', '/events/nuevo')
+    expect(document.querySelector('[data-mobile-primary]')).toBeNull()
   })
 
   it('sends a guest to sign up instead of the add-show form, which fails without an account', async () => {
@@ -200,7 +200,7 @@ describe('CollectionPage — mobile diary screen (coleccion-mobile WU3)', () => 
     )
 
     vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
-    expect(screen.queryByRole('link', { name: 'Cargar un show' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('link', { name: 'Cargar show' })).not.toBeInTheDocument()
     expect(screen.getByRole('link', { name: 'Crear mi cuenta' })).toHaveAttribute('href', '/signup')
   })
 

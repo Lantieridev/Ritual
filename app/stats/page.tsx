@@ -50,7 +50,7 @@ export default async function StatsPage() {
         : null
 
     return (
-        <main className="min-h-screen bg-ritual-bg text-ritual-bone pt-6 md:pt-20 pb-[var(--ritual-mobile-clearance)] md:pb-16">
+        <main className="min-h-screen bg-ritual-bg text-ritual-bone pt-[calc(env(safe-area-inset-top)+1.5rem)] md:pt-20 pb-[var(--ritual-mobile-clearance)] md:pb-16">
             <Container>
                 <header className="flex items-baseline justify-between gap-4 flex-wrap pt-6 md:pt-8 pb-6">
                     <h1 className="font-display text-5xl md:text-[56px] leading-none text-ritual-bone">Números</h1>
