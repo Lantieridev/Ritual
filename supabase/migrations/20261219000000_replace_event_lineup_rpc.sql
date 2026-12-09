@@ -21,11 +21,14 @@ BEGIN
   WHERE event_id = p_event_id;
 
   IF p_rows IS NOT NULL AND jsonb_array_length(p_rows) > 0 THEN
-    INSERT INTO public.lineups (event_id, artist_id, b2b_group)
+    INSERT INTO public.lineups (event_id, artist_id, stage, start_time, is_headliner, b2b_group)
     SELECT
       p_event_id,
       (row_data->>'artist_id')::uuid,
-      NULLIF(row_data->>'b2b_group', '')::integer
+      NULLIF(row_data->>'stage', '')::text,
+      NULLIF(row_data->>'start_time', '')::time without time zone,
+      COALESCE((row_data->>'is_headliner')::boolean, false),
+      NULLIF(row_data->>'b2b_group', '')::uuid
     FROM jsonb_array_elements(p_rows) AS row_data;
   END IF;
 END;
