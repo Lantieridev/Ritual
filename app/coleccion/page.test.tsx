@@ -6,6 +6,9 @@ import CollectionPage from '@/app/coleccion/page'
 import { listMyEvents } from '@/src/domains/events/service'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { getClient } from '@/src/graphql/client'
+import { listVenuesPage } from '@/src/domains/venues/service'
+import { listFestivalsPage } from '@/src/domains/festivals/service'
+import { listCollectionArtists, listCatalogArtistsPage, getWishlistArtists } from '@/src/domains/artists/service'
 import { getArtistImage } from '@/src/core/lib/artist-image'
 import type { EventWithAttendance } from '@/src/domains/events/service'
 import { MobileActionProvider } from '@/src/core/components/layout/MobileAction'
@@ -13,6 +16,14 @@ import { MobileTabBar } from '@/src/core/components/layout/MobileTabBar'
 
 vi.mock('@/src/domains/events/service', () => ({
   listMyEvents: vi.fn(),
+}))
+
+vi.mock('@/src/domains/venues/service', () => ({ listVenuesPage: vi.fn() }))
+vi.mock('@/src/domains/festivals/service', () => ({ listFestivalsPage: vi.fn() }))
+vi.mock('@/src/domains/artists/service', () => ({
+  listCollectionArtists: vi.fn(),
+  listCatalogArtistsPage: vi.fn(),
+  getWishlistArtists: vi.fn(),
 }))
 
 vi.mock('@/src/graphql/client', () => ({
@@ -265,14 +276,21 @@ describe('CollectionPage — desktop tabs & image fallback', () => {
     vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
     vi.mocked(listMyEvents).mockResolvedValue([])
     mockGraphQLData({ artists: [], venues: [], festivals: [] })
+    vi.mocked(getWishlistArtists).mockResolvedValue([])
+    vi.mocked(listCollectionArtists).mockResolvedValue([])
+    vi.mocked(listCatalogArtistsPage).mockResolvedValue({ items: [], nextCursor: null })
+    vi.mocked(listVenuesPage).mockResolvedValue({ items: [], nextCursor: null })
+    vi.mocked(listFestivalsPage).mockResolvedValue({ items: [], nextCursor: null })
   })
 
   it('renders artistas tab with image fallback when getArtistImage returns null and image when present', async () => {
-    mockGraphQLData({
-      artists: [
-        { id: 'a1', name: 'Banda Sin Foto', genre: 'Rock', imageUrl: null },
-        { id: 'demo-a2', name: 'Banda Demo', genre: 'Indie', imageUrl: null },
-      ],
+    vi.mocked(getWishlistArtists).mockResolvedValue([{ id: 'a1', name: 'Banda Sin Foto' }])
+    vi.mocked(listCollectionArtists).mockResolvedValue([
+      { id: 'a1', name: 'Banda Sin Foto', genre: 'Rock', image_url: null, spotify_id: null },
+    ])
+    vi.mocked(listCatalogArtistsPage).mockResolvedValue({
+      items: [{ id: 'demo-a2', name: 'Banda Demo', genre: 'Indie', image_url: null, spotify_id: null }],
+      nextCursor: null,
     })
     vi.mocked(getArtistImage).mockResolvedValue({ image: null } as Awaited<ReturnType<typeof getArtistImage>>)
 
@@ -300,9 +318,10 @@ describe('CollectionPage — desktop tabs & image fallback', () => {
     expect(screen.getByText('No hay artistas cargados')).toBeInTheDocument()
   })
 
-  it('renders sedes tab with venues from GraphQL', async () => {
-    mockGraphQLData({
-      venues: [{ id: 'v1', name: 'Estadio Obras', city: 'Buenos Aires', country: 'AR', capacity: 5000 }],
+  it('renders sedes tab with the first page of venues', async () => {
+    vi.mocked(listVenuesPage).mockResolvedValue({
+      items: [{ id: 'v1', name: 'Estadio Obras', city: 'Buenos Aires', country: 'AR', address: null }],
+      nextCursor: 'c1',
     })
     const element = await CollectionPage({ searchParams: Promise.resolve({ tab: 'sedes' }) })
     const tabEl = findByTypeName(findByTestId(element, 'coleccion-desktop')!, 'VenuesTab')!
@@ -311,9 +330,10 @@ describe('CollectionPage — desktop tabs & image fallback', () => {
     expect(screen.getByText('Estadio Obras')).toBeInTheDocument()
   })
 
-  it('renders festivales tab with festivals from GraphQL', async () => {
-    mockGraphQLData({
-      festivals: [{ id: 'f1', name: 'Cosquín Rock', edition: '2025', startDate: '2025-02-15', endDate: '2025-02-16', venue: null }],
+  it('renders festivales tab with the first page of festivals', async () => {
+    vi.mocked(listFestivalsPage).mockResolvedValue({
+      items: [{ id: 'f1', name: 'Cosquín Rock', edition: '2025', start_date: '2025-02-15', city: null, country: null, festival_attendance: [] }],
+      nextCursor: null,
     })
     const element = await CollectionPage({ searchParams: Promise.resolve({ tab: 'festivales' }) })
     const tabEl = findByTypeName(findByTestId(element, 'coleccion-desktop')!, 'FestivalsTab')!

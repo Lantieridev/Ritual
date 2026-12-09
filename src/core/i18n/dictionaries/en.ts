@@ -1,6 +1,14 @@
 import type { Dictionary } from "./es-AR";
 
 export const en: Dictionary = {
+  pagination: {
+    loadMore: "Load more",
+    loading: "Loading…",
+    loaded: "{count} loaded",
+    allLoaded: "That's everything",
+    error: "We couldn't load more.",
+    retry: "Retry",
+  },
   common: {
     appName: "RITUAL",
     language: "Language",

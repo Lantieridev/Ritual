@@ -4,9 +4,10 @@ import { findOrCreateByName } from '@/src/core/lib/find-or-create'
 import { geocodeVenue } from '@/src/core/lib/nominatim'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import type { ActionResult, Venue, VenueCreateInput } from '@/src/core/types'
-import { getVenues, getVenueById, getVenueLocation as getVenueLocationData, getVenueEventsBatch, getVenueTipsBatch } from './data'
+import { getVenues, getVenuesPage, getVenueById, getVenueLocation as getVenueLocationData, getVenueEventsBatch, getVenueTipsBatch } from './data'
 import { buildDemoData, getDemoTips, isDemoId } from '@/src/domains/demo/data'
-import type { VenueWithEvents, VenueEvent, VenueTip, VenueTipCategory } from './data'
+import type { VenueListItem, VenueWithEvents, VenueEvent, VenueTip, VenueTipCategory } from './data'
+import { pageFromSorted, type Page } from '@/src/core/pagination/cursor'
 
 export type { VenueWithEvents, VenueEvent, VenueTip, VenueTipCategory }
 
@@ -225,4 +226,13 @@ export async function findOrCreateVenue(
   if ('error' in result) return { error: result.error }
 
   return { id: result.id }
+}
+
+/** One page of the venue catalog; sample data pages the same way for signed-out visitors. */
+export async function listVenuesPage(options: { cursor?: string | null; limit?: number } = {}): Promise<Page<VenueListItem>> {
+  const userId = await getCurrentUserId()
+  if (userId === null) {
+    return pageFromSorted(buildDemoData().venues, (v) => ({ k: v.name, id: v.id }), options)
+  }
+  return getVenuesPage(options)
 }

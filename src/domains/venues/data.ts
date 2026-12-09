@@ -1,6 +1,7 @@
 import { createClient } from '@/src/core/lib/supabase/server'
 import type { Venue } from '@/src/core/types'
 import { readError } from '@/src/core/lib/read-error'
+import { afterCursorFilter, clampLimit, decodeCursor, toPage, type Page } from '@/src/core/pagination/cursor'
 
 export interface VenueWithEvents extends Venue {
   events: Array<{
@@ -156,4 +157,18 @@ export async function getVenueTipsBatch(venueIds: readonly string[]): Promise<Ve
     else byVenue.set(row.venue_id, [row])
   }
   return venueIds.map((id) => byVenue.get(id) ?? [])
+}
+
+export type VenueListItem = Pick<Venue, 'id' | 'name' | 'city' | 'country' | 'address'>
+
+/** One keyset page of the venue catalog (name, then id), only the columns the list shows. */
+export async function getVenuesPage(options: { cursor?: string | null; limit?: number } = {}): Promise<Page<VenueListItem>> {
+  const limit = clampLimit(options.limit)
+  const cursor = decodeCursor(options.cursor)
+  const supabase = await createClient()
+  let query = supabase.from('venues').select('id, name, city, country, address')
+  if (cursor) query = query.or(afterCursorFilter('name', cursor, 'asc'))
+  const { data, error } = await query.order('name', { ascending: true }).order('id', { ascending: true }).limit(limit + 1)
+  if (error) throw readError('las sedes', error)
+  return toPage((data ?? []) as VenueListItem[], limit, (v) => ({ k: v.name, id: v.id }))
 }
