@@ -158,13 +158,13 @@ describe('MobileTabBar — "Vos" for a guest', () => {
     setPath('/')
     render(<MobileTabBar demo />)
 
-    expect(screen.getByRole('link', { name: 'Vos' })).toHaveAttribute('href', '/vos')
+    expect(screen.getByRole('link', { name: 'Perfil' })).toHaveAttribute('href', '/vos')
   })
 
   it('still opens the profile for a signed-in user', () => {
     setPath('/')
     render(<MobileTabBar user={{ id: 'u1' } as never} />)
 
-    expect(screen.getByRole('link', { name: 'Vos' })).toHaveAttribute('href', '/profile')
+    expect(screen.getByRole('link', { name: 'Perfil' })).toHaveAttribute('href', '/profile')
   })
 })

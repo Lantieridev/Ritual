@@ -11,10 +11,10 @@ describe('MobileTabBar — Accessibility (A11y)', () => {
   it('contiene aria-current="page" únicamente en la pestaña activa', () => {
     const { container } = render(<MobileTabBar />)
 
-    const activeLink = screen.getByRole('link', { name: 'Hoy' })
+    const activeLink = screen.getByRole('link', { name: 'Inicio' })
     expect(activeLink).toHaveAttribute('aria-current', 'page')
 
-    const inactiveTabNames = ['Buscar', 'Archivo', 'Vos']
+    const inactiveTabNames = ['Archivo', 'Números', 'Perfil']
     for (const name of inactiveTabNames) {
       const link = screen.getByRole('link', { name })
       expect(link).not.toHaveAttribute('aria-current')
@@ -26,7 +26,7 @@ describe('MobileTabBar — Accessibility (A11y)', () => {
 
   it('los indicadores de pestaña (TabMark) son elementos decorativos marcados con aria-hidden', () => {
     render(<MobileTabBar />)
-    const activeLink = screen.getByRole('link', { name: 'Hoy' })
+    const activeLink = screen.getByRole('link', { name: 'Inicio' })
     const tabMark = activeLink.querySelector('span[aria-hidden="true"]')
 
     expect(tabMark).not.toBeNull()

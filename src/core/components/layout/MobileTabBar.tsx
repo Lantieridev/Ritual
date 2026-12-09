@@ -113,10 +113,10 @@ export function MobileTabBar({ user, heroAction, bandaAction, demo, demoLogin }:
 
     const dict = useDictionary()
     const tabs = [
-        { key: 'hoy', label: dict.layout.nav.hoy, href: routes.home },
-        { key: 'buscar', label: dict.layout.nav.buscar, href: routes.events.search },
+        { key: 'home', label: dict.layout.nav.home, href: routes.home },
         { key: 'archivo', label: dict.layout.nav.archivo, href: routes.collection },
-        { key: 'vos', label: dict.layout.nav.vos, href: vosHref },
+        { key: 'stats', label: dict.layout.nav.stats, href: routes.stats },
+        { key: 'profile', label: dict.layout.nav.profile, href: vosHref },
     ]
 
     const bandaClassName = 'relative flex w-full items-center gap-[12px] bg-ritual-mobile-banda-bg border-t border-ritual-mobile-banda-border border-l-[3px] border-l-ritual-red px-[16px] py-[10px] pl-[13px] min-h-[60px] text-left'
