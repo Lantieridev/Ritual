@@ -109,6 +109,18 @@ export const esAR = {
       agendaCta: "Agregar próximo show",
     },
   },
+  auth: {
+    oauth: {
+      divider: "O continuá con",
+      continueWithGoogle: "Continuar con Google",
+      continueWithFacebook: "Continuar con Facebook",
+      continueWithApple: "Continuar con Apple",
+      continueWithGithub: "Continuar con GitHub",
+      redirecting: "Redirigiendo…",
+      errorGeneric: "No pudimos iniciar sesión con ese proveedor. Probá de nuevo.",
+      errorCancelled: "Cancelaste el inicio de sesión. Podés intentar de nuevo cuando quieras.",
+    },
+  },
 } as const;
 
 type DeepStringify<T> = {

@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation'
 import { gql } from 'urql'
 import { createClient } from '@/src/core/lib/supabase/server'
 import { getClient } from '@/src/graphql/client'
-import { SignupForm } from '@/src/domains/auth/components'
+import { SignupForm, SocialLoginButtons } from '@/src/domains/auth/components'
 import type { GenreOption } from '@/src/domains/taste/data'
 
 const SignupPageQuery = gql`
@@ -31,6 +31,9 @@ export default async function SignupPage() {
                     <p className="font-label text-ritual-micro tracking-[0.3em] uppercase text-ritual-red-hover mb-1">Talón sin numerar</p>
                     <h1 className="font-display text-4xl uppercase text-ritual-bone mb-6">Crear cuenta</h1>
                     <SignupForm genres={genres} />
+                    <div className="mt-5">
+                        <SocialLoginButtons />
+                    </div>
                 </div>
                 <div className="border-t border-dashed border-ritual-border mt-0" />
             </div>
