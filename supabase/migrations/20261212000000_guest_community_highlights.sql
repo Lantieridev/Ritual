@@ -23,7 +23,7 @@ BEGIN
     'attendee_count', COUNT(DISTINCT a.user_id)
   )
   INTO top_event
-  FROM public.attendances a
+  FROM public.attendance a
   JOIN public.events e ON e.id = a.event_id
   LEFT JOIN public.venues v ON v.id = e.venue_id
   WHERE a.status IN ('went', 'going')
@@ -42,7 +42,7 @@ BEGIN
       ar.id,
       ar.name,
       COUNT(DISTINCT w.user_id) AS follower_count
-    FROM public.wishlist_artists w
+    FROM public.wishlist w
     JOIN public.artists ar ON ar.id = w.artist_id
     GROUP BY ar.id, ar.name
     HAVING COUNT(DISTINCT w.user_id) >= effective_min
