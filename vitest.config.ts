@@ -8,6 +8,14 @@ export default defineConfig({
     // `// @vitest-environment jsdom` docblock at the top of the file.
     setupFiles: ['./vitest.setup.ts'],
     include: ['**/*.test.{ts,tsx}'],
+    coverage: {
+      thresholds: {
+        statements: 85,
+        branches: 75,
+        functions: 80,
+        lines: 85,
+      },
+    },
   },
   resolve: {
     alias: {
