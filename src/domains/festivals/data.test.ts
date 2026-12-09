@@ -10,7 +10,7 @@ vi.mock('@/src/core/auth/session', () => ({
   getCurrentUserId: vi.fn(),
 }))
 
-import { getFestivals, getFestivalById } from '@/src/domains/festivals/data'
+import { getFestivals, getFestivalsPage, getFestivalById } from '@/src/domains/festivals/data'
 import { getCurrentUserId } from '@/src/core/auth/session'
 
 function makeQueryBuilder(result: { data: unknown; error: unknown }) {
@@ -19,6 +19,8 @@ function makeQueryBuilder(result: { data: unknown; error: unknown }) {
   builder.select = vi.fn(chain)
   builder.eq = vi.fn(chain)
   builder.order = vi.fn(chain)
+  builder.limit = vi.fn(chain)
+  builder.or = vi.fn(chain)
   builder.single = vi.fn(() => Promise.resolve(result))
   builder.then = (onFulfilled: (v: unknown) => unknown, onRejected?: (e: unknown) => unknown) =>
     Promise.resolve(result).then(onFulfilled, onRejected)
@@ -91,5 +93,22 @@ describe('getFestivalById', () => {
     mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
 
     await expect(getFestivalById('f1')).rejects.toThrow('No pudimos cargar el festival')
+  })
+})
+
+describe('getFestivalsPage', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
+  })
+
+  it('does not filter on unselected festival_attendance_artists relation', async () => {
+    const builder = makeQueryBuilder({ data: [], error: null })
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
+
+    await getFestivalsPage()
+
+    expect(builder.eq).toHaveBeenCalledWith('festival_attendance.user_id', 'user-1')
+    expect(builder.eq).not.toHaveBeenCalledWith('festival_attendance_artists.user_id', expect.anything())
   })
 })
