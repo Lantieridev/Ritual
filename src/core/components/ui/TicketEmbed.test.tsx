@@ -66,4 +66,20 @@ describe('TicketEmbed', () => {
     expect((await load(true)).searchParams.get('bg')).toBe('transparent')
     expect((await load()).searchParams.has('bg')).toBe(false)
   })
+
+  it('el talón liviano muestra sector, fecha y línea de corte en el área central', () => {
+    const { getByTestId } = render(
+      <TicketEmbed
+        artistLine1="DIVIDIDOS"
+        venue="Obras"
+        when="SÁBADO 14 DICIEMBRE"
+        date="2026-12-14"
+        seat="Campo general"
+      />,
+    )
+    const poster = getByTestId('ticket-poster')
+    expect(poster.textContent).toContain('Campo general')
+    expect(poster.textContent).toContain('2026-12-14')
+    expect(poster.querySelector('[data-ticket-perforation]')).toBeTruthy()
+  })
 })

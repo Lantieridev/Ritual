@@ -157,12 +157,32 @@ export function TicketEmbed({
             className="absolute inset-0 flex items-center justify-center"
           >
             <div className="flex aspect-[62/152] h-full max-h-full flex-col justify-between rounded-[3%] border border-ritual-gray-mid-2/40 bg-gradient-to-b from-[#3a3a3e] to-[#1c1c20] p-[8%] text-ritual-bone shadow-2xl">
-              <p className="font-display text-[clamp(18px,3.4vw,40px)] leading-[0.92] uppercase">
-                {artistLine1}
-                {artistLine2 ? ` ${artistLine2}` : ''}
-              </p>
+              <div className="space-y-2">
+                <p className="font-label text-[10px] tracking-[0.22em] uppercase text-ritual-gray-text">
+                  RITUAL · {material.toUpperCase()}
+                </p>
+                <p className="font-display text-[clamp(18px,3.4vw,40px)] leading-[0.92] uppercase">
+                  {artistLine1}
+                  {artistLine2 ? ` ${artistLine2}` : ''}
+                </p>
+              </div>
+              <div className="my-auto space-y-3 py-3">
+                <div
+                  data-ticket-perforation
+                  className="border-t border-dashed border-ritual-gray-mid-2/40"
+                />
+                <div className="space-y-1 font-label text-ritual-micro tracking-[0.14em] uppercase">
+                  {(seat || seatShort) && (
+                    <p className="text-ritual-bone/90">{seat ?? seatShort}</p>
+                  )}
+                  <p className="font-mono text-[11px] tracking-[0.18em] text-ritual-gray-text">
+                    {date}
+                  </p>
+                </div>
+                <div className="border-t border-dashed border-ritual-gray-mid-2/40" />
+              </div>
               <div className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text">
-                <p>{venue}</p>
+                <p className="text-ritual-bone/80">{venue}</p>
                 <p className="mt-1">{when}</p>
               </div>
             </div>
