@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { routes } from '@/src/core/lib/routes'
@@ -130,8 +130,31 @@ export function MobileTabBar({ user, heroAction, bandaAction, demo, demoLogin }:
     // esa acción alcanza; la franja vuelve en las pantallas sin una.
     const showDemoBar = demo && !showHero && !showBanda
 
+    const navRef = useRef<HTMLElement>(null)
+
+    useEffect(() => {
+        const el = navRef.current
+        if (!el) return
+        const root = document.documentElement
+        const update = () => {
+            const height = Math.ceil(el.getBoundingClientRect().height)
+            if (height > 0) {
+                root.style.setProperty('--ritual-mobile-clearance', `${height}px`)
+            }
+        }
+        update()
+        if (typeof ResizeObserver === 'undefined') return
+        const observer = new ResizeObserver(update)
+        observer.observe(el)
+        return () => {
+            observer.disconnect()
+            root.style.removeProperty('--ritual-mobile-clearance')
+        }
+    }, [])
+
     return (
         <nav
+            ref={navRef}
             aria-label={dict.layout.nav.primaryNavAria}
             className="md:hidden fixed inset-x-0 bottom-0 z-50 flex flex-col"
         >
@@ -181,7 +204,7 @@ export function MobileTabBar({ user, heroAction, bandaAction, demo, demoLogin }:
                     )}
                 </div>
             )}
-            <div className="relative flex bg-ritual-mobile-nav-bg border-t border-ritual-mobile-nav-border pb-[16px]">
+            <div className="relative flex bg-ritual-mobile-nav-bg border-t border-ritual-mobile-nav-border pb-[max(16px,env(safe-area-inset-bottom))]">
                 {tabs.map(({ key, label, href }) => {
                     const active = isActive(href)
                     return (

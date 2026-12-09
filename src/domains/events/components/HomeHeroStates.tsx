@@ -446,32 +446,17 @@ export function GuestHero({
                   {[formatDate(event.date, { weekday: 'short', day: '2-digit', month: 'short' }), place].filter(Boolean).join(' · ')}
                 </p>
                 <p className="font-body text-[14px] md:text-[17px] md:leading-normal text-ritual-gray-light-3 max-w-[296px] md:max-w-[460px]">
-                  {isDemoId(event.id)
-                    ? 'Datos de muestra: así se ve el inicio con shows en tu agenda.'
-                    : 'Sin sesión te mostramos lo que se viene. Con sesión, lo que es para vos.'}
+                  Próximos shows en vivo en la comunidad Ritual.
                 </p>
                 <div className="hidden md:flex flex-wrap items-center gap-3 mt-4">
-                  <Link href={routes.login} className={`inline-flex ${DESKTOP_PRIMARY}`}>
-                    Cortar tu talón
+                  <Link href={routes.signup} className={`inline-flex ${DESKTOP_PRIMARY}`}>
+                    Crear cuenta
                   </Link>
                   <Link href={routes.events.detail(event.id)} className={`inline-flex ${DESKTOP_SECONDARY}`}>
                     Ver el show
                   </Link>
                 </div>
               </div>
-              <HeroTicketColumn>
-                <TicketEmbed
-                  material="hierro"
-                  transparent
-                  artistLine1={headlinerOf(event).toUpperCase()}
-                  venue={event.venues?.name || 'A confirmar'}
-                  address={[event.venues?.city, event.venues?.country].filter(Boolean).join(', ')}
-                  when={formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
-                  date={event.date.slice(0, 10)}
-                  className="w-full h-full"
-                  title={`Entrada de muestra — ${headlinerOf(event)}`}
-                />
-              </HeroTicketColumn>
             </Container>
           </div>
         </PhotoHero>
@@ -488,32 +473,25 @@ export function GuestHero({
       <Container padded={false} className="mt-6 md:mt-10">
       <div className="mx-5 border-2 border-dashed border-ritual-mobile-dashed px-4 py-[18px] md:mx-0 md:max-w-xl">
         <p className="font-display text-[26px] leading-[0.94] uppercase text-ritual-bone">
-          {/* Invitation to sign up. It must not claim the archive shown nearby
-              is "not yours" or empty: guests see a populated sample archive. */}
-          Armá tu<br />propia colección
+          Sumate a<br />Ritual
         </p>
         <p className="font-body italic text-[13px] text-ritual-gray-text mt-2">
-          Creá tu cuenta y el inicio pasa a ser tuyo: tu ciudad, tus géneros, tus sedes.
+          Creá tu cuenta para guardar tus shows, seguir artistas y armar tu propio archivo.
         </p>
-        <Link
-          href={routes.wrapped}
-          className="inline-flex items-center min-h-[44px] mt-3 font-label text-ritual-micro tracking-[0.16em] uppercase text-ritual-red-hover border-b border-ritual-red"
-        >
-          Ver el Wrapped de muestra →
-        </Link>
-        {/* Mobile CTA lives in the content flow (issue #117): pinned above the
-            tab bar it covered the empty ticket and stacked with the demo strip. */}
-        <Link
-          href={routes.login}
-          className="flex md:hidden w-full min-h-[52px] mt-5 items-center justify-center font-figure text-xl tracking-wider bg-ritual-red text-ritual-white"
-        >
-          Cortar tu talón
-        </Link>
-        {!event && (
-          <Link href={routes.login} className={`hidden md:inline-flex mt-6 ${DESKTOP_PRIMARY}`}>
-            Cortar tu talón
+        <div className="flex flex-col sm:flex-row sm:items-center gap-3 mt-5">
+          <Link
+            href={routes.signup}
+            className="flex md:inline-flex w-full sm:w-auto min-h-[48px] px-6 items-center justify-center font-figure text-lg tracking-wider bg-ritual-red text-ritual-white"
+          >
+            Crear cuenta
           </Link>
-        )}
+          <Link
+            href={routes.login}
+            className="flex md:inline-flex w-full sm:w-auto min-h-[48px] px-6 items-center justify-center font-label text-ritual-micro tracking-[0.16em] uppercase border border-ritual-border text-ritual-bone"
+          >
+            Probar la demo
+          </Link>
+        </div>
       </div>
       </Container>
     </>

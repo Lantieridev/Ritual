@@ -21,8 +21,10 @@ describe('DemoBar demo login', () => {
     expect(screen.getByRole('link', { name: 'Crear mi cuenta' })).toHaveAttribute('href', '/signup')
   })
 
-  it('wraps on narrow viewports so action buttons do not overflow', () => {
+  it('stays on one compact row on narrow viewports and wraps only on desktop', () => {
     const { container } = render(<DemoBar demoLogin />)
-    expect(container.querySelector('[data-demo-bar]')).toHaveClass('flex-wrap')
+    const bar = container.querySelector('[data-demo-bar]')
+    expect(bar).toHaveClass('flex-nowrap')
+    expect(bar).toHaveClass('md:flex-wrap')
   })
 })

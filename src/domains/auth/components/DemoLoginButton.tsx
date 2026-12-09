@@ -8,7 +8,7 @@ function Button({ variant }: { variant: 'panel' | 'bar' }) {
     const styles =
         variant === 'panel'
             ? 'w-full border border-ritual-border px-4 py-3 font-figure text-lg tracking-wide text-ritual-bone transition-colors hover:border-ritual-red disabled:opacity-50'
-            : 'shrink-0 bg-ritual-white px-3 py-1 font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-red disabled:opacity-60'
+            : 'inline-flex min-h-[24px] items-center shrink-0 bg-ritual-white px-2.5 md:px-3 py-1 font-label text-ritual-micro tracking-[0.1em] md:tracking-[0.14em] uppercase whitespace-nowrap text-ritual-red disabled:opacity-60'
     return (
         <button type="submit" disabled={pending} className={styles}>
             {pending ? 'Entrando…' : 'Entrar como demo'}
