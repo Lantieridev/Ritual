@@ -4,7 +4,7 @@ test.describe('Social Login', () => {
     test('displays OAuth cancellation alert on /login?error=oauth_cancelled', async ({ page }) => {
         await page.goto('/login?error=oauth_cancelled')
 
-        const alert = page.getByRole('alert')
+        const alert = page.getByRole('alert').filter({ hasText: 'Cancelaste' })
         await expect(alert).toBeVisible()
         await expect(alert).toContainText('Cancelaste el inicio de sesión')
     })
