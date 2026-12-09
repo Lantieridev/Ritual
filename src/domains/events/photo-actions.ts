@@ -190,8 +190,19 @@ export async function deleteEventPhoto(
         .eq('id', photoId)
         .single()
 
+    let isModerator = false
     if (fetchErr || !photo) return { error: 'Foto no encontrada o no tienes permiso.' }
-    if (photo.user_id !== userId) return { error: 'Foto no encontrada o no tienes permiso.' }
+    if (photo.user_id !== userId) {
+        const { data: profile } = await supabase
+            .from('profiles')
+            .select('role')
+            .eq('id', userId)
+            .single()
+        isModerator = profile?.role === 'admin' || profile?.role === 'moderador'
+        if (!isModerator) {
+            return { error: 'Foto no encontrada o no tienes permiso.' }
+        }
+    }
 
     // Eliminar de Storage
     const { error: storageErr } = await supabase.storage
@@ -204,11 +215,14 @@ export async function deleteEventPhoto(
     }
 
     // Eliminar de DB
-    const { error: dbErr } = await supabase
+    let deleteQuery = supabase
         .from('event_photos')
         .delete()
         .eq('id', photoId)
-        .eq('user_id', userId)
+    if (!isModerator) {
+        deleteQuery = deleteQuery.eq('user_id', userId)
+    }
+    const { error: dbErr } = await deleteQuery
 
     if (dbErr) {
         console.error('Error eliminando foto de DB:', dbErr)

@@ -255,4 +255,18 @@ describe('deleteEventPhoto', () => {
 
     expect(result.error).toBeTruthy()
   })
+
+  it('allows a moderator to delete another user photo', async () => {
+    const photoBuilder = makeQueryBuilder({ data: { storage_path: 'a/b.jpg', user_id: 'someone-else' }, error: null })
+    const profileBuilder = makeQueryBuilder({ data: { role: 'moderador' }, error: null })
+    const storage = makeStorageMock()
+    const fromMock = vi.fn((table: string) => (table === 'profiles' ? profileBuilder : photoBuilder))
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock, storage }))
+
+    const result = await deleteEventPhoto(VALID_PHOTO_ID, VALID_EVENT_ID)
+
+    expect(storage.removeMock).toHaveBeenCalledWith(['a/b.jpg'])
+    expect(photoBuilder.delete).toHaveBeenCalled()
+    expect(result).toEqual({})
+  })
 })
