@@ -85,7 +85,17 @@ describe('DiscoveredEventsClient', () => {
     fireEvent.click(within(queue()).getByRole('button', { name: /babasónicos/i }))
     expect(within(checks()).getByRole('link', { name: /spotify/i })).toHaveAttribute('href', 'https://open.spotify.com/artist/abc123')
     expect(within(checks()).getByRole('link', { name: /agenda de la sede/i })).toHaveAttribute('href', 'https://quality.example.com/agenda')
-    expect(within(checks()).getByText(/confirmado por 2 fuentes: passline, allaccess/i)).toBeInTheDocument()
+    expect(within(checks()).getByText(/confirmado por 2 fuentes/i)).toBeInTheDocument()
+    expect(within(checks()).getByRole('link', { name: /passline/i })).toHaveAttribute('href', 'https://passline.com/el-mato')
+  })
+
+  it('shows raw_title under Título original and falls back to artist_name when null', () => {
+    const withRaw = row({ id: '1', artist_name: 'El Mató', raw_title: 'El Mató en Obras - Noche 1' })
+    const withoutRaw = row({ id: '2', artist_name: 'Divididos', raw_title: null })
+    render(<DiscoveredEventsClient initialEvents={[withRaw, withoutRaw]} reviewAction={vi.fn()} />)
+    expect(screen.getAllByText(/El Mató en Obras - Noche 1/).length).toBeGreaterThan(0)
+    fireEvent.click(screen.getByRole('button', { name: /siguiente/i }))
+    expect(screen.getAllByText(/«Divididos»/).length).toBeGreaterThan(0)
   })
 
   it('filters by chip and search', () => {
