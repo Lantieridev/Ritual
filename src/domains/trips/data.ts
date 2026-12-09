@@ -32,7 +32,7 @@ export async function getUserTrips(): Promise<TripWithEvents[]> {
   }
 
   return (data ?? []).map((row) => {
-    const rawEvents = (row.trip_events ?? []) as Array<{
+    const rawEvents = (row.trip_events ?? []) as unknown as Array<{
       events: { id: string; name: string | null; date: string; venues: { name: string } | null } | null
     }>
     return {
