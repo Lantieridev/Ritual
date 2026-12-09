@@ -18,6 +18,7 @@ interface StatusButtonProps {
  */
 const PAST_OPTIONS: { value: AttendanceStatus; label: string; emoji: string }[] = [
     { value: 'went', label: 'Fui', emoji: '✅' },
+    { value: 'missed', label: 'Me lo perdí', emoji: '😔' },
 ]
 
 const FUTURE_OPTIONS: { value: AttendanceStatus; label: string; emoji: string }[] = [

@@ -5,9 +5,20 @@ import { validateUUID, validateRating, sanitizeText, sanitizeError } from '@/src
 import { getCurrentUserId } from '@/src/core/auth/session'
 import type { ActionResult } from '@/src/core/types'
 
-export type AttendanceStatus = 'interested' | 'going' | 'went'
+export type AttendanceStatus = 'interested' | 'going' | 'went' | 'missed'
 
-const VALID_STATUSES: AttendanceStatus[] = ['interested', 'going', 'went']
+const MISSED_REASONS = [
+    'money',
+    'company',
+    'transport',
+    'sold_out',
+    'schedule',
+    'other',
+] as const
+
+export type MissedReason = (typeof MISSED_REASONS)[number]
+
+const VALID_STATUSES: AttendanceStatus[] = ['interested', 'going', 'went', 'missed']
 const MAX_REVIEW_LENGTH = 2000
 const MAX_NOTES_LENGTH = 5000
 const MAX_ZONE_LENGTH = 100

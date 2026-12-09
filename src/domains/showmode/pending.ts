@@ -25,7 +25,7 @@ export interface PendingItem {
 
 export interface ShowCompletionInput {
     /** null cuando el usuario nunca marcó nada para este show. */
-    attendanceStatus: 'interested' | 'going' | 'went' | null
+    attendanceStatus: 'interested' | 'going' | 'went' | 'missed' | null
     expenseCount: number
     rating: number | null
     review: string | null
