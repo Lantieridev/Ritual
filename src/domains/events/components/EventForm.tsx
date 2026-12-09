@@ -9,6 +9,7 @@ import { Button, FormField, inputClass, Combobox, StarRating, type ComboboxOptio
 import { routes } from '@/src/core/lib/routes'
 import { combineDateAndTime, eventTimeOfDay, isTimeKnown, toDateOnly } from '@/src/core/lib/dates'
 import { EXPENSE_CATEGORIES } from '@/src/domains/expenses/categories'
+import { useCreateExpense } from '@/src/domains/expenses/offline/use-create-expense'
 import type { Venue, EventWithRelations, Artist } from '@/src/core/types'
 
 // Todo lo que el form escribe pasa por GraphQL: ya no llegan Server Actions
@@ -43,11 +44,6 @@ const SaveMemoryMutation = gql`
     saveMemory(eventId: $eventId, rating: $rating, review: $review) { error }
   }
 `
-const CreateExpenseMutation = gql`
-  mutation CreateExpense($input: ExpenseCreateInput!) {
-    createExpense(input: $input) { id error }
-  }
-`
 
 interface EventFormProps {
   venues: Venue[]
@@ -70,7 +66,7 @@ export function EventForm({ venues, artists, event }: EventFormProps) {
   const [, updateEvent] = useMutation(UpdateEventMutation)
   const [, setAttendanceStatus] = useMutation(SetAttendanceStatusMutation)
   const [, saveMemory] = useMutation(SaveMemoryMutation)
-  const [, createExpense] = useMutation(CreateExpenseMutation)
+  const createExpense = useCreateExpense()
 
   const [venueOptions, setVenueOptions] = useState<ComboboxOption[]>(() => venues.map(toOption))
   const [selectedVenue, setSelectedVenue] = useState<ComboboxOption | null>(() => {
@@ -243,15 +239,16 @@ export function EventForm({ venues, artists, event }: EventFormProps) {
     }
     const eventId = created.id
 
-    // Puntaje/reseña y gasto son opcionales — si el usuario los cargó (ya fue
-    // al show), se encadenan acá para que sea una sola acción de principio a
-    // fin. Errores acá no bloquean: el recital ya se creó, y volver al form
-    // sería invitarlo a crearlo de nuevo; se completa desde su ficha. Pasan
-    // igual por unwrapMutation para que una falla de transporte no se lea
-    // como éxito y quede registrada en desarrollo.
+    const failedParts: string[] = []
+
     if (rating > 0 || review.trim()) {
-      unwrapMutation(await setAttendanceStatus({ eventId, status: 'went' }), 'setAttendanceStatus')
-      unwrapMutation(
+      const attendanceRes = unwrapMutation<{ error?: string }>(
+        await setAttendanceStatus({ eventId, status: 'went' }),
+        'setAttendanceStatus'
+      )
+      if (attendanceRes.error) failedParts.push('attendance')
+
+      const memoryRes = unwrapMutation<{ error?: string }>(
         await saveMemory({
           eventId,
           rating: rating > 0 ? rating : undefined,
@@ -259,24 +256,27 @@ export function EventForm({ venues, artists, event }: EventFormProps) {
         }),
         'saveMemory'
       )
+      if (memoryRes.error) failedParts.push('memory')
     }
     if (expenseAmount && Number(expenseAmount) > 0) {
       // El gasto es un dato de nivel "día", no de hora exacta — usa la fecha
       // sola (dateValue), no el timestamp combinado con hora.
-      unwrapMutation(
-        await createExpense({
-          input: {
-            amount: Number(expenseAmount),
-            category: expenseCategory,
-            eventId,
-            date: dateValue,
-          },
-        }),
-        'createExpense'
-      )
+      const expenseOutcome = await createExpense({
+        amount: Number(expenseAmount),
+        category: expenseCategory,
+        eventId,
+        date: dateValue,
+      })
+      if (expenseOutcome.status === 'rejected') {
+        failedParts.push('expense')
+      }
     }
 
-    router.push(routes.events.detail(eventId))
+    const detailUrl =
+      failedParts.length > 0
+        ? `${routes.events.detail(eventId)}?partial=${failedParts.join(',')}`
+        : routes.events.detail(eventId)
+    router.push(detailUrl)
   }
 
   const cancelHref = isEdit && event ? routes.events.detail(event.id) : routes.home
