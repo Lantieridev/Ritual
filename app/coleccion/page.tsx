@@ -232,10 +232,11 @@ function TerritoryBox({ label, value }: { label: string; value: string | number 
 
 function ArtistShelf({ title, artists }: { title: string; artists: Array<CollectionArtist & { image: string | null }> }) {
     if (artists.length === 0) return null
+    const desktopCols = artists.length === 5 ? 'md:grid-cols-5' : 'md:grid-cols-4'
     return (
         <section>
-            <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">{title}</h2>
-            <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            <h2 className="font-subtitle font-black text-xl md:text-2xl tracking-tight uppercase text-ritual-bone mb-4">{title}</h2>
+            <ul className={`grid grid-cols-2 sm:grid-cols-3 ${desktopCols} gap-4`}>
                 {artists.map((artist) => (
                     <li key={artist.id}>
                         <Link
