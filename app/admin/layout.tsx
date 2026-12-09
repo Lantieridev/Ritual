@@ -3,11 +3,11 @@ import { routes } from '@/src/core/lib/routes'
 import { ReactNode } from 'react'
 import { requireModeratorPage } from '@/src/core/auth/moderator-guard'
 import { createClient } from '@/src/core/lib/supabase/server'
-import { getServerI18n } from '@/src/core/i18n/server'
+import { getServerDictionary } from '@/src/core/i18n/server'
 
 export default async function AdminLayout({ children }: { children: ReactNode }) {
   await requireModeratorPage()
-  const { dict } = await getServerI18n()
+  const { dict } = await getServerDictionary()
 
   const supabase = await createClient()
   const { count: pendingDiscoveredCount } = await supabase

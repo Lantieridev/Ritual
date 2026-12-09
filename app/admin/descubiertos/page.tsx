@@ -1,6 +1,6 @@
 import { requireModeratorPage } from '@/src/core/auth/moderator-guard'
 import { createClient } from '@/src/core/lib/supabase/server'
-import { getServerI18n } from '@/src/core/i18n/server'
+import { getServerDictionary } from '@/src/core/i18n/server'
 import {
   DiscoveredEventsClient,
   type DiscoveredEventRow,
@@ -8,7 +8,7 @@ import {
 
 export default async function AdminDiscoveredPage() {
   await requireModeratorPage()
-  const { dict } = await getServerI18n()
+  const { dict } = await getServerDictionary()
   const t = dict.adminDiscovered
 
   const supabase = await createClient()
