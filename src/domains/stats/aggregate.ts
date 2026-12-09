@@ -31,6 +31,30 @@ export interface AggregatableEvent {
     usedEarProtection?: boolean | null
 }
 
+/** A lineup artist the user marked as seen at a festival (#13). */
+export interface FestivalSeenArtist {
+    name: string
+    /** Day (event) the artist played, when known. */
+    eventId: string | null
+    /** ISO date used to place the sighting in a year. */
+    date: string
+}
+
+/**
+ * Turns festival-seen artists into one-artist pseudo shows so they count in
+ * artist stats exactly like an artist seen at a standalone show. A sighting is
+ * skipped when its day is already counted as an attended event (that day's
+ * whole lineup is already included), so nobody is counted twice.
+ */
+export function festivalSeenAsEvents(
+    seen: FestivalSeenArtist[],
+    attendedEventIds: Set<string>
+): AggregatableEvent[] {
+    return seen
+        .filter((s) => !(s.eventId && attendedEventIds.has(s.eventId)))
+        .map((s) => ({ lineups: [{ artists: { name: s.name } }] }))
+}
+
 export interface AggregatedEventStats {
     uniqueArtists: number
     uniqueVenues: number
