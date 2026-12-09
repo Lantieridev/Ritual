@@ -40,6 +40,8 @@ export const routes = {
     edit: (id: string) => `/events/${id}/editar` as const,
     /** Vista de detalle de gastos de un recital puntual, con desglose por categoría — issue #7. */
     expenses: (id: string) => `/events/${id}/gastos` as const,
+    /** Descarga .ics del show para cualquier app de calendario. */
+    calendar: (id: string) => `/events/${id}/calendar.ics` as const,
   },
 
   /** Deep link de la banda de "Tu entrada de hoy" de vuelta a Home — abre el talón si el estado sigue siendo show-today (issue #82). */

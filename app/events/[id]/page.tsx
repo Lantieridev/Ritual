@@ -312,6 +312,19 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
           </section>
         )}
 
+        {/* Agregar a cualquier calendario (.ics, sin OAuth) */}
+        {!isPast && !isDemo && (
+          <section>
+            <a
+              href={routes.events.calendar(event.id)}
+              download
+              className="inline-flex items-center justify-center font-label text-ritual-micro tracking-[0.14em] uppercase border border-ritual-border-subtle text-ritual-bone hover:border-ritual-bone transition-colors px-6 py-3"
+            >
+              Agregar al calendario
+            </a>
+          </section>
+        )}
+
         {/* Info */}
         <section className="grid sm:grid-cols-2 gap-6 border-t border-ritual-border-subtle pt-8">
           <div>
