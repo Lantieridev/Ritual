@@ -11,7 +11,7 @@ set search_path = ''
 as $$
   select public.mfa_satisfied()
     and (
-      public.is_moderator_or_admin()
+      public.is_moderator()
       or exists (
         select 1 from public.festivals f
         where f.id = target_festival_id
