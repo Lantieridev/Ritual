@@ -45,9 +45,9 @@ select is(
 -- 4. Function return columns do not include private fields (e.g. email, role, is_public)
 select is_empty(
   $$
-    select attname from pg_attribute
-    where attrelid = 'public.get_public_profile(text)'::regproc::oid
-      and attname in ('email', 'role', 'birth_year')
+    select proname from pg_proc
+    where proname = 'get_public_profile'
+      and proargnames && array['email', 'role', 'birth_year']::text[]
   $$,
   'no private columns leaked'
 );
