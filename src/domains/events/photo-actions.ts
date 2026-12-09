@@ -9,7 +9,14 @@ import type { ActionResult } from '@/src/core/types'
 
 const MAX_CAPTION_LENGTH = 200
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024 // 5MB
-const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif']
+/** Allowed MIME types and the extension each one is stored with (never taken from the client file name). */
+const EXTENSION_BY_TYPE: Record<string, string> = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'image/gif': 'gif',
+}
+const ALLOWED_TYPES = Object.keys(EXTENSION_BY_TYPE)
 const BUCKET = 'event-photos'
 
 export interface EventPhoto {
@@ -98,18 +105,18 @@ export async function uploadEventPhoto(
 
     const supabase = await createClient()
 
-    // La policy de Storage sólo deja subir a quien tiene asistencia (cualquier
-    // estado) en el evento; se chequea antes para dar un mensaje claro.
+    // Solo quien marcó que fue ('went') puede subir fotos, como dice el mensaje.
     const { data: attendance } = await supabase
         .from('attendance')
         .select('id')
         .eq('event_id', eventId)
         .eq('user_id', userId)
+        .eq('status', 'went')
         .maybeSingle()
     if (!attendance) return { error: 'Solo quienes fueron a este show pueden subir fotos.' }
 
     // Generar path único: eventId/timestamp-filename
-    const ext = file.name.split('.').pop()?.toLowerCase() ?? 'jpg'
+    const ext = EXTENSION_BY_TYPE[file.type]
     const storagePath = `${eventId}/${Date.now()}.${ext}`
 
     const arrayBuffer = await file.arrayBuffer()
