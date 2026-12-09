@@ -1,7 +1,9 @@
 import { MetadataRoute } from 'next'
 
+import { getAppBaseUrl } from '@/src/core/lib/app-url'
+
 export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || 'https://ritual.vercel.app'
+  const baseUrl = getAppBaseUrl()
 
   return {
     rules: {
