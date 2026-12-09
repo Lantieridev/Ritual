@@ -61,6 +61,7 @@ export const routes = {
   // Admin & Moderation
   admin: {
     home: '/admin',
+    featured: '/admin/destacados',
     moderation: {
       artists: '/admin/moderacion/artistas',
       venues: '/admin/moderacion/sedes',

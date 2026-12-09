@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { listMyEvents, listUpcomingEvents } from '@/src/domains/events/service'
 import { getGuestCommunityHighlights } from '@/src/domains/events/community-highlights'
+import { listActiveFeaturedEvents } from '@/src/domains/events/featured-events'
 import type { EventWithAttendance } from '@/src/domains/events/service'
 import { buildHomeFeed, buildHomeHeroState, guestHasSuggestions, heroEventOf, pickRecentSeen, resolveInitialOpen } from '@/src/domains/events/home-view'
 import { HomeHero } from '@/src/domains/events/components/HomeHero'
@@ -136,6 +137,8 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
   const now = new Date()
 
   const { nextShow, byYear, years } = buildHomeFeed(allEvents, 'went', now)
+  const featuredEvents = userId ? [] : await listActiveFeaturedEvents()
+  const sliderEvents = featuredEvents.length > 0 ? featuredEvents : catalogUpcoming
   const heroState = buildHomeHeroState(nextShow, festivals, now, {
     myEvents: allEvents,
     signedIn: Boolean(userId),
@@ -226,6 +229,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
             backgroundImage={null}
             suggestions={isGuest && hasSuggestions ? <SuggestionsStripSkeleton /> : undefined}
             seeds={seedsPromise}
+            {...(isGuest && sliderEvents.length > 0 ? { featuredEvents: sliderEvents } : {})}
           />
         }
       >
@@ -237,6 +241,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
           initialOpen={initialOpen}
           suggestions={isGuest ? suggestionsElement : undefined}
           seeds={seedsPromise}
+          {...(isGuest && sliderEvents.length > 0 ? { featuredEvents: sliderEvents } : {})}
         />
       </React.Suspense>
 
