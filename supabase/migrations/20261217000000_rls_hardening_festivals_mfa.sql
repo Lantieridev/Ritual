@@ -45,11 +45,30 @@ create policy "festivals_delete_restrictive"
   to authenticated
   using (public.can_edit_festival(id));
 
+-- Scoped per command (not FOR ALL): a FOR ALL restrictive policy would also
+-- apply to SELECT and hide rows the existing read policies expose.
 drop policy if exists "festival_events_write_restrictive" on public.festival_events;
-create policy "festival_events_write_restrictive"
+drop policy if exists "festival_events_insert_restrictive" on public.festival_events;
+create policy "festival_events_insert_restrictive"
   on public.festival_events
   as restrictive
-  for all
+  for insert
+  to authenticated
+  with check (public.can_edit_festival(festival_id));
+
+drop policy if exists "festival_events_update_restrictive" on public.festival_events;
+create policy "festival_events_update_restrictive"
+  on public.festival_events
+  as restrictive
+  for update
   to authenticated
   using (public.can_edit_festival(festival_id))
   with check (public.can_edit_festival(festival_id));
+
+drop policy if exists "festival_events_delete_restrictive" on public.festival_events;
+create policy "festival_events_delete_restrictive"
+  on public.festival_events
+  as restrictive
+  for delete
+  to authenticated
+  using (public.can_edit_festival(festival_id));
