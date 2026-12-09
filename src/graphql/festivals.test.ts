@@ -183,6 +183,20 @@ describe('festivals GraphQL mutations', () => {
     expect(saveFestivalAttendance).toHaveBeenCalledWith('f1', 'went', 5, undefined)
   })
 
+  it('rejects the event-only "missed" status for festival attendance', async () => {
+    vi.mocked(saveFestivalAttendance).mockClear()
+
+    const body = await query(
+      'mutation { saveFestivalAttendance(festivalId: "f1", status: missed) { success error } }'
+    )
+
+    expect(body.errors).toBeUndefined()
+    expect(body.data).toEqual({
+      saveFestivalAttendance: { success: false, error: 'Estado de asistencia no válido para festivales' },
+    })
+    expect(saveFestivalAttendance).not.toHaveBeenCalled()
+  })
+
   it('links an event to a festival', async () => {
     vi.mocked(linkEventToFestival).mockResolvedValue({})
 
