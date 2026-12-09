@@ -147,7 +147,7 @@ export function HomeHero({
         <FeaturedHeroSlider
           events={featuredEvents}
           renderSlide={(ev) => (
-            <GuestHero event={ev} image={ev.image_url ?? resolvedBg} suggestions={suggestions} />
+            <GuestHero event={ev} image={resolvedBg} suggestions={suggestions} />
           )}
         />
       )

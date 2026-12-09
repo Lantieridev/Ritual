@@ -15,10 +15,9 @@ export interface FeaturedEventRow {
 
 const EVENT_SELECT = `
   id,
-  title,
+  name,
   date,
   end_date,
-  image_url,
   ticket_url,
   price,
   venues ( id, name, city, country ),
@@ -68,15 +67,15 @@ export async function listAllFeaturedEvents(): Promise<FeaturedEventRow[]> {
 /**
  * Admin: returns upcoming events to pick from when adding a featured event.
  */
-export async function listCandidateEventsForFeatured(): Promise<Array<{ id: string; title: string; date: string }>> {
+export async function listCandidateEventsForFeatured(): Promise<Array<{ id: string; name: string; date: string }>> {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('events')
-    .select('id, title, date')
+    .select('id, name, date')
     .gte('date', new Date().toISOString())
     .order('date', { ascending: true })
     .limit(50)
 
   if (error) return []
-  return (data ?? []) as Array<{ id: string; title: string; date: string }>
+  return (data ?? []) as Array<{ id: string; name: string; date: string }>
 }

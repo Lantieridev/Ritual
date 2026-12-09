@@ -10,7 +10,7 @@ import {
 
 interface FeaturedEventsManagerProps {
   items: FeaturedEventRow[]
-  candidates: Array<{ id: string; title: string; date: string }>
+  candidates: Array<{ id: string; name: string; date: string }>
 }
 
 export function FeaturedEventsManager({ items, candidates }: FeaturedEventsManagerProps) {
@@ -35,7 +35,7 @@ export function FeaturedEventsManager({ items, candidates }: FeaturedEventsManag
             <option value="">Seleccionar próximo evento...</option>
             {candidates.map((ev) => (
               <option key={ev.id} value={ev.id}>
-                {ev.title} ({ev.date.slice(0, 10)})
+                {ev.name} ({ev.date.slice(0, 10)})
               </option>
             ))}
           </select>
@@ -76,7 +76,7 @@ export function FeaturedEventsManager({ items, candidates }: FeaturedEventsManag
             >
               <div>
                 <p className="font-subtitle text-base text-ritual-bone">
-                  {item.events?.title ?? item.event_id}
+                  {item.events?.name ?? item.event_id}
                 </p>
                 <p className="text-xs text-ritual-gray-light-2">
                   Orden: {item.display_order} · {item.is_active ? 'Activo' : 'Inactivo'}

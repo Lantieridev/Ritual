@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState, type KeyboardEvent, type ReactNode } from 'react'
 import type { EventWithRelations } from '@/src/core/types'
-import { useI18n } from '@/src/core/i18n'
+import { useDictionary, interpolate } from '@/src/core/i18n'
 
 interface FeaturedHeroSliderProps {
   events: EventWithRelations[]
@@ -15,7 +15,8 @@ export function FeaturedHeroSlider({
   renderSlide,
   autoAdvanceMs = 6000,
 }: FeaturedHeroSliderProps) {
-  const { t } = useI18n()
+  const dict = useDictionary()
+  const sliderCopy = dict.layout.heroSlider
   const [index, setIndex] = useState(0)
   const [isPaused, setIsPaused] = useState(false)
   const [isHovering, setIsHovering] = useState(false)
@@ -74,7 +75,7 @@ export function FeaturedHeroSlider({
     <section
       role="region"
       aria-roledescription="carousel"
-      aria-label={t('heroSlider.regionLabel')}
+      aria-label={sliderCopy.regionLabel}
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => setIsHovering(false)}
       onFocus={() => setHasFocus(true)}
@@ -87,9 +88,10 @@ export function FeaturedHeroSlider({
       className="relative"
     >
       <div aria-live="polite" className="sr-only">
-        {t('heroSlider.slideOf')
-          .replace('{current}', String(safeIndex + 1))
-          .replace('{total}', String(total))}
+        {interpolate(sliderCopy.slideOf, {
+          current: String(safeIndex + 1),
+          total: String(total),
+        })}
       </div>
 
       {renderSlide(activeEvent)}
@@ -99,7 +101,7 @@ export function FeaturedHeroSlider({
         <button
           type="button"
           onClick={goPrev}
-          aria-label={t('heroSlider.previous')}
+          aria-label={sliderCopy.previous}
           className="px-2 py-1 text-xs font-label uppercase text-ritual-bone hover:text-ritual-red-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-ritual-bone"
         >
           ‹
@@ -113,7 +115,7 @@ export function FeaturedHeroSlider({
                 key={ev.id}
                 type="button"
                 onClick={() => setIndex(i)}
-                aria-label={t('heroSlider.goToSlide').replace('{index}', String(i + 1))}
+                aria-label={interpolate(sliderCopy.goToSlide, { index: String(i + 1) })}
                 aria-current={active ? 'true' : undefined}
                 className={`h-2 rounded-full transition-all focus-visible:outline focus-visible:outline-2 focus-visible:outline-ritual-bone ${
                   active ? 'w-5 bg-ritual-red-hover' : 'w-2 bg-ritual-gray-light-2/60 hover:bg-ritual-bone'
@@ -126,7 +128,7 @@ export function FeaturedHeroSlider({
         <button
           type="button"
           onClick={goNext}
-          aria-label={t('heroSlider.next')}
+          aria-label={sliderCopy.next}
           className="px-2 py-1 text-xs font-label uppercase text-ritual-bone hover:text-ritual-red-hover focus-visible:outline focus-visible:outline-2 focus-visible:outline-ritual-bone"
         >
           ›
@@ -135,7 +137,7 @@ export function FeaturedHeroSlider({
         <button
           type="button"
           onClick={() => setIsPaused((p) => !p)}
-          aria-label={isPaused ? t('heroSlider.play') : t('heroSlider.pause')}
+          aria-label={isPaused ? sliderCopy.play : sliderCopy.pause}
           aria-pressed={isPaused}
           className="ml-1 px-2 py-1 text-[11px] font-label uppercase text-ritual-gray-light-3 hover:text-ritual-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ritual-bone"
         >

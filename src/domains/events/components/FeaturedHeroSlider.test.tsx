@@ -5,16 +5,26 @@ import { FeaturedHeroSlider } from './FeaturedHeroSlider'
 import type { EventWithRelations } from '@/src/core/types'
 
 vi.mock('@/src/core/i18n', () => ({
-  useI18n: () => ({
-    locale: 'es-AR',
-    t: (key: string) => key,
+  useDictionary: () => ({
+    layout: {
+      heroSlider: {
+        regionLabel: 'heroSlider.regionLabel',
+        previous: 'heroSlider.previous',
+        next: 'heroSlider.next',
+        pause: 'heroSlider.pause',
+        play: 'heroSlider.play',
+        slideOf: 'heroSlider.slideOf',
+        goToSlide: 'heroSlider.goToSlide',
+      },
+    },
   }),
+  interpolate: (tpl: string) => tpl,
 }))
 
-const makeEvent = (id: string, title: string): EventWithRelations =>
+const makeEvent = (id: string, name: string): EventWithRelations =>
   ({
     id,
-    title,
+    name,
     date: '2026-12-20T21:00:00Z',
     end_date: null,
     image_url: null,
@@ -37,7 +47,7 @@ describe('FeaturedHeroSlider', () => {
     render(
       <FeaturedHeroSlider
         events={[makeEvent('e1', 'Show Uno')]}
-        renderSlide={(ev) => <div>{ev.title}</div>}
+        renderSlide={(ev) => <div>{ev.name}</div>}
       />
     )
     expect(screen.getByText('Show Uno')).toBeInTheDocument()
@@ -49,7 +59,7 @@ describe('FeaturedHeroSlider', () => {
     render(
       <FeaturedHeroSlider
         events={events}
-        renderSlide={(ev) => <div>{ev.title}</div>}
+        renderSlide={(ev) => <div>{ev.name}</div>}
       />
     )
 
@@ -68,7 +78,7 @@ describe('FeaturedHeroSlider', () => {
       <FeaturedHeroSlider
         events={events}
         autoAdvanceMs={1000}
-        renderSlide={(ev) => <div>{ev.title}</div>}
+        renderSlide={(ev) => <div>{ev.name}</div>}
       />
     )
 
@@ -106,7 +116,7 @@ describe('FeaturedHeroSlider', () => {
       <FeaturedHeroSlider
         events={events}
         autoAdvanceMs={1000}
-        renderSlide={(ev) => <div>{ev.title}</div>}
+        renderSlide={(ev) => <div>{ev.name}</div>}
       />
     )
 
