@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { aggregateEventStats } from '@/src/domains/stats/aggregate'
+import { aggregateEventStats, festivalSeenAsEvents } from '@/src/domains/stats/aggregate'
 
 // Esta lógica vivía duplicada en app/wrapped/page.tsx con su propia
 // implementación de conteo — ahora getPersonalStats y Wrapped llaman a esta
@@ -135,4 +135,25 @@ describe('aggregateEventStats', () => {
   it('returns no countries for an empty list', () => {
     expect(aggregateEventStats([]).countries).toEqual([])
   })
+})
+
+describe('festivalSeenAsEvents', () => {
+    it('counts a festival-seen artist like a show for that artist', () => {
+        const events = festivalSeenAsEvents([{ name: 'Divididos', eventId: 'd1', date: '2026-02-14' }], new Set())
+        const agg = aggregateEventStats([{ lineups: [{ artists: { name: 'Divididos' } }] }, ...events])
+        expect(agg.topArtists).toEqual([{ name: 'Divididos', count: 2 }])
+        expect(agg.uniqueArtists).toBe(1)
+    })
+
+    it('skips sightings whose day is already an attended event', () => {
+        const events = festivalSeenAsEvents(
+            [
+                { name: 'Divididos', eventId: 'd1', date: '2026-02-14' },
+                { name: 'Babasonicos', eventId: 'd2', date: '2026-02-15' },
+                { name: 'Sin dia', eventId: null, date: '2026-02-15' },
+            ],
+            new Set(['d1'])
+        )
+        expect(events.map((e) => e.lineups![0].artists!.name)).toEqual(['Babasonicos', 'Sin dia'])
+    })
 })

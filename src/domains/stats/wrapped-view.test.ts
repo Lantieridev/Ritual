@@ -112,3 +112,18 @@ describe('buildWrappedSummary', () => {
     expect(summary.bestNight).toBeNull()
   })
 })
+
+describe('buildWrappedSummary with festival-seen artists', () => {
+  it('counts artists seen at a festival in the selected year only', () => {
+    const stats = {
+      ...emptyLifetimeStats(),
+      festivalSeenArtists: [
+        { name: 'Divididos', eventId: 'd1', date: '2026-02-14' },
+        { name: 'Babasonicos', eventId: 'd2', date: '2025-02-14' },
+      ],
+    }
+    const summary = buildWrappedSummary([], stats, 2026)
+    expect(summary.topArtists).toEqual([['Divididos', 1]])
+    expect(summary.uniqueArtists).toBe(1)
+  })
+})
