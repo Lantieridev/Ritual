@@ -6,6 +6,7 @@
  * logic called here (title/note text).
  */
 import Link from 'next/link'
+import { FallbackImage } from '@/src/domains/demo/FallbackImage'
 import { routes } from '@/src/core/lib/routes'
 import { formatDate } from '@/src/core/lib/utils'
 import { stripHeading } from '@/src/domains/recommendations/heading'
@@ -43,8 +44,15 @@ function SuggestionCard({ candidate }: { candidate: SuggestionsStripCandidate })
           <div
             aria-hidden="true"
             className="absolute inset-0 ritual-photo ritual-photo-bg motion-safe:transition-transform motion-safe:duration-700 group-hover:scale-105"
-            style={{ backgroundImage: `url(${candidate.image})`, backgroundSize: 'cover', backgroundPosition: 'center' }}
-          />
+          >
+            <FallbackImage
+              src={candidate.image}
+              alt=""
+              fill
+              sizes="(min-width: 768px) 384px, 228px"
+              className="object-cover !filter-none"
+            />
+          </div>
         )}
         <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-ritual-panel from-[5%] to-ritual-panel/10 to-[60%]" />
         <p className="relative font-display text-[25px] leading-[0.92] uppercase text-ritual-bone">{candidate.headliner}</p>
