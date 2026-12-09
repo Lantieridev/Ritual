@@ -38,7 +38,7 @@ Para tener tipos alineados con la DB:
 npm run supabase:gen-types
 ```
 
-Eso escribe `src/lib/database.types.ts`. Después podés usarlo en el código o para cruzar con `src/lib/types.ts`.
+Eso escribe `src/core/types/database.types.ts`. Después podés usarlo en el código o para cruzar con `src/core/types/index.ts`.
 
 ## Access rules
 
