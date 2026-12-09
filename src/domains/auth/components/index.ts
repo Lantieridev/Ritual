@@ -11,3 +11,4 @@ export { ProfileHubHeader } from './ProfileHubHeader'
 export { ProfileHubGrid } from './ProfileHubGrid'
 
 export { DemoLoginButton } from './DemoLoginButton'
+export { SocialLoginButtons } from './SocialLoginButtons'
