@@ -42,7 +42,7 @@ export default async function ExpensesPage() {
   return (
     <PageShell
       backHref={routes.home}
-      backLabel="← Inicio"
+      backLabel="← Volver"
       title="Gastos"
       action={userId ? <LinkButton href={routes.expenses.new} variant="primary" className="px-4 py-2">+ Nuevo gasto</LinkButton> : undefined}
     >
@@ -117,6 +117,11 @@ export default async function ExpensesPage() {
                 <p className="font-label text-ritual-micro tracking-[0.14em] uppercase opacity-60">
                   {getExpenseCategory(mostExpensive.category).icon} {mostExpensive.category} · {formatDate(mostExpensive.date, { day: 'numeric', month: 'short' })}
                 </p>
+                {mostExpensive.note && (
+                  <p className="font-dense font-extrabold text-base mt-2 truncate">
+                    {mostExpensive.note}
+                  </p>
+                )}
                 <div className="flex items-center justify-between pt-3 mt-3 border-t border-dashed border-ritual-paper-2 font-figure text-3xl">
                   <span>TOTAL</span>
                   <span>{formatARS(Number(mostExpensive.amount))}</span>
