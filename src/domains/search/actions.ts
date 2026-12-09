@@ -4,6 +4,7 @@ import { createClient } from '@/src/core/lib/supabase/server'
 import { searchCatalog } from '@/src/domains/search/service'
 import { routes } from '@/src/core/lib/routes'
 import { formatDate } from '@/src/core/lib/utils'
+import { todayDateOnly } from '@/src/core/lib/dates'
 
 export type OverlayGroup = 'shows' | 'artists' | 'venues'
 
@@ -58,7 +59,7 @@ export async function searchOverlay(query: string): Promise<OverlayResults> {
 /** Suggested artists and upcoming shows, shown before the user types. */
 export async function loadSearchSuggestions(): Promise<OverlaySuggestions> {
     const supabase = await createClient()
-    const today = new Date().toISOString().slice(0, 10)
+    const today = todayDateOnly()
     const [artistsRes, eventsRes] = await Promise.all([
         supabase.from('artists').select('id, name, genre').order('name').limit(MAX_PER_GROUP),
         supabase
