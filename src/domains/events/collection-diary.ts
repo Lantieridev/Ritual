@@ -14,6 +14,8 @@ export interface DiaryRow {
   href: string
   /** Foto del headliner cuando se conoce (modo demo); la grilla dibuja un fondo si falta. */
   image?: string | null
+  type?: 'recital' | 'festival'
+  genres?: string[]
 }
 
 export type CollectionView = 'grilla' | 'lista'
@@ -40,6 +42,14 @@ export function buildCollectionDiary(
       year: eventYear(ev.date),
       rating: ev.attendance?.[0]?.rating ?? null,
       href: routes.events.detail(ev.id),
+      type: ev.festival_id ? 'festival' : 'recital',
+      genres: Array.from(
+        new Set(
+          (ev.lineups ?? [])
+            .map((l) => (l.artists as { genre?: string | null } | undefined)?.genre)
+            .filter((g): g is string => Boolean(g))
+        )
+      ),
     }))
 }
 

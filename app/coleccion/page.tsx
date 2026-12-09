@@ -10,7 +10,7 @@ import { listMyEvents } from '@/src/domains/events/service'
 import { aggregateEventStats } from '@/src/domains/stats/aggregate'
 import { buildArtistShelves, buildCollectionTerritory, type CollectionArtist } from '@/src/domains/artists/collection-view'
 import { buildCollectionDiary, diaryHeadline, parseCollectionView } from '@/src/domains/events/collection-diary'
-import { CollectionDiaryHeader, CollectionDiaryGrid, CollectionDiaryList } from '@/src/domains/events/components'
+import { CollectionDiaryHeader, CollectionFilterableDiary } from '@/src/domains/events/components'
 import { routes } from '@/src/core/lib/routes'
 import { isPastEvent } from '@/src/core/lib/dates'
 import { LinkButton, EmptyState } from '@/src/core/components/ui'
@@ -132,7 +132,7 @@ async function CollectionDiaryView({ vista }: { vista?: string }) {
     return (
         <>
             <CollectionDiaryHeader headline={diaryHeadline(rows)} view={view} />
-            {view === 'lista' ? <CollectionDiaryList rows={rows} /> : <CollectionDiaryGrid rows={rows} />}
+            <CollectionFilterableDiary rows={rows} view={view} />
         </>
     )
 }
