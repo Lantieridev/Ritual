@@ -154,6 +154,82 @@ export default async function ProfilePage() {
                 </div>
             </div>
 
+            {/* Secciones de Perfil: Logros, Gastos, Wrapped, Agenda, Wishlist */}
+            <div className="max-w-3xl mx-auto mt-10 space-y-6" data-testid="perfil-sections">
+                <nav
+                    aria-label="Secciones de Perfil"
+                    className="flex flex-wrap items-center gap-2 border-b border-ritual-border-subtle pb-3"
+                >
+                    {[
+                        { href: '#logros', label: 'Logros' },
+                        { href: '#gastos', label: 'Gastos' },
+                        { href: '#wrapped', label: 'Wrapped' },
+                        { href: '#agenda', label: 'Agenda' },
+                        { href: '#wishlist', label: 'Wishlist' },
+                    ].map((item) => (
+                        <a
+                            key={item.href}
+                            href={item.href}
+                            className="inline-flex items-center min-h-[32px] px-3 py-1 border border-ritual-border-subtle bg-ritual-surface hover:bg-ritual-surface-high font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-light hover:text-white transition-colors"
+                        >
+                            {item.label}
+                        </a>
+                    ))}
+                </nav>
+
+                <div className="grid sm:grid-cols-2 gap-4">
+                    <section id="logros" className="scroll-mt-24 border border-ritual-border-subtle bg-ritual-surface p-4 flex flex-col justify-between gap-3">
+                        <div>
+                            <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text">Logros</h2>
+                            <p className="font-body text-sm text-ritual-gray-light mt-1">Medallas e hitos de tu historial en vivo.</p>
+                        </div>
+                        <LinkButton href={`${routes.stats}#logros`} variant="secondary" className="min-h-[36px] self-start">
+                            Ver logros
+                        </LinkButton>
+                    </section>
+
+                    <section id="gastos" className="scroll-mt-24 border border-ritual-border-subtle bg-ritual-surface p-4 flex flex-col justify-between gap-3">
+                        <div>
+                            <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text">Gastos</h2>
+                            <p className="font-body text-sm text-ritual-gray-light mt-1">Entradas, traslados y consumo por año.</p>
+                        </div>
+                        <LinkButton href={routes.expenses.list} variant="secondary" className="min-h-[36px] self-start">
+                            Abrir gastos
+                        </LinkButton>
+                    </section>
+
+                    <section id="wrapped" className="scroll-mt-24 border border-ritual-border-subtle bg-ritual-surface p-4 flex flex-col justify-between gap-3">
+                        <div>
+                            <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text">Wrapped</h2>
+                            <p className="font-body text-sm text-ritual-gray-light mt-1">Tu resumen anual de shows y artistas.</p>
+                        </div>
+                        <LinkButton href={routes.wrapped} variant="secondary" className="min-h-[36px] self-start">
+                            Ver Wrapped
+                        </LinkButton>
+                    </section>
+
+                    <section id="agenda" className="scroll-mt-24 border border-ritual-border-subtle bg-ritual-surface p-4 flex flex-col justify-between gap-3">
+                        <div>
+                            <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text">Agenda</h2>
+                            <p className="font-body text-sm text-ritual-gray-light mt-1">Próximos shows y recitales vividos ({wentCount}).</p>
+                        </div>
+                        <LinkButton href={routes.agenda} variant="secondary" className="min-h-[36px] self-start">
+                            Ir a mi agenda
+                        </LinkButton>
+                    </section>
+
+                    <section id="wishlist" className="scroll-mt-24 border border-ritual-border-subtle bg-ritual-surface p-4 flex flex-col justify-between gap-3 sm:col-span-2">
+                        <div>
+                            <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text">Wishlist</h2>
+                            <p className="font-body text-sm text-ritual-gray-light mt-1">Artistas que querés ver en vivo.</p>
+                        </div>
+                        <LinkButton href={routes.wishlist} variant="secondary" className="min-h-[36px] self-start">
+                            Ver wishlist
+                        </LinkButton>
+                    </section>
+                </div>
+            </div>
+
             {/* La cuenta demo nunca ve esta sección (y el servidor igual la rechaza). */}
             {canManageMfa(user) && (
                 <div className="max-w-3xl mx-auto mt-12" data-testid="perfil-mfa">
