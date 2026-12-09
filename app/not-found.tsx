@@ -11,7 +11,7 @@ export default function NotFound() {
     <main className="min-h-screen bg-ritual-bg text-ritual-bone flex flex-col items-center justify-center gap-6 px-6">
       <div className="relative inline-block">
         <div className="border-2 border-ritual-border bg-ritual-surface px-10 py-8 text-center">
-          <p className="font-label text-[9px] tracking-[0.2em] uppercase text-ritual-gray-text mb-2">Talón</p>
+          <p className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-2">Talón</p>
           <p className="font-display text-5xl text-ritual-bone">404</p>
         </div>
         <span
@@ -27,7 +27,7 @@ export default function NotFound() {
       </p>
       <Link
         href={routes.home}
-        className="font-label text-[10px] tracking-[0.14em] uppercase bg-ritual-red text-ritual-bone hover:bg-ritual-red-hover px-6 py-3 transition-colors"
+        className="font-label text-ritual-micro tracking-[0.14em] uppercase bg-ritual-red text-ritual-bone hover:bg-ritual-red-hover px-6 py-3 transition-colors"
       >
         Volver al inicio
       </Link>

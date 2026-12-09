@@ -155,7 +155,7 @@ export default async function EventExpensesPage({ params }: EventExpensesPagePro
           <div className="pt-2">
             <Link
               href={routes.events.detail(id)}
-              className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text hover:text-ritual-bone transition-colors underline underline-offset-4"
+              className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text hover:text-ritual-bone transition-colors underline underline-offset-4"
             >
               ← Volver al recital
             </Link>

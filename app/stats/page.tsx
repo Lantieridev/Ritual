@@ -66,7 +66,7 @@ export default async function StatsPage() {
                     <div className="flex flex-col items-center gap-5 py-24 text-center">
                         <h2 className="font-display text-4xl uppercase text-ritual-bone">Todavía no hay datos</h2>
                         <p className="font-body text-sm text-ritual-gray-text">Agregá recitales para ver tus números.</p>
-                        <Link href={routes.events.search} className="font-label text-[10px] tracking-[0.14em] uppercase bg-ritual-red text-ritual-bone px-6 py-3">
+                        <Link href={routes.events.search} className="font-label text-ritual-micro tracking-[0.14em] uppercase bg-ritual-red text-ritual-bone px-6 py-3">
                             Buscar shows
                         </Link>
                     </div>
@@ -283,7 +283,7 @@ export default async function StatsPage() {
                                             <li key={ev.id} className="border-b border-ritual-border">
                                                 <Link href={routes.events.detail(ev.id)} className="group flex items-center gap-4 py-3.5">
                                                     <div className="w-14 shrink-0 text-center">
-                                                        <p className="font-label text-[10px] font-bold text-ritual-gray-text uppercase">
+                                                        <p className="font-label text-ritual-micro font-bold text-ritual-gray-text uppercase">
                                                             {formatDate(date, { month: 'short' })} {date.getFullYear()}
                                                         </p>
                                                         <p className="font-display text-2xl text-ritual-bone leading-none">{date.getDate()}</p>

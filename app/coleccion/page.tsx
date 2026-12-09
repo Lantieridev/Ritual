@@ -73,7 +73,7 @@ export default async function CollectionPage({ searchParams }: PageProps) {
                             key={value}
                             href={`${routes.collection}?tab=${value}`}
                             aria-current={tab === value ? 'page' : undefined}
-                            className={`px-5 py-3 font-label text-[10px] tracking-[0.16em] uppercase border-b-2 -mb-px transition-colors ${tab === value ? 'border-ritual-red text-ritual-bone' : 'border-transparent text-ritual-gray-text hover:text-ritual-gray-text'
+                            className={`px-5 py-3 font-label text-ritual-micro tracking-[0.16em] uppercase border-b-2 -mb-px transition-colors ${tab === value ? 'border-ritual-red text-ritual-bone' : 'border-transparent text-ritual-gray-text hover:text-ritual-gray-text'
                                 }`}
                         >
                             {label}
@@ -217,7 +217,7 @@ async function ArtistsShelvesView() {
 
             {shelves.catalog.length > 0 && (
                 <section>
-                    <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Resto del catálogo</h2>
+                    <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Resto del catálogo</h2>
                     <ul className="flex flex-wrap gap-2">
                         {shelves.catalog.map((a) => (
                             <li key={a.id}>
@@ -237,7 +237,7 @@ function TerritoryBox({ label, value }: { label: string; value: string | number 
     return (
         <div className="border border-ritual-border bg-ritual-surface p-4 text-center">
             <p className="font-display text-2xl text-ritual-bone truncate">{value}</p>
-            <p className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-gray-text mt-1">{label}</p>
+            <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mt-1">{label}</p>
         </div>
     )
 }
@@ -246,7 +246,7 @@ function ArtistShelf({ title, artists }: { title: string; artists: Array<Collect
     if (artists.length === 0) return null
     return (
         <section>
-            <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">{title}</h2>
+            <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">{title}</h2>
             <ul className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                 {artists.map((artist) => (
                     <li key={artist.id}>
@@ -382,7 +382,7 @@ async function FestivalsTab() {
 function FestivalList({ title, festivals }: { title: string; festivals: CollectionFestival[] }) {
     return (
         <section>
-            <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">{title}</h2>
+            <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">{title}</h2>
             <ul className="divide-y divide-ritual-border-subtle">
                 {festivals.map((festival) => {
                     const status = festival.festivalAttendance?.[0]?.status
@@ -396,11 +396,11 @@ function FestivalList({ title, festivals }: { title: string; festivals: Collecti
                                     <p className="font-label text-xs text-ritual-gray-text mt-0.5">{[festival.city, festival.country].filter(Boolean).join(', ')}</p>
                                 </div>
                                 {status && FESTIVAL_STATUS_LABEL[status] && (
-                                    <span className="font-label text-[9px] uppercase tracking-[0.1em] text-ritual-red-hover border border-ritual-red/40 px-2 py-0.5 shrink-0">
+                                    <span className="font-label text-ritual-micro uppercase tracking-[0.1em] text-ritual-red-hover border border-ritual-red/40 px-2 py-0.5 shrink-0">
                                         {FESTIVAL_STATUS_LABEL[status]}
                                     </span>
                                 )}
-                                <span className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text opacity-0 group-hover:opacity-100 transition-opacity shrink-0">Ver →</span>
+                                <span className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text opacity-0 group-hover:opacity-100 transition-opacity shrink-0">Ver →</span>
                             </Link>
                         </li>
                     )

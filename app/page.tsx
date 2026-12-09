@@ -244,7 +244,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
       {upcomingFestivals.length > 0 && (
         <section className="snap-start py-12 md:py-28 bg-ritual-panel">
           <Container>
-          <p className="font-label text-[10px] tracking-[0.32em] text-ritual-red-hover uppercase">Se vienen · festivales</p>
+          <p className="font-label text-ritual-micro tracking-[0.32em] text-ritual-red-hover uppercase">Se vienen · festivales</p>
           <h2 className="font-display text-[7vh] leading-[0.9] uppercase text-ritual-bone mt-2 mb-10">
             Las romerías<br />del año
           </h2>
@@ -264,11 +264,11 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
                       <p className="font-display text-3xl uppercase text-ritual-bone md:truncate">
                         {f.name} {f.edition && <span className="text-ritual-red-hover">{f.edition}</span>}
                       </p>
-                      <p className="font-label text-[10px] text-ritual-gray-text mt-1">
+                      <p className="font-label text-ritual-micro text-ritual-gray-text mt-1">
                         {[f.city, f.country].filter(Boolean).join(', ')}
                       </p>
                     </div>
-                    <span className="font-label text-[10px] tracking-[0.16em] text-ritual-red-hover uppercase opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span className="font-label text-ritual-micro tracking-[0.16em] text-ritual-red-hover uppercase opacity-0 group-hover:opacity-100 transition-opacity">
                       Ver →
                     </span>
                   </Link>
@@ -287,7 +287,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
         <Container>
         <div className="flex flex-wrap items-end justify-between gap-4 mb-10">
           <div>
-            <p className="font-label text-[10px] tracking-[0.32em] text-ritual-red-hover uppercase">Tu archivo</p>
+            <p className="font-label text-ritual-micro tracking-[0.32em] text-ritual-red-hover uppercase">Tu archivo</p>
             <h2 className="font-display text-5xl uppercase text-ritual-bone mt-2">
               {archiveCount} talones
             </h2>
@@ -300,7 +300,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
           <div className="space-y-10">
             {years.map((year) => (
               <div key={year}>
-                <p className="font-label text-[10px] tracking-[0.14em] text-ritual-gray-text uppercase mb-3">{year}</p>
+                <p className="font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase mb-3">{year}</p>
                 <ul className="divide-y divide-ritual-border-subtle">
                   {byYear[year].map((ev) => {
                     const artists = ev.lineups?.map((l) => l.artists.name) ?? []
@@ -312,12 +312,12 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
                             <p className="font-dense font-extrabold text-ritual-bone line-clamp-2 md:truncate">
                               {ev.name || artists[0] || 'Recital'}
                             </p>
-                            <p className="font-label text-[10px] text-ritual-gray-text mt-0.5 truncate">
+                            <p className="font-label text-ritual-micro text-ritual-gray-text mt-0.5 truncate">
                               {ev.venues?.name}
                             </p>
                           </div>
                           {rating && <StarRating value={rating} size="xs" />}
-                          <span className="font-label text-[9px] tracking-[0.16em] text-ritual-red-hover uppercase opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
+                          <span className="font-label text-ritual-micro tracking-[0.16em] text-ritual-red-hover uppercase opacity-0 group-hover:opacity-100 transition-opacity shrink-0">
                             Ver →
                           </span>
                         </Link>
@@ -333,14 +333,14 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
           {userId !== null ? (
             <Link
               href={routes.events.new}
-              className="font-label text-[10px] tracking-[0.16em] text-ritual-gray-text uppercase border border-ritual-border px-6 py-3 inline-block"
+              className="font-label text-ritual-micro tracking-[0.16em] text-ritual-gray-text uppercase border border-ritual-border px-6 py-3 inline-block"
             >
               + Cargar a mano
             </Link>
           ) : (
             <Link
               href={routes.signup}
-              className="font-label text-[10px] tracking-[0.16em] text-ritual-bone uppercase bg-ritual-red px-6 py-3 inline-block"
+              className="font-label text-ritual-micro tracking-[0.16em] text-ritual-bone uppercase bg-ritual-red px-6 py-3 inline-block"
             >
               Crear mi archivo
             </Link>

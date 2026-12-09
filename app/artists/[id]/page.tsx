@@ -161,7 +161,7 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
                 <div className="absolute top-0 left-0 right-0 p-6 z-10">
                     <Link
                         href={routes.artists.list}
-                        className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-light-3 hover:text-ritual-bone transition-colors bg-ritual-bg/40 backdrop-blur-sm px-3 py-1.5"
+                        className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-light-3 hover:text-ritual-bone transition-colors bg-ritual-bg/40 backdrop-blur-sm px-3 py-1.5"
                     >
                         ← Artistas
                     </Link>
@@ -175,12 +175,12 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
                     </h1>
                     <div className="flex flex-wrap items-center gap-4 mt-3">
                         {timesSeen > 0 && (
-                            <span className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-red-hover">
+                            <span className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-red-hover">
                                 {timesSeen} {timesSeen === 1 ? 'vez' : 'veces'}{averageRating != null && ` · ${averageRating.toFixed(1)} promedio`}
                             </span>
                         )}
                         {tags.slice(0, 3).map((tag) => (
-                            <span key={tag} className="font-label text-[10px] uppercase tracking-[0.1em] text-ritual-gray-light-2 border border-ritual-border-2 px-2.5 py-0.5">
+                            <span key={tag} className="font-label text-ritual-micro uppercase tracking-[0.1em] text-ritual-gray-light-2 border border-ritual-border-2 px-2.5 py-0.5">
                                 {tag}
                             </span>
                         ))}
@@ -209,7 +209,7 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
                             href={spotifyUrl}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text hover:text-ritual-gray-text transition-colors"
+                            className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text hover:text-ritual-gray-text transition-colors"
                         >
                             Abrir en Spotify →
                         </a>

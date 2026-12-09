@@ -71,7 +71,7 @@ export function AddVenueTipForm({ venueId }: AddVenueTipFormProps) {
                         key={c}
                         type="button"
                         onClick={() => setCategory(c)}
-                        className={`px-3 py-1.5 font-label text-[10px] tracking-[0.1em] uppercase transition-colors ${category === c
+                        className={`px-3 py-1.5 font-label text-ritual-micro tracking-[0.1em] uppercase transition-colors ${category === c
                             ? 'bg-ritual-surface-high text-ritual-bone'
                             : 'text-ritual-gray-text hover:text-ritual-bone hover:bg-ritual-surface border border-ritual-border'
                             }`}
@@ -90,11 +90,11 @@ export function AddVenueTipForm({ venueId }: AddVenueTipFormProps) {
                 className="w-full border border-ritual-border bg-ritual-surface px-4 py-3 font-body text-sm text-ritual-bone placeholder-ritual-gray-mid focus:border-ritual-red focus:outline-none focus:ring-1 focus:ring-ritual-red/40 resize-none disabled:opacity-50"
             />
             <div className="flex items-center justify-between gap-3">
-                <p className="font-label text-[10px] text-ritual-gray-text">{body.length}/{MAX_BODY}</p>
+                <p className="font-label text-ritual-micro text-ritual-gray-text">{body.length}/{MAX_BODY}</p>
                 <button
                     type="submit"
                     disabled={isPending}
-                    className="ritual-cta bg-ritual-red text-ritual-bone px-5 py-2 font-label text-[10px] tracking-[0.14em] uppercase disabled:opacity-50"
+                    className="ritual-cta bg-ritual-red text-ritual-bone px-5 py-2 font-label text-ritual-micro tracking-[0.14em] uppercase disabled:opacity-50"
                 >
                     {isPending ? 'Publicando…' : 'Publicar tip'}
                 </button>

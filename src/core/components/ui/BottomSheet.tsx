@@ -134,7 +134,7 @@ export function BottomSheet({ open, onClose, title, subtitle, children, classNam
                     {subtitle && (
                         <p
                             id={subtitleId}
-                            className="mt-1.5 font-label text-[9px] uppercase tracking-[0.18em] text-ritual-gray-mid-2"
+                            className="mt-1.5 font-label text-ritual-micro uppercase tracking-[0.18em] text-ritual-gray-mid-2"
                         >
                             {subtitle}
                         </p>

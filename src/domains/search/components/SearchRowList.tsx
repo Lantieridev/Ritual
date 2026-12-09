@@ -31,12 +31,12 @@ export function SearchRowList({ rows }: SearchRowListProps) {
                 {row.title}
               </span>
               {row.meta && (
-                <span className="block font-label text-[9px] tracking-[0.1em] uppercase text-ritual-gray-mid-2 mt-1 truncate">
+                <span className="block font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-mid-2 mt-1 truncate">
                   {row.meta}
                 </span>
               )}
             </span>
-            <span className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-red-hover whitespace-nowrap">
+            <span className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-red-hover whitespace-nowrap">
               {rowTag(row)}
             </span>
           </Link>

@@ -13,7 +13,7 @@ const VIEWS: Array<{ value: CollectionView; label: string }> = [
 ]
 
 const TOGGLE_BASE =
-  'flex min-h-[44px] items-center px-3 border border-ritual-mobile-line font-label text-[9px] tracking-[0.14em] uppercase'
+  'flex min-h-[44px] items-center px-3 border border-ritual-mobile-line font-label text-ritual-micro tracking-[0.14em] uppercase'
 
 /**
  * Toggle de vista server-rendered — dos `Link`s, no un solo botón que
@@ -24,7 +24,7 @@ export function CollectionDiaryHeader({ headline, view }: CollectionDiaryHeaderP
   return (
     <div className="flex items-end justify-between gap-3 mt-5">
       {headline && (
-        <p className="font-label text-[9px] tracking-[0.18em] uppercase text-ritual-gray-mid-2">{headline}</p>
+        <p className="font-label text-ritual-micro tracking-[0.18em] uppercase text-ritual-gray-mid-2">{headline}</p>
       )}
       <ul role="list" aria-label="Vista de la colección" className="flex gap-2">
         {VIEWS.map(({ value, label }) => {

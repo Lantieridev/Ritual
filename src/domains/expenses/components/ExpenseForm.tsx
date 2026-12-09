@@ -131,7 +131,7 @@ export function ExpenseForm({ events, expense }: ExpenseFormProps) {
         <Button type="submit" variant="primary" disabled={isSubmitting}>
           {isSubmitting ? 'Guardando...' : isEdit ? 'Guardar cambios' : 'Agregar gasto'}
         </Button>
-        <Link href={cancelHref} className="inline-flex items-center justify-center font-label text-[10px] tracking-[0.14em] uppercase border border-ritual-border text-ritual-bone hover:border-ritual-border-2 hover:bg-ritual-surface px-6 py-2.5 transition-colors">
+        <Link href={cancelHref} className="inline-flex items-center justify-center font-label text-ritual-micro tracking-[0.14em] uppercase border border-ritual-border text-ritual-bone hover:border-ritual-border-2 hover:bg-ritual-surface px-6 py-2.5 transition-colors">
           Cancelar
         </Link>
       </div>

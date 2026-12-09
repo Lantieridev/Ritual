@@ -81,7 +81,7 @@ export function Navbar({ user, unreadNotifications = 0 }: NavbarProps) {
                                     key={href}
                                     href={href}
                                     aria-current={active ? 'page' : undefined}
-                                    className={`relative px-3 py-1.5 font-label text-[10px] tracking-[0.16em] uppercase transition-colors whitespace-nowrap ${active
+                                    className={`relative px-3 py-1.5 font-label text-ritual-micro tracking-[0.16em] uppercase transition-colors whitespace-nowrap ${active
                                         ? 'text-white bg-ritual-surface-high'
                                         : 'text-ritual-gray-text hover:text-white hover:bg-ritual-surface'
                                         }`}
@@ -106,7 +106,7 @@ export function Navbar({ user, unreadNotifications = 0 }: NavbarProps) {
                     {user && (
                         <Link
                             href={routes.events.new}
-                            className="ritual-cta hidden sm:inline-flex font-label text-[10px] tracking-[0.14em] uppercase bg-ritual-red text-ritual-bone px-4 py-2"
+                            className="ritual-cta hidden sm:inline-flex font-label text-ritual-micro tracking-[0.14em] uppercase bg-ritual-red text-ritual-bone px-4 py-2"
                         >
                             + Cargar show
                         </Link>

@@ -18,7 +18,7 @@ export function EventWeather({ weather, hasVenueCoords, isPast }: EventWeatherPr
   if (!hasVenueCoords) {
     return (
       <section className="border-t border-ritual-border-subtle pt-8">
-        <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-3">Clima</h2>
+        <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-3">Clima</h2>
         <p className="font-body text-sm text-ritual-gray-text">
           Todavía no sabemos la ubicación exacta de esta sede, así que no podemos calcular el clima.
         </p>
@@ -29,7 +29,7 @@ export function EventWeather({ weather, hasVenueCoords, isPast }: EventWeatherPr
   if (!weather) {
     return (
       <section className="border-t border-ritual-border-subtle pt-8">
-        <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-3">Clima</h2>
+        <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-3">Clima</h2>
         <p className="font-body text-sm text-ritual-gray-text">
           {isPast
             ? 'No se pudo obtener el clima histórico de esta fecha.'
@@ -41,7 +41,7 @@ export function EventWeather({ weather, hasVenueCoords, isPast }: EventWeatherPr
 
   return (
     <section className="border-t border-ritual-border-subtle pt-8">
-      <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-3">
+      <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-3">
         Clima {isPast ? 'del show' : '(pronóstico)'}
       </h2>
       <div className="flex items-center gap-4 bg-ritual-surface border border-ritual-border px-5 py-4">

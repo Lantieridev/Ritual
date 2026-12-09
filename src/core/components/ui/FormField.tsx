@@ -26,7 +26,7 @@ export function FormField({
     <div>
       <label
         htmlFor={id}
-        className="block font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text mb-1.5"
+        className="block font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text mb-1.5"
       >
         {label}
         {required ? <span className="text-ritual-red-hover"> *</span> : null}

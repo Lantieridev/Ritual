@@ -117,7 +117,7 @@ export function PhotoGallery({ eventId, initialPhotos, canUpload = true }: Photo
 
             {/* Upload button */}
             {canUpload && <div className="flex items-center gap-3">
-                <label className="inline-flex items-center gap-2 cursor-pointer border border-ritual-border bg-ritual-surface hover:bg-ritual-surface-high px-4 py-2 font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text hover:text-ritual-bone transition-all">
+                <label className="inline-flex items-center gap-2 cursor-pointer border border-ritual-border bg-ritual-surface hover:bg-ritual-surface-high px-4 py-2 font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text hover:text-ritual-bone transition-all">
                     <span>{uploading ? 'Subiendo…' : '+ Agregar foto'}</span>
                     <input
                         ref={fileInputRef}

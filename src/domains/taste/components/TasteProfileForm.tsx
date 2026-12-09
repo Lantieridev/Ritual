@@ -66,7 +66,7 @@ export function TasteProfileForm({ genres, defaultGenres = [], defaultBirthYear 
     return (
         <form onSubmit={handleSubmit} className="space-y-6">
             <div className="space-y-1.5">
-                <p id="taste-genres-heading" className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text">
+                <p id="taste-genres-heading" className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text">
                     Géneros favoritos
                 </p>
                 <GenrePicker genres={genres} defaultSelected={defaultGenres} labelledBy="taste-genres-heading" />

@@ -45,7 +45,7 @@ export default async function ModerationEventsPage() {
   return (
     <div className="p-6 md:p-10 max-w-5xl">
       <div className="mb-10">
-        <p className="font-label text-[10px] tracking-[0.32em] text-ritual-red-hover uppercase">Pendientes</p>
+        <p className="font-label text-ritual-micro tracking-[0.32em] text-ritual-red-hover uppercase">Pendientes</p>
         <h1 className="font-display text-5xl uppercase text-ritual-bone mt-2">
           Eventos
         </h1>
@@ -63,9 +63,9 @@ export default async function ModerationEventsPage() {
           <table className="w-full text-left">
             <thead className="bg-ritual-panel border-b border-ritual-border-subtle">
               <tr>
-                <th className="px-6 py-4 font-label text-[10px] tracking-[0.14em] text-ritual-gray-text uppercase">Evento / Headliner</th>
-                <th className="px-6 py-4 font-label text-[10px] tracking-[0.14em] text-ritual-gray-text uppercase">Sede & Fecha</th>
-                <th className="px-6 py-4 font-label text-[10px] tracking-[0.14em] text-ritual-gray-text uppercase text-right">Acciones</th>
+                <th className="px-6 py-4 font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase">Evento / Headliner</th>
+                <th className="px-6 py-4 font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase">Sede & Fecha</th>
+                <th className="px-6 py-4 font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase text-right">Acciones</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-ritual-border-subtle">
@@ -75,11 +75,11 @@ export default async function ModerationEventsPage() {
                   <tr key={ev.id} className="group hover:bg-ritual-bg transition-colors">
                     <td className="px-6 py-4">
                       <p className="font-dense font-extrabold text-ritual-bone uppercase">{title}</p>
-                      <p className="font-label text-[10px] text-ritual-gray-light-2">{ev.id}</p>
+                      <p className="font-label text-ritual-micro text-ritual-gray-light-2">{ev.id}</p>
                     </td>
                     <td className="px-6 py-4">
                       <p className="font-body text-sm text-ritual-gray-text uppercase">{ev.venue?.name || 'Sin Sede'}</p>
-                      <p className="font-label text-[10px] text-ritual-gray-light-2 mt-1">
+                      <p className="font-label text-ritual-micro text-ritual-gray-light-2 mt-1">
                         {formatDate(ev.date, { day: 'numeric', month: 'long', year: 'numeric' })}
                       </p>
                     </td>

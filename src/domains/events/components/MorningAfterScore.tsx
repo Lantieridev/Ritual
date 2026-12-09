@@ -52,7 +52,7 @@ export function MorningAfterScore({ eventId }: { eventId: string }) {
                 })}
             </div>
             {error && (
-                <p role="alert" className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-red-hover mt-2">
+                <p role="alert" className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-red-hover mt-2">
                     {error}
                 </p>
             )}

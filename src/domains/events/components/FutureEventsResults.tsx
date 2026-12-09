@@ -115,7 +115,7 @@ export function FutureEventsResults({ events, searchQuery, compact }: FutureEven
                                 <p className="font-semibold text-white truncate text-sm">{ev.title}</p>
                                 <span
                                     title="Dato verificado por Ticketmaster, no cargado a mano por un usuario"
-                                    className="shrink-0 inline-flex items-center gap-1 rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-sky-300"
+                                    className="shrink-0 inline-flex items-center gap-1 rounded-full border border-sky-500/30 bg-sky-500/10 px-2 py-0.5 text-ritual-micro font-semibold uppercase tracking-wide text-sky-300"
                                 >
                                     🎟️ Verificado
                                 </span>
@@ -135,7 +135,7 @@ export function FutureEventsResults({ events, searchQuery, compact }: FutureEven
                                 type="button"
                                 disabled={isLoading || isAdded}
                                 onClick={() => handleAdd(ev)}
-                                className={`inline-flex items-center justify-center rounded border px-3 py-1.5 text-[10px] font-semibold transition-colors disabled:cursor-not-allowed ${isAdded
+                                className={`inline-flex items-center justify-center rounded border px-3 py-1.5 text-ritual-micro font-semibold transition-colors disabled:cursor-not-allowed ${isAdded
                                     ? 'border-green-500/30 bg-green-500/10 text-green-400'
                                     : 'border-white/15 text-zinc-300 hover:border-white/30 hover:text-white hover:bg-white/5 disabled:opacity-50'
                                     }`}

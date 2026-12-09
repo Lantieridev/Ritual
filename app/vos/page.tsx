@@ -25,7 +25,7 @@ export default async function GuestMenuPage() {
         <main className="min-h-screen bg-ritual-bg text-ritual-bone">
             <div className="mx-auto max-w-md px-6 py-16 space-y-8">
                 <div>
-                    <p className="font-label text-[10px] tracking-[0.3em] uppercase text-ritual-red-hover mb-2">Modo demo</p>
+                    <p className="font-label text-ritual-micro tracking-[0.3em] uppercase text-ritual-red-hover mb-2">Modo demo</p>
                     <h1 className="font-display text-5xl uppercase leading-[0.9]">Vos</h1>
                 </div>
                 <ul className="divide-y divide-ritual-border-subtle border-y border-ritual-border-subtle">
@@ -34,7 +34,7 @@ export default async function GuestMenuPage() {
                             <Link href={link.href} className="flex items-center justify-between gap-4 py-5">
                                 <span>
                                     <span className="block font-display text-2xl uppercase">{link.label}</span>
-                                    <span className="block font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text">{link.hint}</span>
+                                    <span className="block font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text">{link.hint}</span>
                                 </span>
                                 <span aria-hidden="true" className="text-ritual-gray-text">→</span>
                             </Link>
