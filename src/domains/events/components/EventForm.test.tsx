@@ -258,7 +258,7 @@ describe('EventForm — create mode', () => {
     await userEvent.type(screen.getByLabelText(/Fecha/), '2024-05-01')
     await userEvent.click(screen.getByRole('button', { name: 'Guardar y generar el talón' }))
 
-    expect(screen.getByRole('alert')).toHaveTextContent('Debes elegir una sede.')
+    expect(screen.getByRole('alert')).toHaveTextContent('Tenés que elegir una sede.')
     expect(createEventMock).not.toHaveBeenCalled()
   })
 

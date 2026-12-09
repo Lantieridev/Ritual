@@ -220,6 +220,7 @@ export function EventChat({ eventId }: EventChatProps) {
       {/* Formulario de envío */}
       <form onSubmit={handleSubmit} className="space-y-2 border-t border-ritual-border-subtle pt-4">
         <textarea
+          aria-label="Mensaje del chat del show"
           value={body}
           onChange={(e) => setBody(e.target.value.slice(0, MAX_BODY))}
           onKeyDown={handleKeyDown}

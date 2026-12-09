@@ -98,6 +98,7 @@ export function ExpenseSplitControl({ expenseId, splits, onChange }: ExpenseSpli
             <form onSubmit={handleAdd} className="flex items-center gap-2">
                 <input
                     type="text"
+                    aria-label="Usuario para compartir gasto"
                     value={username}
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Compartir con @usuario"
