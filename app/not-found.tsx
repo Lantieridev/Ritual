@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { routes } from '@/src/core/lib/routes'
 
-export const metadata = { title: 'Página no encontrada — RITUAL' }
+export const metadata = { title: 'Página no encontrada | RITUAL' }
 
 /**
  * Página 404 global cuando la ruta no existe.

@@ -11,7 +11,7 @@ const SignupPageQuery = gql`
     }
 `
 
-export const metadata = { title: 'Crear cuenta — RITUAL' }
+export const metadata = { title: 'Crear cuenta | RITUAL' }
 
 export default async function SignupPage() {
     const supabase = await createClient()

@@ -9,9 +9,9 @@ describe('document titles (WCAG 2.4.2)', () => {
     const pages = await Promise.all([import('./login/page'), import('./signup/page'), import('./not-found')])
 
     expect(pages.map((page) => page.metadata?.title)).toEqual([
-      'Ingresar — RITUAL',
-      'Crear cuenta — RITUAL',
-      'Página no encontrada — RITUAL',
+      'Ingresar | RITUAL',
+      'Crear cuenta | RITUAL',
+      'Página no encontrada | RITUAL',
     ])
   })
 })

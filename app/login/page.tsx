@@ -3,7 +3,7 @@ import { createClient } from '@/src/core/lib/supabase/server'
 import { LoginForm, DemoLoginButton } from '@/src/domains/auth/components'
 import { getDemoCredentials } from '@/src/core/auth/demo-account'
 
-export const metadata = { title: 'Ingresar — RITUAL' }
+export const metadata = { title: 'Ingresar | RITUAL' }
 
 export default async function LoginPage({ searchParams }: { searchParams?: Promise<{ demo?: string }> }) {
     const params = searchParams ? await searchParams : {}
