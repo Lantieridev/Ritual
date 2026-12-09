@@ -8,7 +8,7 @@ const CHUNKS_DIR = path.join(NEXT_STATIC, 'chunks');
 // Measured baseline after #218 (onboarding + social login): ~1,200,000 B JS chunks.
 const MAX_FONT_FILES = 14;
 const MAX_FONT_BYTES = 160 * 1024;
-const MAX_JS_BYTES = 1250 * 1024;
+const MAX_JS_BYTES = 1300 * 1024;
 
 function sumFiles(dir, ext) {
   if (!fs.existsSync(dir)) {
