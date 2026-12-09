@@ -30,7 +30,7 @@ export function PageShell({
   children,
 }: PageShellProps) {
   return (
-    <main className="min-h-screen bg-ritual-bg text-ritual-bone pt-6 md:pt-20 pb-[var(--ritual-mobile-clearance)] md:pb-16">
+    <main className="min-h-screen bg-ritual-bg text-ritual-bone pt-[calc(env(safe-area-inset-top)+1.5rem)] md:pt-20 pb-[var(--ritual-mobile-clearance)] md:pb-16">
       <div className="max-w-7xl mx-auto px-6 md:px-8">
         {backHref ? (
           <Link

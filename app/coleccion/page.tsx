@@ -93,11 +93,18 @@ export default async function CollectionPage({ searchParams }: PageProps) {
                 que acá no existen — deuda de copy aceptada para v1 (D-9),
                 no una pantalla nueva de texto para no tocar PageShell. */}
             <div className="md:hidden" data-testid="coleccion-mobile">
+                {/* Cargar un show vive arriba de la lista, en el flujo (no flotante). */}
+                {!isGuest && (
+                    <Link
+                        href={routes.events.new}
+                        className="flex w-full items-center justify-center min-h-[48px] mb-2 bg-ritual-red text-ritual-white font-figure text-[18px] tracking-[0.08em] uppercase"
+                    >
+                        Cargar show
+                    </Link>
+                )}
                 {mobileDiary}
                 {/* Sin cuenta no hay dónde guardar un show: se manda a crearla. */}
-                {isGuest
-                    ? <MobileHeroAction label="Crear mi cuenta" href={routes.signup} />
-                    : <MobileHeroAction label="Cargar un show" href={routes.events.new} />}
+                {isGuest && <MobileHeroAction label="Crear mi cuenta" href={routes.signup} />}
             </div>
         </PageShell>
     )
@@ -121,9 +128,8 @@ async function CollectionDiaryView({ vista }: { vista?: string }) {
     )
 
     if (rows.length === 0) {
-        // Sin `action`: el CTA "Cargar un show" ya lo pone <MobileHeroAction/>
-        // fijo abajo (llamado incondicionalmente por CollectionPage) — un
-        // segundo botón acá sería el mismo talón dos veces en la pantalla.
+        // Sin `action`: el CTA "Cargar show" ya va arriba de la lista
+        // (CollectionPage) — un segundo botón acá sería el mismo dos veces.
         return <EmptyState title="Todavía no cargaste ningún show." description="Los que ya viste también cuentan." />
     }
 

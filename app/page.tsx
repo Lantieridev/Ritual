@@ -245,6 +245,17 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
         />
       </React.Suspense>
 
+      {!isGuest && heroState.kind !== 'past-only' && heroState.kind !== 'first-time' && (
+        <div className="px-5 md:px-10 py-4 bg-ritual-panel border-t border-dashed border-ritual-border-subtle">
+          <Link
+            href={routes.events.new}
+            className="inline-flex items-center justify-center min-h-[48px] w-full md:w-auto px-6 bg-ritual-red text-ritual-white font-figure text-[18px] tracking-[0.08em] uppercase"
+          >
+            Cargar show
+          </Link>
+        </div>
+      )}
+
       {!isGuest && suggestionsElement}
 
       {upcomingFestivals.length > 0 && (

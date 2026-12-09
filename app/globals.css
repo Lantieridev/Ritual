@@ -587,3 +587,14 @@ html {
   .wrp-plate, .wrp-in, .wrp-pop, .wrp-push, .wrp-grow { animation: none; }
   .wrp-progress { animation: none; transform: scaleX(1); }
 }
+
+/* Mobile search view slides down from the top; motion-safe: gates its use. */
+@keyframes ritual-search-in {
+  from { transform: translateY(-24px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Search inputs: the surrounding row shows focus (red rule), so the global ring is dropped. */
+.ritual-search-input:focus-visible {
+  outline: none;
+}

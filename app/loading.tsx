@@ -2,7 +2,7 @@ import { Skeleton } from "@/src/core/components/ui/Skeleton"
 
 export default function Loading() {
   return (
-    <main className="min-h-screen bg-ritual-bg text-ritual-bone pt-6 md:pt-20 pb-[var(--ritual-mobile-clearance)] md:pb-16">
+    <main className="min-h-screen bg-ritual-bg text-ritual-bone pt-[calc(env(safe-area-inset-top)+1.5rem)] md:pt-20 pb-[var(--ritual-mobile-clearance)] md:pb-16">
       <div className="max-w-7xl mx-auto px-6 md:px-8 space-y-8">
         <div className="space-y-4">
           <Skeleton className="h-12 w-48 bg-ritual-surface-high motion-reduce:animate-none" />
