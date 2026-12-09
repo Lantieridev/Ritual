@@ -7,6 +7,7 @@ vi.mock('@/src/domains/festivals/service', () => ({
   insertFestival: vi.fn(),
   removeFestival: vi.fn(),
   saveFestivalAttendance: vi.fn(),
+  setFestivalArtistSeen: vi.fn(),
   linkEventToFestival: vi.fn(),
 }))
 
@@ -24,6 +25,7 @@ import {
   insertFestival,
   removeFestival,
   saveFestivalAttendance,
+  setFestivalArtistSeen,
   linkEventToFestival,
 } from '@/src/domains/festivals/service'
 import { POST } from '@/app/api/graphql/route'
@@ -246,5 +248,27 @@ describe('festivals GraphQL parity additions', () => {
     expect(body.data.festival.festivalEvents[0].event.lineups).toEqual([
       { artist: { name: 'Bandalos Chinos' }, stage: 'Escenario Norte', startTime: '21:30' },
     ])
+  })
+})
+
+describe('festival seen artists', () => {
+  it('setFestivalArtistSeen forwards ids and the seen flag', async () => {
+    vi.mocked(setFestivalArtistSeen).mockResolvedValue({})
+    const body = await query(
+      'mutation { setFestivalArtistSeen(festivalId: "f1", artistId: "a1", seen: true) { success } }'
+    )
+    expect(body.data).toEqual({ setFestivalArtistSeen: { success: true } })
+    expect(setFestivalArtistSeen).toHaveBeenCalledWith('f1', 'a1', true)
+  })
+
+  it('exposes seenArtistIds on a festival', async () => {
+    vi.mocked(findFestivalById).mockResolvedValue({
+      id: 'f1', name: 'Cosquín', edition: null, start_date: '2026-02-14', end_date: null, venue_id: null,
+      city: null, country: null, website: null, poster_url: null, notes: null, created_at: '2026-01-01',
+      venues: null, festival_events: [], festival_attendance: [],
+      festival_attendance_artists: [{ artist_id: 'a1' }, { artist_id: 'a2' }],
+    } as Festival)
+    const body = await query('{ festival(id: "f1") { seenArtistIds } }')
+    expect(body.data.festival.seenArtistIds).toEqual(['a1', 'a2'])
   })
 })

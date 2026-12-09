@@ -5,6 +5,7 @@ import {
     insertFestival,
     removeFestival,
     saveFestivalAttendance,
+    setFestivalArtistSeen,
     linkEventToFestival,
 } from '@/src/domains/festivals/service'
 import type { Festival } from '@/src/domains/festivals/service'
@@ -90,6 +91,10 @@ FestivalRef.implement({
         venue: t.field({ type: FestivalVenueSummaryRef, nullable: true, resolve: (f) => f.venues }),
         festivalEvents: t.field({ type: [FestivalEventEntryRef], resolve: (f) => f.festival_events }),
         festivalAttendance: t.field({ type: [FestivalAttendanceEntryRef], resolve: (f) => f.festival_attendance }),
+        seenArtistIds: t.field({
+            type: ['ID'],
+            resolve: (f) => (f.festival_attendance_artists ?? []).map((a) => a.artist_id),
+        }),
     }),
 })
 
@@ -186,6 +191,19 @@ builder.mutationField('saveFestivalAttendance', (t) =>
                 )
             )
         },
+    })
+)
+
+builder.mutationField('setFestivalArtistSeen', (t) =>
+    t.field({
+        type: MutationResultRef,
+        args: {
+            festivalId: t.arg.id({ required: true }),
+            artistId: t.arg.id({ required: true }),
+            seen: t.arg.boolean({ required: true }),
+        },
+        resolve: async (_root, args) =>
+            toMutationResult(await setFestivalArtistSeen(String(args.festivalId), String(args.artistId), args.seen)),
     })
 )
 
