@@ -1,10 +1,9 @@
 'use client'
 
 import { useState } from 'react'
-import { createClient } from '@/src/core/lib/supabase/client'
+import { signInWithOAuthAction } from '@/src/core/auth/actions'
 import { useDictionary } from '@/src/core/i18n/client'
 import {
-    buildOAuthRedirectTo,
     getEnabledOAuthProviders,
     type OAuthProviderId,
 } from '@/src/core/auth/oauth'
@@ -114,16 +113,13 @@ export function SocialLoginButtons({ enabledProviders, nextPath }: SocialLoginBu
         setError(null)
         setLoadingProvider(provider)
         try {
-            const supabase = createClient()
-            const redirectTo = buildOAuthRedirectTo(window.location.origin, nextPath)
-            const { error: oauthError } = await supabase.auth.signInWithOAuth({
-                provider,
-                options: { redirectTo },
-            })
-            if (oauthError) {
+            const result = await signInWithOAuthAction(provider, window.location.origin, nextPath)
+            if (result.error || !result.url) {
                 setError(t.auth.oauth.errorGeneric)
                 setLoadingProvider(null)
+                return
             }
+            window.location.assign(result.url)
         } catch {
             setError(t.auth.oauth.errorGeneric)
             setLoadingProvider(null)
