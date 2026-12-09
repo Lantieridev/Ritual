@@ -197,6 +197,48 @@ export async function saveFestivalAttendance(
 }
 
 /**
+ * Marks (or unmarks) an artist of the festival lineup as seen by the current
+ * user. The festival day is inferred in the database from
+ * festival_events -> lineups, so the client never sends it.
+ */
+export async function setFestivalArtistSeen(
+    festivalId: string,
+    artistId: string,
+    seen: boolean
+): Promise<ActionResult> {
+    const festivalErr = validateUUID(festivalId, 'Festival')
+    if (festivalErr) return { error: festivalErr }
+    const artistErr = validateUUID(artistId, 'Artista')
+    if (artistErr) return { error: artistErr }
+
+    const userId = await getCurrentUserId()
+    if (!userId) return { error: 'Usuario no autenticado' }
+
+    const supabase = await createClient()
+    const { error } = seen
+        ? await supabase
+              .from('festival_attendance_artists')
+              .upsert(
+                  { festival_id: festivalId, user_id: userId, artist_id: artistId },
+                  { onConflict: 'user_id,festival_id,artist_id', ignoreDuplicates: true }
+              )
+        : await supabase
+              .from('festival_attendance_artists')
+              .delete()
+              .eq('festival_id', festivalId)
+              .eq('user_id', userId)
+              .eq('artist_id', artistId)
+
+    if (error) {
+        console.error('Error guardando artista visto en el festival:', error)
+        return { error: sanitizeError(error) }
+    }
+
+    revalidatePath(routes.festivals.detail(festivalId))
+    return {}
+}
+
+/**
  * Vincula un evento a un día del festival. Sigue la misma regla de
  * `insertFestival`: sólo quien puede crear el festival tiene sentido que le
  * arme el line-up de días/eventos.
