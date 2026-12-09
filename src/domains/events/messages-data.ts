@@ -20,13 +20,14 @@ export interface EventMessage {
  * tiene FK directa desde event_messages (user_id apunta a auth.users, no a
  * profiles) así que no se puede embeber en una sola query de PostgREST.
  */
-export async function getEventMessages(eventId: string): Promise<EventMessage[]> {
+export async function getEventMessages(eventId: string, limit = 50): Promise<EventMessage[]> {
     const supabase = await createClient()
     const { data: messages, error } = await supabase
         .from('event_messages')
         .select('id, user_id, body, created_at')
         .eq('event_id', eventId)
-        .order('created_at', { ascending: true })
+        .order('created_at', { ascending: false })
+        .limit(limit)
 
     if (error) {
         console.error('Error cargando mensajes del evento:', error)
@@ -42,7 +43,7 @@ export async function getEventMessages(eventId: string): Promise<EventMessage[]>
 
     const usernameById = new Map((profiles ?? []).map((p) => [p.id, p.username as string | null]))
 
-    return messages.map((m) => ({
+    return [...messages].reverse().map((m) => ({
         id: m.id,
         user_id: m.user_id,
         body: m.body,
