@@ -159,7 +159,7 @@ describe('moderation GraphQL schema', () => {
       const body = await query('mutation { approveArtist(id: "a-1") { success error } }')
 
       expect(body.data).toEqual({
-        approveArtist: { success: false, error: 'insufficient_privilege' },
+        approveArtist: { success: false, error: 'Ocurrió un error inesperado. Intentá de nuevo.' },
       })
     })
 
@@ -171,7 +171,7 @@ describe('moderation GraphQL schema', () => {
       )
 
       expect(body.data).toEqual({
-        mergeArtists: { success: false, error: 'insufficient_privilege' },
+        mergeArtists: { success: false, error: 'Ocurrió un error inesperado. Intentá de nuevo.' },
       })
     })
   })

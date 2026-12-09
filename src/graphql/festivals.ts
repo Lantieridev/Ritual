@@ -175,7 +175,7 @@ builder.mutationField('saveFestivalAttendance', (t) =>
         resolve: async (_root, args) => {
             // Festivals have no "missed" attendance state (only events do).
             if (args.status === 'missed') {
-                return toMutationResult({ error: 'Estado de asistencia no válido para festivales' })
+                return toMutationResult({ error: 'Estado de asistencia no válido para festivales', errorCode: 'VALIDATION' })
             }
             return toMutationResult(
                 await saveFestivalAttendance(
