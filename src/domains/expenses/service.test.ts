@@ -236,6 +236,7 @@ describe('insertExpense', () => {
     expect(builder.insert).toHaveBeenCalledWith({
       user_id: 'user-1',
       amount: 150,
+      currency: 'ARS',
       category: 'Entrada',
       note: 'Con descuento',
       event_id: VALID_EVENT_ID,

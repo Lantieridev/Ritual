@@ -16,6 +16,7 @@ import { listEvents } from '@/src/domains/events/service'
 import { buildDemoData, getDemoExpenseSummary, getDemoSpendEstimate, isDemoId } from '@/src/domains/demo/data'
 import type { Expense, EventWithRelations } from '@/src/core/types'
 import { EXPENSES_AUTH_REQUIRED_MESSAGE, EXPENSES_TRANSIENT_ERROR_MESSAGE } from './messages'
+import { normalizeCurrency } from './currencies'
 
 export type { ExpenseSummary, VenueArtistSpendEstimate, ExpenseSplitUser }
 
@@ -154,6 +155,7 @@ export async function insertExpense(formData: ExpenseCreateInput): Promise<Actio
     .insert({
       user_id: r.userId,
       amount,
+      currency: normalizeCurrency((formData as { currency?: string }).currency),
       category,
       note: sanitizeText(formData.note, MAX_NOTE_LENGTH),
       event_id: formData.event_id || null,
