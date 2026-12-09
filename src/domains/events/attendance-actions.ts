@@ -7,7 +7,7 @@ import type { ActionResult } from '@/src/core/types'
 
 export type AttendanceStatus = 'interested' | 'going' | 'went' | 'missed'
 
-export const MISSED_REASONS = [
+const MISSED_REASONS = [
     'money',
     'company',
     'transport',
