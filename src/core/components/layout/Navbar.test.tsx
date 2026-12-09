@@ -141,4 +141,22 @@ describe('Navbar', () => {
     fireEvent.mouseDown(document.body)
     expect(input).toHaveAttribute('aria-expanded', 'false')
   })
+
+  it('mobile search is never blank before typing: hint, shortcut chips and static fallback copy', () => {
+    window.localStorage.clear()
+    render(<Navbar user={null} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Buscar' }))
+    const dialog = screen.getByRole('dialog')
+    expect(within(dialog).getByText('Buscá un show, un artista o una sede.')).toBeInTheDocument()
+    expect(within(dialog).getByRole('link', { name: 'En cartelera' })).toHaveAttribute('href', '/buscar?tab=cartelera&source=future')
+    expect(within(dialog).getByRole('link', { name: 'Cerca tuyo' })).toHaveAttribute('href', '/buscar?tab=archivo&filtro=cerca')
+    expect(within(dialog).getByRole('link', { name: 'Rock' })).toBeInTheDocument()
+    expect(within(dialog).getByText(/Todavía no hay sugerencias/)).toBeInTheDocument()
+  })
+
+  it('desktop dropdown shows the same empty state when focused with nothing typed', () => {
+    render(<Navbar user={null} />)
+    fireEvent.focus(screen.getByRole('combobox'))
+    expect(screen.getByRole('link', { name: 'Festivales' })).toHaveAttribute('href', '/buscar?tab=archivo&filtro=festivales')
+  })
 })
