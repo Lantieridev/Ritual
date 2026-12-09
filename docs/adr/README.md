@@ -10,6 +10,7 @@ Registro de decisiones de arquitectura de RITUAL. Cada ADR documenta una decisi�
 | [0004](./0004-no-headless-browser-for-external-sources.md) | No se usa browser headless para las fuentes externas de eventos | Aceptada |
 | [0005](./0005-offline-expense-outbox.md) | Carga de gastos offline: Serwist + outbox propio en IndexedDB | Aceptada |
 | [0006](./0006-rating-scale-1-5.md) | El puntaje de un show se queda en la escala 1–5 | Aceptada |
+| [0007](./0007-bilingual-i18n-architecture.md) | Arquitectura bilingüe (es-AR / en) | Aceptada |
 
 ## Cuándo agregar un ADR nuevo
 

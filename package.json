@@ -11,6 +11,7 @@
     "postbuild": "node scripts/publish-service-worker.mjs",
     "start": "next start",
     "lint": "eslint",
+    "i18n:check": "node scripts/check-i18n-keys.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",

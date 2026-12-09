@@ -6,3 +6,5 @@ export { MobileActionProvider, MobileHeroAction, useMobileHeroAction } from './M
 export type { MobileHeroActionSpec } from './MobileAction'
 export { Footer } from './Footer'
 export { Container } from './Container'
+
+export { LanguageSwitcher } from './LanguageSwitcher'
