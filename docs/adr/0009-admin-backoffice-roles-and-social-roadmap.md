@@ -1,4 +1,4 @@
-# 8. Admin Back Office, Role Model, and Social Network Roadmap
+# 9. Admin Back Office, Role Model, and Social Network Roadmap
 
 Date: 2026-12-09
 Status: Proposed
