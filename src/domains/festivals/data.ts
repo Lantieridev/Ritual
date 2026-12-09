@@ -121,7 +121,6 @@ export async function getFestivalsPage(options: { cursor?: string | null; limit?
         .from('festivals')
         .select('id, name, edition, start_date, city, country, festival_attendance ( status )')
         .eq('festival_attendance.user_id', userId)
-        .eq('festival_attendance_artists.user_id', userId)
     if (cursor) query = query.or(afterCursorFilter('start_date', cursor, 'desc'))
     const { data, error } = await query
         .order('start_date', { ascending: false })
