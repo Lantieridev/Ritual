@@ -2,7 +2,7 @@ import { createClient } from '@/src/core/lib/supabase/server'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { isPastEvent, eventYear } from '@/src/core/lib/dates'
 import { readError } from '@/src/core/lib/read-error'
-import { aggregateEventStats, type AggregatableEvent } from '@/src/domains/stats/aggregate'
+import { aggregateEventStats, festivalSeenAsEvents, type AggregatableEvent, type FestivalSeenArtist } from '@/src/domains/stats/aggregate'
 import { summarizeUpcoming, type NextShow } from '@/src/domains/stats/upcoming'
 
 export { aggregateEventStats } from '@/src/domains/stats/aggregate'
@@ -25,6 +25,8 @@ export interface StatsData {
     /** The soonest upcoming "going" show. */
     nextShow: NextShow | null
     topArtists: Array<{ name: string; count: number }>
+    /** Festival lineup artists the user marked as seen (#13); already counted in topArtists/uniqueArtists. */
+    festivalSeenArtists?: FestivalSeenArtist[]
     topVenues: Array<{ name: string; city: string | null; count: number }>
     averageRating: number | null
     totalRated: number
@@ -149,7 +151,32 @@ export async function getPersonalStats(): Promise<StatsData> {
     // el Archivo y el Wrapped. Antes se mezclaban los planeados y los que
     // "me interesan", y Números no coincidía con ninguno de los dos.
     const attendedEvents = userEvents.filter((e) => e.myAttendance?.status === 'went')
-    const agg = aggregateEventStats(attendedEvents.map(toAggregatable))
+    const { data: seenRows, error: seenError } = await supabase
+        .from('festival_attendance_artists')
+        .select('event_id, artists ( name ), events ( date ), festivals ( start_date )')
+        .eq('user_id', userId)
+    if (seenError) {
+        throw readError('tus artistas de festivales', seenError)
+    }
+    const festivalSeenArtists: FestivalSeenArtist[] = (
+        (seenRows ?? []) as unknown as Array<{
+            event_id: string | null
+            artists: { name: string } | null
+            events: { date: string } | null
+            festivals: { start_date: string } | null
+        }>
+    )
+        .filter((r) => r.artists?.name && (r.events?.date ?? r.festivals?.start_date))
+        .map((r) => ({
+            name: r.artists!.name,
+            eventId: r.event_id,
+            date: (r.events?.date ?? r.festivals?.start_date)!,
+        }))
+
+    const agg = aggregateEventStats([
+        ...attendedEvents.map(toAggregatable),
+        ...festivalSeenAsEvents(festivalSeenArtists, new Set(attendedEvents.map((e) => e.id))),
+    ])
     const upcoming = summarizeUpcoming(
         userEvents.map((e) => ({
             id: e.id,
@@ -191,6 +218,7 @@ export async function getPersonalStats(): Promise<StatsData> {
         upcomingByYear: upcoming.upcomingByYear,
         nextShow: upcoming.nextShow,
         topArtists,
+        festivalSeenArtists,
         topVenues,
         averageRating: agg.averageRating,
         totalRated: agg.totalRated,
@@ -217,6 +245,7 @@ function emptyStats(): StatsData {
         upcomingByYear: {},
         nextShow: null,
         topArtists: [],
+        festivalSeenArtists: [],
         topVenues: [],
         averageRating: null,
         totalRated: 0,

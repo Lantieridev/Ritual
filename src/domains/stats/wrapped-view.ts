@@ -1,6 +1,6 @@
 import { eventYear, eventMonth } from '@/src/core/lib/dates'
 import { formatDate } from '@/src/core/lib/utils'
-import { aggregateEventStats } from '@/src/domains/stats/aggregate'
+import { aggregateEventStats, festivalSeenAsEvents } from '@/src/domains/stats/aggregate'
 import type { StatsData } from '@/src/domains/stats/data'
 import type { EventWithAttendance } from '@/src/domains/events/service'
 
@@ -35,13 +35,15 @@ export function buildWrappedSummary(
         .filter((ev) => eventYear(ev.date) === selectedYear && ev.attendance?.[0]?.status === 'went')
         .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
 
-    const agg = aggregateEventStats(
-        attendedThisYear.map((ev) => ({
+    const seenThisYear = (lifetimeStats.festivalSeenArtists ?? []).filter((s) => eventYear(s.date) === selectedYear)
+    const agg = aggregateEventStats([
+        ...attendedThisYear.map((ev) => ({
             lineups: ev.lineups?.map((l) => ({ artists: l.artists })) ?? null,
             venues: ev.venues,
             rating: ev.attendance?.[0]?.rating ?? null,
-        }))
-    )
+        })),
+        ...festivalSeenAsEvents(seenThisYear, new Set(attendedThisYear.map((ev) => ev.id))),
+    ])
 
     const monthCount: Record<number, number> = {}
     for (const ev of attendedThisYear) {
