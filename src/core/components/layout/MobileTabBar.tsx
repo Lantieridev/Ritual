@@ -7,6 +7,7 @@ import { routes } from '@/src/core/lib/routes'
 import type { User } from '@supabase/supabase-js'
 import { useMobileHeroAction, type MobileHeroActionSpec, type MobileBandaLink } from './MobileAction'
 import { DemoBar } from './DemoBar'
+import { useDictionary } from '@/src/core/i18n'
 
 interface MobileTabBarProps {
     user?: User | null
@@ -60,12 +61,6 @@ export function isBandaRoute(pathname: string): boolean {
  * Ambas vistas dicen "Archivo" ahora: se unificó el nombre (QA 2026-12-07).
  * Solo visible por debajo de `md`; desde ahí el Navbar de escritorio manda.
  */
-const TABS = [
-    { key: 'hoy', label: 'Hoy', href: routes.home },
-    { key: 'buscar', label: 'Buscar', href: routes.events.search },
-    { key: 'archivo', label: 'Archivo', href: routes.collection },
-] as const
-
 const TAB_CLASS = 'relative flex-1 flex items-center justify-center h-[52px]'
 
 function tabLabelClass(active: boolean) {
@@ -116,7 +111,13 @@ export function MobileTabBar({ user, heroAction, bandaAction, demo, demoLogin }:
         return pathname.startsWith(href)
     }
 
-    const tabs = [...TABS, { key: 'vos', label: 'Vos', href: vosHref }]
+    const dict = useDictionary()
+    const tabs = [
+        { key: 'hoy', label: dict.layout.nav.hoy, href: routes.home },
+        { key: 'buscar', label: dict.layout.nav.buscar, href: routes.events.search },
+        { key: 'archivo', label: dict.layout.nav.archivo, href: routes.collection },
+        { key: 'vos', label: dict.layout.nav.vos, href: vosHref },
+    ]
 
     const bandaClassName = 'relative flex w-full items-center gap-[12px] bg-ritual-mobile-banda-bg border-t border-ritual-mobile-banda-border border-l-[3px] border-l-ritual-red px-[16px] py-[10px] pl-[13px] min-h-[60px] text-left'
     const heroClassName = 'flex w-full items-center justify-center gap-[10px] h-[58px] bg-ritual-red text-ritual-white font-display text-[22px] tracking-[0.05em] uppercase'
@@ -131,7 +132,7 @@ export function MobileTabBar({ user, heroAction, bandaAction, demo, demoLogin }:
 
     return (
         <nav
-            aria-label="Navegación principal"
+            aria-label={dict.layout.nav.primaryNavAria}
             className="md:hidden fixed inset-x-0 bottom-0 z-50 flex flex-col"
         >
             {showDemoBar && <DemoBar demoLogin={demoLogin} />}

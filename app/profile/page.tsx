@@ -10,7 +10,7 @@ import { safeHref } from '@/src/core/lib/validation'
 import { routes } from '@/src/core/lib/routes'
 import { canManageMfa, hasVerifiedFactor } from '@/src/core/auth/mfa'
 import { LinkButton } from '@/src/core/components/ui'
-import { PageShell } from '@/src/core/components/layout'
+import { PageShell, LanguageSwitcher } from '@/src/core/components/layout'
 
 export const metadata = {
     title: 'Mi Perfil | RITUAL',
@@ -140,9 +140,15 @@ export default async function ProfilePage() {
                     {/* Cuenta */}
                     <section>
                         <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-3">Cuenta</h2>
-                        <div className="border border-ritual-border-subtle bg-ritual-surface p-4">
-                            <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text">Correo electrónico</p>
-                            <p className="font-body text-ritual-bone mt-1">{user.email}</p>
+                        <div className="border border-ritual-border-subtle bg-ritual-surface p-4 space-y-4">
+                            <div>
+                                <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text">Correo electrónico</p>
+                                <p className="font-body text-ritual-bone mt-1">{user.email}</p>
+                            </div>
+                            <div className="pt-4 border-t border-ritual-border-subtle flex items-center justify-between gap-4">
+                                <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text">Idioma / Language</p>
+                                <LanguageSwitcher />
+                            </div>
                         </div>
                     </section>
                 </div>
