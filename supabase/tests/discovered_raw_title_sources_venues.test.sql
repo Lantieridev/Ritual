@@ -18,8 +18,8 @@ select is(
       'venue', 'Estadio Obras',
       'city', 'Buenos Aires',
       'starts_at', ((current_date + 30) + time '21:00') at time zone 'America/Argentina/Buenos_Aires',
-      'source', 'songkick',
-      'source_url', 'https://songkick.com/concerts/12345'
+      'source', 'fuente-a',
+      'source_url', 'https://source-a.example.com/concerts/12345'
     ))
   )->>'inserted')::int,
   1,
@@ -27,7 +27,7 @@ select is(
 );
 
 select is(
-  (select raw_title from public.discovered_events where source_url = 'https://songkick.com/concerts/12345'),
+  (select raw_title from public.discovered_events where source_url = 'https://source-a.example.com/concerts/12345'),
   null,
   'raw_title is null when omitted'
 );
@@ -44,8 +44,8 @@ select is(
       'venue_website', 'https://www.estadioobras.com.ar',
       'city', 'Buenos Aires',
       'starts_at', ((current_date + 30) + time '21:00') at time zone 'America/Argentina/Buenos_Aires',
-      'source', 'allaccess',
-      'source_url', 'https://www.allaccess.com.ar/event/el-mato-obras'
+      'source', 'fuente-b',
+      'source_url', 'https://source-b.example.com/event/el-mato-obras'
     ))
   )->>'duplicates')::int,
   1,
@@ -53,7 +53,7 @@ select is(
 );
 
 select is(
-  (select raw_title from public.discovered_events where source_url = 'https://songkick.com/concerts/12345'),
+  (select raw_title from public.discovered_events where source_url = 'https://source-a.example.com/concerts/12345'),
   'El Mató a un Policía Motorizado - Noche en Obras',
   'duplicate ingest backfills raw_title when previously null'
 );
@@ -61,7 +61,7 @@ select is(
 select is(
   (select count(*)::int from public.discovered_event_sources s
    join public.discovered_events d on d.id = s.discovered_event_id
-   where d.source_url = 'https://songkick.com/concerts/12345'),
+   where d.source_url = 'https://source-a.example.com/concerts/12345'),
   2,
   'both sources are recorded in discovered_event_sources'
 );
@@ -83,8 +83,8 @@ select is(
       'venue_website', 'https://evil.example.com',
       'city', 'Buenos Aires',
       'starts_at', ((current_date + 35) + time '21:00') at time zone 'America/Argentina/Buenos_Aires',
-      'source', 'ticketek',
-      'source_url', 'https://www.ticketek.com.ar/divididos/luna-park'
+      'source', 'fuente-c',
+      'source_url', 'https://source-c.example.com/divididos/luna-park'
     ))
   )->>'inserted')::int,
   1,
