@@ -34,5 +34,5 @@ const ROWS: DiscoveredEventRow[] = SHOWS.map(([artist, venue, city, day], i) => 
 }))
 
 export function Harness() {
-  return <DiscoveredEventsClient initialEvents={ROWS} reviewAction={async () => ({ ok: true })} />
+  return <DiscoveredEventsClient initialEvents={ROWS} reviewAction={async () => ({ ok: true })} bulkAction={async (ids) => ({ ok: true, approved: ids })} />
 }

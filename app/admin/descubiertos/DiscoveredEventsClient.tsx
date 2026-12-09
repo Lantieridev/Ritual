@@ -5,15 +5,18 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useDictionary, useLocale } from '@/src/core/i18n/client'
 import { routes } from '@/src/core/lib/routes'
-import type { reviewDiscoveredEventAction } from './actions'
+import { BottomSheet } from '@/src/core/components/ui/BottomSheet'
+import type { bulkApproveDiscoveredAction, reviewDiscoveredEventAction } from './actions'
 import {
   TIME_ZONE,
   argentinaDay,
+  bulkCandidates,
   discoveryKey,
   draftFor,
   editsFor,
   safeUrl,
   searchUrl,
+  sourceCount,
   spotifyUrl,
   venueLabel,
   type DiscoveredEventRow,
@@ -22,7 +25,8 @@ import {
 
 export type { DiscoveredEventRow }
 
-type QuickFilter = 'all' | 'cordoba' | 'month' | 'newArtist'
+type QuickFilter = 'all' | 'cordoba' | 'month' | 'newArtist' | 'existingArtist'
+type SortOrder = 'date' | 'sources'
 type StatusFilter = 'pending' | 'matched'
 
 const FOCUS =
@@ -37,6 +41,7 @@ function matchesQuick(row: DiscoveredEventRow, quick: QuickFilter, month: string
   if (quick === 'cordoba') return isCordoba(row)
   if (quick === 'month') return row.event_day.startsWith(month)
   if (quick === 'newArtist') return row.is_new_artist
+  if (quick === 'existingArtist') return !row.is_new_artist
   return true
 }
 
@@ -53,9 +58,11 @@ function ExternalLink({ href, children }: { href: string; children: React.ReactN
 export function DiscoveredEventsClient({
   initialEvents,
   reviewAction,
+  bulkAction,
 }: {
   initialEvents: DiscoveredEventRow[]
   reviewAction: typeof reviewDiscoveredEventAction
+  bulkAction: typeof bulkApproveDiscoveredAction
 }) {
   const t = useDictionary().adminDiscovered
   const intlLocale = useLocale() === 'en' ? 'en-US' : 'es-AR'
@@ -69,6 +76,8 @@ export function DiscoveredEventsClient({
   const [source, setSource] = useState('all')
   const [city, setCity] = useState('all')
   const [showFilters, setShowFilters] = useState(false)
+  const [sort, setSort] = useState<SortOrder>('date')
+  const [confirmingBulk, setConfirmingBulk] = useState(false)
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [drafts, setDrafts] = useState<Record<string, ReviewDraft>>({})
   const [editingId, setEditingId] = useState<string | null>(null)
@@ -88,14 +97,18 @@ export function DiscoveredEventsClient({
   )
 
   const query = discoveryKey(search)
-  const visible = events.filter(
-    (e) =>
-      e.status === status &&
-      matchesQuick(e, quick, month) &&
-      (source === 'all' || e.source === source) &&
-      (city === 'all' || e.city === city) &&
-      (!query || discoveryKey(`${e.artist_name} ${e.venue_name ?? ''} ${e.city ?? ''}`).includes(query))
-  )
+  const byDate = (a: DiscoveredEventRow, b: DiscoveredEventRow) => Date.parse(a.starts_at) - Date.parse(b.starts_at)
+  const visible = events
+    .filter(
+      (e) =>
+        e.status === status &&
+        matchesQuick(e, quick, month) &&
+        (source === 'all' || e.source === source) &&
+        (city === 'all' || e.city === city) &&
+        (!query || discoveryKey(`${e.artist_name} ${e.venue_name ?? ''} ${e.city ?? ''}`).includes(query))
+    )
+    .sort((a, b) => (sort === 'sources' ? sourceCount(b) - sourceCount(a) : 0) || byDate(a, b))
+  const bulk = bulkCandidates(events, new Date(now))
   const index = Math.max(0, visible.findIndex((e) => e.id === selectedId))
   const current: DiscoveredEventRow | undefined = visible[index]
   const draft = current ? drafts[current.id] ?? draftFor(current) : null
@@ -136,10 +149,26 @@ export function DiscoveredEventsClient({
     })
   }
 
+  const approveConfirmed = () => {
+    setConfirmingBulk(false)
+    setFeedback(null)
+    startTransition(async () => {
+      const res = await bulkAction(bulk.ids)
+      const approved = new Set(res.approved)
+      setEvents((prev) => prev.filter((e) => !approved.has(e.id)))
+      setFeedback(
+        res.ok
+          ? t.bulk.done.replace('{count}', String(approved.size))
+          : `${t.feedback.errorPrefix} ${res.error ?? ''}`
+      )
+      router.refresh()
+    })
+  }
+
   // Re-subscribed on every render so the handler always sees the current item.
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+      if (confirmingBulk || e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
       const target = e.target as HTMLElement | null
       if (target?.closest?.('input, textarea, select, [contenteditable="true"]')) return
       const key = e.key.toLowerCase()
@@ -245,7 +274,8 @@ export function DiscoveredEventsClient({
                 <span className="md:hidden"> · {count('month')}</span>
               </>
             )}
-            {quickChip('newArtist', t.newArtist, 'hidden md:inline-block')}
+            {quickChip('existingArtist', t.filters.existingArtist)}
+            {quickChip('newArtist', t.newArtist)}
             <button
               type="button"
               aria-expanded={showFilters}
@@ -287,17 +317,25 @@ export function DiscoveredEventsClient({
                   <option value="matched">{t.filters.statusMatched}</option>
                 </select>
               </label>
-              <label className="flex min-h-10 items-center gap-2 self-end font-body text-sm text-ritual-bone">
-                <input
-                  type="checkbox"
-                  checked={quick === 'newArtist'}
-                  onChange={(e) => setQuick(e.target.checked ? 'newArtist' : 'all')}
-                  className="h-6 w-6 accent-ritual-red"
-                />
-                {t.newArtist}
-              </label>
             </div>
           )}
+          <div className="flex flex-col gap-2.5 px-[18px] pb-2.5 md:p-0">
+            <label className={`flex flex-col gap-1.5 ${MONO}`}>
+              {t.sort.label}
+              <select value={sort} onChange={(e) => setSort(e.target.value as SortOrder)} className={FIELD}>
+                <option value="date">{t.sort.date}</option>
+                <option value="sources">{t.sort.sources}</option>
+              </select>
+            </label>
+            <button
+              type="button"
+              disabled={isPending || bulk.shows === 0}
+              onClick={() => setConfirmingBulk(true)}
+              className={`min-h-10 border border-ritual-bone px-3 py-2 font-body text-[13px] font-bold text-ritual-bone hover:bg-ritual-surface-high disabled:opacity-50 ${FOCUS}`}
+            >
+              {t.bulk.action}
+            </button>
+          </div>
         </div>
 
         <ul aria-label={t.queueLabel} className="hidden md:block md:flex-1 md:overflow-y-auto">
@@ -564,6 +602,26 @@ export function DiscoveredEventsClient({
           </div>
         )}
       </div>
+
+      <BottomSheet open={confirmingBulk} onClose={() => setConfirmingBulk(false)} title={t.bulk.title}>
+        <p className="mt-3 font-body text-sm text-ritual-bone">{t.bulk.body.replace('{count}', String(bulk.shows))}</p>
+        <div className="mt-5 grid grid-cols-2 gap-2.5">
+          <button
+            type="button"
+            onClick={() => setConfirmingBulk(false)}
+            className={`min-h-12 border border-ritual-bone font-body text-[15px] font-bold text-ritual-bone ${FOCUS}`}
+          >
+            {t.bulk.cancel}
+          </button>
+          <button
+            type="button"
+            onClick={approveConfirmed}
+            className={`min-h-12 bg-ritual-red font-body text-[15px] font-bold text-ritual-white ${FOCUS}`}
+          >
+            {t.bulk.confirm.replace('{count}', String(bulk.shows))}
+          </button>
+        </div>
+      </BottomSheet>
     </div>
   )
 }

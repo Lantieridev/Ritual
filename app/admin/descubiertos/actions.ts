@@ -61,3 +61,33 @@ export async function reviewDiscoveredEventAction(
 
   return { ok: true, eventId: data ?? null }
 }
+
+const BULK_BATCH = 500
+
+/** Approves the shows confirmed by 2+ sources with a verified artist. The database re-checks and audits each one. */
+export async function bulkApproveDiscoveredAction(
+  ids: string[]
+): Promise<{ ok: boolean; approved: string[]; error?: string }> {
+  await requireModeratorPage()
+  const actorId = await getCurrentUserId()
+  if (!actorId) return { ok: false, approved: [], error: 'No session' }
+
+  const supabase = await createClient()
+  const approved: string[] = []
+  let failure: string | undefined
+  for (let i = 0; i < ids.length && !failure; i += BULK_BATCH) {
+    const { data, error } = await supabase.rpc('approve_confirmed_discovered_events', {
+      p_ids: ids.slice(i, i + BULK_BATCH),
+    })
+    if (error) failure = error.message
+    else approved.push(...((data as { approved?: string[] } | null)?.approved ?? []))
+  }
+
+  if (approved.length > 0) {
+    revalidatePath('/admin/descubiertos')
+    revalidatePath('/admin')
+    revalidatePath('/')
+  }
+
+  return failure ? { ok: false, approved, error: failure } : { ok: true, approved }
+}

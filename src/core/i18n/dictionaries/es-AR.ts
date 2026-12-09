@@ -202,6 +202,20 @@ export const esAR = {
       statusLabel: "Estado",
       statusPending: "Por confirmar",
       statusMatched: "Ya en catálogo",
+      existingArtist: "Artista ya en Ritual",
+    },
+    sort: {
+      label: "Ordenar",
+      date: "Fecha más próxima",
+      sources: "Cantidad de fuentes",
+    },
+    bulk: {
+      action: "Aprobar todos los confirmados por 2+ fuentes con artista existente",
+      title: "Aprobar confirmados",
+      body: "Se van a aprobar {count} fechas confirmadas por 2 o más fuentes cuyo artista ya está en Ritual. Se publican en el catálogo.",
+      confirm: "Aprobar {count}",
+      cancel: "Cancelar",
+      done: "Fechas aprobadas: {count}.",
     },
     check: {
       title: "Constatar",
