@@ -24,26 +24,6 @@ const securityHeaders = [
     key: 'Strict-Transport-Security',
     value: 'max-age=31536000; includeSubDomains',
   },
-  // Content Security Policy
-  // - default-src 'self': only load resources from same origin by default
-  // - script-src: allow Next.js inline scripts (nonces would be better but require middleware)
-  // - img-src: allow Spotify and Last.fm image CDNs
-  // - connect-src: allow Supabase API calls and Sentry error ingestion from the browser
-  {
-    key: 'Content-Security-Policy',
-    value: [
-      "default-src 'self'",
-      // 'unsafe-eval' is only for React Refresh in development; hydration only needs 'unsafe-inline'.
-      `script-src 'self' 'unsafe-inline'${process.env.NODE_ENV === 'development' ? " 'unsafe-eval'" : ''}`,
-      "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-      "font-src 'self' https://fonts.gstatic.com",
-      "img-src 'self' data: blob: https://i.scdn.co https://lastfm.freetls.fastly.net https://s1.ticketm.net https://images.sk-static.com https://upload.wikimedia.org https://thumb.wikimedia.org https://cdn-images.dzcdn.net https://live.staticflickr.com https://*.supabase.co",
-      `connect-src 'self' ${process.env.NEXT_PUBLIC_SUPABASE_URL ?? ''} https://accounts.spotify.com https://api.spotify.com https://*.ingest.sentry.io https://*.sentry.io`,
-      "frame-ancestors 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-    ].join('; '),
-  },
 ]
 
 // Pages with personal data that should not be indexed
@@ -64,9 +44,6 @@ const noIndexHeaders = [
 const ticketEmbedHeaders = securityHeaders.map((header) => {
   if (header.key === 'X-Frame-Options') {
     return { key: 'X-Frame-Options', value: 'SAMEORIGIN' }
-  }
-  if (header.key === 'Content-Security-Policy') {
-    return { ...header, value: header.value.replace("frame-ancestors 'none'", "frame-ancestors 'self'") }
   }
   return header
 })

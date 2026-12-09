@@ -1,6 +1,7 @@
 import { afterEach, describe, it, expect, vi } from 'vitest'
+import { buildCspHeader } from './src/core/lib/csp'
 
-async function scriptSrcs(nodeEnv: string) {
+async function configCspHeaders(nodeEnv: string) {
   vi.stubEnv('NODE_ENV', nodeEnv)
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://example.supabase.co')
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY', 'anon-key')
@@ -11,19 +12,30 @@ async function scriptSrcs(nodeEnv: string) {
   return rules
     .flatMap((rule) => rule.headers)
     .filter((header) => header.key === 'Content-Security-Policy')
-    .map((header) => header.value.split('; ').find((directive) => directive.startsWith('script-src')))
 }
 
-describe('Content-Security-Policy script-src', () => {
+describe('Content-Security-Policy', () => {
   afterEach(() => vi.unstubAllEnvs())
 
-  it('does not allow unsafe-eval in production', async () => {
-    const directives = await scriptSrcs('production')
-    expect(directives.length).toBeGreaterThan(0)
-    for (const directive of directives) expect(directive).not.toContain("'unsafe-eval'")
+  it('does not set static unsafe-inline CSP in next.config.ts', async () => {
+    const headers = await configCspHeaders('production')
+    expect(headers).toHaveLength(0)
+  }, 15000)
+
+  it('uses per-request nonce and strict-dynamic without unsafe-inline or unsafe-eval in production', () => {
+    const csp = buildCspHeader('test-nonce-123', { isDev: false })
+    const scriptSrc = csp.split('; ').find((d) => d.startsWith('script-src'))
+    expect(scriptSrc).toBeDefined()
+    expect(scriptSrc).toContain("'nonce-test-nonce-123'")
+    expect(scriptSrc).toContain("'strict-dynamic'")
+    expect(scriptSrc).not.toContain("'unsafe-inline'")
+    expect(scriptSrc).not.toContain("'unsafe-eval'")
   })
 
-  it('keeps unsafe-eval in development', async () => {
-    for (const directive of await scriptSrcs('development')) expect(directive).toContain("'unsafe-eval'")
+  it('keeps unsafe-eval and unsafe-inline in development', () => {
+    const csp = buildCspHeader('test-nonce-123', { isDev: true })
+    const scriptSrc = csp.split('; ').find((d) => d.startsWith('script-src'))
+    expect(scriptSrc).toContain("'unsafe-eval'")
+    expect(scriptSrc).toContain("'unsafe-inline'")
   })
 })
