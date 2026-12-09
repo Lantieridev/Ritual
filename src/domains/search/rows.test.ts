@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { toSearchRows, nearbyToSearchRows, buscarHref, filterLabel, parseSearchFilter } from '@/src/domains/search/rows'
+import { toSearchRows, nearbyToSearchRows, buscarHref, filterLabel, parseSearchFilter, filterEventsByDateWindow } from '@/src/domains/search/rows'
 import type { CatalogSearchResults } from '@/src/domains/search/service'
 import { routes } from '@/src/core/lib/routes'
 
@@ -117,5 +117,25 @@ describe('filterLabel', () => {
     expect(filterLabel('sedes')).toBe('Sedes')
     expect(filterLabel('festivales')).toBe('Festivales')
     expect(filterLabel('cerca')).toBe('Cerca')
+  })
+})
+
+describe('filterEventsByDateWindow', () => {
+  const now = new Date('2026-12-09T12:00:00Z')
+  const items = [
+    { id: 'past', date: '2026-11-01T20:00:00Z' },
+    { id: 'future', date: '2027-01-15T20:00:00Z' },
+  ]
+
+  it('returns all events when window is all', () => {
+    expect(filterEventsByDateWindow(items, 'all', now).map((i) => i.id)).toEqual(['past', 'future'])
+  })
+
+  it('returns only upcoming events when window is upcoming', () => {
+    expect(filterEventsByDateWindow(items, 'upcoming', now).map((i) => i.id)).toEqual(['future'])
+  })
+
+  it('returns only past events when window is past', () => {
+    expect(filterEventsByDateWindow(items, 'past', now).map((i) => i.id)).toEqual(['past'])
   })
 })
