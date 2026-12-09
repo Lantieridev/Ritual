@@ -71,16 +71,26 @@ describe('getProfile', () => {
     expect(profile).toBeNull()
   })
 
-  it('returns null when the query errors out', async () => {
+  it('returns null when the profile does not exist (PGRST116)', async () => {
     const supabase = makeSupabase({
       user: { id: 'user-1' },
-      profileResult: { data: null, error: { message: 'boom' } },
+      profileResult: { data: null, error: { code: 'PGRST116', message: 'not found' } },
     })
     mockCreateClient.mockReturnValue(Promise.resolve(supabase))
 
     const profile = await getProfile()
 
     expect(profile).toBeNull()
+  })
+
+  it('throws ReadError when the query errors out', async () => {
+    const supabase = makeSupabase({
+      user: { id: 'user-1' },
+      profileResult: { data: null, error: { message: 'boom' } },
+    })
+    mockCreateClient.mockReturnValue(Promise.resolve(supabase))
+
+    await expect(getProfile()).rejects.toThrow(/el perfil/)
   })
 })
 
