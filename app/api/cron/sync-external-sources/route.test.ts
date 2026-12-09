@@ -91,4 +91,40 @@ describe('GET /api/cron/sync-external-sources', () => {
         expect(body).toEqual({ success: false, inserted: 0, failedAdapters: 2 })
         expect(mockInsert).toHaveBeenCalledWith(expect.objectContaining({ ok: false, failed_adapter_ids: ['a', 'b'] }))
     })
+
+    const show = (id: string) => ({ id, title: `Show ${id}`, datetime: '2026-09-01T00:00:00Z', venue: { name: 'V', city: null }, lineup: [], url: 'https://x' })
+
+    it('upserts each adapter\'s events in one batch', async () => {
+        mockAdapters.push(adapter('a', { events: [show('1'), show('2')], total: 2 }))
+
+        const body = await (await GET(makeRequest())).json()
+
+        expect(mockUpsert).toHaveBeenCalledTimes(1)
+        expect(mockUpsert.mock.calls[0][0]).toHaveLength(2)
+        expect(body).toEqual({ success: true, inserted: 2, failedAdapters: 0 })
+    })
+
+    it('reports failure when a write fails, even if every adapter answered', async () => {
+        mockAdapters.push(adapter('a', { events: [show('1')], total: 1 }))
+        mockUpsert.mockResolvedValue({ error: { message: 'boom' } })
+
+        const body = await (await GET(makeRequest())).json()
+
+        expect(body).toEqual({ success: false, inserted: 0, failedAdapters: 0 })
+        expect(mockInsert).toHaveBeenCalledWith(expect.objectContaining({ ok: false, details: { upsertFailures: 1 } }))
+    })
+
+    it('stops writing when the time budget runs out and still records the run', async () => {
+        mockAdapters.push(adapter('a', { events: [show('1')], total: 1 }), adapter('b', { events: [show('2')], total: 1 }))
+        let now = 0
+        vi.spyOn(Date, 'now').mockImplementation(() => (now += 200_000))
+
+        const body = await (await GET(makeRequest())).json()
+
+        expect(mockUpsert).toHaveBeenCalledTimes(1)
+        expect(body.success).toBe(false)
+        expect(mockInsert).toHaveBeenCalledWith(expect.objectContaining({ ok: false, details: expect.objectContaining({ stopped_reason: 'deadline' }) }))
+        vi.restoreAllMocks()
+    })
 })
+
