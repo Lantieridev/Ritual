@@ -18,6 +18,32 @@ import { Container } from '@/src/core/components/layout'
 import { getArtistImage } from '@/src/core/lib/artist-image'
 import { findProfile } from '@/src/domains/auth/service'
 import { getCurrentUserId } from '@/src/core/auth/session'
+import { isDemoAccount } from '@/src/core/auth/demo-flag'
+import { createClient } from '@/src/core/lib/supabase/server'
+import { esAR } from '@/src/core/i18n/dictionaries/es-AR'
+import { getOnboardingState } from '@/src/domains/onboarding/service'
+import { HomeOnboardingClient } from '@/src/domains/onboarding/components/HomeOnboardingClient'
+
+async function HomeOnboardingSection({ userId }: { userId: string }) {
+  const supabase = await createClient()
+  const {
+    data: { user },
+  } = await supabase.auth.getUser()
+  const isDemo = isDemoAccount(user)
+  if (isDemo) return null
+  const onboardingState = await getOnboardingState(supabase, userId, isDemo).catch(() => null)
+  if (!onboardingState) return null
+  return (
+    <div className="mx-auto max-w-5xl px-4 pt-4">
+      <HomeOnboardingClient
+        initialState={onboardingState}
+        isDemo={isDemo}
+        onboardingCopy={esAR.onboarding}
+        checklistCopy={esAR.onboarding.checklist}
+      />
+    </div>
+  )
+}
 import { getHomeSuggestions, getFirstTimeSeeds } from '@/src/domains/recommendations/service'
 import { getDemoArtwork } from '@/src/domains/demo/data'
 import { formatReason } from '@/src/domains/recommendations/reasons'
@@ -217,6 +243,11 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
 
   return (
     <main>
+      {userId && (
+        <React.Suspense fallback={null}>
+          <HomeOnboardingSection userId={userId} />
+        </React.Suspense>
+      )}
       <React.Suspense
         fallback={
           // El talón de acá abajo sólo dura hasta que resuelva
