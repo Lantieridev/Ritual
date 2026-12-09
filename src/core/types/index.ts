@@ -247,6 +247,7 @@ export interface GraphQLFestival {
   posterUrl: string | null
   notes: string | null
   createdAt: string
+  seenArtistIds?: string[]
   venue: { name: string; city: string | null } | null
   festivalEvents: Array<{
     id: string

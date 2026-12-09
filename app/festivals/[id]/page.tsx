@@ -11,6 +11,7 @@ import { formatFestivalRange } from '@/src/domains/festivals/format'
 import { todayDateOnly } from '@/src/core/lib/dates'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { isDemoId } from '@/src/domains/demo/data'
+import { FestivalArtistSeenToggle } from '@/src/domains/festivals/components/FestivalArtistSeenToggle'
 import { FestivalAttendanceButton } from '@/src/domains/festivals/components/FestivalAttendanceButton'
 
 const FestivalDetailQuery = gql`
@@ -36,6 +37,7 @@ const FestivalDetailQuery = gql`
         }
       }
       festivalAttendance { status rating review }
+      seenArtistIds
     }
   }
 `
@@ -80,6 +82,9 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
     const allArtists = new Set(
         eventsByDay.flatMap((fe) => fe.event?.lineups?.map((l) => l.artist.name) ?? [])
     )
+
+    const seenIds = new Set(festival.seenArtistIds ?? [])
+    const canMark = Boolean(userId) && !isDemo
 
     const today = todayDateOnly()
     const todayIndex = eventsByDay.findIndex((fe) => fe.event?.date?.slice(0, 10) === today)
@@ -202,7 +207,17 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
                                                 {lineup.map((l, li) => (
                                                     <li key={li} className="flex items-center justify-between font-label text-xs text-ritual-gray-text">
                                                         <span>{l.artist.name}{l.stage && <span className="text-ritual-gray-text"> · {l.stage}</span>}</span>
-                                                        {l.startTime && <span className="text-ritual-gray-text">{l.startTime}</span>}
+                                                        <span className="flex items-center gap-3">
+                                                            {l.startTime && <span className="text-ritual-gray-text">{l.startTime}</span>}
+                                                            {canMark && (
+                                                                <FestivalArtistSeenToggle
+                                                                    festivalId={festival.id}
+                                                                    artistId={l.artist.id}
+                                                                    artistName={l.artist.name}
+                                                                    initialSeen={seenIds.has(l.artist.id)}
+                                                                />
+                                                            )}
+                                                        </span>
                                                     </li>
                                                 ))}
                                             </ul>
