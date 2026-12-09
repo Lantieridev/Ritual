@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { routes } from '@/src/core/lib/routes'
 import { DemoLoginButton } from '@/src/domains/auth/components/DemoLoginButton'
+import { useDictionary } from '@/src/core/i18n'
 
 const HIDDEN_PREFIXES = ['/login', '/signup', '/forgot-password', '/reset-password', '/auth']
 
@@ -19,6 +20,7 @@ export function isDemoBarHidden(pathname: string): boolean {
 
 export function DemoBar({ className = '', demoLogin = false }: { className?: string; demoLogin?: boolean }) {
     const pathname = usePathname() ?? ''
+    const dict = useDictionary()
     if (isDemoBarHidden(pathname)) return null
 
     return (
@@ -27,21 +29,21 @@ export function DemoBar({ className = '', demoLogin = false }: { className?: str
             data-demo-bar
         >
             <p className="font-label text-ritual-micro tracking-[0.16em] uppercase leading-tight">
-                <span className="font-bold">Modo demo</span>
-                <span> · Datos de muestra, no es una cuenta real.</span>
+                <span className="font-bold">{dict.layout.demo.badge}</span>
+                <span> · {dict.layout.demo.message}</span>
             </p>
             <Link
                 href={routes.credits}
                 className="ml-auto shrink-0 font-label text-ritual-micro tracking-[0.14em] uppercase underline underline-offset-2"
             >
-                Fotos
+                {dict.layout.demo.photos}
             </Link>
             {demoLogin && <DemoLoginButton variant="bar" />}
             <Link
                 href={routes.signup}
                 className="shrink-0 border border-ritual-white px-3 py-1 font-label text-ritual-micro tracking-[0.14em] uppercase hover:bg-ritual-white hover:text-ritual-red transition-colors"
             >
-                Crear mi cuenta
+                {dict.layout.demo.createAccount}
             </Link>
         </div>
     )
