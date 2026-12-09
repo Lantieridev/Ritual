@@ -111,4 +111,16 @@ export const en: Dictionary = {
       agendaCta: "Add upcoming show",
     },
   },
+  auth: {
+    oauth: {
+      divider: "Or continue with",
+      continueWithGoogle: "Continue with Google",
+      continueWithFacebook: "Continue with Facebook",
+      continueWithApple: "Continue with Apple",
+      continueWithGithub: "Continue with GitHub",
+      redirecting: "Redirecting…",
+      errorGeneric: "We couldn't sign you in with that provider. Please try again.",
+      errorCancelled: "Sign-in was cancelled. You can try again whenever you want.",
+    },
+  },
 };

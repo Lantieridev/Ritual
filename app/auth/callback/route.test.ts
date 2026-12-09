@@ -2,11 +2,17 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { GET } from './route'
 
 const exchangeCodeForSessionMock = vi.fn()
+const getUserMock = vi.fn()
+const getAuthenticatorAssuranceLevelMock = vi.fn()
 
 vi.mock('@/src/core/lib/supabase/server', () => ({
   createClient: vi.fn(async () => ({
     auth: {
       exchangeCodeForSession: exchangeCodeForSessionMock,
+      getUser: getUserMock,
+      mfa: {
+        getAuthenticatorAssuranceLevel: getAuthenticatorAssuranceLevelMock,
+      },
     },
   })),
 }))
@@ -14,6 +20,8 @@ vi.mock('@/src/core/lib/supabase/server', () => ({
 describe('GET /auth/callback', () => {
   beforeEach(() => {
     vi.clearAllMocks()
+    getUserMock.mockResolvedValue({ data: { user: { id: 'u1', factors: [] } } })
+    getAuthenticatorAssuranceLevelMock.mockResolvedValue({ data: { currentLevel: 'aal1' } })
   })
 
   it('redirects to safe relative next path when code exchange succeeds', async () => {
@@ -52,5 +60,28 @@ describe('GET /auth/callback', () => {
     expect(exchangeCodeForSessionMock).not.toHaveBeenCalled()
     expect(res.status).toBe(307)
     expect(res.headers.get('location')).toBe('https://ritual.app/login?error=No+code+verifier')
+  })
+
+  it('redirects to /login?error=oauth_cancelled when user cancels OAuth', async () => {
+    const res = await GET(
+      new Request('https://ritual.app/auth/callback?error=access_denied&error_description=User+denied+access')
+    )
+
+    expect(exchangeCodeForSessionMock).not.toHaveBeenCalled()
+    expect(res.status).toBe(307)
+    expect(res.headers.get('location')).toBe('https://ritual.app/login?error=oauth_cancelled')
+  })
+
+  it('redirects to /login/mfa when user has a verified MFA factor and session is aal1', async () => {
+    exchangeCodeForSessionMock.mockResolvedValue({ error: null })
+    getUserMock.mockResolvedValue({
+      data: { user: { id: 'u1', factors: [{ factor_type: 'totp', status: 'verified' }] } },
+    })
+    getAuthenticatorAssuranceLevelMock.mockResolvedValue({ data: { currentLevel: 'aal1' } })
+
+    const res = await GET(new Request('https://ritual.app/auth/callback?code=abc&next=/profile'))
+
+    expect(res.status).toBe(307)
+    expect(res.headers.get('location')).toBe('https://ritual.app/login/mfa?next=%2Fprofile')
   })
 })
