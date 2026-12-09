@@ -179,10 +179,10 @@ export function EventChat({ eventId }: EventChatProps) {
                 }`}
               >
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text">
+                  <span className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text">
                     {authorName}
                   </span>
-                  <span className="font-label text-[9px] tracking-[0.1em] text-ritual-gray-mid">
+                  <span className="font-label text-ritual-micro tracking-[0.1em] text-ritual-gray-mid">
                     {timeLabel}
                   </span>
                 </div>
@@ -214,14 +214,14 @@ export function EventChat({ eventId }: EventChatProps) {
         />
 
         <div className="flex items-center justify-between gap-3">
-          <p className="font-label text-[10px] text-ritual-gray-text">
+          <p className="font-label text-ritual-micro text-ritual-gray-text">
             {body.length}/{MAX_BODY}
           </p>
 
           <button
             type="submit"
             disabled={isPending || !body.trim()}
-            className="ritual-cta bg-ritual-red text-ritual-bone px-5 py-2 font-label text-[10px] tracking-[0.14em] uppercase disabled:opacity-50"
+            className="ritual-cta bg-ritual-red text-ritual-bone px-5 py-2 font-label text-ritual-micro tracking-[0.14em] uppercase disabled:opacity-50"
           >
             {isPending ? 'Enviando…' : 'Enviar'}
           </button>

@@ -61,14 +61,14 @@ export function RatingAndReviewForm({
         <form onSubmit={handleSubmit} className="space-y-5">
             {/* Estrellas */}
             <div>
-                <p className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text mb-2">Tu rating</p>
+                <p className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text mb-2">Tu rating</p>
                 <div className="flex items-center gap-1">
                     <StarRating value={rating} onChange={setRating} size="2xl" ariaLabel="Rating del show" />
                     {rating > 0 && (
                         <button
                             type="button"
                             onClick={() => setRating(0)}
-                            className="ml-2 font-label text-xs text-ritual-gray-text hover:text-ritual-gray-text transition-colors self-center"
+                            className="ml-2 min-h-6 min-w-6 font-label text-xs text-ritual-gray-text hover:text-ritual-gray-text transition-colors self-center"
                         >
                             Borrar
                         </button>
@@ -78,7 +78,7 @@ export function RatingAndReviewForm({
 
             {/* Reseña */}
             <div>
-                <label htmlFor="review" className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text block mb-2">
+                <label htmlFor="review" className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text block mb-2">
                     Reseña
                 </label>
                 <textarea
@@ -89,13 +89,13 @@ export function RatingAndReviewForm({
                     rows={3}
                     className="w-full border border-ritual-border bg-ritual-surface px-4 py-3 font-body italic text-sm text-ritual-bone placeholder-ritual-gray-mid focus:border-ritual-red focus:outline-none focus:ring-1 focus:ring-ritual-red/40 resize-none"
                 />
-                <p className="text-right font-label text-[10px] text-ritual-gray-text mt-1">{review.length}/{MAX_REVIEW}</p>
+                <p className="text-right font-label text-ritual-micro text-ritual-gray-text mt-1">{review.length}/{MAX_REVIEW}</p>
             </div>
 
             {/* Reducción de daños — issue #62. Opcional, no bloquea nada del
                 flujo: no contestar deja usedEarProtection en null para siempre. */}
             <div>
-                <p className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text mb-2">
+                <p className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text mb-2">
                     ¿Usaste protectores auditivos?
                 </p>
                 <div className="flex items-center gap-2">
@@ -131,7 +131,7 @@ export function RatingAndReviewForm({
                 geometría real por venue sería inventar estructura que no
                 aporta nada sobre texto libre hoy. */}
             <div>
-                <label htmlFor="zone" className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text block mb-2">
+                <label htmlFor="zone" className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text block mb-2">
                     Zona / sector
                 </label>
                 <input
@@ -146,7 +146,7 @@ export function RatingAndReviewForm({
 
             {/* Notas / Setlist */}
             <div>
-                <label htmlFor="notes" className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text block mb-2">
+                <label htmlFor="notes" className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text block mb-2">
                     Notas / Setlist
                 </label>
                 <textarea
@@ -157,14 +157,14 @@ export function RatingAndReviewForm({
                     rows={5}
                     className="w-full border border-ritual-border bg-ritual-surface px-4 py-3 font-label text-sm text-ritual-bone placeholder-ritual-gray-mid focus:border-ritual-red focus:outline-none focus:ring-1 focus:ring-ritual-red/40 resize-none"
                 />
-                <p className="text-right font-label text-[10px] text-ritual-gray-text mt-1">{notes.length}/{MAX_NOTES}</p>
+                <p className="text-right font-label text-ritual-micro text-ritual-gray-text mt-1">{notes.length}/{MAX_NOTES}</p>
             </div>
 
             <div className="flex items-center gap-3">
                 <button
                     type="submit"
                     disabled={isPending}
-                    className="inline-flex items-center justify-center bg-ritual-red px-5 py-2.5 font-label text-[10px] tracking-[0.14em] uppercase text-ritual-bone hover:bg-ritual-red-hover transition-colors disabled:opacity-50"
+                    className="inline-flex items-center justify-center bg-ritual-red px-5 py-2.5 font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-bone hover:bg-ritual-red-hover transition-colors disabled:opacity-50"
                 >
                     {isPending ? 'Guardando…' : saved ? '✓ Guardado' : 'Guardar memoria'}
                 </button>

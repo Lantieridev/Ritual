@@ -405,7 +405,7 @@ export function EventForm({ venues, artists, event }: EventFormProps) {
             <button
               type="button"
               onClick={confirmB2bLink}
-              className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-red-hover hover:text-ritual-bone transition-colors"
+              className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-red-hover hover:text-ritual-bone transition-colors"
             >
               Vincular como B2B ({pendingLinkIds.size})
             </button>
@@ -482,7 +482,7 @@ export function EventForm({ venues, artists, event }: EventFormProps) {
         <Button type="submit" variant="primary" disabled={isSubmitting} className="px-6 py-3">
           {isSubmitting ? 'Guardando...' : isEdit ? 'Guardar cambios' : 'Guardar y generar el talón'}
         </Button>
-        <Link href={cancelHref} className="inline-flex items-center justify-center font-label text-[10px] tracking-[0.14em] uppercase border border-ritual-border text-ritual-bone hover:border-ritual-border-2 hover:bg-ritual-surface px-6 py-3 transition-colors">
+        <Link href={cancelHref} className="inline-flex items-center justify-center font-label text-ritual-micro tracking-[0.14em] uppercase border border-ritual-border text-ritual-bone hover:border-ritual-border-2 hover:bg-ritual-surface px-6 py-3 transition-colors">
           Cancelar
         </Link>
       </div>

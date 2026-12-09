@@ -43,11 +43,11 @@ function Enrollment({ enrollment, onDone, onCancel }: { enrollment: MfaEnrollmen
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={enrollment.qrCode} alt="Código QR para tu app de autenticación" className="h-44 w-44 bg-white p-2" />
             <div>
-                <p className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-gray-text">Clave secreta</p>
+                <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text">Clave secreta</p>
                 <code data-testid="mfa-secret" className="font-mono text-sm text-ritual-bone break-all select-all">{enrollment.secret}</code>
             </div>
             <div className="space-y-1.5">
-                <label className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="mfa-enroll-code">
+                <label className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="mfa-enroll-code">
                     Código de 6 dígitos
                 </label>
                 <input
@@ -88,7 +88,7 @@ function DisableForm({ onDone, onCancel }: { onDone: () => void; onCancel: () =>
     return (
         <form action={action} className="space-y-4">
             <div className="space-y-1.5">
-                <label className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="mfa-disable-code">
+                <label className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="mfa-disable-code">
                     Para desactivarla, ingresá un código actual de tu app
                 </label>
                 <input
@@ -145,7 +145,7 @@ export function TwoFactorSection({ enabled }: { enabled: boolean }) {
 
     return (
         <section aria-labelledby="mfa-heading">
-            <h2 id="mfa-heading" className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-3">
+            <h2 id="mfa-heading" className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-3">
                 Verificación en dos pasos
             </h2>
             <div className="border border-ritual-border-subtle bg-ritual-surface p-4 space-y-4">

@@ -26,7 +26,7 @@ export function PendingShowPrompt({ pending }: PendingShowPromptProps) {
       data-testid="pending-show-prompt"
       className="border border-ritual-border bg-ritual-surface px-5 py-4"
     >
-      <p className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text">
+      <p className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text">
         Quedó pendiente de esta noche
       </p>
       <ul className="mt-3 space-y-1.5">

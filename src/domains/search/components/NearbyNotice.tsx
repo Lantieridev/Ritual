@@ -25,11 +25,11 @@ export function NearbyNotice({ status }: NearbyNoticeProps) {
   const copy = COPY[status]
   return (
     <div role="status" className="px-5 py-8 text-center">
-      <p className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-gray-mid-2">{copy.kicker}</p>
+      <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-mid-2">{copy.kicker}</p>
       <p className="font-body text-sm text-ritual-gray-text mt-2">{copy.body}</p>
       <Link
         href={copy.href}
-        className="inline-flex min-h-[44px] items-center font-label text-[10px] tracking-[0.16em] uppercase text-ritual-red-hover mt-4"
+        className="inline-flex min-h-[44px] items-center font-label text-ritual-micro tracking-[0.16em] uppercase text-ritual-red-hover mt-4"
       >
         {copy.linkLabel}
       </Link>

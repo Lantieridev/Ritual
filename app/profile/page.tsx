@@ -95,7 +95,7 @@ export default async function ProfilePage() {
 
                             {/* Datos */}
                             <div className="text-center md:text-left">
-                                <p className="font-label text-[9px] tracking-[0.2em] uppercase text-ritual-gray-text">Socio Ritual</p>
+                                <p className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text">Socio Ritual</p>
                                 <h2 className="font-display text-3xl uppercase text-ritual-bone mt-1">{displayName}</h2>
                                 <p className="font-label text-xs text-ritual-gray-text">@{profile?.username || 'usuario'}</p>
                                 {profile?.bio && <p className="font-body text-sm text-ritual-gray-light-3 mt-3 whitespace-pre-wrap">{profile.bio}</p>}
@@ -113,7 +113,7 @@ export default async function ProfilePage() {
                             <div className="flex md:flex-col gap-6 md:gap-2 justify-center font-figure text-2xl text-ritual-bone text-center md:text-right shrink-0">
                                 <div>
                                     {wentCount}
-                                    <p className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-gray-text mt-0.5">shows</p>
+                                    <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mt-0.5">shows</p>
                                 </div>
                             </div>
                         </div>
@@ -139,9 +139,9 @@ export default async function ProfilePage() {
 
                     {/* Cuenta */}
                     <section>
-                        <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-3">Cuenta</h2>
+                        <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-3">Cuenta</h2>
                         <div className="border border-ritual-border-subtle bg-ritual-surface p-4">
-                            <p className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-gray-text">Correo electrónico</p>
+                            <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text">Correo electrónico</p>
                             <p className="font-body text-ritual-bone mt-1">{user.email}</p>
                         </div>
                     </section>

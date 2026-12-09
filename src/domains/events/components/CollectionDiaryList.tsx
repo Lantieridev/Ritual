@@ -23,7 +23,7 @@ export function CollectionDiaryList({ rows }: CollectionDiaryListProps) {
                 {row.name}
               </span>
               {row.venue && (
-                <span className="block font-label text-[9px] tracking-[0.1em] uppercase text-ritual-gray-mid-2 mt-[3px]">
+                <span className="block font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-mid-2 mt-[3px]">
                   {row.venue}
                 </span>
               )}

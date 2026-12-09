@@ -83,7 +83,7 @@ export function MemoryCard({ card, pendingLabels }: MemoryCardProps) {
               <p className="font-display text-lg uppercase tracking-[0.08em] text-ritual-paper-red">
                 Ritual
               </p>
-              <p className="font-label text-[9px] tracking-[0.2em] uppercase text-ritual-paper-ink/60">
+              <p className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-paper-ink/60">
                 Admitido una vez
               </p>
             </div>
@@ -91,7 +91,7 @@ export function MemoryCard({ card, pendingLabels }: MemoryCardProps) {
             <h3 className="font-display text-3xl md:text-5xl leading-[0.9] uppercase mt-5">
               {card.title}
             </h3>
-            <p className="font-label text-[10px] tracking-[0.16em] uppercase mt-2 text-ritual-paper-ink/70">
+            <p className="font-label text-ritual-micro tracking-[0.16em] uppercase mt-2 text-ritual-paper-ink/70">
               {card.dateLabel} · {card.venueLabel}
             </p>
 
@@ -103,7 +103,7 @@ export function MemoryCard({ card, pendingLabels }: MemoryCardProps) {
 
             {/* La cuenta de esa noche — issue #7 */}
             <div className="mt-6 border-t border-dashed border-ritual-paper-ink/30 pt-4">
-              <p className="font-label text-[9px] tracking-[0.2em] uppercase text-ritual-paper-ink/60">
+              <p className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-paper-ink/60">
                 Lo que salió
               </p>
               <p className="font-display text-4xl md:text-5xl leading-none mt-1">
@@ -141,7 +141,7 @@ export function MemoryCard({ card, pendingLabels }: MemoryCardProps) {
           {/* El talón: perforado, con clima, puntaje y serial */}
           <div className="border-t sm:border-t-0 sm:border-l border-dashed border-ritual-paper-ink/40 p-6 md:p-8 flex sm:flex-col justify-between gap-6 sm:w-44 bg-ritual-paper-2/60">
             <div>
-              <p className="font-label text-[9px] tracking-[0.2em] uppercase text-ritual-paper-ink/60">
+              <p className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-paper-ink/60">
                 Clima
               </p>
               {card.weather ? (
@@ -150,17 +150,17 @@ export function MemoryCard({ card, pendingLabels }: MemoryCardProps) {
                     {card.weather.emoji}
                   </p>
                   <p className="font-subtitle font-black text-2xl">{card.weather.temperatureC}°C</p>
-                  <p className="font-label text-[10px] text-ritual-paper-ink/70">
+                  <p className="font-label text-ritual-micro text-ritual-paper-ink/70">
                     {card.weather.description}
                   </p>
                 </>
               ) : (
-                <p className="font-label text-[10px] mt-1 text-ritual-paper-ink/60">Sin registro</p>
+                <p className="font-label text-ritual-micro mt-1 text-ritual-paper-ink/60">Sin registro</p>
               )}
             </div>
 
             <div>
-              <p className="font-label text-[9px] tracking-[0.2em] uppercase text-ritual-paper-ink/60">
+              <p className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-paper-ink/60">
                 Puntaje
               </p>
               <p className="font-display text-3xl leading-none mt-1">
@@ -168,7 +168,7 @@ export function MemoryCard({ card, pendingLabels }: MemoryCardProps) {
               </p>
             </div>
 
-            <p className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-paper-ink/50 self-end sm:self-auto">
+            <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-paper-ink/50 self-end sm:self-auto">
               {card.serial}
             </p>
           </div>

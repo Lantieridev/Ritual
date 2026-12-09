@@ -182,7 +182,7 @@ export function ModerationActions({ entityType, id, name }: ModerationActionsPro
                     <button
                         onClick={handleMerge}
                         disabled={!target || isSubmitting}
-                        className="font-label text-[10px] tracking-[0.16em] text-green-500 hover:text-green-400 uppercase transition-colors disabled:opacity-40 disabled:pointer-events-none"
+                        className="font-label text-ritual-micro tracking-[0.16em] text-green-500 hover:text-green-400 uppercase transition-colors disabled:opacity-40 disabled:pointer-events-none"
                     >
                         Confirmar
                     </button>
@@ -193,12 +193,12 @@ export function ModerationActions({ entityType, id, name }: ModerationActionsPro
                             setTarget(null)
                             setError(null)
                         }}
-                        className="font-label text-[10px] tracking-[0.16em] text-ritual-gray-text hover:text-ritual-bone uppercase transition-colors"
+                        className="font-label text-ritual-micro tracking-[0.16em] text-ritual-gray-text hover:text-ritual-bone uppercase transition-colors"
                     >
                         Cancelar
                     </button>
                 </div>
-                {error && <p className="text-[10px] text-ritual-red-hover max-w-64 text-right">{error}</p>}
+                {error && <p className="text-ritual-micro text-ritual-red-hover max-w-64 text-right">{error}</p>}
             </div>
         )
     }
@@ -209,18 +209,18 @@ export function ModerationActions({ entityType, id, name }: ModerationActionsPro
                 <button
                     onClick={handleApprove}
                     disabled={isSubmitting}
-                    className="font-label text-[10px] tracking-[0.16em] text-ritual-bone hover:text-green-500 uppercase transition-colors disabled:opacity-40"
+                    className="font-label text-ritual-micro tracking-[0.16em] text-ritual-bone hover:text-green-500 uppercase transition-colors disabled:opacity-40"
                 >
                     ✓ Aprobar
                 </button>
                 <button
                     onClick={() => setIsMerging(true)}
-                    className="font-label text-[10px] tracking-[0.16em] text-ritual-bone hover:text-ritual-red-hover uppercase transition-colors"
+                    className="font-label text-ritual-micro tracking-[0.16em] text-ritual-bone hover:text-ritual-red-hover uppercase transition-colors"
                 >
                     Fusionar...
                 </button>
             </div>
-            {error && <p className="text-[10px] text-ritual-red-hover max-w-64 text-right">{error}</p>}
+            {error && <p className="text-ritual-micro text-ritual-red-hover max-w-64 text-right">{error}</p>}
         </div>
     )
 }

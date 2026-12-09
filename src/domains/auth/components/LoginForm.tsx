@@ -25,7 +25,7 @@ export function LoginForm() {
     return (
         <form action={action} className="space-y-5">
             <div className="space-y-1.5">
-                <label className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="email">
+                <label className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="email">
                     Email
                 </label>
                 <input
@@ -40,7 +40,7 @@ export function LoginForm() {
             </div>
 
             <div className="space-y-1.5">
-                <label className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="password">
+                <label className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text" htmlFor="password">
                     Contraseña
                 </label>
                 <input

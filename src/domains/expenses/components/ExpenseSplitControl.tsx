@@ -80,7 +80,7 @@ export function ExpenseSplitControl({ expenseId, splits, onChange }: ExpenseSpli
                     {splits.map((s) => (
                         <span
                             key={s.user_id}
-                            className="inline-flex items-center gap-1 font-label text-[9px] tracking-[0.1em] uppercase border border-ritual-border px-2 py-1 text-ritual-gray-text"
+                            className="inline-flex items-center gap-1 font-label text-ritual-micro tracking-[0.1em] uppercase border border-ritual-border px-2 py-1 text-ritual-gray-text"
                         >
                             @{s.username || 'alguien'}
                             <button
@@ -102,18 +102,18 @@ export function ExpenseSplitControl({ expenseId, splits, onChange }: ExpenseSpli
                     onChange={(e) => setUsername(e.target.value)}
                     placeholder="Compartir con @usuario"
                     disabled={isPending}
-                    className="flex-1 min-w-0 border-0 border-b border-ritual-border-subtle bg-transparent px-0 py-1 font-label text-[10px] text-ritual-bone placeholder-ritual-gray-mid focus:border-ritual-red focus:outline-none disabled:opacity-50"
+                    className="flex-1 min-w-0 border-0 border-b border-ritual-border-subtle bg-transparent px-0 py-1 font-label text-ritual-micro text-ritual-bone placeholder-ritual-gray-mid focus:border-ritual-red focus:outline-none disabled:opacity-50"
                 />
                 <button
                     type="submit"
                     disabled={isPending || !username.trim()}
-                    className="font-label text-[9px] tracking-[0.1em] uppercase text-ritual-red-hover hover:underline disabled:opacity-50 disabled:no-underline shrink-0"
+                    className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-red-hover hover:underline disabled:opacity-50 disabled:no-underline shrink-0"
                 >
                     {isPending ? '...' : '+ Compartir'}
                 </button>
             </form>
             {error && (
-                <p role="alert" className="font-label text-[10px] text-ritual-red-hover mt-1">
+                <p role="alert" className="font-label text-ritual-micro text-ritual-red-hover mt-1">
                     {error}
                 </p>
             )}

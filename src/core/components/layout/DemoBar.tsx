@@ -26,20 +26,20 @@ export function DemoBar({ className = '', demoLogin = false }: { className?: str
             className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-2 bg-ritual-red px-4 py-2 text-ritual-white ${className}`}
             data-demo-bar
         >
-            <p className="font-label text-[9px] tracking-[0.16em] uppercase leading-tight">
+            <p className="font-label text-ritual-micro tracking-[0.16em] uppercase leading-tight">
                 <span className="font-bold">Modo demo</span>
                 <span> · Datos de muestra, no es una cuenta real.</span>
             </p>
             <Link
                 href={routes.credits}
-                className="ml-auto shrink-0 font-label text-[9px] tracking-[0.14em] uppercase underline underline-offset-2"
+                className="ml-auto shrink-0 font-label text-ritual-micro tracking-[0.14em] uppercase underline underline-offset-2"
             >
                 Fotos
             </Link>
             {demoLogin && <DemoLoginButton variant="bar" />}
             <Link
                 href={routes.signup}
-                className="shrink-0 border border-ritual-white px-3 py-1 font-label text-[9px] tracking-[0.14em] uppercase hover:bg-ritual-white hover:text-ritual-red transition-colors"
+                className="shrink-0 border border-ritual-white px-3 py-1 font-label text-ritual-micro tracking-[0.14em] uppercase hover:bg-ritual-white hover:text-ritual-red transition-colors"
             >
                 Crear mi cuenta
             </Link>

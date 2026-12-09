@@ -86,7 +86,7 @@ export default async function ExpensesPage() {
           {/* Barra de categorías */}
           {topCategories.length > 0 && (
             <section>
-              <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Por categoría</h2>
+              <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Por categoría</h2>
               <div className="space-y-2">
                 {topCategories.map(([cat, amount]: [string, number]) => {
                   const pct = summary.total > 0 ? (amount / summary.total) * 100 : 0
@@ -112,23 +112,23 @@ export default async function ExpensesPage() {
           {/* La noche más cara — ticket de papel */}
           {mostExpensive && (
             <section>
-              <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">La noche más cara</h2>
+              <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">La noche más cara</h2>
               <div className="bg-ritual-paper text-ritual-paper-ink border-l-[3px] border-ritual-paper-red px-6 py-6 max-w-sm">
-                <p className="font-label text-[9px] tracking-[0.14em] uppercase opacity-60">
+                <p className="font-label text-ritual-micro tracking-[0.14em] uppercase opacity-60">
                   {getExpenseCategory(mostExpensive.category).icon} {mostExpensive.category} · {formatDate(mostExpensive.date, { day: 'numeric', month: 'short' })}
                 </p>
                 <div className="flex items-center justify-between pt-3 mt-3 border-t border-dashed border-ritual-paper-2 font-figure text-3xl">
                   <span>TOTAL</span>
                   <span>{formatARS(Number(mostExpensive.amount))}</span>
                 </div>
-                <p className="font-label text-[9px] tracking-[0.1em] uppercase opacity-50 mt-3">no se aceptan devoluciones</p>
+                <p className="font-label text-ritual-micro tracking-[0.1em] uppercase opacity-50 mt-3">no se aceptan devoluciones</p>
               </div>
             </section>
           )}
 
           {/* Movimientos */}
           <section>
-            <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Todos los gastos</h2>
+            <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Todos los gastos</h2>
             <ul className="divide-y divide-ritual-border-subtle">
               {expenses.map((ex: GraphQLExpense) => {
                 const { icon } = getExpenseCategory(ex.category)

@@ -41,7 +41,7 @@ export function PendingExpensesList({ eventId }: PendingExpensesListProps) {
             {entry.payload.note ? ` · ${entry.payload.note}` : ''}
           </p>
           {entry.status === 'pending' ? (
-            <p className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text mt-1">
+            <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mt-1">
               Pendiente de sincronizar
             </p>
           ) : (

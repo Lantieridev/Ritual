@@ -65,7 +65,7 @@ export function FestivalAttendanceButton({ festivalId, initialStatus }: Festival
                 disabled={isPending}
                 aria-haspopup="menu"
                 aria-expanded={open}
-                className={`inline-flex items-center gap-2 border px-4 py-2.5 font-label text-[10px] tracking-[0.1em] uppercase transition-all disabled:opacity-50 ${status === 'went'
+                className={`inline-flex items-center gap-2 border px-4 py-2.5 font-label text-ritual-micro tracking-[0.1em] uppercase transition-all disabled:opacity-50 ${status === 'went'
                         ? 'border-ritual-red bg-ritual-red text-ritual-bone'
                         : status === 'going'
                             ? 'border-ritual-border-2 bg-ritual-surface-high text-ritual-bone'
@@ -96,7 +96,7 @@ export function FestivalAttendanceButton({ festivalId, initialStatus }: Festival
                                 role="menuitemradio"
                                 aria-checked={status === opt.value}
                                 onClick={() => handleSelect(opt.value)}
-                                className={`w-full flex items-center gap-2.5 px-4 py-2.5 font-label text-[10px] tracking-[0.1em] uppercase transition-colors hover:bg-ritual-surface ${status === opt.value ? 'text-ritual-bone' : 'text-ritual-gray-text'
+                                className={`w-full flex items-center gap-2.5 px-4 py-2.5 font-label text-ritual-micro tracking-[0.1em] uppercase transition-colors hover:bg-ritual-surface ${status === opt.value ? 'text-ritual-bone' : 'text-ritual-gray-text'
                                     }`}
                             >
                                 {opt.label}

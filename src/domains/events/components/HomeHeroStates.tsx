@@ -35,8 +35,8 @@ interface SeedSet {
  */
 
 const DESKTOP_PRIMARY = 'items-center justify-center font-figure text-xl tracking-wider bg-ritual-red text-ritual-white px-8 py-3.5'
-const DESKTOP_SECONDARY = 'items-center justify-center font-label text-[10px] tracking-[0.14em] text-ritual-gray-text uppercase border border-ritual-border px-6 py-3'
-const LIST_KICKER = 'font-label text-[9px] tracking-[0.24em] uppercase text-ritual-gray-mid-2'
+const DESKTOP_SECONDARY = 'items-center justify-center font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase border border-ritual-border px-6 py-3'
+const LIST_KICKER = 'font-label text-ritual-micro tracking-[0.24em] uppercase text-ritual-gray-mid-2'
 
 function headlinerOf(event: EventWithRelations): string {
   return event.lineups?.[0]?.artists.name ?? event.name ?? 'Recital'
@@ -62,7 +62,7 @@ function MobileHomeHeader({ guest = false, inFlow = false }: { guest?: boolean; 
       {guest && (
         <Link
           href={routes.login}
-          className="flex items-center min-h-[44px] font-label text-[10px] tracking-[0.2em] uppercase text-ritual-bone border-b border-ritual-red"
+          className="flex items-center min-h-[44px] font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-bone border-b border-ritual-red"
         >
           Entrar
         </Link>
@@ -74,7 +74,7 @@ function MobileHomeHeader({ guest = false, inFlow = false }: { guest?: boolean; 
 function StateBadge({ children, tone = 'red' }: { children: ReactNode; tone?: 'red' | 'bone' }) {
   const colors = tone === 'bone' ? 'bg-ritual-bone text-ritual-panel' : 'bg-ritual-red text-ritual-white'
   return (
-    <p className={`absolute left-5 top-[80px] md:left-10 md:top-24 z-20 font-label text-[9px] font-bold tracking-[0.26em] uppercase px-[9px] py-[5px] ${colors}`}>
+    <p className={`absolute left-5 top-[80px] md:left-10 md:top-24 z-20 font-label text-ritual-micro font-bold tracking-[0.26em] uppercase px-[9px] py-[5px] ${colors}`}>
       {children}
     </p>
   )
@@ -142,7 +142,7 @@ export function HeroTicketColumn({ children }: { children: ReactNode }) {
 /** Small red tag above the hero title (in flow, so it aligns with the text column). */
 export function HeroTag({ children }: { children: ReactNode }) {
   return (
-    <p className="w-fit bg-ritual-red px-[10px] py-[6px] font-label text-[9px] md:text-[11px] font-bold tracking-[0.26em] md:tracking-[0.2em] uppercase text-ritual-white">
+    <p className="w-fit bg-ritual-red px-[10px] py-[6px] font-label text-ritual-micro md:text-[11px] font-bold tracking-[0.26em] md:tracking-[0.2em] uppercase text-ritual-white">
       {children}
     </p>
   )
@@ -187,7 +187,7 @@ export function MorningAfterHero({ event, image }: { event: EventWithAttendance;
           <Link key={label} href={href} className="flex items-center gap-3 py-[14px] min-h-[60px] border-b border-ritual-surface-high">
             <span className="flex-1">
               <span className={`block font-subtitle font-black text-[21px] leading-none uppercase ${tone}`}>{label}</span>
-              <span className="block font-label text-[9px] tracking-[0.1em] uppercase text-ritual-gray-mid-2 mt-1">{hint}</span>
+              <span className="block font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-mid-2 mt-1">{hint}</span>
             </span>
             <span aria-hidden className="font-label text-[13px] text-ritual-red">→</span>
           </Link>
@@ -272,12 +272,12 @@ function UnissuedTicket() {
   return (
     <div aria-hidden className="mx-6 md:mx-0 md:max-w-md h-[168px] overflow-hidden flex border-2 border-dashed border-ritual-mobile-dashed">
       <div className="w-[52px] flex-none flex items-center justify-center border-r-2 border-dashed border-ritual-mobile-dashed">
-        <span className="[writing-mode:vertical-rl] whitespace-nowrap font-label text-[9px] tracking-[0.36em] text-ritual-mobile-ghost-label">
+        <span className="[writing-mode:vertical-rl] whitespace-nowrap font-label text-ritual-micro tracking-[0.36em] text-ritual-mobile-ghost-label">
           SIN EMITIR
         </span>
       </div>
       <div className="flex-1 min-w-0 flex flex-col justify-between px-[14px] pt-[14px] pb-4">
-        <span className="font-label text-[9px] tracking-[0.24em] uppercase text-ritual-mobile-ghost-label">Talón Nº 0000001</span>
+        <span className="font-label text-ritual-micro tracking-[0.24em] uppercase text-ritual-mobile-ghost-label">Talón Nº 0000001</span>
         <span className="font-display text-[30px] leading-[0.88] uppercase text-ritual-mobile-ghost">
           Tu primer<br />talón
         </span>
@@ -313,7 +313,7 @@ function SeedChips({ seeds }: { seeds: SeedSet }) {
           </Link>
         ))}
       </div>
-      <p className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-gray-mid mt-3">{seeds.note}</p>
+      <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-mid mt-3">{seeds.note}</p>
     </>
   )
 }
@@ -353,7 +353,7 @@ export function FirstTimeHero({ seeds }: { seeds?: Promise<SeedSet> }) {
         <div>
           <div className="flex items-center gap-[9px]">
             <span className="w-6 h-[2px] bg-ritual-red" />
-            <span className="font-label text-[9px] tracking-[0.26em] uppercase text-ritual-gray-text">
+            <span className="font-label text-ritual-micro tracking-[0.26em] uppercase text-ritual-gray-text">
               no hay nada que abrir todavía
             </span>
           </div>
@@ -497,7 +497,7 @@ export function GuestHero({
         </p>
         <Link
           href={routes.wrapped}
-          className="inline-flex items-center min-h-[44px] mt-3 font-label text-[10px] tracking-[0.16em] uppercase text-ritual-red-hover border-b border-ritual-red"
+          className="inline-flex items-center min-h-[44px] mt-3 font-label text-ritual-micro tracking-[0.16em] uppercase text-ritual-red-hover border-b border-ritual-red"
         >
           Ver el Wrapped de muestra →
         </Link>
@@ -551,7 +551,7 @@ export function TonightMobileHero({
       <div className="absolute inset-0 ritual-photo-fallback" />
       {image && <PhotoBackdrop image={image} position="56% 22%" />}
       <div className={`absolute inset-0 bg-gradient-to-t ${TONIGHT_SCRIM}`} />
-      <p className="absolute left-5 top-[104px] z-20 font-label text-[9px] font-bold tracking-[0.26em] uppercase px-[9px] py-[5px] bg-ritual-red text-ritual-white">
+      <p className="absolute left-5 top-[104px] z-20 font-label text-ritual-micro font-bold tracking-[0.26em] uppercase px-[9px] py-[5px] bg-ritual-red text-ritual-white">
         {heroBadgeText(state)}
       </p>
       <div className="absolute inset-x-5 bottom-5 z-20">
@@ -582,7 +582,7 @@ export function TonightMeta({ details }: { details: HeroVenueDetails | null }) {
   if (!address && !weather) return null
 
   return (
-    <div className="flex flex-wrap items-center gap-2 mt-[9px] font-label text-[9px] tracking-[0.1em] uppercase text-ritual-gray-text">
+    <div className="flex flex-wrap items-center gap-2 mt-[9px] font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text">
       {address && <span>{address}</span>}
       {address && weather && (
         <span aria-hidden="true" className="text-ritual-mobile-sep">·</span>
@@ -615,7 +615,7 @@ export function RecentSeenList({ events }: { events: EventWithAttendance[] }) {
               <p className="font-subtitle font-black text-[21px] uppercase leading-none text-ritual-bone">
                 {headlinerOf(ev)}
               </p>
-              <p className="font-label text-[9px] tracking-[0.1em] uppercase text-ritual-gray-mid-2 mt-[3px]">
+              <p className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-mid-2 mt-[3px]">
                 {meta}
               </p>
             </div>

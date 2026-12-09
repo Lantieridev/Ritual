@@ -122,12 +122,12 @@ export function ProfileForm({ user, profile }: ProfileFormProps) {
 
                     {/* Overlay for upload hint */}
                     <div className="absolute inset-0 bg-ritual-bg/60 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none">
-                        <span className="font-label text-[10px] uppercase tracking-[0.1em] text-ritual-bone">Cambiar</span>
+                        <span className="font-label text-ritual-micro uppercase tracking-[0.1em] text-ritual-bone">Cambiar</span>
                     </div>
                 </div>
 
                 <div className="space-y-2 flex-1 w-full">
-                    <label htmlFor="avatar" className="block font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text">
+                    <label htmlFor="avatar" className="block font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text">
                         Foto de Perfil
                     </label>
                     <input
@@ -139,12 +139,12 @@ export function ProfileForm({ user, profile }: ProfileFormProps) {
                         className="block w-full font-label text-xs text-ritual-gray-text
                             file:mr-4 file:py-2 file:px-4
                             file:border-0
-                            file:font-label file:text-[10px] file:uppercase file:tracking-[0.1em]
+                            file:font-label file:text-ritual-micro file:uppercase file:tracking-[0.1em]
                             file:bg-ritual-surface-high file:text-ritual-bone
                             hover:file:bg-ritual-border-2
                             cursor-pointer"
                     />
-                    <p className="font-label text-[10px] text-ritual-gray-text">
+                    <p className="font-label text-ritual-micro text-ritual-gray-text">
                         JPG, PNG o GIF. Máximo 2MB.
                     </p>
                 </div>

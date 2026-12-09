@@ -49,7 +49,7 @@ export function ArtistProfile({
             {/* Próximas funciones — lo que se viene va primero */}
             {(internalUpcoming.length > 0 || upcomingEvents.length > 0) && (
                 <section>
-                    <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Próximas funciones</h2>
+                    <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Próximas funciones</h2>
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         {internalUpcoming.map((ev) => (
                             <Link
@@ -69,7 +69,7 @@ export function ArtistProfile({
                                 <div className="flex items-center justify-between mt-1">
                                     <p className="font-label text-xs text-ritual-gray-text">{[ev.venue.city, ev.venue.country].filter(Boolean).join(', ')}</p>
                                     {ev.url && (
-                                        <a href={ev.url} target="_blank" rel="noopener noreferrer" className="font-label text-[10px] text-ritual-red-hover uppercase tracking-[0.1em]">
+                                        <a href={ev.url} target="_blank" rel="noopener noreferrer" className="font-label text-ritual-micro text-ritual-red-hover uppercase tracking-[0.1em]">
                                             Tickets →
                                         </a>
                                     )}
@@ -84,7 +84,7 @@ export function ArtistProfile({
             {bestNight?.review && (
                 <section className="border-l-[3px] border-ritual-red pl-6">
                     <p className="font-body italic text-2xl md:text-3xl leading-snug text-ritual-bone">&ldquo;{bestNight.review}&rdquo;</p>
-                    <p className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text mt-3">
+                    <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mt-3">
                         {formatDate(bestNight.event.date, { day: 'numeric', month: 'long', year: 'numeric' })}
                         {bestNight.event.venues && ` · ${bestNight.event.venues.name}`}
                     </p>
@@ -94,7 +94,7 @@ export function ArtistProfile({
             {/* Bio */}
             {bio && (
                 <section>
-                    <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Biografía</h2>
+                    <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Biografía</h2>
                     <p className="font-body text-sm text-ritual-gray-light-3 leading-relaxed whitespace-pre-line">{bio}</p>
                 </section>
             )}
@@ -102,7 +102,7 @@ export function ArtistProfile({
             {/* Las veces que fuiste */}
             {recentNights.length > 0 && (
                 <section>
-                    <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
+                    <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
                         {recentNights.length < timesSeen
                             ? `Las últimas ${recentNights.length} de ${timesSeen} veces que fuiste`
                             : timesSeen === 1
@@ -135,7 +135,7 @@ export function ArtistProfile({
             <div className="grid sm:grid-cols-2 gap-10">
                 {venuesSeenAt.length > 0 && (
                     <section>
-                        <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Dónde las viste</h2>
+                        <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Dónde las viste</h2>
                         <div className="flex flex-wrap gap-2">
                             {venuesSeenAt.map((name) => (
                                 <span key={name} className="font-label text-xs text-ritual-gray-text border border-ritual-border px-3 py-1.5">{name}</span>
@@ -145,7 +145,7 @@ export function ArtistProfile({
                 )}
                 {similarArtists.length > 0 && (
                     <section>
-                        <h2 className="font-label text-[10px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Del mismo palo</h2>
+                        <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Del mismo palo</h2>
                         <div className="flex flex-wrap gap-2">
                             {similarArtists.map((similar) => (
                                 <span key={similar.name} className="font-label text-xs text-ritual-gray-text border border-ritual-border px-3 py-1.5">{similar.name}</span>
@@ -183,7 +183,7 @@ function StatBox({ label, value }: { label: string, value: string | number }) {
     return (
         <div className="border border-ritual-border bg-ritual-surface p-4 text-center">
             <p className="font-display text-3xl text-ritual-bone tabular-nums truncate">{value}</p>
-            <p className="font-label text-[9px] tracking-[0.14em] uppercase text-ritual-gray-text mt-1 truncate">{label}</p>
+            <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mt-1 truncate">{label}</p>
         </div>
     )
 }

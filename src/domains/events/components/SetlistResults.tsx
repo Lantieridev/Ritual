@@ -151,7 +151,7 @@ export function SetlistResults({ setlists }: SetlistResultsProps) {
                                     <button
                                         type="button"
                                         onClick={() => setExpandedId(isExpanded ? null : setlist.id)}
-                                        className="mt-1 text-[10px] uppercase tracking-widest text-zinc-600 hover:text-zinc-400 transition-colors"
+                                        className="mt-1 text-ritual-micro uppercase tracking-widest text-zinc-600 hover:text-zinc-400 transition-colors"
                                     >
                                         {isExpanded ? '▲ Ocultar setlist' : `▼ Ver setlist (${allSongs.length} canciones)`}
                                     </button>
@@ -206,7 +206,7 @@ export function SetlistResults({ setlists }: SetlistResultsProps) {
  */
 function SetlistFmAttribution() {
     return (
-        <p className="mt-6 text-[10px] uppercase tracking-[0.14em] text-zinc-600">
+        <p className="mt-6 text-ritual-micro uppercase tracking-[0.14em] text-zinc-600">
             Datos de shows pasados por{' '}
             <a
                 href="https://www.setlist.fm/"

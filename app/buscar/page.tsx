@@ -166,14 +166,14 @@ export default async function BuscarPage({ searchParams }: PageProps) {
       <div className="flex border-b border-ritual-border-subtle mb-8">
         <Link
           href={tabHref('cartelera', params)}
-          className={`px-5 py-3 font-label text-[10px] tracking-[0.16em] uppercase border-b-2 -mb-px transition-colors ${tab === 'cartelera' ? 'border-ritual-red text-ritual-bone' : 'border-transparent text-ritual-gray-text hover:text-ritual-gray-text'
+          className={`px-5 py-3 font-label text-ritual-micro tracking-[0.16em] uppercase border-b-2 -mb-px transition-colors ${tab === 'cartelera' ? 'border-ritual-red text-ritual-bone' : 'border-transparent text-ritual-gray-text hover:text-ritual-gray-text'
             }`}
         >
           En cartelera
         </Link>
         <Link
           href={tabHref('archivo', params)}
-          className={`px-5 py-3 font-label text-[10px] tracking-[0.16em] uppercase border-b-2 -mb-px transition-colors ${tab === 'archivo' ? 'border-ritual-red text-ritual-bone' : 'border-transparent text-ritual-gray-text hover:text-ritual-gray-text'
+          className={`px-5 py-3 font-label text-ritual-micro tracking-[0.16em] uppercase border-b-2 -mb-px transition-colors ${tab === 'archivo' ? 'border-ritual-red text-ritual-bone' : 'border-transparent text-ritual-gray-text hover:text-ritual-gray-text'
             }`}
         >
           En tu archivo
@@ -184,7 +184,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
         <>
           {!anyConfigured && (
             <div className="border border-ritual-border bg-ritual-surface px-5 py-4 mb-6 space-y-2">
-              <p className="font-label text-[10px] tracking-[0.1em] uppercase text-ritual-gray-text">APIs no configuradas</p>
+              <p className="font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-gray-text">APIs no configuradas</p>
               <p className="font-body text-sm text-ritual-gray-text">
                 Para shows futuros necesitás <strong className="text-ritual-gray-text">TICKETMASTER_API_KEY</strong>, para historial{' '}
                 <strong className="text-ritual-gray-text">SETLISTFM_API_KEY</strong> en <code className="bg-ritual-surface-high px-1">.env.local</code>.
@@ -195,13 +195,13 @@ export default async function BuscarPage({ searchParams }: PageProps) {
           <div className="flex gap-1 mb-6">
             <Link
               href={`/buscar?${new URLSearchParams({ ...(params.artist ? { artist: params.artist } : {}), source: 'future', tab: 'cartelera' }).toString()}`}
-              className={`px-4 py-2 font-label text-[10px] tracking-[0.1em] uppercase ${source === 'future' ? 'bg-ritual-surface-high text-ritual-bone' : 'text-ritual-gray-text hover:text-ritual-gray-text'}`}
+              className={`px-4 py-2 font-label text-ritual-micro tracking-[0.1em] uppercase ${source === 'future' ? 'bg-ritual-surface-high text-ritual-bone' : 'text-ritual-gray-text hover:text-ritual-gray-text'}`}
             >
               Shows futuros
             </Link>
             <Link
               href={`/buscar?${new URLSearchParams({ ...(params.artist ? { artist: params.artist } : {}), source: 'past', tab: 'cartelera' }).toString()}`}
-              className={`px-4 py-2 font-label text-[10px] tracking-[0.1em] uppercase ${source === 'past' ? 'bg-ritual-surface-high text-ritual-bone' : 'text-ritual-gray-text hover:text-ritual-gray-text'}`}
+              className={`px-4 py-2 font-label text-ritual-micro tracking-[0.1em] uppercase ${source === 'past' ? 'bg-ritual-surface-high text-ritual-bone' : 'text-ritual-gray-text hover:text-ritual-gray-text'}`}
             >
               Historial pasado
             </Link>
@@ -265,7 +265,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
               )}
               {archiveResults.events.length > 0 && (
                 <section>
-                  <p className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text mb-3">
+                  <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mb-3">
                     Eventos ({archiveResults.events.length})
                   </p>
                   <ul className="divide-y divide-ritual-border-subtle">
@@ -284,7 +284,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
               )}
               {archiveResults.artists.length > 0 && (
                 <section>
-                  <p className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text mb-3">
+                  <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mb-3">
                     Artistas ({archiveResults.artists.length})
                   </p>
                   <ul className="divide-y divide-ritual-border-subtle">
@@ -301,7 +301,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
               )}
               {archiveResults.venues.length > 0 && (
                 <section>
-                  <p className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text mb-3">
+                  <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mb-3">
                     Venues ({archiveResults.venues.length})
                   </p>
                   <ul className="divide-y divide-ritual-border-subtle">
@@ -318,7 +318,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
               )}
               {archiveResults.festivals.length > 0 && (
                 <section>
-                  <p className="font-label text-[10px] tracking-[0.14em] uppercase text-ritual-gray-text mb-3">
+                  <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mb-3">
                     Festivales ({archiveResults.festivals.length})
                   </p>
                   <ul className="divide-y divide-ritual-border-subtle">
@@ -363,7 +363,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
             ) : (
               <>
                 {mobileFilterLabel && (
-                  <p className="font-label text-[9px] tracking-[0.24em] uppercase text-ritual-gray-mid-2 mb-3">{mobileFilterLabel}</p>
+                  <p className="font-label text-ritual-micro tracking-[0.24em] uppercase text-ritual-gray-mid-2 mb-3">{mobileFilterLabel}</p>
                 )}
                 {mobileRows.length === 0 ? (
                   <p className="font-body text-sm text-ritual-gray-text text-center py-8">Ninguna sede guardada cerca tuyo todavía.</p>
@@ -379,7 +379,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
           ) : (
             <>
               {mobileFilterLabel && (
-                <p className="font-label text-[9px] tracking-[0.24em] uppercase text-ritual-gray-mid-2 mb-3">{mobileFilterLabel}</p>
+                <p className="font-label text-ritual-micro tracking-[0.24em] uppercase text-ritual-gray-mid-2 mb-3">{mobileFilterLabel}</p>
               )}
               {mobileRows.length === 0 ? (
                 <p className="font-body text-ritual-gray-text text-center py-8">
@@ -393,7 +393,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
 
           <Link
             href="/buscar?tab=cartelera"
-            className="mt-6 inline-block font-label text-[9px] tracking-[0.14em] uppercase text-ritual-gray-mid"
+            className="mt-6 inline-block font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-mid"
           >
             ¿No está en tu archivo? Buscá en cartelera →
           </Link>
