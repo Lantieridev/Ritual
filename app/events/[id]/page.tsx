@@ -113,9 +113,15 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
 
   if (!event) notFound()
   const isDemo = isDemoId(event.id)
-  const canEdit = !isDemo && (await canEditEvent(event.id))
-
-  const { data } = await getClient().query(EventDetailPageQuery, { eventId: id }).toPromise()
+  const mainArtist = event.lineups?.[0]?.artists
+  // These four reads are independent of each other: run them together instead of one after another.
+  const [canEdit, { data }, artistImage, weather] = await Promise.all([
+    isDemo ? Promise.resolve(false) : canEditEvent(event.id),
+    getClient().query(EventDetailPageQuery, { eventId: id }).toPromise(),
+    !isDemo && mainArtist ? getArtistImage(mainArtist.name) : Promise.resolve({ image: null, source: null }),
+    // Clima exacto del show (issue #8); getEventWeather nunca lanza.
+    getEventWeather({ date: event.date }, event.venues),
+  ])
   // GraphQL responde en camelCase (userId, eventId); EventExpensesPanel y
   // computeDebts esperan el shape de la fila de Postgres (user_id, event_id)
   // -sin este mapeo esos campos quedan undefined y "es mío"/las deudas
@@ -146,13 +152,12 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
   )
   const spendEstimate = data?.estimateSpendForEvent ?? null
 
-  const mainArtist = event.lineups?.[0]?.artists
   const hero = isDemo
     ? { src: getDemoArtwork(mainArtist?.name), credit: null }
     : pickHeroPicture(
         photos,
         userId,
-        mainArtist ? await getArtistImage(mainArtist.name) : { image: null, source: null },
+        artistImage,
       )
   const heroImage = hero.src
 
@@ -164,11 +169,8 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
   const dateLabel = formatDate(dateObj, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
   const isPast = isPastEvent(event.date)
 
-  // Clima exacto del show — ubicación de la sede, hora del evento (issue
-  // #8). Se degrada solo si la sede no tiene lat/lng cargado o Open-Meteo
-  // no responde — getEventWeather nunca lanza.
+  // Se degrada solo si la sede no tiene lat/lng cargado o Open-Meteo no responde.
   const hasVenueCoords = event.venues?.lat != null && event.venues?.lng != null
-  const weather = await getEventWeather({ date: event.date }, event.venues)
 
   const review = attendance?.review?.trim() || null
   const reviewVariant = !review ? 'none' : review.length > 220 ? 'long' : 'short'
