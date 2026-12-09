@@ -12,6 +12,7 @@ import "./globals.css";
 import { Navbar, MobileTabBar, Footer, MobileActionProvider } from "@/src/core/components/layout";
 import { getDemoCredentials } from "@/src/core/auth/demo-account";
 import { DemoBar } from "@/src/core/components/layout/DemoBar";
+import { SkipLink, SKIP_TARGET_ID } from "@/src/core/components/layout/SkipLink";
 
 const anton = Anton({ variable: "--font-anton", weight: "400", subsets: ["latin"] });
 const archivoBlack = Archivo_Black({ variable: "--font-archivo-black", weight: "400", subsets: ["latin"] });
@@ -82,8 +83,9 @@ export default async function RootLayout({
           <GraphQLProvider>
             {user && <OutboxSync userId={user.id} />}
             <MobileActionProvider>
+              <SkipLink />
               <Navbar user={user} unreadNotifications={unreadNotifications} />
-              {children}
+              <div id={SKIP_TARGET_ID} tabIndex={-1}>{children}</div>
               <Footer />
               {isDemo && (
                 <div className="hidden md:block fixed inset-x-0 bottom-0 z-40">
