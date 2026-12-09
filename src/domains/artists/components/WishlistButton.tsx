@@ -29,11 +29,11 @@ export function WishlistButton({ artistId, initialInWishlist }: WishlistButtonPr
             const result = unwrapMutation<{ inWishlist?: boolean; error?: string }>(
                 await toggleWishlist({ artistId }),
                 'toggleWishlist',
-                'No se pudo actualizar la wishlist.'
+                'No se pudo actualizar el seguimiento.'
             )
             if (result.error || result.inWishlist == null) {
                 setInWishlist((prev) => !prev)
-                setError(result.error ?? 'No se pudo actualizar la wishlist.')
+                setError(result.error ?? 'No se pudo actualizar el seguimiento.')
             } else {
                 setInWishlist(result.inWishlist)
             }

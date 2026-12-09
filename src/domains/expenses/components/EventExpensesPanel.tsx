@@ -181,7 +181,7 @@ export function EventExpensesPanel({
 
       {spendEstimate && (
         <p className="font-body text-sm text-ritual-gray-text italic">
-          Sueles gastar un promedio de {formatARS(spendEstimate.averageTotal)} en shows similares (misma sede o
+          Solés gastar un promedio de {formatARS(spendEstimate.averageTotal)} en shows similares (misma sede o
           artista, {spendEstimate.eventsConsidered} show{spendEstimate.eventsConsidered !== 1 ? 's' : ''} anteriores)
           — solo de referencia, no un límite.
         </p>

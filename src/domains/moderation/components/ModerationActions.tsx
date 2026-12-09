@@ -147,6 +147,7 @@ export function ModerationActions({ entityType, id, name }: ModerationActionsPro
                 <div className="relative w-64">
                     <input
                         type="text"
+                        aria-label="Buscar destino para fusionar"
                         placeholder="Buscar destino por nombre..."
                         className="w-full bg-ritual-bg border border-ritual-border-subtle text-ritual-bone px-3 py-1 text-xs focus:outline-none focus:border-ritual-red-hover"
                         value={target ? target.name : query}

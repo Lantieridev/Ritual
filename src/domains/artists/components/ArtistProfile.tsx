@@ -70,7 +70,7 @@ export function ArtistProfile({
                                     <p className="font-label text-xs text-ritual-gray-text">{[ev.venue.city, ev.venue.country].filter(Boolean).join(', ')}</p>
                                     {ev.url && (
                                         <a href={ev.url} target="_blank" rel="noopener noreferrer" className="font-label text-ritual-micro text-ritual-red-hover uppercase tracking-[0.1em]">
-                                            Tickets →
+                                            Comprar entradas →
                                         </a>
                                     )}
                                 </div>
