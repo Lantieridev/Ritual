@@ -8,8 +8,14 @@ import { argentinaYesterday, notifyPostShow } from './notifyPostShow'
 
 function query(result: { data: unknown; error: unknown }) {
     const chain: Record<string, unknown> = {}
-    for (const m of ['select', 'gte', 'lt', 'in']) chain[m] = () => chain
-    chain.then = (resolve: (v: unknown) => unknown) => Promise.resolve(result).then(resolve)
+    let page: [number, number] | null = null
+    for (const m of ['select', 'gte', 'lt', 'in', 'order']) chain[m] = () => chain
+    // Mirrors PostgREST: `range` is inclusive, and responses are capped at 1000 rows.
+    chain.range = (from: number, to: number) => ((page = [from, to]), chain)
+    chain.then = (resolve: (v: unknown) => unknown) => {
+        const rows = Array.isArray(result.data) ? result.data.slice(page?.[0] ?? 0, page ? page[1] + 1 : 1000) : result.data
+        return Promise.resolve({ ...result, data: rows }).then(resolve)
+    }
     return chain
 }
 
@@ -128,6 +134,26 @@ describe('notifyPostShow', () => {
         const supabase = makeSupabase({ events: { data: null, error: { message: 'db down' } } })
 
         expect((await notifyPostShow(supabase, { now })).ok).toBe(false)
+    })
+
+    it('reads attendance and expenses past the 1000-row response cap', async () => {
+        notify.mockResolvedValue({ outcome: 'duplicate' })
+        const users = Array.from({ length: 1001 }, (_, i) => `u${i}`)
+        const supabase = makeSupabase({
+            events: { data: [{ id: 'e1', name: 'Show' }], error: null },
+            attendance: {
+                data: users.map((u) => ({ user_id: u, event_id: 'e1', status: 'went', rating: 5, review: 'ok' })),
+                error: null,
+            },
+            expenses: { data: users.slice(0, 1000).map((u) => ({ user_id: u, event_id: 'e1' })), error: null },
+        })
+
+        const result = await notifyPostShow(supabase, { now })
+
+        expect(result.details.candidates).toBe(1001)
+        expect(result.details.complete).toBe(1000)
+        expect(notify).toHaveBeenCalledTimes(1)
+        expect(notify).toHaveBeenCalledWith(supabase, expect.objectContaining({ userId: 'u1000' }))
     })
 
     it('stops once the run budget is spent', async () => {
