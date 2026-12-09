@@ -206,6 +206,11 @@ export async function insertEvent(formData: EventCreateInput): Promise<ActionRes
   const err = validateCreate(formData)
   if (err) return { error: err }
 
+  if (formData.artist_ids?.length) {
+    const invalidId = formData.artist_ids.find((id) => validateUUID(id) !== null)
+    if (invalidId) return { error: 'ID de artista inválido.' }
+  }
+
   const name = sanitizeText(formData.name, MAX_NAME_LENGTH)!
 
   const supabase = await createClient()
@@ -226,10 +231,6 @@ export async function insertEvent(formData: EventCreateInput): Promise<ActionRes
   }
 
   if (formData.artist_ids?.length) {
-    // Validate all artist IDs are UUIDs before inserting
-    const invalidId = formData.artist_ids.find((id) => validateUUID(id) !== null)
-    if (invalidId) return { error: 'ID de artista inválido.' }
-
     const lineupRows = buildLineupRows(formData.artist_ids, formData.b2b_groups)
     const { error: lineupsError } = await supabase.from('lineups').insert(
       lineupRows.map((row) => ({ event_id: newEvent.id, ...row }))
@@ -383,6 +384,11 @@ export async function modifyEvent(id: string, formData: EventUpdateInput): Promi
   const ticketErr = validateTicketUrl(formData.ticket_url)
   if (ticketErr) return { error: ticketErr }
 
+  if (formData.artist_ids !== undefined && formData.artist_ids.length > 0) {
+    const invalidId = formData.artist_ids.find((aid) => validateUUID(aid) !== null)
+    if (invalidId) return { error: 'ID de artista inválido.' }
+  }
+
   const supabase = await createClient()
 
   // RLS filters a forbidden update silently (0 rows, no error), so ask first.
@@ -424,23 +430,15 @@ export async function modifyEvent(id: string, formData: EventUpdateInput): Promi
   }
 
   if (formData.artist_ids !== undefined) {
-    const { error: delErr } = await supabase.from('lineups').delete().eq('event_id', id)
-    if (delErr) {
-      console.error('Error eliminando lineups:', delErr)
-      return { error: sanitizeError(delErr) }
-    }
-    if (formData.artist_ids.length > 0) {
-      const invalidId = formData.artist_ids.find((aid) => validateUUID(aid) !== null)
-      if (invalidId) return { error: 'ID de artista inválido.' }
-
-      const lineupRows = buildLineupRows(formData.artist_ids, formData.b2b_groups)
-      const { error: insErr } = await supabase.from('lineups').insert(
-        lineupRows.map((row) => ({ event_id: id, ...row }))
-      )
-      if (insErr) {
-        console.error('Error insertando lineups:', insErr)
-        return { error: sanitizeError(insErr) }
-      }
+    const lineupRows =
+      formData.artist_ids.length > 0 ? buildLineupRows(formData.artist_ids, formData.b2b_groups) : []
+    const { error: lineupErr } = await supabase.rpc('replace_event_lineup', {
+      p_event_id: id,
+      p_rows: lineupRows,
+    })
+    if (lineupErr) {
+      console.error('Error reemplazando lineups:', lineupErr)
+      return { error: sanitizeError(lineupErr) }
     }
   }
 
