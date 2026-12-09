@@ -38,7 +38,7 @@ describe('fetchRemoteVersions', () => {
 describe('main', () => {
   it('skips gracefully without the secrets', async () => {
     const log = vi.spyOn(console, 'log').mockImplementation(() => {})
-    expect(await main({})).toBe(0)
+    expect(await main({} as NodeJS.ProcessEnv)).toBe(0)
     expect(log.mock.calls[0][0]).toContain('SUPABASE_ACCESS_TOKEN')
     log.mockRestore()
   })
