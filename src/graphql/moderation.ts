@@ -4,6 +4,7 @@ import { ArtistRef } from './artists'
 import { VenueRef } from './venues'
 import { EventRef } from './events'
 import { MutationResultRef, toMutationResult } from './shared'
+import { sanitizeError } from '@/src/core/lib/validation'
 import type { GraphQLContext } from './context'
 import {
     listUnverifiedArtists,
@@ -113,7 +114,7 @@ builder.mutationField('approveArtist', (t) =>
                 await approveArtist(String(args.id))
                 return toMutationResult({})
             } catch (error) {
-                return toMutationResult({ error: (error as Error).message })
+                return toMutationResult({ error: sanitizeError(error as { message?: string }) })
             }
         },
     })
@@ -131,7 +132,7 @@ builder.mutationField('approveVenue', (t) =>
                 await approveVenue(String(args.id))
                 return toMutationResult({})
             } catch (error) {
-                return toMutationResult({ error: (error as Error).message })
+                return toMutationResult({ error: sanitizeError(error as { message?: string }) })
             }
         },
     })
@@ -149,7 +150,7 @@ builder.mutationField('approveEvent', (t) =>
                 await approveEvent(String(args.id))
                 return toMutationResult({})
             } catch (error) {
-                return toMutationResult({ error: (error as Error).message })
+                return toMutationResult({ error: sanitizeError(error as { message?: string }) })
             }
         },
     })
@@ -168,7 +169,7 @@ builder.mutationField('mergeArtists', (t) =>
                 await mergeArtists(String(args.sourceId), String(args.targetId))
                 return toMutationResult({})
             } catch (error) {
-                return toMutationResult({ error: (error as Error).message })
+                return toMutationResult({ error: sanitizeError(error as { message?: string }) })
             }
         },
     })
@@ -187,7 +188,7 @@ builder.mutationField('mergeVenues', (t) =>
                 await mergeVenues(String(args.sourceId), String(args.targetId))
                 return toMutationResult({})
             } catch (error) {
-                return toMutationResult({ error: (error as Error).message })
+                return toMutationResult({ error: sanitizeError(error as { message?: string }) })
             }
         },
     })
@@ -206,7 +207,7 @@ builder.mutationField('mergeEvents', (t) =>
                 await mergeEvents(String(args.sourceId), String(args.targetId))
                 return toMutationResult({})
             } catch (error) {
-                return toMutationResult({ error: (error as Error).message })
+                return toMutationResult({ error: sanitizeError(error as { message?: string }) })
             }
         },
     })

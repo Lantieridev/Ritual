@@ -23,5 +23,9 @@ MutationResultRef.implement({
 })
 
 export function toMutationResult(result: { error?: string; errorCode?: ErrorCode }): { success: boolean; error?: string; errorCode?: ErrorCode } {
-    return { success: !result.error, error: result.error, errorCode: result.errorCode }
+    return {
+        success: !result.error,
+        error: result.error,
+        errorCode: result.error ? (result.errorCode ?? 'SERVER_ERROR') : undefined,
+    }
 }
