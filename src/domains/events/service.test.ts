@@ -388,29 +388,45 @@ describe('modifyEvent', () => {
     expect(lineupsBuilder.delete).not.toHaveBeenCalled()
   })
 
-  it('replaces the lineup atomically: deletes then re-inserts', async () => {
+  it('replaces the lineup atomically via replace_event_lineup RPC', async () => {
     const eventsBuilder = makeQueryBuilder({ data: null, error: null })
     const lineupsBuilder = makeQueryBuilder({ data: null, error: null })
     const fromMock = vi.fn((table: string) => (table === 'events' ? eventsBuilder : lineupsBuilder))
-    mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock, rpc: moderatorRpc }))
+    const rpcMock = vi.fn(() => Promise.resolve({ data: true, error: null }))
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock, rpc: rpcMock }))
 
-    await modifyEvent(VALID_EVENT_ID, { artist_ids: [VALID_ARTIST_ID] })
+    const result = await modifyEvent(VALID_EVENT_ID, { artist_ids: [VALID_ARTIST_ID] })
 
-    expect(lineupsBuilder.delete).toHaveBeenCalled()
-    expect(lineupsBuilder.insert).toHaveBeenCalledWith([
-      { event_id: VALID_EVENT_ID, artist_id: VALID_ARTIST_ID, b2b_group: null },
-    ])
+    expect(result).toEqual({})
+    expect(lineupsBuilder.delete).not.toHaveBeenCalled()
+    expect(rpcMock).toHaveBeenCalledWith('replace_event_lineup', {
+      p_event_id: VALID_EVENT_ID,
+      p_rows: [{ artist_id: VALID_ARTIST_ID, b2b_group: null }],
+    })
   })
 
-  it('rejects an invalid artist id when replacing the lineup, without deleting the old one', async () => {
-    const eventsBuilder = makeQueryBuilder({ data: null, error: null })
-    const lineupsBuilder = makeQueryBuilder({ data: null, error: null })
-    const fromMock = vi.fn((table: string) => (table === 'events' ? eventsBuilder : lineupsBuilder))
-    mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock, rpc: moderatorRpc }))
-
+  it('rejects an invalid artist id when replacing the lineup, without touching the database', async () => {
     const result = await modifyEvent(VALID_EVENT_ID, { artist_ids: ['not-a-uuid'] })
 
     expect(result).toEqual({ error: 'ID de artista inválido.' })
+    expect(mockCreateClient).not.toHaveBeenCalled()
+  })
+
+  it('returns an error when replace_event_lineup RPC fails (keeping previous lineup intact)', async () => {
+    const eventsBuilder = makeQueryBuilder({ data: null, error: null })
+    const lineupsBuilder = makeQueryBuilder({ data: null, error: null })
+    const fromMock = vi.fn((table: string) => (table === 'events' ? eventsBuilder : lineupsBuilder))
+    const rpcMock = vi.fn((fn: string) =>
+      fn === 'can_edit_event'
+        ? Promise.resolve({ data: true, error: null })
+        : Promise.resolve({ data: null, error: { message: 'insert failed' } })
+    )
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock, rpc: rpcMock }))
+
+    const result = await modifyEvent(VALID_EVENT_ID, { artist_ids: [VALID_ARTIST_ID] })
+
+    expect(result.error).toBeTruthy()
+    expect(lineupsBuilder.delete).not.toHaveBeenCalled()
   })
 })
 
