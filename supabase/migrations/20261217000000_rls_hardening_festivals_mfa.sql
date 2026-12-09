@@ -2,6 +2,10 @@
 -- creator of an unverified festival or a moderator can update/delete it,
 -- and writes require MFA (aal2) when enrolled.
 
+alter table public.festivals
+  add column if not exists created_by uuid references auth.users(id) on delete set null default auth.uid(),
+  add column if not exists is_verified boolean not null default false;
+
 create or replace function public.can_edit_festival(target_festival_id uuid)
 returns boolean
 language sql
