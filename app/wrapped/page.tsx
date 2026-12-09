@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { getStats } from '@/src/domains/stats/service'
 import { buildWrappedSummary } from '@/src/domains/stats/wrapped-view'
 import { listMyEvents } from '@/src/domains/events/service'
-import { summarizeExpenses } from '@/src/domains/expenses/service'
+import { listMyExpenses } from '@/src/domains/expenses/service'
+import { groupTotalsByCurrency } from '@/src/domains/expenses/currencies'
 import { findProfile } from '@/src/domains/auth/service'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { routes } from '@/src/core/lib/routes'
@@ -31,10 +32,10 @@ export default async function WrappedPage({ searchParams }: PageProps) {
     const selectedYear = parseYearParam(yearParam, currentYear)
 
     const userId = await getCurrentUserId()
-    const [stats, allEvents, expensesSummary, profile] = await Promise.all([
+    const [stats, allEvents, allExpenses, profile] = await Promise.all([
         getStats(),
         listMyEvents(),
-        summarizeExpenses(userId),
+        listMyExpenses(),
         findProfile(userId ?? undefined),
     ])
 
@@ -59,7 +60,10 @@ export default async function WrappedPage({ searchParams }: PageProps) {
         bestNightHeadliner ? photoFor(bestNightHeadliner) : Promise.resolve(null),
     ])
 
-    const spentThisYear = expensesSummary.byYear[String(selectedYear)] ?? 0
+    const yearPrefix = `${selectedYear}-`
+    const spentThisYear = groupTotalsByCurrency(
+        allExpenses.filter((e) => (e.date ?? '').startsWith(yearPrefix))
+    )
     // Sin sesión no hay @usuario: el visor lo muestra como demo.
     const handle = userId === null ? null : profile?.username || 'vos'
 
@@ -127,7 +131,20 @@ export default async function WrappedPage({ searchParams }: PageProps) {
                                 <StatBox label="Shows" value={attendedThisYear.length} />
                                 <StatBox label="Artistas únicos" value={uniqueArtists} />
                                 <StatBox label="Venues distintos" value={uniqueVenues} />
-                                <StatBox label="Gastado" value={formatARS(spentThisYear)} />
+                                <StatBox
+                                    label="Gastado"
+                                    value={
+                                        spentThisYear.length === 0
+                                            ? formatARS(0)
+                                            : spentThisYear
+                                                  .map((t) =>
+                                                      t.currency === 'ARS'
+                                                          ? formatARS(t.total)
+                                                          : `${new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(t.total)} ${t.currency}`
+                                                  )
+                                                  .join(' · ')
+                                    }
+                                />
                             </section>
 
                             {topArtistsThisYear.length > 0 && (
