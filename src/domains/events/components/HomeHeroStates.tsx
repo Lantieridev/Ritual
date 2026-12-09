@@ -501,6 +501,14 @@ export function GuestHero({
         >
           Ver el Wrapped de muestra →
         </Link>
+        {/* Mobile CTA lives in the content flow (issue #117): pinned above the
+            tab bar it covered the empty ticket and stacked with the demo strip. */}
+        <Link
+          href={routes.login}
+          className="flex md:hidden w-full min-h-[52px] mt-5 items-center justify-center font-figure text-xl tracking-wider bg-ritual-red text-ritual-white"
+        >
+          Cortar tu talón
+        </Link>
         {!event && (
           <Link href={routes.login} className={`hidden md:inline-flex mt-6 ${DESKTOP_PRIMARY}`}>
             Cortar tu talón
@@ -508,8 +516,6 @@ export function GuestHero({
         )}
       </div>
       </Container>
-
-      <MobileHeroAction label="Cortar tu talón" href={routes.login} />
     </>
   )
 }
