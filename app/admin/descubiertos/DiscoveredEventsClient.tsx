@@ -1,547 +1,555 @@
 'use client'
 
-import { useEffect, useMemo, useState, useTransition } from 'react'
+import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useDictionary, useLocale } from '@/src/core/i18n/client'
 import { routes } from '@/src/core/lib/routes'
+import type { reviewDiscoveredEventAction } from './actions'
 import {
-  bulkReviewDiscoveredEventsAction,
-  reviewDiscoveredEventAction,
-} from './actions'
+  TIME_ZONE,
+  argentinaDay,
+  discoveryKey,
+  draftFor,
+  editsFor,
+  safeUrl,
+  searchUrl,
+  spotifyUrl,
+  venueLabel,
+  type DiscoveredEventRow,
+  type ReviewDraft,
+} from './review-data'
 
-export interface DiscoveredEventRow {
-  id: string
-  artist_name: string
-  venue_name: string | null
-  city: string | null
-  starts_at: string
-  event_day: string
-  ticket_url: string | null
-  source: string
-  source_url: string
-  status: 'pending' | 'matched' | 'approved' | 'rejected'
-  matched_event_id: string | null
+export type { DiscoveredEventRow }
+
+type QuickFilter = 'all' | 'cordoba' | 'month' | 'newArtist'
+type StatusFilter = 'pending' | 'matched'
+
+const FOCUS =
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ritual-red-hover focus-visible:ring-offset-2 focus-visible:ring-offset-ritual-panel'
+const MONO = 'font-label text-ritual-micro tracking-[0.18em] uppercase text-ritual-gray-light'
+const FIELD = `h-10 w-full min-w-0 px-3 bg-ritual-surface-high border border-ritual-gray-muted font-body text-sm normal-case tracking-normal text-ritual-bone placeholder:text-ritual-gray-text [color-scheme:dark] ${FOCUS}`
+const LINK = `inline-flex min-h-6 items-center font-body underline underline-offset-2 text-ritual-bone hover:text-ritual-white ${FOCUS}`
+
+const isCordoba = (row: DiscoveredEventRow) => discoveryKey(row.city) === 'cordoba'
+
+function matchesQuick(row: DiscoveredEventRow, quick: QuickFilter, month: string) {
+  if (quick === 'cordoba') return isCordoba(row)
+  if (quick === 'month') return row.event_day.startsWith(month)
+  if (quick === 'newArtist') return row.is_new_artist
+  return true
 }
 
-type StatusFilter = 'pending' | 'matched' | 'all'
-type BulkActionType = 'approve' | 'reject'
+function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
+  const newTab = useDictionary().adminDiscovered.check.newTab
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={LINK}>
+      {children}
+      <span className="sr-only"> ({newTab})</span>
+    </a>
+  )
+}
 
 export function DiscoveredEventsClient({
   initialEvents,
+  reviewAction,
 }: {
   initialEvents: DiscoveredEventRow[]
+  reviewAction: typeof reviewDiscoveredEventAction
 }) {
-  const dict = useDictionary()
-  const locale = useLocale()
-  const t = dict.adminDiscovered
+  const t = useDictionary().adminDiscovered
+  const intlLocale = useLocale() === 'en' ? 'en-US' : 'es-AR'
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
 
-  const [events, setEvents] = useState<DiscoveredEventRow[]>(initialEvents)
+  const [events, setEvents] = useState(initialEvents)
   const [search, setSearch] = useState('')
-  const [sourceFilter, setSourceFilter] = useState('all')
-  const [cityFilter, setCityFilter] = useState('all')
-  const [dateFrom, setDateFrom] = useState('')
-  const [dateTo, setDateTo] = useState('')
-  const [statusFilter, setStatusFilter] = useState<StatusFilter>('pending')
-  const [selectedIds, setSelectedIds] = useState<string[]>([])
-  const [confirmBulk, setConfirmBulk] = useState<BulkActionType | null>(null)
+  const [quick, setQuick] = useState<QuickFilter>('all')
+  const [status, setStatus] = useState<StatusFilter>('pending')
+  const [source, setSource] = useState('all')
+  const [city, setCity] = useState('all')
+  const [showFilters, setShowFilters] = useState(false)
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const [drafts, setDrafts] = useState<Record<string, ReviewDraft>>({})
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [feedback, setFeedback] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!confirmBulk) return
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setConfirmBulk(null)
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [confirmBulk])
+  const headingRef = useRef<HTMLHeadingElement>(null)
+  const emptyRef = useRef<HTMLParagraphElement>(null)
+  const focusDetail = useRef(false)
 
-  const sources = useMemo(
-    () => Array.from(new Set(events.map((e) => e.source))).sort(),
-    [events]
-  )
-
+  const now = new Date().toISOString()
+  const month = argentinaDay(now).slice(0, 7)
+  const pending = events.filter((e) => e.status === 'pending')
+  const sources = useMemo(() => Array.from(new Set(events.map((e) => e.source))).sort(), [events])
   const cities = useMemo(
-    () =>
-      Array.from(
-        new Set(events.map((e) => e.city).filter((c): c is string => Boolean(c)))
-      ).sort(),
+    () => Array.from(new Set(events.map((e) => e.city).filter((c): c is string => Boolean(c)))).sort(),
     [events]
   )
 
-  const filteredEvents = useMemo(() => {
-    const q = search.trim().toLowerCase()
-    return events.filter((ev) => {
-      if (statusFilter !== 'all' && ev.status !== statusFilter) return false
-      if (sourceFilter !== 'all' && ev.source !== sourceFilter) return false
-      if (cityFilter !== 'all' && ev.city !== cityFilter) return false
-      if (dateFrom && ev.event_day < dateFrom) return false
-      if (dateTo && ev.event_day > dateTo) return false
-      if (q) {
-        const haystack = [ev.artist_name, ev.venue_name ?? '', ev.city ?? '', ev.source]
-          .join(' ')
-          .toLowerCase()
-        if (!haystack.includes(q)) return false
-      }
-      return true
-    })
-  }, [events, statusFilter, sourceFilter, cityFilter, dateFrom, dateTo, search])
-
-  const visiblePendingIds = useMemo(
-    () => filteredEvents.filter((e) => e.status === 'pending').map((e) => e.id),
-    [filteredEvents]
+  const query = discoveryKey(search)
+  const visible = events.filter(
+    (e) =>
+      e.status === status &&
+      matchesQuick(e, quick, month) &&
+      (source === 'all' || e.source === source) &&
+      (city === 'all' || e.city === city) &&
+      (!query || discoveryKey(`${e.artist_name} ${e.venue_name ?? ''} ${e.city ?? ''}`).includes(query))
   )
+  const index = Math.max(0, visible.findIndex((e) => e.id === selectedId))
+  const current: DiscoveredEventRow | undefined = visible[index]
+  const draft = current ? drafts[current.id] ?? draftFor(current) : null
+  const editing = current !== undefined && editingId === current.id
 
-  const allVisiblePendingSelected =
-    visiblePendingIds.length > 0 &&
-    visiblePendingIds.every((id) => selectedIds.includes(id))
+  // After an action or "next", move focus to the newly shown item so it is announced.
+  useEffect(() => {
+    if (!focusDetail.current) return
+    focusDetail.current = false
+    ;(headingRef.current ?? emptyRef.current)?.focus()
+  }, [current?.id])
 
-  const toggleSelectAll = () => {
-    if (allVisiblePendingSelected) {
-      setSelectedIds((prev) => prev.filter((id) => !visiblePendingIds.includes(id)))
-    } else {
-      setSelectedIds((prev) => Array.from(new Set([...prev, ...visiblePendingIds])))
-    }
+  const goNext = () => {
+    if (visible.length < 2) return
+    focusDetail.current = true
+    setSelectedId(visible[(index + 1) % visible.length].id)
   }
 
-  const toggleSelectRow = (id: string) => {
-    setSelectedIds((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
-    )
-  }
-
-  const clearFilters = () => {
-    setSearch('')
-    setSourceFilter('all')
-    setCityFilter('all')
-    setDateFrom('')
-    setDateTo('')
-    setStatusFilter('pending')
-  }
-
-  const handleSingleReview = (id: string, approve: boolean) => {
+  const review = (approve: boolean) => {
+    if (!current || !draft || current.status !== 'pending' || isPending) return
+    if (approve && !draft.artist.trim()) return
+    const row = current
+    const nextId = (visible[index + 1] ?? visible[index - 1])?.id ?? null
+    const edits = approve ? editsFor(row, draft) : undefined
     setFeedback(null)
     startTransition(async () => {
-      const res = await reviewDiscoveredEventAction(id, approve)
+      const res = await reviewAction(row.id, approve, edits)
       if (!res.ok) {
-        setFeedback(`${t.feedback.errorPrefix} ${res.error ?? 'Unknown error'}`)
+        setFeedback(res.editUnavailable ? t.feedback.editUnavailable : `${t.feedback.errorPrefix} ${res.error ?? ''}`)
         return
       }
-      setEvents((prev) =>
-        prev.map((ev) =>
-          ev.id === id
-            ? {
-                ...ev,
-                status: approve ? 'approved' : 'rejected',
-                matched_event_id: res.eventId ?? ev.matched_event_id,
-              }
-            : ev
-        )
-      )
-      setSelectedIds((prev) => prev.filter((x) => x !== id))
+      focusDetail.current = true
+      setSelectedId(nextId)
+      setEditingId(null)
+      setEvents((prev) => prev.filter((e) => e.id !== row.id))
       setFeedback(approve ? t.feedback.approvedOne : t.feedback.rejectedOne)
       router.refresh()
     })
   }
 
-  const handleConfirmBulk = () => {
-    if (!confirmBulk || selectedIds.length === 0) return
-    const approve = confirmBulk === 'approve'
-    const idsToProcess = [...selectedIds]
-    setConfirmBulk(null)
-    setFeedback(null)
+  // Re-subscribed on every render so the handler always sees the current item.
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return
+      const target = e.target as HTMLElement | null
+      if (target?.closest?.('input, textarea, select, [contenteditable="true"]')) return
+      const key = e.key.toLowerCase()
+      if (key === 'a') review(true)
+      else if (key === 'r') review(false)
+      else if (key === 'j') goNext()
+      else return
+      e.preventDefault()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  })
 
-    startTransition(async () => {
-      const res = await bulkReviewDiscoveredEventsAction(idsToProcess, approve)
-      const failedSet = new Set(res.failed.map((f) => f.id))
-      setEvents((prev) =>
-        prev.map((ev) =>
-          idsToProcess.includes(ev.id) && !failedSet.has(ev.id)
-            ? { ...ev, status: approve ? 'approved' : 'rejected' }
-            : ev
-        )
-      )
-      setSelectedIds((prev) => prev.filter((id) => failedSet.has(id)))
-      if (res.failed.length > 0) {
-        setFeedback(`${t.feedback.errorPrefix} ${res.failed[0].error}`)
-      } else {
-        setFeedback(t.feedback.bulkDone)
-      }
-      router.refresh()
-    })
+  const setDraft = (patch: Partial<ReviewDraft>) => {
+    if (current && draft) setDrafts((prev) => ({ ...prev, [current.id]: { ...draft, ...patch } }))
   }
 
-  const formatDay = (isoDay: string) => {
-    const [y, m, d] = isoDay.split('-').map(Number)
-    if (!y || !m || !d) return isoDay
-    return new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'es-AR', {
-      day: '2-digit',
-      month: 'short',
-      year: 'numeric',
-    }).format(new Date(Date.UTC(y, m - 1, d, 12, 0, 0)))
-  }
+  const formatDate = (iso: string, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(intlLocale, { timeZone: TIME_ZONE, ...options }).format(new Date(iso))
 
-  const selectedEvents = events.filter((ev) => selectedIds.includes(ev.id))
+  const clean = (text: string) => text.replace(/[.,]/g, '').replace(/ de /g, ' ')
+  const time = (iso: string) => formatDate(iso, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+  const shortDate = (iso: string) => clean(formatDate(iso, { day: 'numeric', month: 'short' }))
+  const longDate = (iso: string) => {
+    const day = clean(formatDate(iso, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' }))
+    return `${day.charAt(0).toUpperCase()}${day.slice(1)} · ${time(iso)}`
+  }
+  const detectedLabel = (iso: string) =>
+    `${t.detected} ${argentinaDay(iso) === argentinaDay(now) ? t.today : shortDate(iso)} ${time(iso)}`
+
+  const chip = (active: boolean) =>
+    `shrink-0 min-h-9 md:min-h-8 px-3.5 md:px-3 rounded-full border font-body text-[13px] md:text-xs ${FOCUS} ${
+      active
+        ? 'border-ritual-red bg-ritual-red text-ritual-white font-bold'
+        : 'border-ritual-gray-muted text-ritual-bone font-medium hover:border-ritual-bone'
+    }`
+
+  const quickChip = (value: QuickFilter, label: React.ReactNode, className = '') => (
+    <button
+      type="button"
+      aria-pressed={quick === value}
+      onClick={() => setQuick(value !== 'all' && quick === value ? 'all' : value)}
+      className={`${chip(quick === value)} ${className}`}
+    >
+      {label}
+    </button>
+  )
+
+  const count = (value: QuickFilter) => pending.filter((e) => matchesQuick(e, value, month)).length
+
+  const searchField = (
+    <label className={`flex flex-col gap-1.5 ${MONO}`}>
+      {t.filters.searchLabel}
+      <input
+        type="search"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder={t.filters.searchPlaceholder}
+        className={FIELD}
+      />
+    </label>
+  )
+
+  const sourceUrl = safeUrl(current?.source_url)
+  const ticketUrl = safeUrl(current?.ticket_url)
+  const venueUrl = safeUrl(current?.venue_website)
 
   return (
-    <div className="space-y-6">
-      {/* Filters */}
-      <section
-        aria-label={t.filters.searchLabel}
-        className="bg-ritual-panel border border-ritual-border-subtle p-4 md:p-6 space-y-4"
-      >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-          <div className="lg:col-span-2">
-            <label
-              htmlFor="discovered-search"
-              className="block font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase mb-2"
-            >
-              {t.filters.searchLabel}
-            </label>
-            <input
-              id="discovered-search"
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder={t.filters.searchPlaceholder}
-              className="w-full bg-ritual-bg border border-ritual-border-subtle px-3 py-2 font-body text-sm text-ritual-bone placeholder:text-ritual-gray-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ritual-red-hover"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="discovered-source"
-              className="block font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase mb-2"
-            >
-              {t.filters.sourceLabel}
-            </label>
-            <select
-              id="discovered-source"
-              value={sourceFilter}
-              onChange={(e) => setSourceFilter(e.target.value)}
-              className="w-full bg-ritual-bg border border-ritual-border-subtle px-3 py-2 font-body text-sm text-ritual-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ritual-red-hover"
-            >
-              <option value="all">{t.filters.allSources}</option>
-              {sources.map((src) => (
-                <option key={src} value={src}>
-                  {src}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="discovered-city"
-              className="block font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase mb-2"
-            >
-              {t.filters.cityLabel}
-            </label>
-            <select
-              id="discovered-city"
-              value={cityFilter}
-              onChange={(e) => setCityFilter(e.target.value)}
-              className="w-full bg-ritual-bg border border-ritual-border-subtle px-3 py-2 font-body text-sm text-ritual-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ritual-red-hover"
-            >
-              <option value="all">{t.filters.allCities}</option>
-              {cities.map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div>
-            <label
-              htmlFor="discovered-status"
-              className="block font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase mb-2"
-            >
-              {t.filters.statusLabel}
-            </label>
-            <select
-              id="discovered-status"
-              value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value as StatusFilter)}
-              className="w-full bg-ritual-bg border border-ritual-border-subtle px-3 py-2 font-body text-sm text-ritual-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ritual-red-hover"
-            >
-              <option value="pending">{t.filters.statusPending}</option>
-              <option value="matched">{t.filters.statusMatched}</option>
-              <option value="all">{t.filters.statusAll}</option>
-            </select>
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-end gap-4">
-          <div>
-            <label
-              htmlFor="discovered-date-from"
-              className="block font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase mb-1"
-            >
-              {t.filters.dateFromLabel}
-            </label>
-            <input
-              id="discovered-date-from"
-              type="date"
-              value={dateFrom}
-              onChange={(e) => setDateFrom(e.target.value)}
-              className="bg-ritual-bg border border-ritual-border-subtle px-3 py-1.5 font-body text-sm text-ritual-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ritual-red-hover"
-            />
-          </div>
-
-          <div>
-            <label
-              htmlFor="discovered-date-to"
-              className="block font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase mb-1"
-            >
-              {t.filters.dateToLabel}
-            </label>
-            <input
-              id="discovered-date-to"
-              type="date"
-              value={dateTo}
-              onChange={(e) => setDateTo(e.target.value)}
-              className="bg-ritual-bg border border-ritual-border-subtle px-3 py-1.5 font-body text-sm text-ritual-bone focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ritual-red-hover"
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="font-label text-ritual-micro tracking-[0.14em] uppercase px-3 py-2 border border-ritual-border-subtle text-ritual-gray-light-2 hover:text-ritual-bone hover:border-ritual-bone transition-colors"
-          >
-            {t.filters.clearFilters}
-          </button>
-        </div>
-      </section>
-
-      {/* Bulk action bar */}
-      {selectedIds.length > 0 && (
-        <div className="bg-ritual-panel border border-ritual-red-hover/50 px-4 py-3 flex flex-wrap items-center justify-between gap-4">
-          <p className="font-dense text-sm uppercase text-ritual-bone">
-            {selectedIds.length} {t.actions.selectedCount}
+    <div className="flex flex-1 flex-col md:grid md:grid-cols-[minmax(0,440px)_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] md:flex-none md:h-[calc(100dvh-4.5rem-1px)] md:min-h-[36rem]">
+      <aside aria-label={t.queueLabel} className="flex flex-col md:min-h-0 md:border-r md:border-ritual-mobile-ghost">
+        <div className="flex flex-col gap-1.5 px-[18px] pt-[18px] pb-2 md:sr-only">
+          <p className="font-label text-ritual-micro tracking-[0.18em] uppercase text-ritual-red-hover">{t.eyebrow}</p>
+          <h1 className="font-display text-[40px] leading-none uppercase text-ritual-bone">{t.title}</h1>
+          <p className="font-body text-sm text-ritual-gray-light">
+            {pending.length} {t.subtitle}
           </p>
-          <div className="flex items-center gap-3">
+        </div>
+
+        <div className="flex flex-col md:gap-3 md:px-6 md:py-5 md:border-b md:border-ritual-mobile-ghost">
+          <div className="hidden md:block">{searchField}</div>
+          <div
+            role="group"
+            aria-label={t.filters.groupLabel}
+            className="flex gap-2 overflow-x-auto px-[18px] py-2.5 md:flex-wrap md:overflow-visible md:p-0"
+          >
+            {quickChip(
+              'all',
+              <>
+                <span className="md:hidden">{t.filters.all}</span>
+                <span className="hidden md:inline">{t.title}</span> · {count('all')}
+              </>
+            )}
+            {quickChip(
+              'cordoba',
+              <>
+                Córdoba<span className="md:hidden"> · {count('cordoba')}</span>
+              </>
+            )}
+            {quickChip(
+              'month',
+              <>
+                {t.filters.thisMonth}
+                <span className="md:hidden"> · {count('month')}</span>
+              </>
+            )}
+            {quickChip('newArtist', t.newArtist, 'hidden md:inline-block')}
             <button
               type="button"
-              disabled={isPending}
-              onClick={() => setConfirmBulk('approve')}
-              className="font-dense text-xs uppercase px-4 py-2 bg-emerald-700 hover:bg-emerald-600 text-white disabled:opacity-50 transition-colors"
+              aria-expanded={showFilters}
+              onClick={() => setShowFilters((v) => !v)}
+              className={`${chip(showFilters)} md:hidden`}
             >
-              {t.actions.bulkApprove}
-            </button>
-            <button
-              type="button"
-              disabled={isPending}
-              onClick={() => setConfirmBulk('reject')}
-              className="font-dense text-xs uppercase px-4 py-2 bg-ritual-red hover:bg-ritual-red-hover text-white disabled:opacity-50 transition-colors"
-            >
-              {t.actions.bulkReject}
+              {t.filters.more}
             </button>
           </div>
-        </div>
-      )}
-
-      {/* Status feedback */}
-      {feedback && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="border border-ritual-border-subtle bg-ritual-panel px-4 py-3 font-body text-sm text-ritual-bone"
-        >
-          {feedback}
-        </div>
-      )}
-
-      {/* Table */}
-      {filteredEvents.length === 0 ? (
-        <div className="border border-dashed border-ritual-border-subtle p-12 text-center">
-          <p className="font-dense text-ritual-gray-light-2 uppercase">{t.empty}</p>
-        </div>
-      ) : (
-        <div className="bg-ritual-surface border border-ritual-border overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="bg-ritual-panel border-b border-ritual-border-subtle">
-              <tr>
-                <th className="px-4 py-4 w-10">
-                  <input
-                    type="checkbox"
-                    aria-label={t.table.selectAll}
-                    checked={allVisiblePendingSelected}
-                    disabled={visiblePendingIds.length === 0 || isPending}
-                    onChange={toggleSelectAll}
-                    className="h-4 w-4 accent-ritual-red-hover"
-                  />
-                </th>
-                <th className="px-4 py-4 font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase">
-                  {t.table.artist}
-                </th>
-                <th className="px-4 py-4 font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase">
-                  {t.table.venueCity}
-                </th>
-                <th className="px-4 py-4 font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase">
-                  {t.table.date}
-                </th>
-                <th className="px-4 py-4 font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase">
-                  {t.table.links}
-                </th>
-                <th className="px-4 py-4 font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase text-right">
-                  {t.table.actions}
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-ritual-border-subtle">
-              {filteredEvents.map((ev) => {
-                const isRowPending = ev.status === 'pending'
-                const isSelected = selectedIds.includes(ev.id)
-                return (
-                  <tr key={ev.id} className="hover:bg-ritual-bg transition-colors">
-                    <td className="px-4 py-4">
-                      {isRowPending ? (
-                        <input
-                          type="checkbox"
-                          aria-label={`${t.table.selectRow} ${ev.artist_name}`}
-                          checked={isSelected}
-                          disabled={isPending}
-                          onChange={() => toggleSelectRow(ev.id)}
-                          className="h-4 w-4 accent-ritual-red-hover"
-                        />
-                      ) : null}
-                    </td>
-                    <td className="px-4 py-4">
-                      <p className="font-dense font-extrabold text-ritual-bone uppercase">
-                        {ev.artist_name}
-                      </p>
-                      <p className="font-label text-ritual-micro text-ritual-gray-text uppercase mt-1">
-                        {ev.source}
-                      </p>
-                    </td>
-                    <td className="px-4 py-4">
-                      <p className="font-body text-sm text-ritual-bone">
-                        {ev.venue_name ?? t.table.noVenue}
-                      </p>
-                      <p className="font-label text-ritual-micro text-ritual-gray-light-2">
-                        {ev.city ?? t.table.noCity}
-                      </p>
-                    </td>
-                    <td className="px-4 py-4 font-body text-sm text-ritual-bone whitespace-nowrap">
-                      {formatDay(ev.event_day)}
-                    </td>
-                    <td className="px-4 py-4">
-                      <div className="flex flex-wrap items-center gap-3">
-                        <a
-                          href={ev.source_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-label text-ritual-micro uppercase tracking-[0.08em] text-ritual-red-hover hover:underline"
-                        >
-                          {t.table.sourceLink}
-                        </a>
-                        {ev.ticket_url && (
-                          <a
-                            href={ev.ticket_url}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="font-label text-ritual-micro uppercase tracking-[0.08em] text-ritual-bone hover:underline"
-                          >
-                            {t.table.ticketLink}
-                          </a>
-                        )}
-                        {ev.matched_event_id && (
-                          <Link
-                            href={routes.events.detail(ev.matched_event_id)}
-                            className="font-label text-ritual-micro uppercase tracking-[0.08em] text-emerald-400 hover:underline"
-                          >
-                            {t.table.matchedLink}
-                          </Link>
-                        )}
-                      </div>
-                    </td>
-                    <td className="px-4 py-4 text-right whitespace-nowrap">
-                      {isRowPending ? (
-                        <div className="inline-flex items-center gap-2">
-                          <button
-                            type="button"
-                            disabled={isPending}
-                            onClick={() => handleSingleReview(ev.id, true)}
-                            className="font-dense text-xs uppercase px-3 py-1.5 bg-emerald-700 hover:bg-emerald-600 text-white disabled:opacity-50 transition-colors"
-                          >
-                            {t.actions.approve}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={isPending}
-                            onClick={() => handleSingleReview(ev.id, false)}
-                            className="font-dense text-xs uppercase px-3 py-1.5 bg-ritual-red hover:bg-ritual-red-hover text-white disabled:opacity-50 transition-colors"
-                          >
-                            {t.actions.reject}
-                          </button>
-                        </div>
-                      ) : (
-                        <span className="font-label text-ritual-micro uppercase text-ritual-gray-text">
-                          {ev.status}
-                        </span>
-                      )}
-                    </td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {/* Bulk confirmation modal */}
-      {confirmBulk && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="bulk-confirm-title"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4"
-        >
-          <div className="bg-ritual-panel border border-ritual-border max-w-md w-full p-6 space-y-4">
-            <h2
-              id="bulk-confirm-title"
-              className="font-display text-2xl uppercase text-ritual-bone"
-            >
-              {confirmBulk === 'approve'
-                ? t.actions.confirmApproveTitle
-                : t.actions.confirmRejectTitle}
-            </h2>
-            <p className="font-body text-sm text-ritual-gray-light-2">
-              {confirmBulk === 'approve'
-                ? t.actions.confirmApproveBody
-                : t.actions.confirmRejectBody}
-            </p>
-            <ul className="max-h-40 overflow-y-auto space-y-1 border border-ritual-border-subtle bg-ritual-bg p-3">
-              {selectedEvents.map((ev) => (
-                <li key={ev.id} className="font-dense text-xs uppercase text-ritual-bone">
-                  {ev.artist_name} — {ev.event_day}
-                </li>
-              ))}
-            </ul>
-            <div className="flex justify-end gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setConfirmBulk(null)}
-                className="font-dense text-xs uppercase px-4 py-2 border border-ritual-border-subtle text-ritual-bone hover:border-ritual-bone"
-              >
-                {t.actions.cancelButton}
-              </button>
-              <button
-                type="button"
-                disabled={isPending}
-                onClick={handleConfirmBulk}
-                className="font-dense text-xs uppercase px-4 py-2 bg-ritual-red hover:bg-ritual-red-hover text-white disabled:opacity-50"
-              >
-                {isPending ? t.actions.processing : t.actions.confirmButton}
-              </button>
+          {showFilters && (
+            <div className="grid grid-cols-2 gap-3 px-[18px] pb-2 md:hidden">
+              <div className="col-span-2">{searchField}</div>
+              <label className={`flex flex-col gap-1.5 ${MONO}`}>
+                {t.filters.sourceLabel}
+                <select value={source} onChange={(e) => setSource(e.target.value)} className={FIELD}>
+                  <option value="all">{t.filters.allSources}</option>
+                  {sources.map((s) => (
+                    <option key={s} value={s}>
+                      {s}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className={`flex flex-col gap-1.5 ${MONO}`}>
+                {t.filters.cityLabel}
+                <select value={city} onChange={(e) => setCity(e.target.value)} className={FIELD}>
+                  <option value="all">{t.filters.allCities}</option>
+                  {cities.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className={`flex flex-col gap-1.5 ${MONO}`}>
+                {t.filters.statusLabel}
+                <select value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)} className={FIELD}>
+                  <option value="pending">{t.filters.statusPending}</option>
+                  <option value="matched">{t.filters.statusMatched}</option>
+                </select>
+              </label>
+              <label className="flex min-h-10 items-center gap-2 self-end font-body text-sm text-ritual-bone">
+                <input
+                  type="checkbox"
+                  checked={quick === 'newArtist'}
+                  onChange={(e) => setQuick(e.target.checked ? 'newArtist' : 'all')}
+                  className="h-6 w-6 accent-ritual-red"
+                />
+                {t.newArtist}
+              </label>
             </div>
-          </div>
+          )}
         </div>
-      )}
+
+        <ul aria-label={t.queueLabel} className="hidden md:block md:flex-1 md:overflow-y-auto">
+          {visible.map((e) => {
+            const selected = e.id === current?.id
+            return (
+              <li key={e.id} className="border-b border-ritual-border">
+                <button
+                  type="button"
+                  aria-current={selected ? 'true' : undefined}
+                  onClick={() => setSelectedId(e.id)}
+                  className={`flex w-full flex-col gap-1 py-3.5 pr-6 pl-[21px] border-l-[3px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ritual-red-hover ${
+                    selected ? 'border-l-ritual-red bg-ritual-surface-high' : 'border-l-transparent hover:bg-ritual-surface'
+                  }`}
+                >
+                  <strong className="font-body text-[15px] font-bold text-ritual-bone">{e.artist_name}</strong>
+                  <span className="font-body text-[13px] text-ritual-gray-light">
+                    {shortDate(e.starts_at)} · {venueLabel(e.venue_name, e.city) || t.noVenue}
+                  </span>
+                </button>
+              </li>
+            )
+          })}
+        </ul>
+      </aside>
+
+      <div className="flex flex-1 flex-col md:min-h-0">
+        <div className="flex flex-1 flex-col gap-3 px-[18px] py-2.5 md:min-h-0 md:gap-6 md:overflow-y-auto md:px-12 md:py-8">
+          <p
+            role="status"
+            aria-live="polite"
+            className={
+              feedback
+                ? 'border border-ritual-gray-muted bg-ritual-surface-high px-4 py-3 font-body text-sm text-ritual-bone'
+                : 'sr-only'
+            }
+          >
+            {feedback}
+          </p>
+
+          {!current || !draft ? (
+            <p
+              ref={emptyRef}
+              tabIndex={-1}
+              className={`border border-dashed border-ritual-gray-muted p-10 text-center font-body text-ritual-gray-light ${FOCUS}`}
+            >
+              {t.empty}
+            </p>
+          ) : (
+            <>
+              <article
+                aria-labelledby="discovered-title"
+                className="flex flex-col gap-3 border border-ritual-gray-muted bg-ritual-surface-high p-[18px] md:gap-6 md:border-0 md:bg-transparent md:p-0"
+              >
+                <div className="flex items-center justify-between gap-3 md:justify-start">
+                  <span className={MONO}>
+                    <span className="md:hidden">
+                      {index + 1} {t.of} {visible.length} · {current.source}
+                    </span>
+                    <span className="hidden md:inline">
+                      {current.source} · {detectedLabel(current.first_seen_at)}
+                    </span>
+                  </span>
+                  {current.is_new_artist && (
+                    <span className="whitespace-nowrap border border-[#e5a52f] px-2 py-[3px] font-label text-ritual-micro uppercase text-[#e5a52f]">
+                      {t.newArtist}
+                    </span>
+                  )}
+                </div>
+
+                <h2
+                  id="discovered-title"
+                  ref={headingRef}
+                  tabIndex={-1}
+                  className={`font-display text-[30px] leading-[1.05] uppercase text-ritual-bone break-words md:text-[64px] md:leading-none ${FOCUS}`}
+                >
+                  {draft.artist || current.artist_name}
+                </h2>
+
+                {!editing && (
+                  <dl className="grid grid-cols-[84px_minmax(0,1fr)] gap-y-1.5 font-body text-sm md:hidden">
+                    <dt className="text-ritual-gray-light">{t.fields.date}</dt>
+                    <dd className="text-ritual-bone">{longDate(`${draft.startsAt}:00-03:00`)}</dd>
+                    <dt className="text-ritual-gray-light">{t.fields.venue}</dt>
+                    <dd className="text-ritual-bone">{draft.venue || t.noVenue}</dd>
+                    <dt className="text-ritual-gray-light">{t.fields.title}</dt>
+                    <dd className="text-ritual-gray-light break-words">«{current.artist_name}»</dd>
+                  </dl>
+                )}
+
+                <fieldset
+                  disabled={current.status !== 'pending' || isPending}
+                  className={`${editing ? 'grid' : 'hidden'} gap-4 md:grid md:grid-cols-3`}
+                >
+                  <legend className="sr-only">{t.fields.legend}</legend>
+                  <label className={`flex flex-col gap-1.5 ${MONO}`}>
+                    {t.fields.artist}
+                    <input
+                      value={draft.artist}
+                      maxLength={120}
+                      onChange={(e) => setDraft({ artist: e.target.value })}
+                      className={FIELD}
+                    />
+                  </label>
+                  <label className={`flex flex-col gap-1.5 ${MONO}`}>
+                    {t.fields.venue}
+                    <input
+                      value={draft.venue}
+                      maxLength={200}
+                      onChange={(e) => setDraft({ venue: e.target.value })}
+                      className={FIELD}
+                    />
+                  </label>
+                  <label className={`flex flex-col gap-1.5 ${MONO}`}>
+                    {t.fields.date}
+                    <input
+                      type="datetime-local"
+                      value={draft.startsAt}
+                      onChange={(e) => e.target.value && setDraft({ startsAt: e.target.value })}
+                      className={FIELD}
+                    />
+                  </label>
+                </fieldset>
+
+                <div className="flex flex-wrap items-center gap-x-2 text-[13px] md:hidden">
+                  {sourceUrl && <ExternalLink href={sourceUrl}>{t.sourceLink}</ExternalLink>}
+                  {ticketUrl && (
+                    <>
+                      <span aria-hidden className="text-ritual-gray-muted">·</span>
+                      <ExternalLink href={ticketUrl}>{t.ticketLink}</ExternalLink>
+                    </>
+                  )}
+                  {current.status === 'pending' && (
+                    <>
+                      <span aria-hidden className="text-ritual-gray-muted">·</span>
+                      <button
+                        type="button"
+                        aria-expanded={editing}
+                        onClick={() => setEditingId(editing ? null : current.id)}
+                        className={LINK}
+                      >
+                        {editing ? t.doneEditing : t.edit}
+                      </button>
+                    </>
+                  )}
+                </div>
+
+                <div className="hidden md:flex flex-col gap-2 border border-ritual-mobile-ghost px-5 py-4 text-sm">
+                  <span className={MONO}>{t.originalTitle}</span>
+                  <span className="font-body text-ritual-bone break-words">«{current.artist_name}»</span>
+                  <div className="flex flex-wrap gap-4">
+                    {sourceUrl && <ExternalLink href={sourceUrl}>{t.sourceLink}</ExternalLink>}
+                    {ticketUrl && (
+                      <ExternalLink href={ticketUrl}>
+                        {t.ticketsOn} {current.source.charAt(0).toUpperCase() + current.source.slice(1)}
+                      </ExternalLink>
+                    )}
+                  </div>
+                </div>
+              </article>
+
+              <section
+                aria-labelledby="discovered-check"
+                className="flex flex-col gap-2 border border-ritual-mobile-ghost px-[18px] py-3.5 text-[13px] md:px-5 md:py-4 md:text-sm"
+              >
+                <h3 id="discovered-check" className={MONO}>
+                  {t.check.title}
+                </h3>
+                <ul className="flex flex-wrap gap-x-4 gap-y-1">
+                  {sourceUrl && (
+                    <li>
+                      <ExternalLink href={sourceUrl}>{t.check.originalPage}</ExternalLink>
+                    </li>
+                  )}
+                  {ticketUrl && (
+                    <li>
+                      <ExternalLink href={ticketUrl}>{t.check.ticketing}</ExternalLink>
+                    </li>
+                  )}
+                  <li>
+                    <ExternalLink href={searchUrl(draft)}>{t.check.google}</ExternalLink>
+                  </li>
+                  {current.spotify_id && (
+                    <li>
+                      <ExternalLink href={spotifyUrl(current.spotify_id)}>{t.check.spotify}</ExternalLink>
+                    </li>
+                  )}
+                  {venueUrl && (
+                    <li>
+                      <ExternalLink href={venueUrl}>{t.check.venueAgenda}</ExternalLink>
+                    </li>
+                  )}
+                </ul>
+                {current.other_sources.length > 0 && (
+                  <p className="font-body font-bold text-emerald-400">
+                    ✓ {t.check.confirmedBy.replace('{count}', String(current.other_sources.length + 1))}:{' '}
+                    {[current.source, ...current.other_sources].join(', ')}
+                  </p>
+                )}
+              </section>
+
+              <p className="font-body text-xs text-ritual-gray-light md:text-sm">
+                {current.catalogue_event_id ? (
+                  <>
+                    {t.check.inCatalogue}{' '}
+                    <Link href={routes.events.detail(current.catalogue_event_id)} className={LINK}>
+                      {t.check.viewEvent}
+                    </Link>
+                  </>
+                ) : (
+                  t.check.noMatch
+                )}
+              </p>
+            </>
+          )}
+        </div>
+
+        {current?.status === 'pending' && (
+          <div className="sticky bottom-0 grid grid-cols-2 gap-2.5 border-t border-ritual-mobile-ghost bg-ritual-panel px-[18px] pt-3.5 pb-[calc(env(safe-area-inset-bottom)+22px)] md:static md:flex md:gap-3 md:border-0 md:px-12 md:pt-3 md:pb-8">
+            <button
+              type="button"
+              disabled={isPending}
+              onClick={() => review(false)}
+              aria-keyshortcuts="R"
+              className={`min-h-[52px] md:order-2 md:min-h-12 md:px-7 border border-ritual-bone font-body text-[15px] font-bold text-ritual-bone motion-safe:transition-colors hover:bg-ritual-surface-high disabled:opacity-50 ${FOCUS}`}
+            >
+              {t.actions.reject}
+              <kbd aria-hidden className="ml-1.5 hidden font-label opacity-80 md:inline">R</kbd>
+            </button>
+            <button
+              type="button"
+              disabled={isPending || !draft?.artist.trim()}
+              onClick={() => review(true)}
+              aria-keyshortcuts="A"
+              className={`min-h-[52px] md:order-1 md:min-h-12 md:px-7 bg-ritual-red font-body text-[15px] font-bold text-ritual-white motion-safe:transition-[filter] hover:brightness-110 disabled:opacity-50 ${FOCUS}`}
+            >
+              {t.actions.approve}
+              <kbd aria-hidden className="ml-1.5 hidden font-label opacity-80 md:inline">A</kbd>
+            </button>
+            <button
+              type="button"
+              disabled={visible.length < 2}
+              onClick={goNext}
+              aria-keyshortcuts="J"
+              className={`hidden md:order-3 md:block md:min-h-12 md:px-5 font-body text-sm font-medium text-ritual-gray-light hover:text-ritual-bone disabled:opacity-50 ${FOCUS}`}
+            >
+              {t.actions.next}
+              <kbd aria-hidden className="ml-1.5 font-label">J</kbd>
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   )
 }
