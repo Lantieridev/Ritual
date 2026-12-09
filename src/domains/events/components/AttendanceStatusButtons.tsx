@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { setAttendanceStatus } from '@/src/domains/events/attendance-actions'
+import { setAttendanceStatus, removeAttendance } from '@/src/domains/events/attendance-actions'
 import type { AttendanceStatus } from '@/src/domains/events/attendance-actions'
 
 interface StatusButtonProps {
@@ -36,13 +36,16 @@ export function AttendanceStatusButtons({ eventId, currentStatus, isPast }: Stat
 
     function handleSelect(status: AttendanceStatus) {
         if (loadingStatus) return
-        // Optimistic: the button reads as selected right away; it rolls back if the server refuses.
+        // Optimistic: the button reads as selected/cleared right away; it rolls back if the server refuses.
         const previous = activeStatus
-        setActiveStatus(status)
+        const isRemoving = activeStatus === status
+        setActiveStatus(isRemoving ? null : status)
         setLoadingStatus(status)
         setError(null)
         startTransition(async () => {
-            const result = await setAttendanceStatus(eventId, status)
+            const result = isRemoving
+                ? await removeAttendance(eventId)
+                : await setAttendanceStatus(eventId, status)
             if (result.error) {
                 setActiveStatus(previous)
                 setError(result.error)
