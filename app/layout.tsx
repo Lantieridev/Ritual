@@ -23,14 +23,40 @@ const fontVariables = [
   spaceGrotesk.variable,
 ].join(" ");
 
-export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
-  title: "RITUAL — Tu agenda de recitales",
-  description: "Plataforma de gestión de recitales: itinerarios, giras y memoria en vivo.",
-  applicationName: "RITUAL",
-  appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "RITUAL" },
-  icons: { apple: "/icons/apple-touch-icon.png" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const isEn = locale === "en";
+  const title = isEn
+    ? "RITUAL — Your concert logbook"
+    : "RITUAL — Tu agenda de recitales";
+  const description = isEn
+    ? "Concert logbook platform: schedules, tours, ticket stubs, and live memories."
+    : "Plataforma de gestión de recitales: itinerarios, giras y memoria en vivo.";
+
+  return {
+    metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+    title: {
+      default: title,
+      template: "%s | RITUAL",
+    },
+    description,
+    applicationName: "RITUAL",
+    appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: "RITUAL" },
+    icons: { apple: "/icons/apple-touch-icon.png" },
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      siteName: "RITUAL",
+      locale: isEn ? "en_US" : "es_AR",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
+  };
+}
 
 import { getViewer } from "@/src/core/auth/session";
 import { shouldShowOnboarding } from "@/src/core/auth/onboarding";
