@@ -1,7 +1,8 @@
 import Link from 'next/link'
-import { Suspense, use, type ReactNode } from 'react'
+import { useRouter } from 'next/navigation'
+import { Suspense, use, useTransition, type ReactNode } from 'react'
+import { setAttendanceStatus } from '@/src/domains/events/attendance-actions'
 import { MobileHeroAction } from '@/src/core/components/layout/MobileAction'
-import { TicketEmbed } from '@/src/core/components/ui'
 import { Container } from '@/src/core/components/layout/Container'
 import { PhotoCredit } from '@/src/core/components/ui/PhotoCredit'
 import { routes } from '@/src/core/lib/routes'
@@ -417,9 +418,75 @@ export function FirstTimeHero({ seeds }: { seeds?: Promise<SeedSet> }) {
  * (e.g. "Fundamentalistas") does not fit a 390px screen at 66px and gets cut,
  * so long words scale with the viewport instead.
  */
+export function InterestedOnlyHero({
+  event,
+  image,
+}: {
+  event: EventWithAttendance
+  image: string | null
+}) {
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
+  const place = [event.venues?.name, event.venues?.city].filter(Boolean).join(' · ')
+  const headlinerArtist = event.lineups?.[0]?.artists
+  const slideImage = headlinerArtist?.image_url ?? image
+
+  return (
+    <PhotoHero image={slideImage} position="40% 25%">
+      {slideImage && headlinerArtist?.image_credit && (
+        <PhotoCredit
+          credit={{
+            label: headlinerArtist.image_credit,
+            href: headlinerArtist.image_source_url ?? null,
+            license: headlinerArtist.image_license ?? null,
+          }}
+          className="absolute right-4 bottom-2 z-20 md:right-6 md:bottom-4"
+        />
+      )}
+      <MobileHomeHeader />
+      <div className="absolute inset-x-5 bottom-5 z-20 md:inset-x-0 md:bottom-0 md:top-16 md:flex md:items-center">
+        <Container padded={false} className="md:flex md:h-full md:items-center">
+          <div className="flex flex-col items-start gap-[10px] md:gap-[14px] md:max-w-3xl">
+            <HeroTag>Me interesa</HeroTag>
+            <h1 className={`font-display ${guestTitleSize(headlinerOf(event))} leading-[0.95] tracking-[-0.02em] uppercase text-ritual-bone`}>
+              {headlinerOf(event)}
+            </h1>
+            <p className="font-subtitle font-black text-[22px] md:text-2xl leading-none uppercase text-ritual-gray-light-3">
+              {[formatDate(event.date, { weekday: 'short', day: '2-digit', month: 'short' }), place].filter(Boolean).join(' · ')}
+            </p>
+            <p className="font-body text-[14px] md:text-[17px] md:leading-normal text-ritual-gray-light-3 max-w-[296px] md:max-w-[460px]">
+              ¿Vas a ir?
+            </p>
+            <div className="flex flex-wrap items-center gap-3 mt-2 md:mt-4">
+              <button
+                type="button"
+                disabled={isPending}
+                onClick={() => {
+                  startTransition(async () => {
+                    await setAttendanceStatus(event.id, 'going')
+                    router.refresh()
+                  })
+                }}
+                className={`inline-flex ${DESKTOP_PRIMARY} disabled:opacity-60`}
+              >
+                Voy
+              </button>
+              <Link href={routes.events.detail(event.id)} className={`inline-flex ${DESKTOP_SECONDARY}`}>
+                Ver función
+              </Link>
+            </div>
+          </div>
+        </Container>
+      </div>
+    </PhotoHero>
+  )
+}
+
 export function guestTitleSize(title: string): string {
   const longestWord = Math.max(0, ...title.split(/\s+/).map((word) => word.length))
-  return longestWord > 12 ? 'text-[clamp(36px,12.5vw,66px)]' : 'text-[66px]'
+  return longestWord > 12
+    ? 'text-[clamp(36px,12.5vw,66px)] md:text-[clamp(44px,4vw,80px)]'
+    : 'text-[66px] md:text-[clamp(64px,6.7vw,96px)]'
 }
 
 /** Sin sesión: misma maqueta, fuente de datos del catálogo, sin fingir personalización. */
@@ -458,10 +525,10 @@ export function GuestHero({
               right cell. The ticket shows for guests too, with the sample show
               and no seat: Ritual has no such data. */}
           <div className="absolute inset-x-5 bottom-5 z-20 md:inset-x-0 md:bottom-0 md:top-16 md:flex md:items-center">
-            <Container padded={false} className="md:grid md:h-full md:grid-cols-2 md:items-center md:gap-16">
-              <div className="flex flex-col items-start gap-[10px] md:gap-[14px]">
+            <Container padded={false} className="md:flex md:h-full md:items-center">
+              <div className="flex flex-col items-start gap-[10px] md:gap-[14px] md:max-w-3xl">
                 <HeroTag>Se viene</HeroTag>
-                <h1 className={`font-display ${guestTitleSize(headlinerOf(event))} md:text-[clamp(64px,6.7vw,96px)] leading-[0.95] tracking-[-0.02em] uppercase text-ritual-bone`}>
+                <h1 className={`font-display ${guestTitleSize(headlinerOf(event))} leading-[0.95] tracking-[-0.02em] uppercase text-ritual-bone`}>
                   {headlinerOf(event)}
                 </h1>
                 <p className="font-subtitle font-black text-[22px] md:text-2xl leading-none uppercase text-ritual-gray-light-3">
@@ -479,19 +546,6 @@ export function GuestHero({
                   </Link>
                 </div>
               </div>
-              <HeroTicketColumn>
-                <TicketEmbed
-                  material="hierro"
-                  transparent
-                  artistLine1={headlinerOf(event).toUpperCase()}
-                  venue={event.venues?.name || 'A confirmar'}
-                  address={[event.venues?.city, event.venues?.country].filter(Boolean).join(', ')}
-                  when={formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
-                  date={event.date.slice(0, 10)}
-                  className="w-full h-full"
-                  title={`Entrada de muestra — ${headlinerOf(event)}`}
-                />
-              </HeroTicketColumn>
             </Container>
           </div>
         </PhotoHero>
