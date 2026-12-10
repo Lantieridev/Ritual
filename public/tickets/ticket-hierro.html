@@ -61,7 +61,7 @@ let VARIANT = 'iron';   // pieza dedicada: un solo material, un solo export
 const Q = new URLSearchParams(location.search);
 const P = {
   a1:    Q.get('a1')    || 'LOS FUNDAMENTALISTAS',
-  a2:    Q.get('a2')    || 'DEL AIRE ACONDICIONADO',
+  a2:    Q.get('a2') ?? (Q.has('a1') ? '' : 'DEL AIRE ACONDICIONADO'),
   venue: Q.get('venue') || 'Predio Vista Brava',
   addr:  Q.get('addr')  || 'Ruta 41 km 8 · Baradero · Buenos Aires',
   when:  Q.get('when')  || 'SÁBADO 07 DICIEMBRE 20:30 HS',
