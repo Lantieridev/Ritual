@@ -7,7 +7,6 @@ import {
 import "./globals.css";
 import { Navbar, MobileTabBar, Footer, MobileActionProvider } from "@/src/core/components/layout";
 import { getDemoCredentials } from "@/src/core/auth/demo-account";
-import { DemoBar } from "@/src/core/components/layout/DemoBar";
 import { HideOnAdmin } from "@/src/core/components/layout/HideOnAdmin";
 import { SkipLink, SKIP_TARGET_ID } from "@/src/core/components/layout/SkipLink";
 import { I18nProvider } from "@/src/core/i18n";
@@ -64,9 +63,18 @@ import { shouldShowOnboarding } from "@/src/core/auth/onboarding";
 
 import { GraphQLProvider } from "@/src/graphql/provider";
 import { findProfile } from "@/src/domains/auth/service";
-import { OnboardingTour } from "@/src/domains/auth/components";
-import { OutboxSync } from "@/src/domains/expenses/components";
+import dynamic from "next/dynamic";
 import { PwaProvider } from "@/src/core/components/pwa/PwaProvider";
+
+const OnboardingTour = dynamic(() =>
+  import("@/src/domains/auth/components").then((m) => m.OnboardingTour)
+);
+const OutboxSync = dynamic(() =>
+  import("@/src/domains/expenses/components").then((m) => m.OutboxSync)
+);
+const DemoBar = dynamic(() =>
+  import("@/src/core/components/layout/DemoBar").then((m) => m.DemoBar)
+);
 import { loadBandaAction } from "@/src/domains/events/show-tonight.server";
 import { countMyUnreadNotifications } from "@/src/domains/notifications/service";
 
