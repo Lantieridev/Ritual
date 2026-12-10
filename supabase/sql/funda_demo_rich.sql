@@ -91,24 +91,24 @@ begin
     select 1 from public.expenses
     where user_id = v_demo_user_id
       and event_id = v_event_id
-      and category = 'tickets'
+      and category = 'Entradas'
       and note = 'Entrada Campo'
   ) then
     insert into public.expenses (user_id, amount, category, note, event_id, date)
-    values (v_demo_user_id, 45000, 'tickets', 'Entrada Campo', v_event_id, v_event_date);
+    values (v_demo_user_id, 45000, 'Entradas', 'Entrada Campo', v_event_id, v_event_date);
   end if;
 
   select id into v_exp_transport_id
   from public.expenses
   where user_id = v_demo_user_id
     and event_id = v_event_id
-    and category = 'transport'
+    and category = 'Transporte'
     and note = 'Micro ida y vuelta a La Plata'
   limit 1;
 
   if v_exp_transport_id is null then
     insert into public.expenses (user_id, amount, category, note, event_id, date)
-    values (v_demo_user_id, 28000, 'transport', 'Micro ida y vuelta a La Plata', v_event_id, v_event_date)
+    values (v_demo_user_id, 28000, 'Transporte', 'Micro ida y vuelta a La Plata', v_event_id, v_event_date)
     returning id into v_exp_transport_id;
   end if;
 
@@ -116,13 +116,13 @@ begin
   from public.expenses
   where user_id = v_demo_user_id
     and event_id = v_event_id
-    and category = 'food'
+    and category = 'Comida'
     and note = 'Comida y bebida'
   limit 1;
 
   if v_exp_food_id is null then
     insert into public.expenses (user_id, amount, category, note, event_id, date)
-    values (v_demo_user_id, 12000, 'food', 'Comida y bebida', v_event_id, v_event_date)
+    values (v_demo_user_id, 12000, 'Comida', 'Comida y bebida', v_event_id, v_event_date)
     returning id into v_exp_food_id;
   end if;
 
@@ -130,11 +130,11 @@ begin
     select 1 from public.expenses
     where user_id = v_demo_user_id
       and event_id = v_event_id
-      and category = 'merch'
+      and category = 'Merch'
       and note = 'Remera de la gira'
   ) then
     insert into public.expenses (user_id, amount, category, note, event_id, date)
-    values (v_demo_user_id, 25000, 'merch', 'Remera de la gira', v_event_id, v_event_date);
+    values (v_demo_user_id, 25000, 'Merch', 'Remera de la gira', v_event_id, v_event_date);
   end if;
 
   -- =========================================================================
