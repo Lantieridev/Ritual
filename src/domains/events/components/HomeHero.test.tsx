@@ -208,14 +208,14 @@ describe('HomeHero — primera vez', () => {
 })
 
 describe('HomeHero — sin sesión', () => {
-  it('muestra el próximo show del catálogo y la puerta de entrada sin talón', () => {
+  it('muestra el próximo show del catálogo con la entrada de muestra', () => {
     render(<HomeHero state={{ kind: 'guest', event }} backgroundImage={null} />)
 
     expect(screen.getByText('Se viene')).toBeInTheDocument()
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Divididos')
     expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/login')
     expect(screen.getByText(/Sumate a/i)).toBeInTheDocument()
-    expect(screen.queryByTestId('hero-ticket-column')).not.toBeInTheDocument()
+    expect(screen.getByTestId('hero-ticket-column')).toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Cortar tu talón' })).not.toBeInTheDocument()
   })
 
