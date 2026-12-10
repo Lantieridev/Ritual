@@ -20,9 +20,11 @@ function usePhotoChain(src: string) {
 
 type FallbackImageProps = Omit<ImageProps, 'src' | 'loader' | 'unoptimized' | 'onError'> & { src: string }
 
-/** Wikimedia originals are huge; Next's optimizer resizes them once and the CDN caches the result. */
+const OPTIMIZABLE_WIKIMEDIA_HOSTS = new Set(['upload.wikimedia.org', 'thumb.wikimedia.org'])
+
+/** Wikimedia images are large; Next's optimizer resizes them once and the CDN caches the result. */
 function isOptimizableOriginal(src: string): boolean {
-  return URL.canParse(src) && new URL(src).hostname === 'upload.wikimedia.org'
+  return URL.canParse(src) && OPTIMIZABLE_WIKIMEDIA_HOSTS.has(new URL(src).hostname)
 }
 
 const CATALOG_HOSTS = new Set(['i.scdn.co', 'cdn-images.dzcdn.net'])
@@ -81,6 +83,7 @@ export function PhotoBackdrop({
         fill
         sizes="100vw"
         priority={priority}
+        fetchPriority={priority ? 'high' : undefined}
         loader={resizable ? wikimediaLoader : undefined}
         unoptimized={(isSample && !resizable && !isOptimizableOriginal(current)) || isCatalogPhoto(current)}
         className="object-cover !filter-none"
