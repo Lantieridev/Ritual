@@ -357,27 +357,27 @@ export function buildDemoData(now: Date = new Date()): DemoData {
     ]
 
     const expenseSeed: Array<[string, number, string, string | null, string]> = [
-        ['demo-event-1', 48000, 'Entradas', 'Dos entradas campo', atDays(now, -12, 20)],
+        ['demo-event-1', 48000, 'Entrada', 'Dos entradas campo', atDays(now, -12, 20)],
         ['demo-event-1', 18500, 'Transporte', 'Micro a La Plata', atDays(now, -12, 23)],
-        ['demo-event-2', 22000, 'Entradas', null, atDays(now, -28, 20)],
-        ['demo-event-2', 9800, 'Comida', 'Después del show', atDays(now, -28, 23)],
-        ['demo-event-5', 56000, 'Entradas', 'Festival Ruido del Río', atDays(now, -110, 16)],
+        ['demo-event-2', 22000, 'Entrada', null, atDays(now, -28, 20)],
+        ['demo-event-2', 9800, 'Comida y bebida', 'Después del show', atDays(now, -28, 23)],
+        ['demo-event-5', 56000, 'Entrada', 'Festival Ruido del Río', atDays(now, -110, 16)],
         ['demo-event-5', 24000, 'Merch', 'Remera del tour', atDays(now, -110, 22)],
-        ['demo-event-10', 30000, 'Entradas', null, atDays(now, -140, 20)],
-        ['demo-event-11', 52000, 'Entradas', 'Dos entradas campo', atDays(now, -170, 20)],
+        ['demo-event-10', 30000, 'Entrada', null, atDays(now, -140, 20)],
+        ['demo-event-11', 52000, 'Entrada', 'Dos entradas campo', atDays(now, -170, 20)],
         ['demo-event-11', 15000, 'Merch', 'Remera nueva', atDays(now, -170, 23)],
-        ['demo-event-12', 26000, 'Entradas', null, atDays(now, -200, 21)],
-        ['demo-event-13', 34000, 'Entradas', null, atDays(now, -235, 20)],
-        ['demo-event-14', 41000, 'Entradas', 'Platea', atDays(now, -270, 20)],
-        ['demo-event-15', 38000, 'Entradas', null, atDays(now, -310, 19)],
+        ['demo-event-12', 26000, 'Entrada', null, atDays(now, -200, 21)],
+        ['demo-event-13', 34000, 'Entrada', null, atDays(now, -235, 20)],
+        ['demo-event-14', 41000, 'Entrada', 'Platea', atDays(now, -270, 20)],
+        ['demo-event-15', 38000, 'Entrada', null, atDays(now, -310, 19)],
         ['demo-event-15', 42000, 'Transporte', 'Micro a Córdoba', atDays(now, -310, 8)],
-        ['demo-event-16', 58000, 'Entradas', 'Dos entradas campo', atDays(now, -350, 20)],
+        ['demo-event-16', 58000, 'Entrada', 'Dos entradas campo', atDays(now, -350, 20)],
     ]
     for (const row of generated) {
         const n = Number(row.id.replace('demo-event-', ''))
-        expenseSeed.push([row.id, 24000 + (n % 6) * 6000, 'Entradas', null, atDays(now, row.days, 19)])
+        expenseSeed.push([row.id, 24000 + (n % 6) * 6000, 'Entrada', null, atDays(now, row.days, 19)])
         if (n % 3 === 0) expenseSeed.push([row.id, 9000 + (n % 4) * 2500, 'Transporte', 'Viaje de ida y vuelta', atDays(now, row.days, 23)])
-        if (n % 4 === 1) expenseSeed.push([row.id, 7000 + (n % 5) * 1500, 'Comida', null, atDays(now, row.days, 22)])
+        if (n % 4 === 1) expenseSeed.push([row.id, 7000 + (n % 5) * 1500, 'Comida y bebida', null, atDays(now, row.days, 22)])
     }
     const expenses: DemoExpense[] = expenseSeed.map(([eventId, amount, category, note, date], index) => ({
         id: `demo-expense-${index + 1}`,
