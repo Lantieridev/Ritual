@@ -7,6 +7,7 @@ import { validateUUID, sanitizeText, sanitizeError } from '@/src/core/lib/valida
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { validateImageMagicBytes } from '@/src/core/lib/image-validation'
 import type { ActionResult } from '@/src/core/types'
+import { resolvePhotoUrl } from '@/src/domains/events/photo-url'
 
 const MAX_CAPTION_LENGTH = 200
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024 // 5MB
@@ -49,7 +50,7 @@ export async function getEventPhotos(eventId: string): Promise<EventPhoto[]> {
 
     return data.map((photo) => ({
         ...photo,
-        url: supabase.storage.from(BUCKET).getPublicUrl(photo.storage_path).data.publicUrl,
+        url: resolvePhotoUrl(photo.storage_path, (path) => supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl),
     }))
 }
 
@@ -74,7 +75,7 @@ export async function getEventPhotosBatch(
         }
         photosByEventId.get(photo.event_id)!.push({
             ...photo,
-            url: supabase.storage.from(BUCKET).getPublicUrl(photo.storage_path).data.publicUrl,
+            url: resolvePhotoUrl(photo.storage_path, (path) => supabase.storage.from(BUCKET).getPublicUrl(path).data.publicUrl),
         })
     }
 
