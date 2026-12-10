@@ -2,11 +2,16 @@ import { FallbackImage } from '@/src/domains/demo/FallbackImage'
 import { CountUp } from './CountUp'
 import type { WrappedSlide } from './WrappedStories'
 
+export interface CurrencyTotal {
+  currency: string
+  total: number
+}
+
 export interface WrappedSlidesInput {
   selectedYear: number
   showCount: number
   uniqueVenues: number
-  spentThisYear: number
+  spentThisYear: ReadonlyArray<CurrencyTotal>
   topArtists: ReadonlyArray<{ name: string; count: number; image: string | null }>
   topVenues: ReadonlyArray<readonly [name: string, count: number]>
   bestNight: { title: string; venue: string | null; rating: number | null; image: string | null } | null
@@ -211,18 +216,44 @@ function Venues({ d }: { d: WrappedSlidesInput }) {
   )
 }
 
+function formatCurrencyAmount(amount: number, currency: string): string {
+  if (currency === 'ARS') return formatARS(amount)
+  return `${new Intl.NumberFormat('es-AR', { maximumFractionDigits: 0 }).format(amount)} ${currency}`
+}
+
 function Expenses({ d }: { d: WrappedSlidesInput }) {
-  const perShow = d.showCount > 0 ? Math.round(d.spentThisYear / d.showCount) : 0
+  const totals = d.spentThisYear
+  const single = totals.length === 1 ? totals[0] : null
+  const perShow = single && d.showCount > 0 ? Math.round(single.total / d.showCount) : 0
   return (
     <div className="absolute inset-0 bg-ritual-red text-ritual-bone overflow-hidden">
       <div className="absolute inset-0 bg-gradient-to-b from-ritual-red via-ritual-red to-ritual-red-dark" aria-hidden="true" />
       <div className="absolute inset-0 opacity-60" style={{ backgroundImage: IRON, backgroundSize: '160px' }} aria-hidden="true" />
       <Frame className="justify-center">
         <p className="wrp-in font-label text-[11px] tracking-[0.3em] uppercase" style={st(0)}>Lo que gastaste en {d.selectedYear}</p>
-        <CountUp value={d.spentThisYear} duration={1600} format="ars" className="wrp-in block font-display text-[4.6rem] leading-[0.95] mt-3 break-words" />
-        {perShow > 0 && (
+        {totals.length === 0 && (
+          <CountUp value={0} duration={1600} format="ars" className="wrp-in block font-display text-[4.6rem] leading-[0.95] mt-3 break-words" />
+        )}
+        {single && single.currency === 'ARS' && (
+          <CountUp value={single.total} duration={1600} format="ars" className="wrp-in block font-display text-[4.6rem] leading-[0.95] mt-3 break-words" />
+        )}
+        {single && single.currency !== 'ARS' && (
+          <p className="wrp-in block font-display text-[4.6rem] leading-[0.95] mt-3 break-words" style={st(1)}>
+            {formatCurrencyAmount(single.total, single.currency)}
+          </p>
+        )}
+        {totals.length > 1 && (
+          <div className="wrp-in mt-3 space-y-1" style={st(1)}>
+            {totals.map((item) => (
+              <p key={item.currency} className="font-display text-[3.2rem] leading-[0.95] break-words">
+                {formatCurrencyAmount(item.total, item.currency)}
+              </p>
+            ))}
+          </div>
+        )}
+        {single && perShow > 0 && (
           <p className="wrp-in mt-5 font-label text-xs uppercase tracking-[0.18em] text-ritual-bone/90" style={st(2)}>
-            {formatARS(perShow)} por show en promedio
+            {formatCurrencyAmount(perShow, single.currency)} por show en promedio
           </p>
         )}
         <div className="wrp-grow mt-6 h-1 w-full bg-ritual-bone/80" style={st(3)} />
