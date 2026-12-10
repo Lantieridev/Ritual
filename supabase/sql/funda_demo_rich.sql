@@ -91,11 +91,11 @@ begin
     select 1 from public.expenses
     where user_id = v_demo_user_id
       and event_id = v_event_id
-      and category = 'Entradas'
+      and category = 'Entrada'
       and note = 'Entrada Campo'
   ) then
     insert into public.expenses (user_id, amount, category, note, event_id, date)
-    values (v_demo_user_id, 45000, 'Entradas', 'Entrada Campo', v_event_id, v_event_date);
+    values (v_demo_user_id, 45000, 'Entrada', 'Entrada Campo', v_event_id, v_event_date);
   end if;
 
   select id into v_exp_transport_id
@@ -116,13 +116,13 @@ begin
   from public.expenses
   where user_id = v_demo_user_id
     and event_id = v_event_id
-    and category = 'Comida'
+    and category = 'Comida y bebida'
     and note = 'Comida y bebida'
   limit 1;
 
   if v_exp_food_id is null then
     insert into public.expenses (user_id, amount, category, note, event_id, date)
-    values (v_demo_user_id, 12000, 'Comida', 'Comida y bebida', v_event_id, v_event_date)
+    values (v_demo_user_id, 12000, 'Comida y bebida', 'Comida y bebida', v_event_id, v_event_date)
     returning id into v_exp_food_id;
   end if;
 
