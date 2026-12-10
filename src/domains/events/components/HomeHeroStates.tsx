@@ -413,6 +413,16 @@ export function FirstTimeHero({ seeds }: { seeds?: Promise<SeedSet> }) {
   )
 }
 
+/**
+ * Mobile title size for the guest hero. A single word longer than 12 letters
+ * (e.g. "Fundamentalistas") does not fit a 390px screen at 66px and gets cut,
+ * so long words scale with the viewport instead.
+ */
+export function guestTitleSize(title: string): string {
+  const longestWord = Math.max(0, ...title.split(/\s+/).map((word) => word.length))
+  return longestWord > 12 ? 'text-[clamp(36px,12.5vw,66px)]' : 'text-[66px]'
+}
+
 /** Sin sesión: misma maqueta, fuente de datos del catálogo, sin fingir personalización. */
 export function GuestHero({
   event,
@@ -452,7 +462,7 @@ export function GuestHero({
             <Container padded={false} className="md:grid md:h-full md:grid-cols-2 md:items-center md:gap-16">
               <div className="flex flex-col items-start gap-[10px] md:gap-[14px]">
                 <HeroTag>Se viene</HeroTag>
-                <h1 className="font-display text-[66px] md:text-[clamp(64px,6.7vw,96px)] leading-[0.95] tracking-[-0.02em] uppercase text-ritual-bone">
+                <h1 className={`font-display ${guestTitleSize(headlinerOf(event))} md:text-[clamp(64px,6.7vw,96px)] leading-[0.95] tracking-[-0.02em] uppercase text-ritual-bone`}>
                   {headlinerOf(event)}
                 </h1>
                 <p className="font-subtitle font-black text-[22px] md:text-2xl leading-none uppercase text-ritual-gray-light-3">

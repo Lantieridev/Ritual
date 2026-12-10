@@ -17,9 +17,8 @@ const EVENT_SELECT = `
   id,
   name,
   date,
-  end_date,
+  time_known,
   ticket_url,
-  price,
   venues ( id, name, city, country ),
   lineups ( is_headliner, artists ( id, name, genre, image_url, image_credit, image_license, image_source_url ) )
 `
@@ -39,7 +38,11 @@ export async function listActiveFeaturedEvents(): Promise<EventWithRelations[]> 
       .order('display_order', { ascending: true })
       .order('created_at', { ascending: true })
 
-    if (error || !data) return []
+    if (error || !data) {
+      // Without this log a bad embed silently hands the hero back to sample data.
+      if (error) console.error('listActiveFeaturedEvents failed:', error.message)
+      return []
+    }
 
     return (data as unknown as Array<{ events: EventWithRelations | null }>)
       .map((row) => row.events)
