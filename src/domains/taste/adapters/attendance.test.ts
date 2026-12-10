@@ -63,6 +63,17 @@ describe('attendanceSource', () => {
     ])
   })
 
+  it('adds no weight for "missed" shows', async () => {
+    const supabase = makeSupabase({
+      data: [{ status: 'missed', rating: null, events: { date: '2024-01-01', lineups: [{ artist_id: 'a1' }] } }],
+      error: null,
+    })
+
+    const signals = await attendanceSource.collect({ userId: 'u1', supabase: supabase as never })
+
+    expect(signals).toEqual([])
+  })
+
   it('emits no signal for a show with no lineup rows', async () => {
     const supabase = makeSupabase({
       data: [{ status: 'went', rating: 3, events: { date: '2024-01-01', lineups: [] } }],

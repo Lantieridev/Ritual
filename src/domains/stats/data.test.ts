@@ -127,7 +127,7 @@ describe('getPersonalStats', () => {
       },
       {
         id: 'evt-going',
-        name: 'Voy a ir',
+        name: 'Voy',
         date: '2099-01-01',
         venues: null,
         lineups: [],

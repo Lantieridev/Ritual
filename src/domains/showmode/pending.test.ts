@@ -38,6 +38,16 @@ describe('computePendingForShow', () => {
         expect(pending.map((p) => p.kind)).toEqual(['attendance'])
     })
 
+    it('no devuelve pendiente para "missed"', () => {
+        const pending = computePendingForShow({
+            attendanceStatus: 'missed',
+            expenseCount: 0,
+            rating: null,
+            review: null,
+        })
+        expect(pending).toEqual([])
+    })
+
     it('marca los gastos como pendientes cuando no se cargó ninguno', () => {
         const pending = computePendingForShow({ ...complete, expenseCount: 0 })
         expect(pending.map((p) => p.kind)).toEqual(['expenses'])

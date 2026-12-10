@@ -42,6 +42,9 @@ export interface ShowCompletionInput {
  * notificaciones sueltas.
  */
 export function computePendingForShow(input: ShowCompletionInput): PendingItem[] {
+    if (input.attendanceStatus === 'missed') {
+        return []
+    }
     if (input.attendanceStatus !== 'went') {
         return [{ kind: 'attendance', label: 'Confirmar si fuiste' }]
     }

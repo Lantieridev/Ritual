@@ -80,7 +80,7 @@ describe('AgendaView', () => {
         expect(screen.getByText('“Una masa”')).toBeInTheDocument()
 
         // Filas "going" e "interested" muestran badges
-        expect(screen.getByText('Voy a ir')).toBeInTheDocument()
+        expect(screen.getByText('Voy')).toBeInTheDocument()
         expect(screen.getByText('Me interesa')).toBeInTheDocument()
     })
 

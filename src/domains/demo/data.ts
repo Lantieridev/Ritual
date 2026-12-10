@@ -55,6 +55,7 @@ interface SeedRow {
     notes: string | null
     ear: boolean | null
     zone: string | null
+    has_ticket?: boolean
 }
 
 export interface DemoArtist extends Artist {
@@ -145,7 +146,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
         { id: 'demo-event-35', name: 'Los Fundamentalistas del Aire Acondicionado', days: -190, hour: 20, venueId: 'demo-venue-4', artistIds: ['demo-artist-18'], status: 'went', rating: 5, review: 'La misa en La Plata, noche inolvidable. (Reseña de muestra.)', notes: 'Campo, llegamos temprano.', ear: true, zone: 'Campo' },
         { id: 'demo-event-36', name: 'Los Fundamentalistas del Aire Acondicionado', days: -420, hour: 20, venueId: 'demo-venue-11', artistIds: ['demo-artist-18'], status: 'went', rating: 5, review: 'Tembló todo el estadio desde el primer acorde. (Reseña de muestra.)', notes: 'Remera de la gira.', ear: true, zone: 'Campo' },
         { id: 'demo-event-7', name: 'Conociendo Rusia', days: 17, hour: 21, venueId: 'demo-venue-3', artistIds: ['demo-artist-7'], status: 'interested', rating: null, review: null, notes: null, ear: null, zone: null },
-        { id: 'demo-event-8', name: 'Festival Bruma — Día 1', days: 26, hour: 20, venueId: 'demo-venue-4', artistIds: ['demo-artist-1', 'demo-artist-3'], status: 'going', rating: null, review: null, notes: null, ear: null, zone: null },
+        { id: 'demo-event-8', name: 'Festival Bruma — Día 1', days: 26, hour: 20, venueId: 'demo-venue-4', artistIds: ['demo-artist-1', 'demo-artist-3'], status: 'going', rating: null, review: null, notes: null, ear: null, zone: 'Campo', has_ticket: true },
         { id: 'demo-event-9', name: 'Festival Bruma — Día 2', days: 27, hour: 18, venueId: 'demo-venue-4', artistIds: ['demo-artist-5'], status: 'going', rating: null, review: null, notes: null, ear: null, zone: null },
         { id: 'demo-event-10', name: 'Los Espíritus', days: -140, hour: 21, venueId: 'demo-venue-7', artistIds: ['demo-artist-9'], status: 'went', rating: 4, review: 'Psicodelia pesada, sala llena. (Reseña de muestra.)', notes: null, ear: true, zone: 'Campo' },
         { id: 'demo-event-11', name: 'Catupecu Machu', days: -170, hour: 21, venueId: 'demo-venue-1', artistIds: ['demo-artist-8'], status: 'went', rating: 5, review: 'Cantamos todo, hasta lo que no sabíamos. (Reseña de muestra.)', notes: 'Remera nueva.', ear: true, zone: 'Campo' },
@@ -159,6 +160,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
         { id: 'demo-event-19', name: 'Charly García', days: -440, hour: 21, venueId: 'demo-venue-3', artistIds: ['demo-artist-13'], status: 'went', rating: 5, review: null, notes: null, ear: true, zone: 'Platea' },
         { id: 'demo-event-32', name: 'Illya Kuryaki and the Valderramas', days: -480, hour: 21, venueId: 'demo-venue-9', artistIds: ['demo-artist-14'], status: 'went', rating: 4, review: null, notes: null, ear: null, zone: 'Campo' },
         { id: 'demo-event-33', name: 'Airbag', days: -560, hour: 21, venueId: 'demo-venue-11', artistIds: ['demo-artist-15'], status: 'went', rating: null, review: null, notes: null, ear: false, zone: 'Campo' },
+        { id: 'demo-event-37', name: 'Conociendo Rusia', days: -18, hour: 21, venueId: 'demo-venue-3', artistIds: ['demo-artist-7'], status: 'missed', rating: null, review: null, notes: null, ear: null, zone: null },
         // Catálogo: shows que existen pero que el visitante todavía no marcó. Alimentan las sugerencias y los festivales.
         { id: 'demo-event-20', name: 'Los Espíritus', days: 12, hour: 21, venueId: 'demo-venue-7', artistIds: ['demo-artist-9'], status: 'catalog', rating: null, review: null, notes: null, ear: null, zone: null },
         { id: 'demo-event-21', name: 'Catupecu Machu', days: 19, hour: 21, venueId: 'demo-venue-1', artistIds: ['demo-artist-8'], status: 'catalog', rating: null, review: null, notes: null, ear: null, zone: null },
@@ -259,6 +261,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
             notes: row.notes,
             used_ear_protection: row.ear,
             zone: row.zone,
+            has_ticket: (row as { has_ticket?: boolean }).has_ticket ?? false,
         })
     }
 
