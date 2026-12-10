@@ -14,6 +14,10 @@ import { isDemoId } from '@/src/domains/demo/data'
 import { FestivalExpensesPanel, type FestivalExpense } from '@/src/domains/expenses/components/FestivalExpensesPanel'
 import { FestivalArtistSeenToggle } from '@/src/domains/festivals/components/FestivalArtistSeenToggle'
 import { FestivalAttendanceButton } from '@/src/domains/festivals/components/FestivalAttendanceButton'
+import { FestivalDayAttendanceControl } from '@/src/domains/festivals/components/FestivalDayAttendanceControl'
+import { FestivalPassToggle } from '@/src/domains/festivals/components/FestivalPassToggle'
+import { deriveFestivalStatus } from '@/src/domains/festivals/derived-status'
+import type { AttendanceStatus } from '@/src/domains/events/attendance-actions'
 import { generateFestivalJsonLd } from '@/src/core/seo/jsonld'
 import { getAppBaseUrl } from '@/src/core/lib/app-url'
 
@@ -29,6 +33,7 @@ const FestivalDetailQuery = gql`
       country
       website
       notes
+      ticketMode
       festivalEvents {
         id
         dayLabel
@@ -37,22 +42,50 @@ const FestivalDetailQuery = gql`
           name
           date
           lineups { artist { id name } stage startTime }
+          attendance { status hasTicket zone }
         }
       }
-      festivalAttendance { status rating review }
+      festivalAttendance { status hasPass rating review }
       seenArtistIds
     }
     festivalExpenses(festivalId: $id) { id amount category note date }
   }
 `
 
+type FestivalDayAttendance = {
+    status: AttendanceStatus
+    hasTicket: boolean
+    zone?: string | null
+}
+
+type FestivalDetailData = GraphQLFestival & {
+    ticketMode?: 'pass' | 'day' | 'both' | null
+    festivalAttendance?: Array<{
+        status?: string | null
+        hasPass?: boolean
+        rating?: number | null
+        review?: string | null
+    }>
+    festivalEvents?: Array<{
+        id: string
+        dayLabel?: string | null
+        event?: {
+            id: string
+            name?: string | null
+            date: string
+            lineups?: Array<{ artist: { id: string; name: string }; stage?: string | null; startTime?: string | null }>
+            attendance?: FestivalDayAttendance[]
+        } | null
+    }>
+}
+
 interface FestivalDetail {
-    festival: GraphQLFestival | null
+    festival: FestivalDetailData | null
     expenses: FestivalExpense[]
 }
 
 async function fetchFestivalDetail(id: string): Promise<FestivalDetail> {
-    const { data } = await getClient().query<{ festival: GraphQLFestival | null; festivalExpenses?: FestivalExpense[] | null }>(
+    const { data } = await getClient().query<{ festival: FestivalDetailData | null; festivalExpenses?: FestivalExpense[] | null }>(
         FestivalDetailQuery,
         { id }
     ).toPromise()
@@ -84,6 +117,8 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
 
     const isDemo = isDemoId(festival.id)
     const attendance = festival.festivalAttendance?.[0]
+    const ticketMode = festival.ticketMode ?? 'day'
+    const hasPass = Boolean(attendance?.hasPass)
     const location = [festival.city, festival.country].filter(Boolean).join(', ')
 
     const eventsByDay = [...(festival.festivalEvents ?? [])].sort((a, b) => {
@@ -91,6 +126,14 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
         const dateB = new Date(b.event?.date ?? '').getTime()
         return dateA - dateB
     })
+
+    const derivedStatus = deriveFestivalStatus(
+        eventsByDay.map((fe) => ({
+            status: fe.event?.attendance?.[0]?.status ?? null,
+            hasTicket: fe.event?.attendance?.[0]?.hasTicket ?? false,
+        })),
+        attendance?.status
+    )
 
     const allArtists = new Set(
         eventsByDay.flatMap((fe) => fe.event?.lineups?.map((l) => l.artist.name) ?? [])
@@ -150,10 +193,20 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
                         </div>
 
                         {userId ? (
-                            <FestivalAttendanceButton
-                                festivalId={festival.id}
-                                initialStatus={attendance?.status as 'interested' | 'going' | 'went' | undefined}
-                            />
+                            <div className="flex flex-wrap items-center gap-2 shrink-0">
+                                <FestivalAttendanceButton
+                                    festivalId={festival.id}
+                                    initialStatus={attendance?.status as 'interested' | 'going' | 'went' | undefined}
+                                    derivedStatus={derivedStatus}
+                                    hasDays={eventsByDay.length > 0}
+                                />
+                                {canMark && (ticketMode === 'pass' || ticketMode === 'both') && (
+                                    <FestivalPassToggle
+                                        festivalId={festival.id}
+                                        initialHasPass={hasPass}
+                                    />
+                                )}
+                            </div>
                         ) : (
                             <Link
                                 href={isDemo ? routes.signup : routes.login}
@@ -203,10 +256,23 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
                                 if (!ev) return null
                                 const date = new Date(ev.date)
                                 const lineup = [...(ev.lineups ?? [])].sort((a, b) => (a.startTime ?? '').localeCompare(b.startTime ?? ''))
+                                const dayAttendance = ev.attendance?.[0]
                                 const isToday = i === todayIndex
 
                                 return (
                                     <div key={fe.id} className={`border p-5 ${isToday ? 'border-ritual-red' : 'border-ritual-border'} bg-ritual-surface`}>
+                                        {canMark && (
+                                            <div className="mb-3">
+                                                <FestivalDayAttendanceControl
+                                                    eventId={ev.id}
+                                                    eventDate={ev.date}
+                                                    initialStatus={dayAttendance?.status ?? null}
+                                                    initialHasTicket={dayAttendance?.hasTicket ?? false}
+                                                    ticketMode={ticketMode}
+                                                    hasPass={hasPass}
+                                                />
+                                            </div>
+                                        )}
                                         <div className="flex items-start justify-between gap-4 mb-2">
                                             <div>
                                                 {fe.dayLabel && (
