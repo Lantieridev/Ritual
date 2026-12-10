@@ -56,7 +56,7 @@ export interface VenueCreateInput {
  * En las respuestas de Supabase viene anidada como lineups({ artists(...) }).
  */
 export interface LineupRow {
-  artists: Pick<Artist, 'id' | 'name' | 'genre' | 'image_credit' | 'image_license' | 'image_source_url'>
+  artists: Pick<Artist, 'id' | 'name' | 'genre' | 'image_url' | 'image_credit' | 'image_license' | 'image_source_url'>
   stage?: string | null
   start_time?: string | null
   is_headliner?: boolean

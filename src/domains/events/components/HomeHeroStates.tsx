@@ -3,6 +3,7 @@ import { Suspense, use, type ReactNode } from 'react'
 import { MobileHeroAction } from '@/src/core/components/layout/MobileAction'
 import { TicketEmbed } from '@/src/core/components/ui'
 import { Container } from '@/src/core/components/layout/Container'
+import { PhotoCredit } from '@/src/core/components/ui/PhotoCredit'
 import { routes } from '@/src/core/lib/routes'
 import { formatDate } from '@/src/core/lib/utils'
 import { heroBadgeText, weatherTag, type HomeHeroState } from '@/src/domains/events/home-view'
@@ -424,11 +425,23 @@ export function GuestHero({
   suggestions?: ReactNode
 }) {
   const place = event ? [event.venues?.name, event.venues?.city].filter(Boolean).join(' · ') : ''
+  const headlinerArtist = event?.lineups?.[0]?.artists
+  const slideImage = headlinerArtist?.image_url ?? image
 
   return (
     <>
       {event ? (
-        <PhotoHero image={image} position="40% 25%">
+        <PhotoHero image={slideImage} position="40% 25%">
+          {slideImage && headlinerArtist?.image_credit && (
+            <PhotoCredit
+              credit={{
+                label: headlinerArtist.image_credit,
+                href: headlinerArtist.image_source_url ?? null,
+                license: headlinerArtist.image_license ?? null,
+              }}
+              className="absolute right-4 bottom-2 z-20 md:right-6 md:bottom-4"
+            />
+          )}
           <MobileHomeHeader guest />
           {/* One DOM for both breakpoints: on mobile the text hugs the bottom
               of the photo; on desktop it is the left cell of a two-column grid
