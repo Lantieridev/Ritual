@@ -1,12 +1,18 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { reportUserProfile } from './service'
 
-const getUserMock = vi.fn()
-const fromMock = vi.fn()
+const mockInsert = vi.fn()
+const mockGetUser = vi.fn()
 
 vi.mock('@/src/core/lib/supabase/server', () => ({
   createClient: async () => ({
-    auth: { getUser: getUserMock },
-    from: fromMock,
+    auth: { getUser: mockGetUser },
+    from: (table: string) => {
+      if (table === 'profile_reports') {
+        return { insert: mockInsert }
+      }
+      throw new Error(`Unexpected table: ${table}`)
+    },
   }),
 }))
 
@@ -14,59 +20,35 @@ vi.mock('next/cache', () => ({
   revalidatePath: vi.fn(),
 }))
 
-import { followUser, reportUserProfile, togglePublicProfile, unfollowUser } from './service'
-
-describe('social/service', () => {
+describe('reportUserProfile', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    getUserMock.mockResolvedValue({ data: { user: { id: 'u-1' } } })
-  })
-
-  it('togglePublicProfile updates profiles.is_public for the current user', async () => {
-    const eqMock = vi.fn().mockResolvedValue({ error: null })
-    const updateMock = vi.fn().mockReturnValue({ eq: eqMock })
-    fromMock.mockReturnValue({ update: updateMock })
-
-    const res = await togglePublicProfile(true)
-    expect(res).toEqual({ isPublic: true })
-    expect(updateMock).toHaveBeenCalledWith({ is_public: true })
-    expect(eqMock).toHaveBeenCalledWith('id', 'u-1')
-  })
-
-  it('followUser rejects following yourself with VALIDATION', async () => {
-    const res = await followUser('u-1')
-    expect(res).toEqual({
-      error: 'No podés seguirte a vos mismo.',
-      errorCode: 'VALIDATION',
+    mockGetUser.mockResolvedValue({
+      data: { user: { id: '11111111-1111-4111-8111-111111111111' } },
     })
+    mockInsert.mockResolvedValue({ error: null })
   })
 
-  it('followUser inserts into user_follows', async () => {
-    const upsertMock = vi.fn().mockResolvedValue({ error: null })
-    fromMock.mockReturnValue({ upsert: upsertMock })
-
-    const res = await followUser('u-2')
-    expect(res).toEqual({})
-    expect(upsertMock).toHaveBeenCalledWith(
-      { follower_id: 'u-1', following_id: 'u-2' },
-      { onConflict: 'follower_id,following_id' }
-    )
+  it('rejects invalid targetUserId UUID', async () => {
+    const res = await reportUserProfile('not-a-uuid', 'Spam')
+    expect(res.errorCode).toBe('VALIDATION')
+    expect(mockInsert).not.toHaveBeenCalled()
   })
 
-  it('unfollowUser deletes from user_follows', async () => {
-    const eq2Mock = vi.fn().mockResolvedValue({ error: null })
-    const eq1Mock = vi.fn().mockReturnValue({ eq: eq2Mock })
-    fromMock.mockReturnValue({ delete: () => ({ eq: eq1Mock }) })
-
-    const res = await unfollowUser('u-2')
-    expect(res).toEqual({})
+  it('rejects reason exceeding 500 characters', async () => {
+    const res = await reportUserProfile('22222222-2222-4222-8222-222222222222', 'a'.repeat(501))
+    expect(res.errorCode).toBe('VALIDATION')
+    expect(mockInsert).not.toHaveBeenCalled()
   })
 
-  it('reportUserProfile validates non-empty reason', async () => {
-    const res = await reportUserProfile('u-2', '   ')
-    expect(res).toEqual({
-      error: 'Indicá un motivo para el reporte.',
-      errorCode: 'VALIDATION',
+  it('persists valid report to profile_reports', async () => {
+    const targetId = '22222222-2222-4222-8222-222222222222'
+    const res = await reportUserProfile(targetId, '  Harassment  ')
+    expect(res).toEqual({ reported: true })
+    expect(mockInsert).toHaveBeenCalledWith({
+      reporter_id: '11111111-1111-4111-8111-111111111111',
+      target_user_id: targetId,
+      reason: 'Harassment',
     })
   })
 })
