@@ -95,6 +95,28 @@ export async function setAttendanceStatus(
 }
 
 /**
+ * Elimina el registro de asistencia del usuario actual para un evento.
+ */
+export async function removeAttendance(eventId: string): Promise<ActionResult> {
+    const idErr = validateUUID(eventId, 'Evento')
+    if (idErr) return { error: idErr }
+
+    const userId = await getCurrentUserId()
+    if (!userId) return { error: 'Usuario no autenticado' }
+
+    const supabase = await createClient()
+
+    const { error } = await supabase
+        .from('attendance')
+        .delete()
+        .eq('event_id', eventId)
+        .eq('user_id', userId)
+    if (error) return { error: sanitizeError(error) }
+
+    return {}
+}
+
+/**
  * Guarda o actualiza la memoria (rating + reseña + notas + protectores
  * auditivos, issue #62 + zona/sector, issue #28) de un evento. Todos los
  * campos son opcionales e independientes — omitir uno no lo toca.

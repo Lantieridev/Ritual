@@ -4,9 +4,11 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 
 const mockSetAttendanceStatus = vi.fn()
+const mockRemoveAttendance = vi.fn()
 
 vi.mock('@/src/domains/events/attendance-actions', () => ({
   setAttendanceStatus: (...args: unknown[]) => mockSetAttendanceStatus(...args),
+  removeAttendance: (...args: unknown[]) => mockRemoveAttendance(...args),
 }))
 
 import { AttendanceStatusButtons } from '@/src/domains/events/components/AttendanceStatusButtons'
@@ -60,5 +62,36 @@ describe('AttendanceStatusButtons', () => {
       expect(mockSetAttendanceStatus).toHaveBeenCalled()
     })
     expect(screen.getByRole('button', { name: /Voy a ir/ })).not.toHaveClass('bg-ritual-red')
+  })
+
+  it('calls removeAttendance and clears the active state when clicking the already active button', async () => {
+    mockRemoveAttendance.mockResolvedValue({})
+    render(<AttendanceStatusButtons eventId="e1" currentStatus="going" isPast={false} />)
+
+    const goingBtn = screen.getByRole('button', { name: /Voy a ir/ })
+    expect(goingBtn).toHaveAttribute('aria-pressed', 'true')
+
+    await userEvent.click(goingBtn)
+
+    expect(mockRemoveAttendance).toHaveBeenCalledWith('e1')
+    expect(mockSetAttendanceStatus).not.toHaveBeenCalled()
+    await waitFor(() => {
+      expect(goingBtn).toHaveAttribute('aria-pressed', 'false')
+    })
+    expect(goingBtn).not.toHaveClass('bg-ritual-red')
+  })
+
+  it('restores the active state when removeAttendance returns an error', async () => {
+    mockRemoveAttendance.mockResolvedValue({ error: 'boom' })
+    render(<AttendanceStatusButtons eventId="e1" currentStatus="going" isPast={false} />)
+
+    const goingBtn = screen.getByRole('button', { name: /Voy a ir/ })
+    await userEvent.click(goingBtn)
+
+    await waitFor(() => {
+      expect(screen.getByRole('alert')).toHaveTextContent('boom')
+    })
+    expect(goingBtn).toHaveAttribute('aria-pressed', 'true')
+    expect(goingBtn).toHaveClass('bg-ritual-red')
   })
 })
