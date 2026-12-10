@@ -157,7 +157,7 @@ export function EventExpensesPanel({
     <div className="space-y-4" data-testid="event-expenses-panel">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-display leading-[0.8] text-ritual-bone" style={{ fontSize: 'min(14vw, 72px)' }}>
+          <p className="font-display leading-none text-ritual-bone" style={{ fontSize: 'min(14vw, 72px)' }}>
             {formatARS(total)}
           </p>
           <p className="font-label text-xs tracking-[0.1em] uppercase text-ritual-gray-text mt-1">

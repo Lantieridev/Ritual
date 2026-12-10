@@ -46,3 +46,16 @@ describe('GuestHero mobile CTA (issue #117)', () => {
     expect(screen.getAllByRole('link', { name: 'Probar la demo' }).length).toBeGreaterThanOrEqual(1)
   })
 })
+
+describe('GuestHero 3D ticket', () => {
+  it('floats the sample ticket for the featured show (desktop column)', () => {
+    render(<GuestHero event={event} image={null} />)
+    expect(screen.getByTestId('hero-ticket-column')).toBeInTheDocument()
+    expect(screen.getByTitle('Entrada de muestra — Show')).toBeInTheDocument()
+  })
+
+  it('shows no ticket when there is no catalog event', () => {
+    render(<GuestHero event={undefined} image={null} />)
+    expect(screen.queryByTestId('hero-ticket-column')).toBeNull()
+  })
+})

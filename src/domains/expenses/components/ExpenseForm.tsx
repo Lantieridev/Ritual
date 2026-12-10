@@ -96,7 +96,7 @@ export function ExpenseForm({ events, expense }: ExpenseFormProps) {
         </div>
       )}
       {isEdit && expense && (
-        <p className="font-display leading-[0.8] text-ritual-bone" style={{ fontSize: 'min(16vw, 100px)' }}>
+        <p className="font-display leading-none text-ritual-bone" style={{ fontSize: 'min(16vw, 100px)' }}>
           \${Number(expense.amount).toLocaleString('es-AR', { maximumFractionDigits: 0 })}
         </p>
       )}

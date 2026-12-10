@@ -89,7 +89,7 @@ export default async function EventExpensesPage({ params }: EventExpensesPagePro
       ) : (
         <div className="space-y-10">
           <div>
-            <p className="font-display leading-[0.8] text-ritual-bone" style={{ fontSize: 'min(18vw, 120px)' }}>
+            <p className="font-display leading-none text-ritual-bone" style={{ fontSize: 'min(18vw, 120px)' }}>
               {formatARS(total)}
             </p>
             <p className="font-label text-xs tracking-[0.1em] uppercase text-ritual-gray-text mt-2">
