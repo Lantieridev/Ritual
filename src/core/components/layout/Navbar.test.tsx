@@ -131,6 +131,7 @@ describe('Navbar', () => {
   it('desktop: the header input is a real combobox that opens an anchored panel and closes on Escape / click outside', () => {
     render(<Navbar user={null} />)
     const input = screen.getByRole('combobox', { name: 'Buscar shows, artistas o sedes' })
+    expect(input.parentElement?.className).toContain('lg:w-72')
     expect(input).toHaveAttribute('aria-expanded', 'false')
     fireEvent.focus(input)
     expect(input).toHaveAttribute('aria-expanded', 'true')

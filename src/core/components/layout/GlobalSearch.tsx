@@ -419,7 +419,7 @@ export function GlobalSearch() {
             <div ref={desktopRef} className="relative hidden md:block">
                 <div
                     className={`flex items-center gap-2 border bg-ritual-surface px-3 min-h-[36px] motion-safe:transition-[width] motion-safe:duration-200 ${
-                        desktopExpanded ? 'w-[26rem] border-ritual-red' : 'w-48 lg:w-64 border-ritual-border-subtle'
+                        desktopExpanded ? 'w-[26rem] border-ritual-red' : 'w-56 lg:w-72 border-ritual-border-subtle'
                     }`}
                 >
                     <SearchIcon className="w-4 h-4 text-ritual-gray-text shrink-0" />
