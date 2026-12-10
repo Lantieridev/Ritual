@@ -3,6 +3,7 @@ import {
   buildHomeFeed,
   buildHomeHeroState,
   heroBadgeText,
+  heroEventOf,
   pickRecentSeen,
   RECENT_SEEN_LIMIT,
   weatherTag,
@@ -259,5 +260,41 @@ describe('resolveInitialOpen', () => {
     [undefined],
   ])('ignores %j — strict equality with the literal only, never coerced', (entrada) => {
     expect(resolveInitialOpen(entrada as string | string[] | undefined, showToday)).toBe(false)
+  })
+})
+
+describe('buildHomeHeroState — interested-only', () => {
+  const now = new Date('2026-06-15T12:00:00Z')
+
+  it('returns interested-only with the nearest upcoming interested show when there is no going show', () => {
+    const far = makeEvent({
+      id: 'far',
+      date: '2026-08-20',
+      attendance: [{ id: 'a1', status: 'interested', user_id: 'u1', rating: null, review: null }],
+    })
+    const near = makeEvent({
+      id: 'near',
+      date: '2026-07-05',
+      attendance: [{ id: 'a2', status: 'interested', user_id: 'u1', rating: null, review: null }],
+    })
+    const state = buildHomeHeroState(undefined, [], now, { myEvents: [far, near] })
+    expect(state).toEqual({ kind: 'interested-only', event: near })
+    expect(heroEventOf(state)).toBe(near)
+  })
+
+  it('prefers going over interested even when the interested show is closer', () => {
+    const closerInterested = makeEvent({
+      id: 'int',
+      date: '2026-06-18',
+      attendance: [{ id: 'a1', status: 'interested', user_id: 'u1', rating: null, review: null }],
+    })
+    const laterGoing = makeEvent({
+      id: 'go',
+      date: '2026-06-25',
+      attendance: [{ id: 'a2', status: 'going', user_id: 'u1', rating: null, review: null }],
+    })
+    const state = buildHomeHeroState(laterGoing, [], now, { myEvents: [closerInterested, laterGoing] })
+    expect(state.kind).toBe('normal')
+    expect(heroEventOf(state)).toBe(laterGoing)
   })
 })

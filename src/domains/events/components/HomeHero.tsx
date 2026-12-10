@@ -1,13 +1,16 @@
 'use client'
 
-import { useCallback, useState, use, type ReactNode } from 'react'
+import { useCallback, useState, useTransition, use, type ReactNode } from 'react'
 import Link from 'next/link'
+import { useRouter } from 'next/navigation'
 import { TicketEmbed } from '@/src/core/components/ui'
 import { PhotoCredit } from '@/src/core/components/ui/PhotoCredit'
 import { Container } from '@/src/core/components/layout/Container'
 import { MobileHeroAction } from '@/src/core/components/layout/MobileAction'
 import { routes } from '@/src/core/lib/routes'
 import { formatDate } from '@/src/core/lib/utils'
+import { safeHref } from '@/src/core/lib/validation'
+import { setTicket } from '@/src/domains/events/attendance-actions'
 import type { HomeHeroState } from '@/src/domains/events/home-view'
 import type { EventWithAttendance } from '@/src/domains/events/service'
 import type { HeroVenueDetails } from '@/src/domains/events/hero-details'
@@ -17,11 +20,13 @@ import {
   GuestHero,
   HeroTag,
   HeroTicketColumn,
+  InterestedOnlyHero,
   MorningAfterHero,
   PastOnlyHero,
   RecentSeenList,
   TonightMobileHero,
 } from './HomeHeroStates'
+import { HeroDraftTicket } from './HeroDraftTicket'
 import { FeaturedHeroSlider } from '@/src/domains/events/components/FeaturedHeroSlider'
 import type { EventWithRelations } from '@/src/core/types'
 
@@ -106,6 +111,8 @@ export function HomeHero({
   featuredEvents,
 }: HomeHeroProps) {
   const resolvedBg = backgroundImage instanceof Promise ? use(backgroundImage) : backgroundImage
+  const router = useRouter()
+  const [isPending, startTransition] = useTransition()
   const [open, setOpen] = useState(initialOpen)
   // En mobile la acción vive fija abajo y se puede tocar con la página
   // scrolleada: se vuelve al hero para que la entrada se abra a la vista.
@@ -140,6 +147,7 @@ export function HomeHero({
   }
 
   if (state.kind === 'morning-after') return <MorningAfterHero event={state.event} image={resolvedBg} />
+  if (state.kind === 'interested-only') return <InterestedOnlyHero event={state.event} image={resolvedBg} />
   if (state.kind === 'past-only') return <PastOnlyHero event={state.event} yearsAgo={state.yearsAgo} image={resolvedBg} />
   if (state.kind === 'first-time') return <FirstTimeHero seeds={seeds} />
   if (state.kind === 'guest') {
@@ -163,15 +171,19 @@ export function HomeHero({
   const venueName = event.venues?.name ?? ''
   const venueLocation = [event.venues?.city, event.venues?.country].filter(Boolean).join(', ')
   const days = state.kind === 'show-today' ? 0 : state.daysUntil
-  const desktopDateLine = `${formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long' })} · Campo general`
+  const attendance = event.attendance?.[0]
+  const hasTicket = Boolean(attendance?.has_ticket)
+  const zone = attendance?.zone?.trim() || null
   const mobileDateLine = formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long' })
+  const desktopDateLine = zone ? `${mobileDateLine} · ${zone}` : mobileDateLine
+  const ticketUrl = safeHref(event.ticket_url)
 
   return (
     <>
       {/* En mobile la acción vive fija sobre el talón de navegación —
           compartida entre el hero de escritorio y el mobile: es la misma
           entrada, no una por breakpoint. */}
-      <MobileHeroAction label="Abrir mi entrada" onClick={openTicket} />
+      {hasTicket && <MobileHeroAction label="Abrir mi entrada" onClick={openTicket} />}
 
       {/* Escritorio: talón 3D, contador en hueco y butaca hardcodeada —
           ninguno de los tres entra en mobile (issue #82). */}
@@ -229,16 +241,46 @@ export function HomeHero({
               </p>
             )}
             <p className="font-body text-[17px] leading-normal text-ritual-gray-light-3 max-w-[460px]">
-              Cada show que vas a ver se guarda como un talón de hierro. Cortalo cuando vuelvas y queda en tu archivo.
+              {hasTicket
+                ? 'Cada show que vas a ver se guarda como un talón de hierro. Cortalo cuando vuelvas y queda en tu archivo.'
+                : '¿Ya la sacaste?'}
             </p>
             <div className="flex flex-wrap items-center gap-3 mt-4">
-              <button
-                type="button"
-                onClick={openTicket}
-                className="hidden md:inline-block ritual-cta font-figure text-xl tracking-wider bg-ritual-red text-ritual-bone px-8 py-3.5"
-              >
-                ABRIR MI ENTRADA
-              </button>
+              {hasTicket ? (
+                <button
+                  type="button"
+                  onClick={openTicket}
+                  className="hidden md:inline-block ritual-cta font-figure text-xl tracking-wider bg-ritual-red text-ritual-bone px-8 py-3.5"
+                >
+                  ABRIR MI ENTRADA
+                </button>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    disabled={isPending}
+                    onClick={() => {
+                      startTransition(async () => {
+                        await setTicket(event.id, true)
+                        router.refresh()
+                      })
+                    }}
+                    className="ritual-cta font-figure text-xl tracking-wider bg-ritual-red text-ritual-bone px-8 py-3.5 disabled:opacity-60"
+                  >
+                    Ya tengo entrada
+                  </button>
+                  {ticketUrl && (
+                    <a
+                      href={ticketUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ritual-btn inline-flex items-center min-h-[44px] font-label text-ritual-micro tracking-[0.14em] text-ritual-bone bg-ritual-ink/85 backdrop-blur-sm uppercase border border-ritual-border-2 hover:border-ritual-bone/60 hover:bg-ritual-ink px-4 py-3"
+                    >
+                      Comprar entrada
+                    </a>
+                  )}
+                </>
+              )}
               <Link
                 href={routes.events.detail(event.id)}
                 className="ritual-btn inline-flex items-center min-h-[44px] font-label text-ritual-micro tracking-[0.14em] text-ritual-bone bg-ritual-ink/85 backdrop-blur-sm uppercase border border-ritual-border-2 hover:border-ritual-bone/60 hover:bg-ritual-ink px-4 py-3"
@@ -258,27 +300,35 @@ export function HomeHero({
         <Container className="grid h-full grid-cols-2 gap-16">
           <div />
           <HeroTicketColumn>
-            <div
-              className="h-full w-full motion-safe:transition-transform motion-safe:duration-[1050ms]"
-              style={{
-                transitionTimingFunction: 'var(--ease-ritual)',
-                transform: open ? 'scale(1.06)' : 'scale(1)',
-              }}
-            >
-              <TicketEmbed
-                material="hierro"
-                transparent
-                artistLine1={headliner.toUpperCase()}
+            {hasTicket ? (
+              <div
+                className="h-full w-full motion-safe:transition-transform motion-safe:duration-[1050ms]"
+                style={{
+                  transitionTimingFunction: 'var(--ease-ritual)',
+                  transform: open ? 'scale(1.06)' : 'scale(1)',
+                }}
+              >
+                <TicketEmbed
+                  material="hierro"
+                  transparent
+                  artistLine1={headliner.toUpperCase()}
+                  venue={venueName || 'A confirmar'}
+                  address={venueLocation}
+                  when={formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
+                  date={event.date.slice(0, 10)}
+                  seat={zone ?? undefined}
+                  seatShort={zone ?? undefined}
+                  className="w-full h-full"
+                  title={`Entrada — ${headliner}`}
+                />
+              </div>
+            ) : (
+              <HeroDraftTicket
+                headliner={headliner}
                 venue={venueName || 'A confirmar'}
-                address={venueLocation}
-                when={formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
-                date={event.date.slice(0, 10)}
-                seat="Campo general"
-                seatShort="Campo General"
-                className="w-full h-full"
-                title={`Entrada — ${headliner}`}
+                dateLabel={mobileDateLine}
               />
-            </div>
+            )}
           </HeroTicketColumn>
         </Container>
       </div>

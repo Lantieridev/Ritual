@@ -76,6 +76,7 @@ export type HomeHeroState =
     | { kind: 'show-today'; event: EventWithAttendance }
     | { kind: 'morning-after'; event: EventWithAttendance }
     | { kind: 'normal'; nextShow: EventWithAttendance; daysUntil: number }
+    | { kind: 'interested-only'; event: EventWithAttendance }
     | { kind: 'past-only'; event: EventWithAttendance; yearsAgo: number | null }
     | { kind: 'first-time' }
     | { kind: 'guest'; event: EventWithRelations | undefined }
@@ -146,6 +147,13 @@ export function buildHomeHeroState(
 
     if (nextShow) return { kind: 'normal', nextShow, daysUntil: daysUntil(nextShow.date, now) }
 
+    const nearestInterested = nearestUpcoming(
+        myEvents.filter((ev) => ev.attendance?.[0]?.status === 'interested'),
+        (ev) => ev.date,
+        now
+    )
+    if (nearestInterested) return { kind: 'interested-only', event: nearestInterested }
+
     // A "went" show dated in the future is inconsistent data, not an archive:
     // it must not lead Home as the last show seen.
     const archive = myEvents.filter(
@@ -194,6 +202,7 @@ export function heroEventOf(state: HomeHeroState): EventWithRelations | undefine
     switch (state.kind) {
         case 'show-today':
         case 'morning-after':
+        case 'interested-only':
         case 'past-only':
         case 'guest':
             return state.event

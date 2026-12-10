@@ -1,5 +1,7 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
+
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 import { render, screen, act } from '@testing-library/react'
 import { HomeHero } from '@/src/domains/events/components/HomeHero'
 

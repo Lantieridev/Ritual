@@ -9,8 +9,14 @@ import type { EventWithAttendance } from '@/src/domains/events/service'
 // El puntaje de "la mañana después" guarda vía Server Action y refresca el
 // router: ninguno de los dos existe fuera de Next. `usePathname` lo pide
 // MobileTabBar, que hace falta acá para disparar la acción hoisted.
+import { setAttendanceStatus, setTicket } from '@/src/domains/events/attendance-actions'
+
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }), usePathname: () => '/' }))
-vi.mock('@/src/domains/events/attendance-actions', () => ({ saveMemory: vi.fn(async () => ({})) }))
+vi.mock('@/src/domains/events/attendance-actions', () => ({
+  saveMemory: vi.fn(async () => ({})),
+  setAttendanceStatus: vi.fn(async () => ({ ok: true })),
+  setTicket: vi.fn(async () => ({ ok: true })),
+}))
 
 /**
  * El hero del Inicio se porta pixel-perfect del handoff de rediseño (01 del
@@ -27,6 +33,7 @@ const event: EventWithAttendance = {
   venue_id: 'v1',
   venues: { name: 'Estadio Obras', city: 'CABA', country: 'AR' },
   lineups: [{ artists: { id: 'a1', name: 'Divididos', genre: 'Rock' }, is_headliner: true }],
+  attendance: [{ id: 'a1', status: 'going', user_id: 'u1', rating: null, review: null, has_ticket: true, zone: 'Campo' }],
 } as unknown as EventWithAttendance
 
 function withAttendance(overrides: Partial<EventWithAttendance>, status: string, rating: number | null) {
@@ -215,7 +222,7 @@ describe('HomeHero — sin sesión', () => {
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Divididos')
     expect(screen.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/login')
     expect(screen.getByText(/Sumate a/i)).toBeInTheDocument()
-    expect(screen.getByTestId('hero-ticket-column')).toBeInTheDocument()
+    expect(screen.queryByTestId('hero-ticket-column')).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: 'Cortar tu talón' })).not.toBeInTheDocument()
   })
 
@@ -330,5 +337,88 @@ describe('HomeHero — scroll snap', () => {
     const { container } = render(<HomeHero state={state as never} backgroundImage={null} />)
     const section = container.querySelector('section')
     expect(section?.className).toContain('snap-start')
+  })
+})
+
+describe('HomeHero — ticket ownership & attendance states (S1)', () => {
+  it('interested-only renders "¿Vas a ir?" and "Voy" calling setAttendanceStatus(eventId, "going") with no ticket', () => {
+    render(<HomeHero state={{ kind: 'interested-only', event }} backgroundImage={null} />)
+    expect(screen.getByText(/¿Vas a ir\?/i)).toBeInTheDocument()
+    expect(screen.queryByTestId('hero-ticket-column')).not.toBeInTheDocument()
+    const btn = screen.getByRole('button', { name: 'Voy' })
+    fireEvent.click(btn)
+    expect(setAttendanceStatus).toHaveBeenCalledWith('e1', 'going')
+  })
+
+  it('going without ticket renders draft ticket, "¿Ya la sacaste?", "Ya tengo entrada" calling setTicket, and valid ticket_url', () => {
+    const noTicketEvent = {
+      ...event,
+      ticket_url: 'https://tickets.example.com/divididos',
+      attendance: [{ id: 'a1', status: 'going', user_id: 'u1', rating: null, review: null, has_ticket: false, zone: null }],
+    } as unknown as EventWithAttendance
+    render(<HomeHero state={{ kind: 'normal', nextShow: noTicketEvent, daysUntil: 5 }} backgroundImage={null} />)
+    expect(screen.getByTestId('hero-draft-ticket')).toBeInTheDocument()
+    expect(screen.getByText(/¿Ya la sacaste\?/i)).toBeInTheDocument()
+    const buyLink = screen.getByRole('link', { name: /Comprar entrada/i })
+    expect(buyLink).toHaveAttribute('href', 'https://tickets.example.com/divididos')
+    fireEvent.click(screen.getByRole('button', { name: /Ya tengo entrada/i }))
+    expect(setTicket).toHaveBeenCalledWith('e1', true)
+  })
+
+  it('going with has_ticket renders iron TicketEmbed with real zone and omits "Campo general" when zone is empty', () => {
+    const withZone = {
+      ...event,
+      attendance: [{ id: 'a1', status: 'going', user_id: 'u1', rating: null, review: null, has_ticket: true, zone: 'Platea Baja' }],
+    } as unknown as EventWithAttendance
+    const { unmount } = render(<HomeHero state={{ kind: 'normal', nextShow: withZone, daysUntil: 5 }} backgroundImage={null} />)
+    expect(screen.getByTitle('Entrada — Divididos')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'ABRIR MI ENTRADA' }))
+    expect(screen.getAllByText(/Platea Baja/i).length).toBeGreaterThan(0)
+    unmount()
+
+    const withoutZone = {
+      ...event,
+      attendance: [{ id: 'a1', status: 'going', user_id: 'u1', rating: null, review: null, has_ticket: true, zone: null }],
+    } as unknown as EventWithAttendance
+    render(<HomeHero state={{ kind: 'normal', nextShow: withoutZone, daysUntil: 5 }} backgroundImage={null} />)
+    expect(screen.getByTitle('Entrada — Divididos')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'ABRIR MI ENTRADA' }))
+    expect(screen.queryByText(/Campo general/i)).not.toBeInTheDocument()
+  })
+
+  it('show-today renders iron ticket only when has_ticket is true, otherwise draft ticket', () => {
+    const todayNoTicket = {
+      ...event,
+      attendance: [{ id: 'a1', status: 'going', user_id: 'u1', rating: null, review: null, has_ticket: false, zone: null }],
+    } as unknown as EventWithAttendance
+    const { unmount } = render(<HomeHero state={{ kind: 'show-today', event: todayNoTicket }} backgroundImage={null} />)
+    expect(screen.getByTestId('hero-draft-ticket')).toBeInTheDocument()
+    unmount()
+
+    const todayWithTicket = {
+      ...event,
+      attendance: [{ id: 'a1', status: 'going', user_id: 'u1', rating: null, review: null, has_ticket: true, zone: 'Campo' }],
+    } as unknown as EventWithAttendance
+    render(<HomeHero state={{ kind: 'show-today', event: todayWithTicket }} backgroundImage={null} />)
+    expect(screen.getByTitle('Entrada — Divididos')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'ABRIR MI ENTRADA' })).toBeInTheDocument()
+  })
+
+  it('keeps existing festival, morning-after, past-only, and first-time states working', () => {
+    const festival = { id: 'f1', name: 'Cosquín Rock', start_date: '2026-06-15', end_date: '2026-06-16', festival_attendance: [{ status: 'going' }] }
+    const { unmount: u1 } = render(<HomeHero state={{ kind: 'festival', festival }} backgroundImage={null} />)
+    expect(screen.getByText('Cosquín Rock')).toBeInTheDocument()
+    u1()
+
+    const { unmount: u2 } = render(<HomeHero state={{ kind: 'morning-after', event }} backgroundImage={null} />)
+    expect(screen.getByRole('group', { name: /Puntaje del show/i })).toBeInTheDocument()
+    u2()
+
+    const { unmount: u3 } = render(<HomeHero state={{ kind: 'past-only', event, yearsAgo: 2 }} backgroundImage={null} />)
+    expect(screen.getByText(/Hace 2 años/i)).toBeInTheDocument()
+    u3()
+
+    render(<HomeHero state={{ kind: 'first-time' }} backgroundImage={null} />)
+    expect(screen.getByText(/Buscar mi primer show/i)).toBeInTheDocument()
   })
 })

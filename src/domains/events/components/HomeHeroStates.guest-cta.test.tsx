@@ -48,10 +48,10 @@ describe('GuestHero mobile CTA (issue #117)', () => {
 })
 
 describe('GuestHero 3D ticket', () => {
-  it('floats the sample ticket for the featured show (desktop column)', () => {
+  it('does not render hero-ticket-column or a sample ticket for guests', () => {
     render(<GuestHero event={event} image={null} />)
-    expect(screen.getByTestId('hero-ticket-column')).toBeInTheDocument()
-    expect(screen.getByTitle('Entrada de muestra — Show')).toBeInTheDocument()
+    expect(screen.queryByTestId('hero-ticket-column')).not.toBeInTheDocument()
+    expect(screen.queryByTitle('Entrada de muestra — Show')).not.toBeInTheDocument()
   })
 
   it('shows no ticket when there is no catalog event', () => {

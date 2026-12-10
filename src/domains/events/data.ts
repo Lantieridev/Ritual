@@ -40,7 +40,8 @@ const EVENTS_WITH_ATTENDANCE_SELECT = `
     user_id,
     rating,
     review,
-    has_ticket
+    has_ticket,
+    zone
   )
 `
 
@@ -52,6 +53,7 @@ export interface EventWithAttendance extends EventWithRelations {
     rating: number | null
     review: string | null
     has_ticket?: boolean
+    zone?: string | null
   }>
 }
 
@@ -197,7 +199,7 @@ export async function getMyEvents(): Promise<EventWithAttendance[]> {
   const { data, error } = await supabase
     .from('attendance')
     .select(`
-      id, status, user_id, rating, review, has_ticket,
+      id, status, user_id, rating, review, has_ticket, zone,
       events (
         *,
         venues ( name, city, country ),
@@ -217,6 +219,7 @@ export async function getMyEvents(): Promise<EventWithAttendance[]> {
     rating: number | null
     review: string | null
     has_ticket?: boolean
+    zone?: string | null
     events: Omit<EventWithAttendance, 'attendance'> | null
   }
 
@@ -225,7 +228,7 @@ export async function getMyEvents(): Promise<EventWithAttendance[]> {
     .map((row) => ({
       ...row.events,
       attendance: [
-        { id: row.id, status: row.status, user_id: row.user_id, rating: row.rating, review: row.review, has_ticket: Boolean(row.has_ticket) },
+        { id: row.id, status: row.status, user_id: row.user_id, rating: row.rating, review: row.review, has_ticket: Boolean(row.has_ticket), zone: row.zone ?? null },
       ],
     })) as EventWithAttendance[]
 }
