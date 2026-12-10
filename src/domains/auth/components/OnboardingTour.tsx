@@ -1,5 +1,7 @@
 'use client'
 
+import { trackEvent } from '@/src/core/analytics'
+
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { useMutation, gql } from 'urql'
 import { unwrapMutation } from '@/src/graphql/mutation-result'
@@ -63,7 +65,8 @@ export function OnboardingTour() {
     // Si la mutation falló previamente, el aviso role="alert" fue mostrado.
     // Un nuevo intento de cerrar desmonta el panel para no bloquear al usuario.
     if (error) {
-      setIsOpen(false)
+      trackEvent('onboarding_completed')
+    setIsOpen(false)
       return
     }
 
@@ -79,6 +82,7 @@ export function OnboardingTour() {
       return
     }
 
+    trackEvent('onboarding_completed')
     setIsOpen(false)
   }, [isPending, error, completeOnboarding])
 

@@ -12,6 +12,7 @@ import { HideOnAdmin } from "@/src/core/components/layout/HideOnAdmin";
 import { SkipLink, SKIP_TARGET_ID } from "@/src/core/components/layout/SkipLink";
 import { I18nProvider } from "@/src/core/i18n";
 import { getLocale } from "@/src/core/i18n/server";
+import { Analytics } from "@vercel/analytics/next";
 
 const anton = Anton({ variable: "--font-anton", weight: "400", subsets: ["latin"], display: "swap" });
 const spaceMono = Space_Mono({ variable: "--font-space-mono", weight: ["400", "700"], subsets: ["latin"], display: "swap" });
@@ -121,6 +122,7 @@ export default async function RootLayout({
           </GraphQLProvider>
         </PwaProvider>
         </I18nProvider>
+        <Analytics />
       </body>
     </html>
   );
