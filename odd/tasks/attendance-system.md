@@ -11,7 +11,7 @@ S1. The 3D ticket shows only when the user has a ticket for that upcoming show. 
 
 S2. Attendance states are reviewed and consistent. User: "habria que revisar bien los estados, tipo el voy, quiero ir, etc".
 - Future show: "Me interesa" (`interested`), "Voy" (`going`). With "Voy": a "Tengo entrada" toggle (`attendance.has_ticket`) plus the zone.
-- Past show: "Fui" (`went`), "No fui" (`missed`). Future "No voy" removes the row.
+- Past show: "Fui" (`went`), "No fui" (`missed`). Future show: "No voy" also stores `missed` (L10), so the show stops being suggested or reminded.
 - One label per state everywhere (no "Voy a ir"/"Voy", "Fui"/"Fui ✓"/"Vividos" variants). Titles: "¿Vas a ir?" / "¿Fuiste?".
 - The server accepts only the statuses that fit the date; on the show's day both "Voy" and "Fui" are valid.
 - Nothing changes automatically when the date passes; the next-day hero and notification ask "¿Fuiste?".
@@ -34,11 +34,12 @@ S5 (later, not in this feature). User: "tmb quiero mas adelante que puedas carga
 
 | ID | Specs | Route | Status | Commit |
 |---|---|---|---|---|
-| T1 DB: has_ticket, ticket triggers, festivals.ticket_mode, festival_attendance.has_pass, drop missed_reasons, demo categories | S1 S2 S3 S4 | inline (prod apply) | done: applied to production and verified | see PR |
-| T2 Server: status/date validation, ticket toggle + zone, saveMemory → went, remove MissedReason | S2 S4 | Orca worker | pending | |
-| T3 UI: attendance buttons, labels, ticket toggle, reminder banner, agenda; consumers of `missed`; demo data | S2 | Orca worker | pending | |
-| T4 Home hero state machine + ticket conditions + zone + title fit | S1 | Orca worker | pending | |
-| T5 Festivals by day / pass | S3 | Orca worker | pending | |
+| T1 DB: has_ticket, ticket triggers, festivals.ticket_mode, festival_attendance.has_pass, drop missed_reasons, demo categories | S1 S2 S3 S4 | inline (prod apply) | done: applied to production and verified | PR #384 |
+| T2 Server: status/date validation, ticket toggle + zone, saveMemory → went, remove MissedReason | S2 S4 | Orca worker | done | PR #385 |
+| T3 UI: attendance buttons, labels, ticket toggle, reminder banner, agenda; consumers of `missed`; demo data | S2 | Orca worker | done | PR #386 |
+| T4 Home hero state machine + ticket conditions + zone + title fit | S1 | Orca worker | done | PR #388 |
+| T5 Festivals by day / pass | S3 | Orca worker | done | PR #387 |
+| T6 "No voy" stored as `missed` on future shows, shared statusLabel, festival pass covers days marked later | S2 S3 | inline | done | PR #389 |
 
 ## Log
 
@@ -50,3 +51,6 @@ L5 Map of the current model (read-only exploration): no ticket field exists; `go
 L6 Production data before T1: attendance going 5, interested 1, went 49; missed_reasons never used; all expenses belong to the demo user.
 L7 (2026-12-10, user): "si me gusta mas ese sistema, tmb quiero mas adelante que puedas cargar el qr de tu entrada , estilo wallet y que tengas el qr y demas todo centralizado aca, pensando en la futura app mobile claro" → S5, later.
 L8 T1 applied to production: has_ticket/ticket_mode/has_pass added, both triggers live, missed_reasons dropped, demo categories fixed (Entrada 41, Comida y bebida 10), 41 went rows with ticket expenses got has_ticket.
+L9 T2 merged as PR #385 (server date rules, setTicket, saveMemory → went). T3, T4, T5 launched in parallel as Orca workers with disjoint edit surfaces.
+L10 (2026-12-10, user): "vos deberías poder decir también si ya sabes que no vas que no vas así, no te lo vive recordando Más allá de que sea un show de alguien en el que vos seguís. Estaría bueno que no te lo esté recordando si capaz el mismo día que ella hoy tocan tal" → future "No voy" keeps a `missed` row instead of deleting it; recommendations already skip any event with a row, reminders only fire for interested/going.
+L11 T3 (#386), T5 (#387), T4 (#388) and T6 (#389) merged with green CI. Full suite green except the known onboarding-i18n timeout that passes alone. All tasks done; next: screenshots of each hero state, and the notification system (pending user OK).
