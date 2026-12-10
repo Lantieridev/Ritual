@@ -9,6 +9,10 @@ import { getFirstTimeSeeds, getHomeSuggestions } from '@/src/domains/recommendat
 import type { HomeHeroState } from '@/src/domains/events/home-view'
 import type { ReactNode } from 'react'
 
+vi.mock('@/src/core/i18n/server', () => ({
+  getLocale: vi.fn(async () => 'es-AR'),
+}))
+
 /*
  * HomePage es un Server Component async con hijos async dentro de Suspense,
  * que jsdom no resuelve. Se llama a HomePage() directo, se mockea HomeHero
