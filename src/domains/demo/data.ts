@@ -104,6 +104,7 @@ const ARTISTS = [
     { id: 'demo-artist-15', name: 'Airbag', genre: 'Rock' },
     { id: 'demo-artist-16', name: 'Wos', genre: 'Hip hop' },
     { id: 'demo-artist-17', name: 'Trueno', genre: 'Hip hop' },
+    { id: 'demo-artist-18', name: 'Los Fundamentalistas del Aire Acondicionado', genre: 'Rock' },
 ]
 
 export function buildDemoData(now: Date = new Date()): DemoData {
@@ -111,7 +112,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
         { id: 'demo-venue-1', name: 'Estadio Obras Sanitarias', address: null, city: 'CABA', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
         { id: 'demo-venue-2', name: 'Luna Park', address: null, city: 'CABA', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
         { id: 'demo-venue-3', name: 'Teatro Gran Rex', address: null, city: 'CABA', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
-        { id: 'demo-venue-4', name: 'Estadio Único de La Plata', address: null, city: 'La Plata', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
+        { id: 'demo-venue-4', name: 'Estadio Único de La Plata – Diego Armando Maradona', address: 'Av. 25 y Av. 32', city: 'La Plata', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
         { id: 'demo-venue-5', name: 'Teatro del Libertador', address: null, city: 'Córdoba', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
         { id: 'demo-venue-6', name: 'Niceto Club', address: null, city: 'CABA', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
         { id: 'demo-venue-7', name: 'Teatro Vorterix', address: null, city: 'CABA', country: 'Argentina', lat: null, lng: null, status: 'aprobado', events: [] },
@@ -130,7 +131,10 @@ export function buildDemoData(now: Date = new Date()): DemoData {
         { id: 'demo-event-3', name: 'Divididos', days: -55, hour: 21, venueId: 'demo-venue-2', artistIds: ['demo-artist-1'], status: 'went', rating: 5, review: 'Segunda vez y todavía más grande. (Reseña de muestra.)', notes: 'Compré la remera del tour.', ear: null, zone: 'Platea' },
         { id: 'demo-event-4', name: 'Babasónicos', days: -80, hour: 20, venueId: 'demo-venue-3', artistIds: ['demo-artist-4', 'demo-artist-1'], status: 'went', rating: 3, review: 'Gran show, lo vi desde muy atrás. (Reseña de muestra.)', notes: null, ear: false, zone: 'Pullman' },
         { id: 'demo-event-5', name: 'El Mató a un Policía Motorizado', days: -110, hour: 22, venueId: 'demo-venue-5', artistIds: ['demo-artist-5', 'demo-artist-6'], status: 'went', rating: 4, review: 'Un viaje que valía cada kilómetro. (Reseña de muestra.)', notes: null, ear: true, zone: 'Campo' },
-        { id: 'demo-event-6', name: 'Bandalos Chinos', days: 8, hour: 23, venueId: 'demo-venue-2', artistIds: ['demo-artist-3'], status: 'going', rating: null, review: null, notes: null, ear: null, zone: null },
+        { id: 'demo-event-6', name: 'Los Fundamentalistas del Aire Acondicionado — Noche 1', days: 128, hour: 20, venueId: 'demo-venue-4', artistIds: ['demo-artist-18'], status: 'going', rating: null, review: null, notes: 'Puertas 17:00, show 20:30.', ear: null, zone: null },
+        { id: 'demo-event-34', name: 'Los Fundamentalistas del Aire Acondicionado — Noche 2', days: 129, hour: 20, venueId: 'demo-venue-4', artistIds: ['demo-artist-18'], status: 'going', rating: null, review: null, notes: 'Puertas 17:00, show 20:30.', ear: null, zone: null },
+        { id: 'demo-event-35', name: 'Los Fundamentalistas del Aire Acondicionado', days: -190, hour: 20, venueId: 'demo-venue-4', artistIds: ['demo-artist-18'], status: 'went', rating: 5, review: 'La misa en La Plata, noche inolvidable. (Reseña de muestra.)', notes: 'Campo, llegamos temprano.', ear: true, zone: 'Campo' },
+        { id: 'demo-event-36', name: 'Los Fundamentalistas del Aire Acondicionado', days: -420, hour: 20, venueId: 'demo-venue-11', artistIds: ['demo-artist-18'], status: 'went', rating: 5, review: 'Tembló todo el estadio desde el primer acorde. (Reseña de muestra.)', notes: 'Remera de la gira.', ear: true, zone: 'Campo' },
         { id: 'demo-event-7', name: 'Conociendo Rusia', days: 17, hour: 21, venueId: 'demo-venue-3', artistIds: ['demo-artist-7'], status: 'interested', rating: null, review: null, notes: null, ear: null, zone: null },
         { id: 'demo-event-8', name: 'Festival Bruma — Día 1', days: 26, hour: 20, venueId: 'demo-venue-4', artistIds: ['demo-artist-1', 'demo-artist-3'], status: 'going', rating: null, review: null, notes: null, ear: null, zone: null },
         { id: 'demo-event-9', name: 'Festival Bruma — Día 2', days: 27, hour: 18, venueId: 'demo-venue-4', artistIds: ['demo-artist-5'], status: 'going', rating: null, review: null, notes: null, ear: null, zone: null },

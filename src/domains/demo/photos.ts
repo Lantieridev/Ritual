@@ -153,7 +153,7 @@ export function wikimediaLoader({ src, width }: { src: string; width: number }):
 /** Local artwork that stands in for a sample photo. */
 export function demoFallbackArtwork(key: string): string {
   const number = Number(key.split('-').pop()) || 1
-  return `/demo/demo-artist-${((number - 1) % 17) + 1}.svg`
+  return `/demo/demo-artist-${((number - 1) % 18) + 1}.svg`
 }
 
 const KEY_BY_SRC = new Map(Object.entries(DEMO_PHOTOS).map(([key, photo]) => [photo.sources[0].src, key]))
