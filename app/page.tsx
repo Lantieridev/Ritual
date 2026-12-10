@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { generateWebApplicationJsonLd } from '@/src/core/seo/jsonld'
 import { getAppBaseUrl } from '@/src/core/lib/app-url'
 import { getLocale } from '@/src/core/i18n/server'
+import { GuestValueProp } from '@/src/domains/events/components/GuestValueProp'
 import { listMyEvents, listUpcomingEvents } from '@/src/domains/events/service'
 import { getGuestCommunityHighlights } from '@/src/domains/events/community-highlights'
 import { listActiveFeaturedEvents } from '@/src/domains/events/featured-events'
@@ -296,6 +297,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
         />
       </React.Suspense>
 
+      {isGuest && <GuestValueProp locale={locale === 'en' ? 'en' : 'es'} demoLogin={Boolean(process.env.DEMO_EMAIL && process.env.DEMO_PASSWORD)} />}
       {!isGuest && heroState.kind !== 'past-only' && heroState.kind !== 'first-time' && (
         <div className="px-5 md:px-10 py-4 bg-ritual-panel border-t border-dashed border-ritual-border-subtle">
           <Link
