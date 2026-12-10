@@ -75,7 +75,7 @@ export default async function ExpensesPage() {
         <div className="space-y-10">
           {/* Total como titular */}
           <div>
-            <p className="font-display leading-[0.8] text-ritual-bone" style={{ fontSize: 'min(20vw, 140px)' }}>
+            <p className="font-display leading-none text-ritual-bone" style={{ fontSize: 'min(20vw, 140px)' }}>
               {formatARS(summary.total)}
             </p>
             <p className="font-label text-xs tracking-[0.1em] uppercase text-ritual-gray-text mt-2">

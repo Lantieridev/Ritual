@@ -11,7 +11,6 @@ import type { EventWithAttendance, EventWithRelations } from '@/src/domains/even
 import type { HeroVenueDetails } from '@/src/domains/events/hero-details'
 import { MorningAfterScore } from './MorningAfterScore'
 import { PhotoBackdrop } from '@/src/domains/demo/FallbackImage'
-import { isDemoId } from '@/src/domains/demo/data'
 
 /**
  * Shape of `getFirstTimeSeeds`'s result (`recommendations/seeds.ts`),
@@ -480,6 +479,19 @@ export function GuestHero({
                   </Link>
                 </div>
               </div>
+              <HeroTicketColumn>
+                <TicketEmbed
+                  material="hierro"
+                  transparent
+                  artistLine1={headlinerOf(event).toUpperCase()}
+                  venue={event.venues?.name || 'A confirmar'}
+                  address={[event.venues?.city, event.venues?.country].filter(Boolean).join(', ')}
+                  when={formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
+                  date={event.date.slice(0, 10)}
+                  className="w-full h-full"
+                  title={`Entrada de muestra — ${headlinerOf(event)}`}
+                />
+              </HeroTicketColumn>
             </Container>
           </div>
         </PhotoHero>
