@@ -29,6 +29,11 @@ function makeFormData(file?: File): FormData {
 
 function makeFile(name: string, size: number, type: string): File {
   const bytes = new Uint8Array(size)
+  if (type === 'image/png' && size >= 8) {
+    bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  } else if (type === 'image/jpeg' && size >= 3) {
+    bytes.set([0xff, 0xd8, 0xff])
+  }
   return new File([bytes], name, { type })
 }
 

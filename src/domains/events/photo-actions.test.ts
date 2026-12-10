@@ -21,7 +21,13 @@ const VALID_EVENT_ID = '11111111-1111-1111-1111-111111111111'
 const VALID_PHOTO_ID = '22222222-2222-2222-2222-222222222222'
 
 function makeFile(name: string, size: number, type: string): File {
-  return new File([new Uint8Array(size)], name, { type })
+  const bytes = new Uint8Array(size)
+  if (type === 'image/png' && size >= 8) {
+    bytes.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  } else if (type === 'image/jpeg' && size >= 3) {
+    bytes.set([0xff, 0xd8, 0xff])
+  }
+  return new File([bytes], name, { type })
 }
 
 function makeStorageMock(uploadError: { message?: string; statusCode?: string } | null = null) {

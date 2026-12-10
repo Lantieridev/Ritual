@@ -5,6 +5,7 @@ import { createClient } from '@/src/core/lib/supabase/server'
 import { routes } from '@/src/core/lib/routes'
 import { validateUUID, sanitizeText, sanitizeError } from '@/src/core/lib/validation'
 import { getCurrentUserId } from '@/src/core/auth/session'
+import { validateImageMagicBytes } from '@/src/core/lib/image-validation'
 import type { ActionResult } from '@/src/core/types'
 
 const MAX_CAPTION_LENGTH = 200
@@ -115,11 +116,14 @@ export async function uploadEventPhoto(
         .maybeSingle()
     if (!attendance) return { error: 'Solo quienes fueron a este show pueden subir fotos.' }
 
-    // Generar path único: eventId/timestamp-filename
+        // Generar path único: eventId/timestamp-filename
     const ext = EXTENSION_BY_TYPE[file.type]
     const storagePath = `${eventId}/${Date.now()}.${ext}`
 
     const arrayBuffer = await file.arrayBuffer()
+    if (!validateImageMagicBytes(new Uint8Array(arrayBuffer), file.type)) {
+        return { error: 'El archivo no coincide con un formato de imagen válido.' }
+    }
     const { error: uploadError } = await supabase.storage
         .from(BUCKET)
         .upload(storagePath, arrayBuffer, {
