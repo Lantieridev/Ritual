@@ -12,6 +12,7 @@ export interface EventAttendance {
     used_ear_protection: boolean | null
     /** Texto libre ("Campo General", "Platea Alta") — issue #28. */
     zone: string | null
+    has_ticket?: boolean
 }
 
 /**
@@ -29,7 +30,7 @@ export async function getAttendanceForEvent(
     const supabase = await createClient()
     const { data, error } = await supabase
         .from('attendance')
-        .select('id, status, rating, review, notes, used_ear_protection, zone')
+        .select('id, status, rating, review, notes, used_ear_protection, zone, has_ticket')
         .eq('event_id', eventId)
         .eq('user_id', userId)
         .single()
@@ -44,6 +45,7 @@ export async function getAttendanceForEvent(
         notes: data.notes,
         used_ear_protection: data.used_ear_protection,
         zone: data.zone,
+        has_ticket: Boolean(data.has_ticket),
     }
 }
 
@@ -56,7 +58,7 @@ export async function getAttendanceForEventsBatch(
     const supabase = await createClient()
     const { data, error } = await supabase
         .from('attendance')
-        .select('id, event_id, status, rating, review, notes, used_ear_protection, zone')
+        .select('id, event_id, status, rating, review, notes, used_ear_protection, zone, has_ticket')
         .in('event_id', eventIds)
         .eq('user_id', userId)
 

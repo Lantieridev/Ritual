@@ -11,7 +11,7 @@ import type { EventWithAttendance, SuggestionCandidateRow } from './data'
 import type { ShowTonight } from './show-tonight'
 import { getAttendanceForEvent as getAttendanceForEventData, getAttendanceForEventsBatch as getAttendanceForEventsBatchData } from './attendance-data'
 import type { EventAttendance } from './attendance-data'
-import { getOrCreateAttendance, setAttendanceStatus, saveMemory } from './attendance-actions'
+import { getOrCreateAttendance, setAttendanceStatus, setTicket, saveMemory } from './attendance-actions'
 import type { AttendanceStatus } from './attendance-actions'
 import { getEventPhotos as getEventPhotosData, getEventPhotosBatch as getEventPhotosBatchData, uploadEventPhoto, deleteEventPhoto } from './photo-actions'
 import type { EventPhoto } from './photo-actions'
@@ -33,6 +33,7 @@ export type { EventWithRelations, EventWithAttendance, EventAttendance, Attendan
 export {
   getOrCreateAttendance,
   setAttendanceStatus,
+  setTicket,
   saveMemory,
   uploadEventPhoto,
   deleteEventPhoto,

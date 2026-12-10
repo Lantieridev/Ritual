@@ -10,6 +10,7 @@ import {
     findEventById,
     getOrCreateAttendance,
     setAttendanceStatus,
+    setTicket,
     saveMemory,
     deleteEventPhoto,
     getEventMessages,
@@ -60,6 +61,7 @@ AttendanceRowRef.implement({
         status: t.field({ type: AttendanceStatusEnum, resolve: (a) => a.status as 'interested' | 'going' | 'went' | 'missed' }),
         rating: t.exposeInt('rating', { nullable: true }),
         review: t.exposeString('review', { nullable: true }),
+        hasTicket: t.boolean({ resolve: (a) => Boolean(a.has_ticket) }),
     }),
 })
 
@@ -69,6 +71,7 @@ const EventAttendanceRef = builder.objectRef<{
     rating: number | null
     review: string | null
     notes: string | null
+    has_ticket?: boolean
 }>('EventAttendance')
 EventAttendanceRef.implement({
     fields: (t) => ({
@@ -77,6 +80,7 @@ EventAttendanceRef.implement({
         rating: t.exposeInt('rating', { nullable: true }),
         review: t.exposeString('review', { nullable: true }),
         notes: t.exposeString('notes', { nullable: true }),
+        hasTicket: t.boolean({ resolve: (a) => Boolean(a.has_ticket) }),
     }),
 })
 
@@ -341,6 +345,25 @@ builder.mutationField('setAttendanceStatus', (t) =>
         },
         resolve: async (_root, args) =>
             toMutationResult(await setAttendanceStatus(String(args.eventId), args.status)),
+    })
+)
+
+builder.mutationField('setTicket', (t) =>
+    t.field({
+        type: MutationResultRef,
+        args: {
+            eventId: t.arg.id({ required: true }),
+            hasTicket: t.arg.boolean({ required: true }),
+            zone: t.arg.string({ required: false }),
+        },
+        resolve: async (_root, args) =>
+            toMutationResult(
+                await setTicket(
+                    String(args.eventId),
+                    args.hasTicket,
+                    args.zone === undefined ? undefined : args.zone
+                )
+            ),
     })
 )
 
