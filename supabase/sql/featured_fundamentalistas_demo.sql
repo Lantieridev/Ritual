@@ -132,8 +132,7 @@ begin
     -- Demo artist
     select id into v_demo_artist_id
     from public.artists
-    where is_demo = true
-      and lower(trim(name)) = 'los fundamentalistas del aire acondicionado'
+    where lower(trim(name)) = 'los fundamentalistas del aire acondicionado'
     limit 1;
 
     if v_demo_artist_id is null then
@@ -145,8 +144,7 @@ begin
     -- Demo venue
     select id into v_demo_venue_id
     from public.venues
-    where is_demo = true
-      and lower(trim(name)) like '%estadio único de la plata%'
+    where lower(trim(name)) like '%estadio único de la plata%'
     limit 1;
 
     if v_demo_venue_id is null then
