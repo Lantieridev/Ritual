@@ -100,7 +100,43 @@ export async function setAttendanceStatus(
         )
     if (error) return { error: sanitizeError(error) }
 
+    if (status === 'going' || status === 'went') {
+        await markTicketFromFestivalPass(supabase, userId, eventId)
+    }
+
     return {}
+}
+
+/**
+ * A festival pass covers every day: going to a day of a festival the user holds
+ * a pass for means they already have the ticket for it. Best effort: a failure
+ * here leaves the status saved and the ticket unmarked.
+ */
+async function markTicketFromFestivalPass(
+    supabase: Awaited<ReturnType<typeof createClient>>,
+    userId: string,
+    eventId: string
+): Promise<void> {
+    const { data: days } = await supabase
+        .from('festival_events')
+        .select('festival_id')
+        .eq('event_id', eventId)
+    const festivalIds = (days ?? []).map((day: { festival_id: string }) => day.festival_id)
+    if (festivalIds.length === 0) return
+
+    const { data: passes } = await supabase
+        .from('festival_attendance')
+        .select('festival_id')
+        .eq('user_id', userId)
+        .eq('has_pass', true)
+        .in('festival_id', festivalIds)
+    if (!passes || passes.length === 0) return
+
+    await supabase
+        .from('attendance')
+        .update({ has_ticket: true })
+        .eq('event_id', eventId)
+        .eq('user_id', userId)
 }
 
 /**

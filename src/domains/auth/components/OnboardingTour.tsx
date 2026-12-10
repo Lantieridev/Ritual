@@ -29,7 +29,7 @@ const STEPS = [
   {
     kicker: '03 / 04',
     title: 'Marcá tu asistencia',
-    body: 'Me interesa, Voy a ir, o Fui — así la app sabe qué mostrar en tu Inicio y qué contar en tu archivo.',
+    body: 'Me interesa, Voy o Fui — así la app sabe qué mostrar en tu Inicio y qué contar en tu archivo.',
   },
   {
     kicker: '04 / 04',

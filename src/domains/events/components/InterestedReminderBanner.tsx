@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { setAttendanceStatus, removeAttendance, type AttendanceStatus } from '@/src/domains/events/attendance-actions'
+import { setAttendanceStatus, type AttendanceStatus } from '@/src/domains/events/attendance-actions'
 
 export interface ReminderEvent {
   id: string
@@ -56,20 +56,6 @@ export function InterestedReminderBanner({ events }: InterestedReminderBannerPro
     })
   }
 
-  function handleRemove(id: string) {
-    if (pendingId) return
-    setPendingId(id)
-    setError(null)
-    startTransition(async () => {
-      const result = await removeAttendance(id)
-      if (result.error) {
-        setError(result.error)
-      } else {
-        dismissForSession(id)
-      }
-      setPendingId(null)
-    })
-  }
 
   const whenLabel =
     activeEvent.daysLeft === 0
@@ -103,7 +89,7 @@ export function InterestedReminderBanner({ events }: InterestedReminderBannerPro
           <button
             type="button"
             disabled={pendingId === activeEvent.id}
-            onClick={() => handleRemove(activeEvent.id)}
+            onClick={() => handleDecision(activeEvent.id, 'missed')}
             className="border border-ritual-border-subtle px-3 py-1.5 font-label text-ritual-micro uppercase tracking-[0.14em] text-ritual-gray-text hover:text-ritual-bone transition-colors"
           >
             No voy
