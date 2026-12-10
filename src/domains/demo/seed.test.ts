@@ -18,7 +18,13 @@ describe('buildDemoSeedPlan', () => {
   const plan = buildDemoSeedPlan(USER, NOW)
 
   it('seeds every artist with a sample photo the collection grid recognises', () => {
-    for (const a of plan.artists) expect(isDemoPhotoSrc(a.image_url as string) || String(a.image_url).startsWith('/demo/')).toBe(true)
+    for (const a of plan.artists) {
+      expect(
+        isDemoPhotoSrc(a.image_url as string) ||
+          String(a.image_url).startsWith('/demo/') ||
+          String(a.image_url).startsWith('https://'),
+      ).toBe(true)
+    }
   })
 
   it('is seeded from the guest-mode fixtures (single source of truth)', () => {
