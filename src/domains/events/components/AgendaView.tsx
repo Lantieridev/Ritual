@@ -116,9 +116,13 @@ export function AgendaView({ events }: AgendaViewProps) {
                                                 </div>
                                                 {status === 'went' ? (
                                                     rating != null ? <StarRating value={rating} size="xs" /> : null
-                                                ) : status === 'going' || status === 'interested' ? (
+                                                ) : status === 'going' || status === 'interested' || status === 'missed' ? (
                                                     <span className="font-label text-ritual-micro tracking-[0.14em] uppercase px-2 py-0.5 border border-ritual-border bg-ritual-surface text-ritual-gray-text shrink-0">
-                                                        {status === 'going' ? 'Voy a ir' : 'Me interesa'}
+                                                        {status === 'going'
+                                                            ? 'Voy'
+                                                            : status === 'interested'
+                                                                ? 'Me interesa'
+                                                                : 'No fui'}
                                                     </span>
                                                 ) : null}
                                                 <span className="font-label text-ritual-micro tracking-[0.16em] text-ritual-red-hover uppercase opacity-0 group-hover:opacity-100 transition-opacity shrink-0">

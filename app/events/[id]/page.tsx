@@ -304,18 +304,26 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
           {isDemo ? (
             <p className="font-body text-sm text-ritual-gray-text">
               {attendance?.status === 'went'
-                ? 'Este show figura como visto en la cuenta de muestra.'
+                ? 'Este show figura como «Fui» en la cuenta de muestra.'
                 : attendance?.status === 'going'
-                  ? 'Figura como «voy a ir» en la cuenta de muestra.'
+                  ? 'Figura como «Voy» en la cuenta de muestra.'
                   : attendance?.status === 'interested'
-                    ? 'Figura como «me interesa» en la cuenta de muestra.'
-                    : 'Sin marcar en la cuenta de muestra.'}{' '}
+                    ? 'Figura como «Me interesa» en la cuenta de muestra.'
+                    : attendance?.status === 'missed'
+                      ? 'No fuiste a este show.'
+                      : 'Sin marcar en la cuenta de muestra.'}{' '}
               <Link href={routes.signup} className="text-ritual-red-hover underline underline-offset-4">
                 Creá tu cuenta para marcar los tuyos.
               </Link>
             </p>
           ) : (
-            <AttendanceStatusButtons eventId={event.id} currentStatus={attendance?.status ?? null} isPast={isPast} />
+            <AttendanceStatusButtons
+              eventId={event.id}
+              currentStatus={attendance?.status ?? null}
+              eventDate={event.date}
+              hasTicket={attendance?.has_ticket ?? false}
+              zone={attendance?.zone ?? null}
+            />
           )}
         </section>
 

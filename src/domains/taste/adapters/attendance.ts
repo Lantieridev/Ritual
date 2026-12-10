@@ -1,7 +1,7 @@
 import type { TasteSignal, TasteSource } from '@/src/domains/taste/types'
 import { wentWeight, GOING_WEIGHT, INTERESTED_WEIGHT, WENT_HALF_LIFE_DAYS } from '@/src/domains/taste/weights'
 
-type AttendanceStatus = 'interested' | 'going' | 'went'
+type AttendanceStatus = 'interested' | 'going' | 'went' | 'missed'
 
 interface AttendanceRow {
     status: AttendanceStatus
@@ -27,6 +27,7 @@ export const attendanceSource: TasteSource = {
 
         const signals: TasteSignal[] = []
         for (const row of data as unknown as AttendanceRow[]) {
+            if (row.status === 'missed') continue
             const artistIds = row.events?.lineups?.map((l) => l.artist_id) ?? []
             for (const artistId of artistIds) signals.push(signalFor(row, artistId))
         }

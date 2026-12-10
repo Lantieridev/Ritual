@@ -62,7 +62,7 @@ export function buildDemoSeedPlan(userId: string, now: Date = new Date()): DemoS
             const a = data.attendance.get(e.id)!
             return {
                 user_id: userId, event_id: demoUuid(e.id), status: a.status, rating: a.rating, review: a.review, notes: a.notes,
-                zone: a.zone, used_ear_protection: a.used_ear_protection,
+                zone: a.zone, used_ear_protection: a.used_ear_protection, has_ticket: a.has_ticket ?? false,
             }
         }),
         expenses: data.expenses.map((x) => ({
