@@ -158,7 +158,7 @@ export function TicketEmbed({
           >
             <div className="flex aspect-[62/152] h-full max-h-full flex-col justify-between rounded-[3%] border border-ritual-gray-mid-2/40 bg-gradient-to-b from-[#3a3a3e] to-[#1c1c20] p-[8%] text-ritual-bone shadow-2xl">
               <div className="space-y-2">
-                <p className="font-label text-[10px] tracking-[0.22em] uppercase text-ritual-gray-text">
+                <p className="font-label text-ritual-micro tracking-[0.22em] uppercase text-ritual-gray-text">
                   RITUAL · {material.toUpperCase()}
                 </p>
                 <p className="font-display text-[clamp(18px,3.4vw,40px)] leading-[0.92] uppercase">
