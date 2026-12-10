@@ -9,10 +9,11 @@ const items = [
 ]
 
 describe('NotificationList', () => {
-    it('shows an empty state', () => {
+    it('shows an empty state with a link to notification settings', () => {
         render(<NotificationList items={[]} />)
 
         expect(screen.getByText('No tenés avisos todavía.')).toBeInTheDocument()
+        expect(screen.getByRole('link', { name: 'Configurar avisos' })).toHaveAttribute('href', '/notificaciones/ajustes')
     })
 
     it('renders title and body of each notification', () => {

@@ -1,3 +1,5 @@
+import Link from 'next/link'
+import { routes } from '@/src/core/lib/routes'
 import type { NotificationItem } from '../data'
 
 interface NotificationListProps {
@@ -6,7 +8,20 @@ interface NotificationListProps {
 
 export function NotificationList({ items }: NotificationListProps) {
     if (items.length === 0) {
-        return <p className="text-ritual-gray-text">No tenés avisos todavía.</p>
+        return (
+            <div className="border border-ritual-border bg-ritual-panel p-6 space-y-3">
+                <p className="font-body text-ritual-bone">No tenés avisos todavía.</p>
+                <p className="font-body text-sm text-ritual-gray-text">
+                    Acá vas a ver recordatorios de shows y novedades de tus artistas.
+                </p>
+                <Link
+                    href={routes.notificationSettings}
+                    className="inline-flex items-center min-h-[36px] font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-bone border border-ritual-border-2 px-4 py-2 hover:border-ritual-bone/60 transition-colors"
+                >
+                    Configurar avisos
+                </Link>
+            </div>
+        )
     }
 
     return (
