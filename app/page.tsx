@@ -7,6 +7,8 @@ import { listActiveFeaturedEvents } from '@/src/domains/events/featured-events'
 import type { EventWithAttendance } from '@/src/domains/events/service'
 import { buildHomeFeed, buildHomeHeroState, guestHasSuggestions, heroEventOf, pickRecentSeen, resolveInitialOpen } from '@/src/domains/events/home-view'
 import { HomeHero } from '@/src/domains/events/components/HomeHero'
+import { OnThisDayStrip } from '@/src/domains/events/components/OnThisDayStrip'
+import { pickOnThisDay } from '@/src/domains/events/on-this-day'
 import { getHeroVenueDetails } from '@/src/domains/events/hero-details'
 import { gql } from 'urql'
 import { getClient } from '@/src/graphql/client'
@@ -289,6 +291,8 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
           </Link>
         </div>
       )}
+
+      {!isGuest && <OnThisDayStrip items={pickOnThisDay(allEvents, now)} />}
 
       {!isGuest && suggestionsElement}
 
