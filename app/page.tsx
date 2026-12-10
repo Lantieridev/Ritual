@@ -297,7 +297,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
         />
       </React.Suspense>
 
-      {isGuest && <GuestValueProp locale={locale === 'en' ? 'en' : 'es'} demoLogin={demoLogin} />}
+      {isGuest && <GuestValueProp locale={locale === 'en' ? 'en' : 'es'} demoLogin={Boolean(process.env.DEMO_EMAIL && process.env.DEMO_PASSWORD)} />}
       {!isGuest && heroState.kind !== 'past-only' && heroState.kind !== 'first-time' && (
         <div className="px-5 md:px-10 py-4 bg-ritual-panel border-t border-dashed border-ritual-border-subtle">
           <Link
