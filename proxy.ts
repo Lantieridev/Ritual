@@ -1,8 +1,20 @@
 import { type NextRequest } from 'next/server'
 import { updateSession } from '@/src/core/lib/supabase/middleware'
+import { buildCspHeader } from '@/src/core/lib/csp'
 
 export async function proxy(request: NextRequest) {
-    return await updateSession(request)
+    const nonce = Buffer.from(crypto.randomUUID()).toString('base64')
+    const isTicketRoute = request.nextUrl.pathname.startsWith('/tickets/')
+    const csp = buildCspHeader(nonce, {
+        frameAncestors: isTicketRoute ? "'self'" : "'none'",
+    })
+
+    request.headers.set('x-nonce', nonce)
+    request.headers.set('Content-Security-Policy', csp)
+
+    const response = await updateSession(request)
+    response.headers.set('Content-Security-Policy', csp)
+    return response
 }
 
 export const config = {
