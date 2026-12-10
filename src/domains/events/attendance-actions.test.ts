@@ -13,6 +13,8 @@ vi.mock('@/src/core/auth/session', () => ({
 import {
   getOrCreateAttendance,
   setAttendanceStatus,
+  setTicket,
+  removeAttendance,
   saveMemory,
 } from '@/src/domains/events/attendance-actions'
 import { getCurrentUserId } from '@/src/core/auth/session'
@@ -138,8 +140,11 @@ describe('setAttendanceStatus', () => {
   })
 
   it('upserts the status in a single atomic call, not a select-then-write', async () => {
+    const eventBuilder = makeQueryBuilder({ data: { date: '2020-01-01' }, error: null })
     const upsertMock = vi.fn(() => Promise.resolve({ error: null }))
-    const fromMock = vi.fn(() => ({ upsert: upsertMock }))
+    const fromMock = vi.fn((table: string) =>
+      table === 'events' ? eventBuilder : { upsert: upsertMock }
+    )
     mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
 
     const result = await setAttendanceStatus(VALID_EVENT_ID, 'went')
@@ -152,10 +157,13 @@ describe('setAttendanceStatus', () => {
   })
 
   it('returns a sanitized error when the upsert fails', async () => {
+    const eventBuilder = makeQueryBuilder({ data: { date: '2020-01-01' }, error: null })
     const upsertMock = vi.fn(() =>
       Promise.resolve({ error: { message: 'duplicate key value violates unique constraint' } })
     )
-    const fromMock = vi.fn(() => ({ upsert: upsertMock }))
+    const fromMock = vi.fn((table: string) =>
+      table === 'events' ? eventBuilder : { upsert: upsertMock }
+    )
     mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
 
     const result = await setAttendanceStatus(VALID_EVENT_ID, 'went')
@@ -196,10 +204,9 @@ describe('saveMemory', () => {
     const updateEq = vi.fn(() => Promise.resolve({ error: null }))
     const updateMock = vi.fn(() => ({ eq: updateEq }))
     let callCount = 0
-    const fromMock = vi.fn(() => {
+    const fromMock = vi.fn((table: string) => {
+      if (table === 'events') return makeQueryBuilder({ data: { date: '2020-01-01' }, error: null })
       callCount++
-      // getOrCreateAttendance does the first from('attendance') call (select),
-      // saveMemory's own update is the second from('attendance') call.
       return callCount === 1 ? attendanceSelectBuilder : { update: updateMock }
     })
     mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
@@ -219,7 +226,8 @@ describe('saveMemory', () => {
     const updateEq = vi.fn(() => Promise.resolve({ error: null }))
     const updateMock = vi.fn(() => ({ eq: updateEq }))
     let callCount = 0
-    const fromMock = vi.fn(() => {
+    const fromMock = vi.fn((table: string) => {
+      if (table === 'events') return makeQueryBuilder({ data: { date: '2020-01-01' }, error: null })
       callCount++
       return callCount === 1 ? attendanceSelectBuilder : { update: updateMock }
     })
@@ -238,7 +246,8 @@ describe('saveMemory', () => {
     const updateEq = vi.fn(() => Promise.resolve({ error: null }))
     const updateMock = vi.fn(() => ({ eq: updateEq }))
     let callCount = 0
-    const fromMock = vi.fn(() => {
+    const fromMock = vi.fn((table: string) => {
+      if (table === 'events') return makeQueryBuilder({ data: { date: '2020-01-01' }, error: null })
       callCount++
       return callCount === 1 ? attendanceSelectBuilder : { update: updateMock }
     })
@@ -256,7 +265,8 @@ describe('saveMemory', () => {
     const updateEq = vi.fn(() => Promise.resolve({ error: null }))
     const updateMock = vi.fn(() => ({ eq: updateEq }))
     let callCount = 0
-    const fromMock = vi.fn(() => {
+    const fromMock = vi.fn((table: string) => {
+      if (table === 'events') return makeQueryBuilder({ data: { date: '2020-01-01' }, error: null })
       callCount++
       return callCount === 1 ? attendanceSelectBuilder : { update: updateMock }
     })
@@ -274,7 +284,8 @@ describe('saveMemory', () => {
     const updateEq = vi.fn(() => Promise.resolve({ error: { message: 'boom' } }))
     const updateMock = vi.fn(() => ({ eq: updateEq }))
     let callCount = 0
-    const fromMock = vi.fn(() => {
+    const fromMock = vi.fn((table: string) => {
+      if (table === 'events') return makeQueryBuilder({ data: { date: '2020-01-01' }, error: null })
       callCount++
       return callCount === 1 ? attendanceSelectBuilder : { update: updateMock }
     })
@@ -283,5 +294,126 @@ describe('saveMemory', () => {
     const result = await saveMemory(VALID_EVENT_ID, { notes: 'nota' })
 
     expect(result.error).toBeTruthy()
+  })
+
+  it('on a past show with no row, creates went instead of interested', async () => {
+    const pastEventBuilder = makeQueryBuilder({ data: { date: '2020-01-01' }, error: null })
+    const attendanceBuilder = makeQueryBuilder(
+      { data: null, error: { code: 'PGRST116' } },
+      { data: { id: 'att-new', status: 'went' }, error: null }
+    )
+    const updateEq = vi.fn(() => Promise.resolve({ error: null }))
+    const updateMock = vi.fn(() => ({ eq: updateEq }))
+    const fromMock = vi.fn((table: string) => {
+      if (table === 'events') return pastEventBuilder
+      return attendanceBuilder.upsert ? { ...attendanceBuilder, update: updateMock } : { update: updateMock }
+    })
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
+
+    const result = await saveMemory(VALID_EVENT_ID, { rating: 5 })
+
+    expect(result).toEqual({})
+    expect(attendanceBuilder.upsert).toHaveBeenCalledWith(
+      { event_id: VALID_EVENT_ID, user_id: 'user-1', status: 'went' },
+      { onConflict: 'event_id,user_id', ignoreDuplicates: false }
+    )
+  })
+})
+
+describe('setAttendanceStatus date rules', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
+  })
+
+  it('rejects went on a future show', async () => {
+    const eventBuilder = makeQueryBuilder({ data: { date: '2099-01-01' }, error: null })
+    const fromMock = vi.fn(() => eventBuilder)
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
+
+    const result = await setAttendanceStatus(VALID_EVENT_ID, 'went')
+
+    expect(result).toEqual({ error: 'Ese estado no corresponde a la fecha del show.' })
+  })
+
+  it('rejects going on a past show', async () => {
+    const eventBuilder = makeQueryBuilder({ data: { date: '2020-01-01' }, error: null })
+    const fromMock = vi.fn(() => eventBuilder)
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
+
+    const result = await setAttendanceStatus(VALID_EVENT_ID, 'going')
+
+    expect(result).toEqual({ error: 'Ese estado no corresponde a la fecha del show.' })
+  })
+
+  it('accepts both going and went on the show day', async () => {
+    const today = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'America/Argentina/Buenos_Aires',
+    }).format(new Date())
+    const eventBuilder = makeQueryBuilder({ data: { date: today }, error: null })
+    const upsertMock = vi.fn(() => Promise.resolve({ error: null }))
+    const fromMock = vi.fn((table: string) =>
+      table === 'events' ? eventBuilder : { upsert: upsertMock }
+    )
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
+
+    expect(await setAttendanceStatus(VALID_EVENT_ID, 'going')).toEqual({})
+    expect(await setAttendanceStatus(VALID_EVENT_ID, 'went')).toEqual({})
+  })
+})
+
+describe('setTicket', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
+  })
+
+  it('refuses when attendance is not going or went', async () => {
+    const attendanceBuilder = makeQueryBuilder({ data: { id: 'att-1', status: 'interested' }, error: null })
+    const fromMock = vi.fn(() => attendanceBuilder)
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
+
+    const result = await setTicket(VALID_EVENT_ID, true, 'Campo')
+
+    expect(result).toEqual({ error: 'Marcá "Voy" antes de cargar tu entrada.' })
+  })
+
+  it('writes has_ticket and sanitized zone when attendance is going', async () => {
+    const attendanceBuilder = makeQueryBuilder({ data: { id: 'att-1', status: 'going' }, error: null })
+    const updateEq = vi.fn(() => Promise.resolve({ error: null }))
+    const updateMock = vi.fn(() => ({ eq: updateEq }))
+    let callCount = 0
+    const fromMock = vi.fn(() => {
+      callCount++
+      return callCount === 1 ? attendanceBuilder : { update: updateMock }
+    })
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
+
+    const result = await setTicket(VALID_EVENT_ID, true, '  Platea Alta  ')
+
+    expect(result).toEqual({})
+    expect(updateMock).toHaveBeenCalledWith({ has_ticket: true, zone: 'Platea Alta' })
+    expect(updateEq).toHaveBeenCalledWith('id', 'att-1')
+  })
+})
+
+describe('removeAttendance', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
+  })
+
+  it('deletes the attendance row for the current user and event', async () => {
+    const eqUser = vi.fn(() => Promise.resolve({ error: null }))
+    const eqEvent = vi.fn(() => ({ eq: eqUser }))
+    const deleteMock = vi.fn(() => ({ eq: eqEvent }))
+    const fromMock = vi.fn(() => ({ delete: deleteMock }))
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
+
+    const result = await removeAttendance(VALID_EVENT_ID)
+
+    expect(result).toEqual({})
+    expect(eqEvent).toHaveBeenCalledWith('event_id', VALID_EVENT_ID)
+    expect(eqUser).toHaveBeenCalledWith('user_id', 'user-1')
   })
 })

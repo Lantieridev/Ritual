@@ -45,6 +45,7 @@ describe('getAttendanceForEvent', () => {
       rating: 5,
       review: 'Genial',
       notes: null,
+      has_ticket: false,
     })
   })
 

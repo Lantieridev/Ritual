@@ -5,23 +5,20 @@ import { validateUUID, validateRating, sanitizeText, sanitizeError } from '@/src
 import { getCurrentUserId } from '@/src/core/auth/session'
 import type { ActionResult } from '@/src/core/types'
 
+import { isPastEvent, toDateOnly, todayDateOnly } from '@/src/core/lib/dates'
+import { isAllowedStatus } from './attendance-rules'
+
 export type AttendanceStatus = 'interested' | 'going' | 'went' | 'missed'
-
-const MISSED_REASONS = [
-    'money',
-    'company',
-    'transport',
-    'sold_out',
-    'schedule',
-    'other',
-] as const
-
-export type MissedReason = (typeof MISSED_REASONS)[number]
 
 const VALID_STATUSES: AttendanceStatus[] = ['interested', 'going', 'went', 'missed']
 const MAX_REVIEW_LENGTH = 2000
 const MAX_NOTES_LENGTH = 5000
 const MAX_ZONE_LENGTH = 100
+
+function normalizeZone(zone: string | null): string | null {
+    if (zone === null) return null
+    return sanitizeText(zone, MAX_ZONE_LENGTH)
+}
 
 function isValidStatus(s: unknown): s is AttendanceStatus {
     return typeof s === 'string' && VALID_STATUSES.includes(s as AttendanceStatus)
@@ -31,7 +28,8 @@ function isValidStatus(s: unknown): s is AttendanceStatus {
  * Obtiene o crea el registro de attendance para un evento.
  */
 export async function getOrCreateAttendance(
-    eventId: string
+    eventId: string,
+    defaultStatus: AttendanceStatus = 'interested'
 ): Promise<{ id: string; status: AttendanceStatus } | null> {
     const idErr = validateUUID(eventId, 'Evento')
     if (idErr) return null
@@ -53,7 +51,7 @@ export async function getOrCreateAttendance(
     const { data: created, error } = await supabase
         .from('attendance')
         .upsert(
-            { event_id: eventId, user_id: userId, status: 'interested' },
+            { event_id: eventId, user_id: userId, status: defaultStatus },
             { onConflict: 'event_id,user_id', ignoreDuplicates: false }
         )
         .select('id, status')
@@ -83,12 +81,66 @@ export async function setAttendanceStatus(
 
     const supabase = await createClient()
 
+    const { data: event, error: eventError } = await supabase
+        .from('events')
+        .select('date')
+        .eq('id', eventId)
+        .single()
+    if (eventError || !event) return { error: 'Evento no encontrado.' }
+
+    if (!isAllowedStatus(status, event.date)) {
+        return { error: 'Ese estado no corresponde a la fecha del show.' }
+    }
+
     const { error } = await supabase
         .from('attendance')
         .upsert(
             { event_id: eventId, user_id: userId, status },
             { onConflict: 'event_id,user_id' }
         )
+    if (error) return { error: sanitizeError(error) }
+
+    return {}
+}
+
+/**
+ * Marca o desmarca si el usuario tiene entrada para un show (solo si está en Voy o Fui).
+ */
+export async function setTicket(
+    eventId: string,
+    hasTicket: boolean,
+    zone?: string | null
+): Promise<ActionResult> {
+    const idErr = validateUUID(eventId, 'Evento')
+    if (idErr) return { error: idErr }
+
+    const userId = await getCurrentUserId()
+    if (!userId) return { error: 'Usuario no autenticado' }
+
+    const supabase = await createClient()
+
+    const { data: existing } = await supabase
+        .from('attendance')
+        .select('id, status')
+        .eq('event_id', eventId)
+        .eq('user_id', userId)
+        .single()
+
+    if (!existing || (existing.status !== 'going' && existing.status !== 'went')) {
+        return { error: 'Marcá "Voy" antes de cargar tu entrada.' }
+    }
+
+    const payload: { has_ticket: boolean; zone?: string | null } = {
+        has_ticket: hasTicket,
+    }
+    if (zone !== undefined) {
+        payload.zone = normalizeZone(zone)
+    }
+
+    const { error } = await supabase
+        .from('attendance')
+        .update(payload)
+        .eq('id', existing.id)
     if (error) return { error: sanitizeError(error) }
 
     return {}
@@ -146,21 +198,34 @@ export async function saveMemory(
     // modifyEvent) -sanitizeText('') da null, que es exactamente lo que hay
     // que guardar para "borrado", no dejar la fila sin tocar.
     const zone = data.zone !== undefined
-        ? sanitizeText(data.zone, MAX_ZONE_LENGTH)
+        ? normalizeZone(data.zone)
         : undefined
 
-    const attendance = await getOrCreateAttendance(eventId)
+    const supabase = await createClient()
+    const { data: event } = await supabase
+        .from('events')
+        .select('date')
+        .eq('id', eventId)
+        .single()
+
+    const isFutureShow = event?.date
+        ? !isPastEvent(event.date) && toDateOnly(event.date) !== todayDateOnly()
+        : false
+
+    const attendance = await getOrCreateAttendance(eventId, isFutureShow ? 'interested' : 'went')
     if (!attendance) return { error: 'No se pudo obtener el registro de asistencia.' }
 
-    const supabase = await createClient()
-
     const payload: {
+        status?: AttendanceStatus
         rating?: number
         review?: string | null
         notes?: string | null
         used_ear_protection?: boolean
         zone?: string | null
     } = {}
+    if (!isFutureShow && attendance.status !== 'went') {
+        payload.status = 'went'
+    }
     if (data.rating !== undefined) payload.rating = data.rating
     if (review !== undefined) payload.review = review
     if (notes !== undefined) payload.notes = notes
