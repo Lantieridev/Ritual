@@ -13,6 +13,8 @@ const SaveFestivalAttendanceMutation = gql`
 interface FestivalAttendanceButtonProps {
     festivalId: string
     initialStatus?: 'interested' | 'going' | 'went'
+    derivedStatus?: string | null
+    hasDays?: boolean
 }
 
 const OPTIONS: { value: 'interested' | 'going' | 'went'; label: string; emoji: string }[] = [
@@ -21,7 +23,12 @@ const OPTIONS: { value: 'interested' | 'going' | 'went'; label: string; emoji: s
     { value: 'went', label: 'Fui ✓', emoji: '✅' },
 ]
 
-export function FestivalAttendanceButton({ festivalId, initialStatus }: FestivalAttendanceButtonProps) {
+export function FestivalAttendanceButton({
+    festivalId,
+    initialStatus,
+    derivedStatus,
+    hasDays = false,
+}: FestivalAttendanceButtonProps) {
     const [status, setStatus] = useState<'interested' | 'going' | 'went' | undefined>(initialStatus)
     const [open, setOpen] = useState(false)
     const [error, setError] = useState<string | null>(null)
@@ -56,6 +63,15 @@ export function FestivalAttendanceButton({ festivalId, initialStatus }: Festival
     }, [open])
 
     const current = OPTIONS.find((o) => o.value === status)
+
+    if (hasDays) {
+        if (!derivedStatus) return null
+        return (
+            <span className="inline-flex items-center gap-2 border border-ritual-border-2 bg-ritual-surface-high px-4 py-2.5 font-label text-ritual-micro tracking-[0.1em] uppercase text-ritual-bone shrink-0">
+                {derivedStatus}
+            </span>
+        )
+    }
 
     return (
         <div className="relative shrink-0">

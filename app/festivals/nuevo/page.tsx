@@ -38,6 +38,7 @@ export default function NuevoFestivalPage() {
                         country: formData.get('country') as string,
                         website: formData.get('website') as string,
                         notes: formData.get('notes') as string,
+                        ticketMode: (formData.get('ticket_mode') as string) || 'day',
                     },
                 }),
                 'createFestival',
@@ -130,6 +131,19 @@ export default function NuevoFestivalPage() {
                             placeholder="https://..."
                             className="w-full rounded-lg border border-white/20 bg-white/5 px-4 py-2.5 text-white placeholder-zinc-500 focus:border-white/40 focus:outline-none focus:ring-1 focus:ring-white/20"
                         />
+                    </FormField>
+
+                    <FormField label="¿Cómo vende entradas?" id="ticket_mode">
+                        <select
+                            id="ticket_mode"
+                            name="ticket_mode"
+                            defaultValue="day"
+                            className="w-full rounded-lg border border-white/20 bg-white/5 px-4 py-2.5 text-white focus:border-white/40 focus:outline-none focus:ring-1 focus:ring-white/20"
+                        >
+                            <option value="day" className="bg-neutral-900">Por día</option>
+                            <option value="pass" className="bg-neutral-900">Abono</option>
+                            <option value="both" className="bg-neutral-900">Abono o por día</option>
+                        </select>
                     </FormField>
 
                     <FormField label="Notas" id="notes">

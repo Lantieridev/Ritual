@@ -16,6 +16,7 @@ export interface Festival {
     website: string | null
     poster_url: string | null
     notes: string | null
+    ticket_mode?: 'pass' | 'day' | 'both'
     created_at: string
     venues: { name: string; city: string | null } | null
     festival_events: Array<{
@@ -26,10 +27,12 @@ export interface Festival {
             name: string | null
             date: string
             lineups: Array<{ artists: { id: string; name: string }; stage: string | null; start_time: string | null }>
+            attendance?: Array<{ status: string; has_ticket: boolean; zone: string | null }>
         }
     }>
     festival_attendance: Array<{
-        status: string
+        status: string | null
+        has_pass?: boolean
         rating: number | null
         review: string | null
     }>
@@ -45,20 +48,22 @@ export async function getFestivals(): Promise<Festival[]> {
     const { data, error } = await supabase
         .from('festivals')
         .select(`
-            id, name, edition, start_date, end_date, city, country, website, poster_url, notes, created_at, venue_id,
+            id, name, edition, start_date, end_date, city, country, website, poster_url, notes, ticket_mode, created_at, venue_id,
             venues ( name, city ),
             festival_events (
                 id, day_label,
                 events (
                     id, name, date,
-                    lineups ( artists ( id, name ), stage, start_time )
+                    lineups ( artists ( id, name ), stage, start_time ),
+                    attendance ( status, has_ticket, zone )
                 )
             ),
-            festival_attendance ( status, rating, review ),
+            festival_attendance ( status, has_pass, rating, review ),
             festival_attendance_artists ( artist_id )
         `)
         .eq('festival_attendance.user_id', userId)
         .eq('festival_attendance_artists.user_id', userId)
+        .eq('festival_events.events.attendance.user_id', userId)
         .order('start_date', { ascending: false })
 
     if (error) {
@@ -75,21 +80,23 @@ export async function getFestivalById(id: string): Promise<Festival | null> {
     const { data, error } = await supabase
         .from('festivals')
         .select(`
-            id, name, edition, start_date, end_date, city, country, website, poster_url, notes, created_at, venue_id,
+            id, name, edition, start_date, end_date, city, country, website, poster_url, notes, ticket_mode, created_at, venue_id,
             venues ( name, city ),
             festival_events (
                 id, day_label,
                 events (
                     id, name, date,
-                    lineups ( artists ( id, name ), stage, start_time )
+                    lineups ( artists ( id, name ), stage, start_time ),
+                    attendance ( status, has_ticket, zone )
                 )
             ),
-            festival_attendance ( status, rating, review ),
+            festival_attendance ( status, has_pass, rating, review ),
             festival_attendance_artists ( artist_id )
         `)
         .eq('id', id)
         .eq('festival_attendance.user_id', userId)
         .eq('festival_attendance_artists.user_id', userId)
+        .eq('festival_events.events.attendance.user_id', userId)
         .single()
 
     if (error) {

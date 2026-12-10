@@ -8,6 +8,7 @@ import { getFestivals, getFestivalsPage, getFestivalById } from './data'
 import type { Festival, FestivalListItem } from './data'
 import { buildDemoData, isDemoId } from '@/src/domains/demo/data'
 import { pageFromSorted, type Page } from '@/src/core/pagination/cursor'
+import { setTicket } from '@/src/domains/events/attendance-actions'
 
 export type { Festival }
 
@@ -26,6 +27,7 @@ export interface FestivalCreateInput {
     country?: string
     website?: string
     notes?: string
+    ticket_mode?: 'pass' | 'day' | 'both'
 }
 
 /**
@@ -105,6 +107,7 @@ export async function insertFestival(
             country: sanitizeText(data.country, MAX_COUNTRY),
             website: data.website?.trim() || null,
             notes: sanitizeText(data.notes, MAX_NOTES),
+            ...(data.ticket_mode ? { ticket_mode: data.ticket_mode } : {}),
         })
         .select('id')
         .single()
@@ -190,6 +193,63 @@ export async function saveFestivalAttendance(
     if (error) {
         console.error('Error guardando asistencia al festival:', error)
         return { error: sanitizeError(error) }
+    }
+
+    revalidatePath(routes.festivals.detail(festivalId))
+    return {}
+}
+
+/**
+ * Sets or unsets the user's festival pass (`has_pass`) without setting a
+ * festival-level status the user did not choose. When `hasPass` is true,
+ * marks `has_ticket` on every festival day the user is going to (or went to).
+ */
+export async function setFestivalPass(
+    festivalId: string,
+    hasPass: boolean
+): Promise<ActionResult> {
+    const idErr = validateUUID(festivalId, 'Festival')
+    if (idErr) return { error: idErr }
+
+    const userId = await getCurrentUserId()
+    if (!userId) return { error: 'Usuario no autenticado' }
+
+    const supabase = await createClient()
+    const { error } = await supabase
+        .from('festival_attendance')
+        .upsert(
+            {
+                festival_id: festivalId,
+                user_id: userId,
+                has_pass: hasPass,
+            },
+            { onConflict: 'user_id,festival_id' }
+        )
+
+    if (error) {
+        console.error('Error guardando abono del festival:', error)
+        return { error: sanitizeError(error) }
+    }
+
+    if (hasPass) {
+        const { data: festivalDays } = await supabase
+            .from('festival_events')
+            .select('event_id')
+            .eq('festival_id', festivalId)
+
+        const eventIds = (festivalDays ?? []).map((d) => d.event_id)
+        if (eventIds.length > 0) {
+            const { data: goingRows } = await supabase
+                .from('attendance')
+                .select('event_id, status')
+                .eq('user_id', userId)
+                .in('event_id', eventIds)
+                .in('status', ['going', 'went'])
+
+            for (const row of goingRows ?? []) {
+                await setTicket(row.event_id, true)
+            }
+        }
     }
 
     revalidatePath(routes.festivals.detail(festivalId))
@@ -295,7 +355,7 @@ export async function listFestivalsPage(options: { cursor?: string | null; limit
       start_date: f.start_date,
       city: f.city,
       country: f.country,
-      festival_attendance: f.festival_attendance.map((a) => ({ status: a.status })),
+      festival_attendance: f.festival_attendance.map((a) => ({ status: a.status ?? '' })),
     }))
     return pageFromSorted(rows, (f) => ({ k: f.start_date, id: f.id }), { ...options, direction: 'desc' })
   }
