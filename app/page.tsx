@@ -50,7 +50,7 @@ export async function HomeOnboardingSection({ userId }: { userId: string }) {
   )
 }
 import { getHomeSuggestions, getFirstTimeSeeds } from '@/src/domains/recommendations/service'
-import { getDemoArtwork } from '@/src/domains/demo/data'
+import { getDemoArtwork, getDemoFeaturedEvents } from '@/src/domains/demo/data'
 import { formatReason } from '@/src/domains/recommendations/reasons'
 import { SuggestionsStrip, SuggestionsStripSkeleton } from '@/src/domains/recommendations/components/SuggestionsStrip'
 
@@ -169,7 +169,12 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
   const now = new Date()
 
   const { nextShow, byYear, years } = buildHomeFeed(allEvents, 'went', now)
-  const sliderEvents = featuredEvents.length > 0 ? featuredEvents : catalogUpcoming
+  const baseSliderEvents = featuredEvents.length > 0 ? featuredEvents : getDemoFeaturedEvents(now)
+  const featuredIds = new Set(baseSliderEvents.map((e) => e.id))
+  const sliderEvents = [
+    ...baseSliderEvents,
+    ...catalogUpcoming.filter((e) => !featuredIds.has(e.id)),
+  ]
   const heroState = buildHomeHeroState(nextShow, festivals, now, {
     myEvents: allEvents,
     signedIn: Boolean(userId),

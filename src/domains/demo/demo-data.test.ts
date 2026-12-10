@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest'
-import { buildDemoData, getDemoArtwork, getDemoStats, getDemoSuggestionCandidates, getDemoExpenseSummary } from '@/src/domains/demo/data'
+import { buildDemoData, getDemoArtwork, getDemoFeaturedEvents, getDemoStats, getDemoSuggestionCandidates, getDemoExpenseSummary } from '@/src/domains/demo/data'
 
 const NOW = new Date('2026-12-07T15:00:00Z')
 
@@ -106,7 +106,9 @@ describe('demo artists have their own local image', () => {
   it('gives each sample artist a different fallback file that exists in public/demo', async () => {
     const { existsSync } = await import('node:fs')
     const { demoFallbackArtwork } = await import('@/src/domains/demo/photos')
-    const files = buildDemoData(new Date('2026-12-08T12:00:00Z')).artists.map((a) => demoFallbackArtwork(a.id))
+    const files = buildDemoData(new Date('2026-12-08T12:00:00Z')).artists
+      .filter((a) => !a.image_url)
+      .map((a) => demoFallbackArtwork(a.id))
     expect(new Set(files).size).toBe(files.length)
     for (const file of files) expect(existsSync(`public${file}`)).toBe(true)
   })
@@ -135,5 +137,24 @@ describe('demo festivals stay coherent', () => {
   it('uses a single zone name for general-admission floors', () => {
     const zones = new Set([...data.attendance.values()].map((a) => a.zone))
     expect(zones.has('Campo General')).toBe(false)
+  })
+})
+
+describe('demo featured hero', () => {
+  it('opens with the two Funda La Plata nights in order', () => {
+    const featured = getDemoFeaturedEvents(NOW)
+    expect(featured.map((e) => e.id)).toEqual(['demo-event-6', 'demo-event-34'])
+  })
+
+  it('gives the demo Funda artist the approved photo and attribution', () => {
+    const data = buildDemoData(NOW)
+    const funda = data.artists.find((a) => a.id === 'demo-artist-18')
+    expect(funda?.image_url).toBe(
+      'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Indio_Solari_2011.jpg/3840px-Indio_Solari_2011.jpg',
+    )
+    expect(funda?.image_credit).toBe('Edgardo Andrés Kevorkian')
+    expect(funda?.image_license).toBe('CC BY-SA 2.0')
+    expect(funda?.image_source_url).toBe('https://commons.wikimedia.org/wiki/File:Indio_Solari_2011.jpg')
+    expect(getDemoArtwork('Los Fundamentalistas del Aire Acondicionado')).toBe(funda?.image_url)
   })
 })

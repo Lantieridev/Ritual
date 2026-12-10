@@ -1,4 +1,4 @@
-import type { Artist, Expense, Venue } from '@/src/core/types'
+import type { Artist, EventWithRelations, Expense, Venue } from '@/src/core/types'
 import type { Festival } from '@/src/domains/festivals/data'
 import type { VenueEvent, VenueTip } from '@/src/domains/venues/data'
 import type { ArtistEvent } from '@/src/domains/artists/data'
@@ -22,7 +22,8 @@ export function isDemoId(id: string | null | undefined): boolean {
 /** Photo of a sample artist, by name. */
 export function getDemoArtwork(artistName: string | null | undefined): string | null {
     const artist = ARTISTS.find((candidate) => candidate.name === artistName)
-    return artist ? demoPhotoSrc(artist.id) ?? demoFallbackArtwork(artist.id) : null
+    if (!artist) return null
+    return artist.image_url ?? demoPhotoSrc(artist.id) ?? demoFallbackArtwork(artist.id)
 }
 
 function atDays(now: Date, days: number, hour = 21, minute = 0): string {
@@ -104,7 +105,15 @@ const ARTISTS = [
     { id: 'demo-artist-15', name: 'Airbag', genre: 'Rock' },
     { id: 'demo-artist-16', name: 'Wos', genre: 'Hip hop' },
     { id: 'demo-artist-17', name: 'Trueno', genre: 'Hip hop' },
-    { id: 'demo-artist-18', name: 'Los Fundamentalistas del Aire Acondicionado', genre: 'Rock' },
+    {
+        id: 'demo-artist-18',
+        name: 'Los Fundamentalistas del Aire Acondicionado',
+        genre: 'Rock',
+        image_url: 'https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Indio_Solari_2011.jpg/3840px-Indio_Solari_2011.jpg',
+        image_credit: 'Edgardo Andrés Kevorkian',
+        image_license: 'CC BY-SA 2.0',
+        image_source_url: 'https://commons.wikimedia.org/wiki/File:Indio_Solari_2011.jpg',
+    },
 ]
 
 export function buildDemoData(now: Date = new Date()): DemoData {
@@ -270,7 +279,7 @@ export function buildDemoData(now: Date = new Date()): DemoData {
 
     const artists: DemoArtist[] = ARTISTS.map((artist) => ({
         ...artist,
-        image_url: demoPhotoSrc(artist.id) ?? demoFallbackArtwork(artist.id),
+        image_url: artist.image_url ?? demoPhotoSrc(artist.id) ?? demoFallbackArtwork(artist.id),
         spotify_id: null,
         status: 'aprobado',
         events: allEvents
@@ -530,4 +539,14 @@ export function getDemoSuggestionCandidates(now: Date = new Date()): SuggestionC
                 : null,
             lineups: (event.lineups ?? []).map((lineup) => ({ artists: { id: lineup.artists.id, name: lineup.artists.name } })),
         }))
+}
+
+export const DEMO_FEATURED_EVENT_IDS = ['demo-event-6', 'demo-event-34'] as const
+
+export function getDemoFeaturedEvents(now: Date = new Date()): EventWithRelations[] {
+    const { events } = buildDemoData(now)
+    const byId = new Map(events.map((event) => [event.id, event]))
+    return DEMO_FEATURED_EVENT_IDS
+        .map((id) => byId.get(id))
+        .filter((event): event is DemoEvent => Boolean(event))
 }
