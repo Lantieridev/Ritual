@@ -17,8 +17,10 @@ describe('pickHeroPicture', () => {
     expect(pickHeroPicture(photos, null, external).src).toBe(external.image)
   })
 
-  it('credits the catalogue the picture came from', () => {
-    expect(pickHeroPicture([], 'me', external).credit).toEqual({ label: 'Deezer', href: external.page })
+  it('omits provider/catalogue credit when no photographer or licence is known', () => {
+    const result = pickHeroPicture([], 'me', external)
+    expect(result.src).toBe(external.image)
+    expect(result.credit).toBeNull()
   })
 
   it('leaves the poster when there is no picture', () => {
