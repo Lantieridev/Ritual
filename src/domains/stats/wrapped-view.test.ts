@@ -127,3 +127,37 @@ describe('buildWrappedSummary with festival-seen artists', () => {
     expect(summary.uniqueArtists).toBe(1)
   })
 })
+
+describe('buildWrappedSummary discovery and firsts', () => {
+  it('counts first-time artists, venues, and cities compared to prior years', () => {
+    const events = [
+      makeEvent({
+        id: 'past-1',
+        date: '2025-05-10',
+        attendance: [att('a1', 'went')],
+        lineups: [{ artists: { id: 'art-1', name: 'Repeat Artist' } }],
+        venues: { name: 'Repeat Venue', city: 'Cordoba' },
+      }),
+      makeEvent({
+        id: 'curr-1',
+        date: '2026-03-15',
+        attendance: [att('a2', 'went')],
+        lineups: [{ artists: { id: 'art-1', name: 'Repeat Artist' } }, { artists: { id: 'art-2', name: 'New Artist' } }],
+        venues: { name: 'Repeat Venue', city: 'Cordoba' },
+      }),
+      makeEvent({
+        id: 'curr-2',
+        date: '2026-04-20',
+        attendance: [att('a3', 'went')],
+        lineups: [{ artists: { id: 'art-3', name: 'Another New' } }],
+        venues: { name: 'Brand New Venue', city: 'Buenos Aires' },
+      }),
+    ]
+
+    const summary = buildWrappedSummary(events, emptyLifetimeStats(), 2026)
+
+    expect(summary.firstTimeArtists).toBe(2)
+    expect(summary.firstTimeVenues).toBe(1)
+    expect(summary.firstTimeCities).toBe(1)
+  })
+})
