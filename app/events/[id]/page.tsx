@@ -156,13 +156,21 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
   )
   const spendEstimate = data?.estimateSpendForEvent ?? null
 
+  const artistCredit = mainArtist?.image_credit
+    ? {
+        label: mainArtist.image_credit,
+        href: mainArtist.image_source_url ?? null,
+        license: mainArtist.image_license ?? null,
+      }
+    : null
   const hero = isDemo
-    ? { src: getDemoArtwork(mainArtist?.name), credit: null }
+    ? { src: getDemoArtwork(mainArtist?.name), credit: artistCredit }
     : pickHeroPicture(
         photos,
         userId,
         artistImage,
       )
+  const heroCredit = !isDemo && artistCredit && !hero.credit ? artistCredit : hero.credit
   const heroImage = hero.src
 
   const venueLabel = event.venues
@@ -261,7 +269,7 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
           </div>
         </div>
 
-        <PhotoCredit credit={hero.credit} className="absolute right-3 bottom-3 z-10" />
+        <PhotoCredit credit={heroCredit} className="absolute right-3 bottom-3 z-10" />
 
         <div className="absolute bottom-0 left-0 right-0 pb-6 md:pb-10">
           <div className="max-w-3xl mx-auto px-6 md:px-8">

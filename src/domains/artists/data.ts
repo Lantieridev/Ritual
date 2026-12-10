@@ -20,7 +20,7 @@ export async function getArtists(): Promise<Artist[]> {
   const supabase = await createClient()
   const { data, error } = await supabase
     .from('artists')
-    .select('id, name, genre, image_url, spotify_id')
+    .select('id, name, genre, image_url, image_credit, image_license, image_source_url, spotify_id')
     .order('name', { ascending: true })
   if (error) {
     throw readError('los artistas', error)
@@ -33,7 +33,7 @@ export async function getArtistById(id: string): Promise<ArtistWithEvents | null
   const { data, error } = await supabase
     .from('artists')
     .select(`
-      id, name, genre, image_url, spotify_id,
+      id, name, genre, image_url, image_credit, image_license, image_source_url, spotify_id,
       lineups (
         events (
           id, name, date,

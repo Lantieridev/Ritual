@@ -3,6 +3,7 @@
 import { useCallback, useState, use, type ReactNode } from 'react'
 import Link from 'next/link'
 import { TicketEmbed } from '@/src/core/components/ui'
+import { PhotoCredit } from '@/src/core/components/ui/PhotoCredit'
 import { Container } from '@/src/core/components/layout/Container'
 import { MobileHeroAction } from '@/src/core/components/layout/MobileAction'
 import { routes } from '@/src/core/lib/routes'
@@ -157,6 +158,7 @@ export function HomeHero({
 
   const event = state.kind === 'show-today' ? state.event : state.nextShow
   const artists = event.lineups?.map((l) => l.artists.name) ?? []
+  const headlinerArtist = event.lineups?.[0]?.artists
   const headliner = artists[0] ?? event.name ?? 'Recital'
   const venueName = event.venues?.name ?? ''
   const venueLocation = [event.venues?.city, event.venues?.country].filter(Boolean).join(', ')
@@ -181,7 +183,17 @@ export function HomeHero({
       {/* Hero "B1": la foto va a pantalla completa y nítida (gris, apenas
           contrastada). Se encuadra con la banda al centro-derecha (40% 25%):
           es donde queda el talón flotando, sin tapar las caras. */}
-      {resolvedBg && <PhotoBackdrop image={resolvedBg} position="40% 25%" priority />}
+      {resolvedBg && <PhotoBackdrop image={resolvedBg} position="50% 25%" priority />}
+      {resolvedBg && headlinerArtist?.image_credit && (
+        <PhotoCredit
+          credit={{
+            label: headlinerArtist.image_credit,
+            href: headlinerArtist.image_source_url ?? null,
+            license: headlinerArtist.image_license ?? null,
+          }}
+          className="absolute right-6 bottom-4 z-20"
+        />
+      )}
       {/* Degradado oscuro sólo detrás del texto (izquierda → transparente al
           ~60%). Al abrir la entrada se retira casi del todo (1 → .25): la
           foto se revela justo cuando el talón pasa a ser el protagonista. */}
