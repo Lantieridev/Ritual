@@ -33,6 +33,18 @@ describe('AttendanceStatusButtons', () => {
     expect(screen.queryByRole('button', { name: 'Voy' })).not.toBeInTheDocument()
   })
 
+  it('offers "No voy" on future shows and stores it as missed', async () => {
+    mockSetAttendanceStatus.mockResolvedValue({})
+    render(<AttendanceStatusButtons eventId="e1" currentStatus={null} eventDate={FUTURE_DATE} />)
+
+    await userEvent.click(screen.getByRole('button', { name: 'No voy' }))
+
+    await waitFor(() => {
+      expect(mockSetAttendanceStatus).toHaveBeenCalledWith('e1', 'missed')
+    })
+    expect(mockRemoveAttendance).not.toHaveBeenCalled()
+  })
+
   it('shows "Me interesa" and "Voy" for future events, not "Fui" or "No fui"', () => {
     render(<AttendanceStatusButtons eventId="e1" currentStatus={null} eventDate={FUTURE_DATE} />)
 

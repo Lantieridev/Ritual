@@ -7,14 +7,7 @@ import {
     setTicket,
     type AttendanceStatus,
 } from '@/src/domains/events/attendance-actions'
-import { allowedStatuses } from '@/src/domains/events/attendance-rules'
-
-const STATUS_LABELS: Record<AttendanceStatus, string> = {
-    interested: 'Me interesa',
-    going: 'Voy',
-    went: 'Fui',
-    missed: 'No fui',
-}
+import { allowedStatuses, statusLabel } from '@/src/domains/events/attendance-rules'
 
 interface FestivalDayAttendanceControlProps {
     eventId: string
@@ -92,7 +85,7 @@ export function FestivalDayAttendanceControl({
                                 : 'border-ritual-border bg-ritual-surface text-ritual-gray-light-3 hover:border-ritual-border-2'
                         }`}
                     >
-                        {STATUS_LABELS[s]}
+                        {statusLabel(s, eventDate)}
                     </button>
                 )
             })}

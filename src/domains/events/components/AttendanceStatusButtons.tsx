@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import { isPastEvent } from '@/src/core/lib/dates'
-import { allowedStatuses } from '@/src/domains/events/attendance-rules'
+import { allowedStatuses, statusLabel } from '@/src/domains/events/attendance-rules'
 import { setAttendanceStatus, removeAttendance, setTicket } from '@/src/domains/events/attendance-actions'
 import type { AttendanceStatus } from '@/src/domains/events/attendance-actions'
 
@@ -14,16 +14,9 @@ interface StatusButtonProps {
     zone?: string | null
 }
 
-const STATUS_LABELS: Record<AttendanceStatus, string> = {
-    interested: 'Me interesa',
-    going: 'Voy',
-    went: 'Fui',
-    missed: 'No fui',
-}
-
 /**
  * Attendance options driven by `allowedStatuses(eventDate)`:
- * - Future: "Me interesa", "Voy"
+ * - Future: "Me interesa", "Voy", "No voy" (stored as missed)
  * - Past:   "Fui", "No fui"
  * - Show day: "Me interesa", "Voy", "Fui", "No fui"
  */
@@ -45,7 +38,7 @@ export function AttendanceStatusButtons({
     const isPast = isPastEvent(eventDate)
     const options = allowedStatuses(eventDate).map((value) => ({
         value,
-        label: STATUS_LABELS[value],
+        label: statusLabel(value, eventDate),
     }))
 
     function handleSelect(status: AttendanceStatus) {
@@ -168,8 +161,8 @@ export function AttendanceStatusButtons({
             {activeStatus && !options.find((o) => o.value === activeStatus) && (
                 <p className="mt-2 font-body text-xs text-ritual-gray-text">
                     {isPast
-                        ? `Tenías marcado "${STATUS_LABELS[activeStatus]}" — ¿finalmente fuiste?`
-                        : `Tenías marcado "${STATUS_LABELS[activeStatus]}" para un show futuro.`}
+                        ? `Tenías marcado "${statusLabel(activeStatus, eventDate)}" — ¿finalmente fuiste?`
+                        : `Tenías marcado "${statusLabel(activeStatus, eventDate)}" para un show futuro.`}
                 </p>
             )}
         </div>

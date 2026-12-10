@@ -6,6 +6,7 @@ import { buildHomeFeed, type HomeFilter } from '@/src/domains/events/home-view'
 import type { EventWithAttendance } from '@/src/domains/events/service'
 import { routes } from '@/src/core/lib/routes'
 import { formatDate } from '@/src/core/lib/utils'
+import { statusLabel } from '@/src/domains/events/attendance-rules'
 import { StarRating, EmptyState } from '@/src/core/components/ui'
 
 interface AgendaViewProps {
@@ -118,11 +119,7 @@ export function AgendaView({ events }: AgendaViewProps) {
                                                     rating != null ? <StarRating value={rating} size="xs" /> : null
                                                 ) : status === 'going' || status === 'interested' || status === 'missed' ? (
                                                     <span className="font-label text-ritual-micro tracking-[0.14em] uppercase px-2 py-0.5 border border-ritual-border bg-ritual-surface text-ritual-gray-text shrink-0">
-                                                        {status === 'going'
-                                                            ? 'Voy'
-                                                            : status === 'interested'
-                                                                ? 'Me interesa'
-                                                                : 'No fui'}
+                                                        {statusLabel(status, ev.date)}
                                                     </span>
                                                 ) : null}
                                                 <span className="font-label text-ritual-micro tracking-[0.16em] text-ritual-red-hover uppercase opacity-0 group-hover:opacity-100 transition-opacity shrink-0">

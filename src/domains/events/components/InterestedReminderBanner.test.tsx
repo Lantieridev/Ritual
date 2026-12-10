@@ -19,8 +19,8 @@ describe('InterestedReminderBanner', () => {
     window.sessionStorage.clear()
   })
 
-  it('"No voy" calls removeAttendance and never sets missed', async () => {
-    mockRemoveAttendance.mockResolvedValue({})
+  it('"No voy" keeps the choice as missed so the show stops being suggested', async () => {
+    mockSetAttendanceStatus.mockResolvedValue({})
     render(
       <InterestedReminderBanner
         events={[{ id: 'e1', name: 'Duki', date: '2099-05-01', daysLeft: 2 }]}
@@ -30,8 +30,8 @@ describe('InterestedReminderBanner', () => {
     await userEvent.click(screen.getByRole('button', { name: 'No voy' }))
 
     await waitFor(() => {
-      expect(mockRemoveAttendance).toHaveBeenCalledWith('e1')
+      expect(mockSetAttendanceStatus).toHaveBeenCalledWith('e1', 'missed')
     })
-    expect(mockSetAttendanceStatus).not.toHaveBeenCalled()
+    expect(mockRemoveAttendance).not.toHaveBeenCalled()
   })
 })

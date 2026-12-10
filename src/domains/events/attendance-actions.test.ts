@@ -21,6 +21,11 @@ import { getCurrentUserId } from '@/src/core/auth/session'
 
 const VALID_EVENT_ID = '11111111-1111-1111-1111-111111111111'
 
+// The event is not a festival day, so the festival-pass lookup finds nothing.
+const NO_FESTIVAL_DAYS = {
+  select: () => ({ eq: () => Promise.resolve({ data: [], error: null }) }),
+}
+
 function makeQueryBuilder(
   selectResult: { data: unknown; error: unknown },
   upsertResult: { data: unknown; error: unknown } = { data: null, error: null }
@@ -143,7 +148,7 @@ describe('setAttendanceStatus', () => {
     const eventBuilder = makeQueryBuilder({ data: { date: '2020-01-01' }, error: null })
     const upsertMock = vi.fn(() => Promise.resolve({ error: null }))
     const fromMock = vi.fn((table: string) =>
-      table === 'events' ? eventBuilder : { upsert: upsertMock }
+      table === 'events' ? eventBuilder : table === 'festival_events' ? NO_FESTIVAL_DAYS : { upsert: upsertMock }
     )
     mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
 
@@ -162,7 +167,7 @@ describe('setAttendanceStatus', () => {
       Promise.resolve({ error: { message: 'duplicate key value violates unique constraint' } })
     )
     const fromMock = vi.fn((table: string) =>
-      table === 'events' ? eventBuilder : { upsert: upsertMock }
+      table === 'events' ? eventBuilder : table === 'festival_events' ? NO_FESTIVAL_DAYS : { upsert: upsertMock }
     )
     mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
 
@@ -353,7 +358,7 @@ describe('setAttendanceStatus date rules', () => {
     const eventBuilder = makeQueryBuilder({ data: { date: today }, error: null })
     const upsertMock = vi.fn(() => Promise.resolve({ error: null }))
     const fromMock = vi.fn((table: string) =>
-      table === 'events' ? eventBuilder : { upsert: upsertMock }
+      table === 'events' ? eventBuilder : table === 'festival_events' ? NO_FESTIVAL_DAYS : { upsert: upsertMock }
     )
     mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
 
@@ -415,5 +420,66 @@ describe('removeAttendance', () => {
     expect(result).toEqual({})
     expect(eqEvent).toHaveBeenCalledWith('event_id', VALID_EVENT_ID)
     expect(eqUser).toHaveBeenCalledWith('user_id', 'user-1')
+  })
+})
+
+describe('setAttendanceStatus with a festival pass', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
+  })
+
+  // A thenable query chain that resolves to `result` whatever filters are applied.
+  function chainResolving(result: { data: unknown; error: unknown }) {
+    const chain: Record<string, unknown> = {}
+    for (const method of ['select', 'eq', 'in', 'update']) chain[method] = vi.fn(() => chain)
+    chain.then = (onFulfilled: (v: unknown) => unknown, onRejected?: (e: unknown) => unknown) =>
+      Promise.resolve(result).then(onFulfilled, onRejected)
+    return chain
+  }
+
+  function clientWith(passRows: unknown[]) {
+    const eventBuilder = makeQueryBuilder({ data: { date: '2099-01-01' }, error: null })
+    const attendanceUpdate = chainResolving({ data: null, error: null })
+    const attendance = {
+      upsert: vi.fn(() => Promise.resolve({ error: null })),
+      update: vi.fn(() => attendanceUpdate),
+    }
+    const festivalDays = chainResolving({ data: [{ festival_id: 'fest-1' }], error: null })
+    const passes = chainResolving({ data: passRows, error: null })
+    const fromMock = vi.fn((table: string) => {
+      if (table === 'events') return eventBuilder
+      if (table === 'attendance') return attendance
+      if (table === 'festival_events') return festivalDays
+      return passes
+    })
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: fromMock }))
+    return { attendance, attendanceUpdate }
+  }
+
+  it('marks the ticket when the user goes to a day of a festival they hold a pass for', async () => {
+    const { attendance, attendanceUpdate } = clientWith([{ festival_id: 'fest-1' }])
+
+    expect(await setAttendanceStatus(VALID_EVENT_ID, 'going')).toEqual({})
+
+    expect(attendance.update).toHaveBeenCalledWith({ has_ticket: true })
+    expect(attendanceUpdate.eq).toHaveBeenCalledWith('event_id', VALID_EVENT_ID)
+    expect(attendanceUpdate.eq).toHaveBeenCalledWith('user_id', 'user-1')
+  })
+
+  it('leaves the ticket alone without a pass', async () => {
+    const { attendance } = clientWith([])
+
+    expect(await setAttendanceStatus(VALID_EVENT_ID, 'going')).toEqual({})
+
+    expect(attendance.update).not.toHaveBeenCalled()
+  })
+
+  it('does not look for a pass when the user is not going', async () => {
+    const { attendance } = clientWith([{ festival_id: 'fest-1' }])
+
+    expect(await setAttendanceStatus(VALID_EVENT_ID, 'interested')).toEqual({})
+
+    expect(attendance.update).not.toHaveBeenCalled()
   })
 })

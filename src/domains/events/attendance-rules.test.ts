@@ -1,13 +1,13 @@
 import { describe, it, expect } from 'vitest'
-import { allowedStatuses, isAllowedStatus } from './attendance-rules'
+import { allowedStatuses, isAllowedStatus, statusLabel } from './attendance-rules'
 
 describe('attendance-rules', () => {
   // 2026-06-15T15:00:00Z is 2026-06-15 12:00:00 in Argentina (UTC-3)
   const now = new Date('2026-06-15T15:00:00Z')
 
   describe('allowedStatuses', () => {
-    it('returns interested and going for a future show', () => {
-      expect(allowedStatuses('2026-06-20', now)).toEqual(['interested', 'going'])
+    it('returns interested, going and missed ("No voy") for a future show', () => {
+      expect(allowedStatuses('2026-06-20', now)).toEqual(['interested', 'going', 'missed'])
     })
 
     it('returns went and missed for a past show', () => {
@@ -44,5 +44,18 @@ describe('attendance-rules', () => {
       expect(isAllowedStatus('going', '2026-06-15', now)).toBe(true)
       expect(isAllowedStatus('went', '2026-06-15', now)).toBe(true)
     })
+  })
+})
+
+describe('statusLabel', () => {
+  const now = new Date('2026-06-15T15:00:00Z')
+
+  it('names each status once, with "No voy" before the show and "No fui" after it', () => {
+    expect(statusLabel('interested', '2026-06-20', now)).toBe('Me interesa')
+    expect(statusLabel('going', '2026-06-20', now)).toBe('Voy')
+    expect(statusLabel('went', '2026-06-10', now)).toBe('Fui')
+    expect(statusLabel('missed', '2026-06-20', now)).toBe('No voy')
+    expect(statusLabel('missed', '2026-06-15', now)).toBe('No voy')
+    expect(statusLabel('missed', '2026-06-10', now)).toBe('No fui')
   })
 })
