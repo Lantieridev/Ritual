@@ -103,7 +103,7 @@ export async function reportUserProfile(
     reason: trimmed,
   })
   if (error) {
-    return { error: 'No se pudo enviar el reporte. Intentá de nuevo.', errorCode: 'INTERNAL' }
+    return { error: 'No se pudo enviar el reporte. Intentá de nuevo.', errorCode: 'SERVER_ERROR' }
   }
 
   return { reported: true }
