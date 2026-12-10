@@ -7,6 +7,7 @@ const mockRedirect = vi.fn((url: string) => {
 
 vi.mock('@/src/core/lib/supabase/server', () => ({ createClient: () => mockCreateClient() }))
 vi.mock('next/cache', () => ({ revalidatePath: vi.fn() }))
+vi.mock('next/headers', () => ({ headers: vi.fn(async () => new Headers()) }))
 vi.mock('next/navigation', () => ({ redirect: (url: string) => mockRedirect(url) }))
 vi.mock('@/src/domains/taste/service', () => ({ listGenres: vi.fn() }))
 

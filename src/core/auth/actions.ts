@@ -1,8 +1,10 @@
 'use server'
 
 import { revalidatePath } from 'next/cache'
+import { headers } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/src/core/lib/supabase/server'
+import { createRateLimiter, getClientIpFromHeaders } from '@/src/core/lib/rate-limit'
 import { getAppBaseUrl } from '@/src/core/lib/app-url'
 import { routes } from '@/src/core/lib/routes'
 import { sanitizeAuthError } from '@/src/core/lib/validation'
@@ -16,7 +18,18 @@ type AuthActionState = { error: string } | { success: string } | null
 const SIGNUP_SUCCESS_MESSAGE = 'Revisá tu email para confirmar la cuenta.'
 const RESET_REQUEST_SUCCESS_MESSAGE = 'Si el email está registrado, te enviamos las instrucciones para restablecer tu contraseña.'
 
+const authLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 10 })
+const RATE_LIMIT_ERROR = 'Demasiados intentos. Esperá un minuto e intentá de nuevo.'
+
+async function checkAuthRateLimit(): Promise<boolean> {
+    const hdrs = await headers()
+    return authLimiter.check(getClientIpFromHeaders(hdrs)).allowed
+}
+
 export async function login(prevState: AuthActionState, formData: FormData) {
+    if (!(await checkAuthRateLimit())) {
+        return { error: RATE_LIMIT_ERROR }
+    }
     const supabase = await createClient()
 
     const email = formData.get('email') as string
@@ -44,6 +57,9 @@ const DEMO_LOCKED_MESSAGE = 'La cuenta demo es de solo lectura: no se puede camb
 
 /** One-click sign-in to the seeded demo account. Credentials stay on the server. */
 export async function loginAsDemo() {
+    if (!(await checkAuthRateLimit())) {
+        redirect(`${routes.login}?demo=rate_limited`)
+    }
     const creds = getDemoCredentials()
     if (!creds) return
 
@@ -59,6 +75,9 @@ export async function loginAsDemo() {
 }
 
 export async function signup(prevState: AuthActionState, formData: FormData) {
+    if (!(await checkAuthRateLimit())) {
+        return { error: RATE_LIMIT_ERROR }
+    }
     const supabase = await createClient()
 
     const email = formData.get('email') as string

@@ -11,6 +11,17 @@ vi.mock('next/cache', () => ({
   revalidatePath: vi.fn(),
 }))
 
+vi.mock('next/headers', () => ({
+  headers: vi.fn(async () => new Headers()),
+}))
+
+vi.mock('@/src/core/lib/rate-limit', () => ({
+  createRateLimiter: () => ({
+    check: () => ({ allowed: true, remaining: 10, resetAt: 0 }),
+  }),
+  getClientIpFromHeaders: () => '127.0.0.1',
+}))
+
 vi.mock('next/navigation', () => ({
   redirect: (...args: unknown[]) => mockRedirect(...args),
 }))

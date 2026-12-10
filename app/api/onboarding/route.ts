@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '../../../src/core/lib/supabase/server';
+import { createRateLimiter, getClientIpFromHeaders, rateLimitResponse } from '../../../src/core/lib/rate-limit';
+
+const onboardingLimiter = createRateLimiter({ windowMs: 60_000, maxRequests: 60 });
 import { isDemoAccount } from '../../../src/core/auth/demo-flag';
 import {
   completeOnboardingStep,
@@ -29,7 +32,10 @@ type OnboardingAction =
   | { type: 'dismiss_hint'; hintId: OnboardingHintId }
   | { type: 'dismiss_checklist' };
 
-export async function GET() {
+export async function GET(request: Request) {
+  const limit = onboardingLimiter.check(getClientIpFromHeaders(request.headers));
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfterSeconds);
+
   const supabase = await createClient();
   const {
     data: { user },
@@ -49,6 +55,9 @@ export async function GET() {
 }
 
 export async function PATCH(request: Request) {
+  const limit = onboardingLimiter.check(getClientIpFromHeaders(request.headers));
+  if (!limit.allowed) return rateLimitResponse(limit.retryAfterSeconds);
+
   const supabase = await createClient();
   const {
     data: { user },
