@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { getStats } from '@/src/domains/stats/service'
 import { buildWrappedSummary } from '@/src/domains/stats/wrapped-view'
 import { listMyEvents } from '@/src/domains/events/service'
-import { listMyExpenses } from '@/src/domains/expenses/service'
+import { listExpenses } from '@/src/domains/expenses/service'
 import { groupTotalsByCurrency } from '@/src/domains/expenses/currencies'
 import { findProfile } from '@/src/domains/auth/service'
 import { getCurrentUserId } from '@/src/core/auth/session'
@@ -35,7 +35,7 @@ export default async function WrappedPage({ searchParams }: PageProps) {
     const [stats, allEvents, allExpenses, profile] = await Promise.all([
         getStats(),
         listMyEvents(),
-        listMyExpenses(),
+        listExpenses(userId),
         findProfile(userId ?? undefined),
     ])
 
