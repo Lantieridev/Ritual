@@ -245,4 +245,7 @@ export const en: Dictionary = {
       errorPrefix: "Error:",
     },
   },
+  expenses: {
+    offlineQueuedNotice: "Saved on your device. It will sync when you're back online.",
+  },
 };
