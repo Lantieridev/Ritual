@@ -1,6 +1,9 @@
 import * as React from 'react'
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { generateWebApplicationJsonLd } from '@/src/core/seo/jsonld'
+import { getAppBaseUrl } from '@/src/core/lib/app-url'
+import { getLocale } from '@/src/core/i18n/server'
 import { listMyEvents, listUpcomingEvents } from '@/src/domains/events/service'
 import { getGuestCommunityHighlights } from '@/src/domains/events/community-highlights'
 import { listActiveFeaturedEvents } from '@/src/domains/events/featured-events'
@@ -250,9 +253,16 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
   // para que TypeScript lo sepa. Nunca se espera: HomeHero la resuelve en su
   // propio Suspense, igual que `seeds`/`details` (R1-008).
   const seedsPromise = heroState.kind === 'first-time' && userId ? getFirstTimeSeeds(userId) : undefined
+  const locale = await getLocale()
 
   return (
     <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(generateWebApplicationJsonLd(getAppBaseUrl(), locale)),
+        }}
+      />
       {userId && (
         <React.Suspense fallback={null}>
           <HomeOnboardingSection userId={userId} />

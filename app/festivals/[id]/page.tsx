@@ -14,6 +14,8 @@ import { isDemoId } from '@/src/domains/demo/data'
 import { FestivalExpensesPanel, type FestivalExpense } from '@/src/domains/expenses/components/FestivalExpensesPanel'
 import { FestivalArtistSeenToggle } from '@/src/domains/festivals/components/FestivalArtistSeenToggle'
 import { FestivalAttendanceButton } from '@/src/domains/festivals/components/FestivalAttendanceButton'
+import { generateFestivalJsonLd } from '@/src/core/seo/jsonld'
+import { getAppBaseUrl } from '@/src/core/lib/app-url'
 
 const FestivalDetailQuery = gql`
   query FestivalDetail($id: ID!) {
@@ -103,6 +105,14 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
 
     return (
         <main className="min-h-screen bg-ritual-bg text-ritual-bone">
+            {!isDemo && (
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify(generateFestivalJsonLd(festival, getAppBaseUrl())),
+                    }}
+                />
+            )}
             {/* Hero */}
             <div className="relative bg-ritual-panel border-b border-ritual-border-subtle">
                 <div className="max-w-3xl mx-auto px-6 md:px-8 py-14">

@@ -19,6 +19,8 @@ import { getArtistImage } from '@/src/core/lib/artist-image'
 import { WishlistButton } from '@/src/domains/artists/components/WishlistButton'
 import { ArtistProfile } from '@/src/domains/artists/components/ArtistProfile'
 import { buildArtistEnrichment } from '@/src/domains/artists/enrichment'
+import { generateMusicGroupJsonLd } from '@/src/core/seo/jsonld'
+import { getAppBaseUrl } from '@/src/core/lib/app-url'
 
 const ArtistDetailQuery = gql`
   query ArtistDetail($id: ID!) {
@@ -160,6 +162,14 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
 
     return (
         <main className="min-h-screen bg-ritual-bg text-ritual-bone">
+            {!isDemo && (
+                <script
+                    type="application/ld+json"
+                    dangerouslySetInnerHTML={{
+                        __html: JSON.stringify(generateMusicGroupJsonLd(artist, getAppBaseUrl())),
+                    }}
+                />
+            )}
             {/* Hero */}
             <div className="relative h-80 md:h-[30rem] w-full overflow-hidden bg-ritual-panel">
                 <Poster lines={initialLines(artist.name)} seed={artist.name} backdrop />
