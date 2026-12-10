@@ -30,7 +30,7 @@ describe('app/api/onboarding/route', () => {
   it('GET returns 401 when unauthenticated', async () => {
     getUserMock.mockResolvedValue({ data: { user: null } })
     const { GET } = await import('./route')
-    const res = await GET()
+    const res = await GET(new Request('http://localhost/api/onboarding'))
     expect(res.status).toBe(401)
   })
 
@@ -38,7 +38,7 @@ describe('app/api/onboarding/route', () => {
     getUserMock.mockResolvedValue({ data: { user: { id: 'demo-1' } } })
     isDemoAccountMock.mockReturnValue(true)
     const { GET } = await import('./route')
-    const res = await GET()
+    const res = await GET(new Request('http://localhost/api/onboarding'))
     expect(res.status).toBe(200)
     await expect(res.json()).resolves.toEqual({ isDemo: true, state: null })
   })
@@ -48,7 +48,7 @@ describe('app/api/onboarding/route', () => {
     const fakeState = { completedAt: null, dismissedAt: null }
     getOnboardingStateMock.mockResolvedValue(fakeState)
     const { GET } = await import('./route')
-    const res = await GET()
+    const res = await GET(new Request('http://localhost/api/onboarding'))
     expect(res.status).toBe(200)
     await expect(res.json()).resolves.toEqual({ isDemo: false, state: fakeState })
   })
