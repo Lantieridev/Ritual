@@ -113,6 +113,13 @@ describe('HomeHero — el resto del hero', () => {
     expect(screen.getByRole('link', { name: 'Ver función' }).className).toContain('ritual-btn')
   })
 
+  it('el CTA secundario tiene contraste alto sobre la foto oscura del hero', () => {
+    renderNormal(12)
+    const cta = screen.getByRole('link', { name: 'Ver función' })
+    expect(cta.className).toContain('text-ritual-bone')
+    expect(cta.className).toContain('bg-ritual-ink/85')
+  })
+
   it('el hero tiene bloque tonal debajo, para no quedar en negro plano sin foto', () => {
     const { container } = render(
       <HomeHero state={{ kind: 'normal', nextShow: event, daysUntil: 12 }} backgroundImage={null} />

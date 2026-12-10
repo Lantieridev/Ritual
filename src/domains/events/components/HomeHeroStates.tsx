@@ -35,7 +35,7 @@ interface SeedSet {
  */
 
 const DESKTOP_PRIMARY = 'items-center justify-center font-figure text-xl tracking-wider bg-ritual-red text-ritual-white px-8 py-3.5'
-const DESKTOP_SECONDARY = 'items-center justify-center font-label text-ritual-micro tracking-[0.14em] text-ritual-gray-text uppercase border border-ritual-border px-6 py-3'
+const DESKTOP_SECONDARY = 'items-center justify-center font-label text-ritual-micro tracking-[0.14em] text-ritual-bone bg-ritual-ink/85 backdrop-blur-sm uppercase border border-ritual-border-2 hover:border-ritual-bone/60 hover:bg-ritual-ink px-6 py-3'
 const LIST_KICKER = 'font-label text-ritual-micro tracking-[0.24em] uppercase text-ritual-gray-mid-2'
 
 function headlinerOf(event: EventWithRelations): string {
