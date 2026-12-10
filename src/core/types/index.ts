@@ -18,6 +18,9 @@ export interface Artist {
   name: string
   genre?: string | null
   image_url?: string | null
+  image_credit?: string | null
+  image_license?: string | null
+  image_source_url?: string | null
   spotify_id?: string | null
   status?: string
 }
@@ -53,7 +56,7 @@ export interface VenueCreateInput {
  * En las respuestas de Supabase viene anidada como lineups({ artists(...) }).
  */
 export interface LineupRow {
-  artists: Pick<Artist, 'id' | 'name' | 'genre'>
+  artists: Pick<Artist, 'id' | 'name' | 'genre' | 'image_credit' | 'image_license' | 'image_source_url'>
   stage?: string | null
   start_time?: string | null
   is_headliner?: boolean
@@ -219,6 +222,9 @@ export interface GraphQLArtist {
   name: string
   genre?: string | null
   imageUrl?: string | null
+  imageCredit?: string | null
+  imageLicense?: string | null
+  imageSourceUrl?: string | null
   spotifyId?: string | null
 }
 

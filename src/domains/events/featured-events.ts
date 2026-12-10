@@ -21,7 +21,7 @@ const EVENT_SELECT = `
   ticket_url,
   price,
   venues ( id, name, city, country ),
-  lineups ( is_headliner, artists ( id, name, genre, image_url ) )
+  lineups ( is_headliner, artists ( id, name, genre, image_url, image_credit, image_license, image_source_url ) )
 `
 
 /**

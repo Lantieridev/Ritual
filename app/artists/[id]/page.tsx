@@ -27,6 +27,9 @@ const ArtistDetailQuery = gql`
       name
       genre
       imageUrl
+      imageCredit
+      imageLicense
+      imageSourceUrl
       spotifyId
       events {
         id
@@ -52,6 +55,9 @@ function toDomainArtist(artist: GraphQLArtistWithEvents): ArtistWithEvents {
         name: artist.name,
         genre: artist.genre,
         image_url: artist.imageUrl,
+        image_credit: artist.imageCredit,
+        image_license: artist.imageLicense,
+        image_source_url: artist.imageSourceUrl,
         spotify_id: artist.spotifyId,
         events: artist.events.map((event) => ({
             id: event.id,
@@ -140,11 +146,17 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
     // Without a Spotify or stored picture, ask the other catalogue and credit it.
     const catalog = !isDemo && !externalHeroImage ? await getArtistImage(artist.name) : null
     const heroImage = isDemo ? getDemoArtwork(artist.name) : (externalHeroImage ?? catalog?.image)
-    const heroCredit = catalog
-        ? pickHeroPicture([], null, catalog).credit
-        : spotifyArtist && spotifyUrl && heroImage?.startsWith('https://i.scdn.co/')
-            ? { label: 'Spotify', href: spotifyUrl }
-            : null
+    const heroCredit = artist.image_credit
+        ? {
+            label: artist.image_credit,
+            href: artist.image_source_url ?? null,
+            license: artist.image_license ?? null,
+        }
+        : catalog
+            ? pickHeroPicture([], null, catalog).credit
+            : spotifyArtist && spotifyUrl && heroImage?.startsWith('https://i.scdn.co/')
+                ? { label: 'Spotify', href: spotifyUrl }
+                : null
 
     return (
         <main className="min-h-screen bg-ritual-bg text-ritual-bone">
