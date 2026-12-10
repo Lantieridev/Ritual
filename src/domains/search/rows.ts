@@ -12,6 +12,21 @@ import type { CatalogSearchResults } from './service'
  */
 export type SearchRowKind = 'event' | 'artist' | 'venue' | 'festival'
 export type SearchFilter = 'todo' | 'artistas' | 'sedes' | 'festivales' | 'cerca'
+export type EventDateWindow = 'all' | 'upcoming' | 'past'
+
+export function filterEventsByDateWindow<T extends { date: string }>(
+    events: T[],
+    window: EventDateWindow,
+    now: Date = new Date()
+): T[] {
+    if (window === 'all') return events
+    const cutoff = now.getTime()
+    return events.filter((ev) => {
+        const ts = new Date(ev.date).getTime()
+        if (Number.isNaN(ts)) return false
+        return window === 'upcoming' ? ts >= cutoff : ts < cutoff
+    })
+}
 
 export interface SearchRow {
     kind: SearchRowKind
