@@ -20,7 +20,10 @@ vi.mock('@/src/core/auth/session', () => ({
   getCurrentUserId: vi.fn(async () => null),
 }))
 
-vi.mock('@/src/core/i18n/server', () => ({ getServerDictionary: async () => ({ dict: { search: { upcoming: 'Próximos shows', noUpcoming: 'Todavía no hay shows futuros publicados.' } } }) }))
+vi.mock('@/src/core/i18n/server', async () => {
+  const { getDictionary } = await import('@/src/core/i18n/dictionaries')
+  return { getServerDictionary: async () => ({ locale: 'es-AR', dict: getDictionary('es-AR') }) }
+})
 
 vi.mock('@/src/domains/auth/service', () => ({
   findProfile: vi.fn(async () => null),

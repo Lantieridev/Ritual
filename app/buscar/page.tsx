@@ -109,10 +109,8 @@ export default async function BuscarPage({ searchParams }: PageProps) {
   const isGuest = (await getCurrentUserId()) === null
   const query = params.q?.trim() ?? ''
   const filtro: SearchFilter = parseSearchFilter(params.filtro)
-  const { locale } = await getServerDictionary()
-  const searchCopy = locale === 'en'
-    ? { upcoming: 'Upcoming shows', noUpcoming: 'There are no upcoming shows listed yet.' }
-    : { upcoming: 'Próximos shows', noUpcoming: 'Todavía no hay shows futuros publicados.' }
+  const { dict } = await getServerDictionary()
+  const searchCopy = dict.layout.search
 
   // Independiente de `tab` Y de `filtro`, a propósito: el chip screen
   // mobile necesita resultados del catálogo sin importar en qué tab
@@ -267,7 +265,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
 
           {hasQuery && !tmError && !slError && (
             <>
-          {source === 'future' && (tmEvents.length > 0 || upcoming.length === 0) && (
+              {source === 'future' && (tmEvents.length > 0 || upcoming.length === 0) && (
                 <FutureEventsResults events={tmEvents} searchQuery={params.artist || params.location} />
               )}
               {source === 'past' && slConfigured && params.artist?.trim() && <SetlistResults setlists={slSetlists} />}

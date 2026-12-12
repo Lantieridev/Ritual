@@ -104,10 +104,12 @@ interface UpcomingRow {
  * lineup) y/o ciudad. Es la parte de "En cartelera" que sale de la propia
  * base: lo que ingresa por la ingesta de descubiertos aparece acá una vez
  * aprobado (ADR 0010).
+ * Sin artista ni ciudad devuelve los próximos shows de todo el catálogo.
  */
 export async function searchUpcomingEvents(query: { keyword?: string; city?: string }): Promise<UpcomingEvent[]> {
     const keyword = query.keyword?.trim()
     const city = query.city?.trim()
+
     const supabase = await createClient()
     const venues = city ? 'venues!inner ( name, city )' : 'venues ( name, city )'
     const base = (extra = '') => {
