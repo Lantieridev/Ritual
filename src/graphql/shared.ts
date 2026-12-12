@@ -9,6 +9,7 @@ export const ErrorCodeRef = builder.enumType('ErrorCode', {
         UNAUTHENTICATED: { value: 'UNAUTHENTICATED' },
         CONFLICT: { value: 'CONFLICT' },
         NOT_FOUND: { value: 'NOT_FOUND' },
+        RATE_LIMITED: { value: 'RATE_LIMITED' },
         SERVER_ERROR: { value: 'SERVER_ERROR' },
     }
 })
