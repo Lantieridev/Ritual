@@ -6,6 +6,7 @@ import { listMyEvents, listUpcomingEvents } from '@/src/domains/events/service'
 import { getCurrentUserId } from '@/src/core/auth/session'
 import { findProfile } from '@/src/domains/auth/service'
 import { getFirstTimeSeeds, getHomeSuggestions } from '@/src/domains/recommendations/service'
+import { searchApprovedDiscoveries } from '@/src/domains/search/service'
 import type { HomeHeroState } from '@/src/domains/events/home-view'
 import type { ReactNode } from 'react'
 
@@ -43,6 +44,8 @@ vi.mock('@/src/domains/recommendations/service', () => ({
   getHomeSuggestions: vi.fn(async () => ({ heading: { basis: 'none', hasCoords: false, sources: [], declaredGenreLabels: [] }, candidates: [] })),
   getFirstTimeSeeds: vi.fn(async () => ({ names: [], note: 'Para arrancar' })),
 }))
+
+vi.mock('@/src/domains/search/service', () => ({ searchApprovedDiscoveries: vi.fn(async () => []) }))
 
 vi.mock('@/src/domains/events/service', () => ({
   listMyEvents: vi.fn(async () => []),
@@ -117,6 +120,15 @@ describe('HomePage integration — home states', () => {
         },
       })
     )
+  })
+
+  it('shows approved discovered events in the guest home feed', async () => {
+    vi.mocked(getCurrentUserId).mockResolvedValue(null)
+    vi.mocked(searchApprovedDiscoveries).mockResolvedValue([
+      { id: 'd1', artist_name: 'Evento Descubierto', venue_name: 'Obras', city: 'CABA', starts_at: '2027-04-01T21:00:00Z', ticket_url: null },
+    ])
+    render(await HomePage())
+    expect(screen.getByText('Evento Descubierto')).toBeInTheDocument()
   })
 
   it('(b) with a user, listUpcomingEvents is not called', async () => {

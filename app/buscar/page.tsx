@@ -9,7 +9,7 @@ import { SetlistResults } from '@/src/domains/events/components/SetlistResults'
 import { FutureEventsResults } from '@/src/domains/events/components/FutureEventsResults'
 import { isTicketmasterConfigured, searchTicketmasterEvents } from '@/src/core/lib/ticketmaster'
 import { isSetlistFmConfigured, getSetlistsByArtist } from '@/src/core/lib/setlistfm'
-import { searchCatalog, searchNearby, searchUpcomingEvents, type UpcomingEvent } from '@/src/domains/search/service'
+import { searchCatalog, searchNearby, searchUpcomingEvents, searchApprovedDiscoveries, type UpcomingEvent } from '@/src/domains/search/service'
 import { festivalMetaLine } from '@/src/domains/search/festivalMeta'
 import { toSearchRows, nearbyToSearchRows, filterLabel, parseSearchFilter, type SearchFilter } from '@/src/domains/search/rows'
 import { SearchField } from '@/src/domains/search/components/SearchField'
@@ -65,6 +65,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
   let tmEvents: Awaited<ReturnType<typeof searchTicketmasterEvents>>['events'] = []
   let tmError: string | undefined
   let upcoming: UpcomingEvent[] = []
+  const discoveries = tab === 'cartelera' && source === 'future' ? await searchApprovedDiscoveries() : []
   let slSetlists: Awaited<ReturnType<typeof getSetlistsByArtist>>['setlists'] = []
   let slError: string | undefined
 
@@ -232,6 +233,26 @@ export default async function BuscarPage({ searchParams }: PageProps) {
                         {formatDate(ev.date, { day: 'numeric', month: 'short', year: 'numeric' })}
                       </span>
                     </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {source === 'future' && discoveries.length > 0 && (
+            <section className="mt-8" aria-label="Shows recién anunciados">
+              <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mb-3">Recién anunciados ({discoveries.length})</p>
+              <ul className="divide-y divide-ritual-border-subtle">
+                {discoveries.map((ev) => (
+                  <li key={ev.id} className="flex items-center justify-between gap-4 py-3">
+                    <span>
+                      <span className="block font-dense font-extrabold text-ritual-bone">{ev.artist_name}</span>
+                      <span className="block font-label text-xs text-ritual-gray-text">{[ev.venue_name, ev.city].filter(Boolean).join(', ')}</span>
+                    </span>
+                    <span className="flex items-center gap-3">
+                      <span className="font-label text-xs text-ritual-gray-text">{formatDate(ev.starts_at, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                      {ev.ticket_url && <a href={ev.ticket_url} target="_blank" rel="noreferrer" className="font-label text-xs text-ritual-red">Entradas</a>}
+                    </span>
                   </li>
                 ))}
               </ul>

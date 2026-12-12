@@ -3,13 +3,14 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import BuscarPage from '@/app/buscar/page'
 import { getCurrentUserId } from '@/src/core/auth/session'
-import { searchCatalog, searchNearby, searchUpcomingEvents } from '@/src/domains/search/service'
+import { searchCatalog, searchNearby, searchUpcomingEvents, searchApprovedDiscoveries } from '@/src/domains/search/service'
 import type { CatalogSearchResults, NearbySearchResult } from '@/src/domains/search/service'
 
 vi.mock('@/src/domains/search/service', () => ({
   searchCatalog: vi.fn(),
   searchNearby: vi.fn(),
   searchUpcomingEvents: vi.fn(async () => []),
+  searchApprovedDiscoveries: vi.fn(async () => []),
 }))
 
 vi.mock('@/src/core/lib/supabase/server', () => ({
@@ -98,6 +99,7 @@ describe('BuscarPage — mobile chip-filter screen (WU4)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(searchCatalog).mockResolvedValue(EMPTY)
+    vi.mocked(searchApprovedDiscoveries).mockResolvedValue([])
     vi.mocked(searchNearby).mockResolvedValue({ status: 'no-session' })
   })
 
@@ -216,5 +218,14 @@ describe('BuscarPage — upcoming shows from the database', () => {
     expect(desktop.getByRole('link', { name: /Divididos en vivo/ })).toHaveAttribute('href', '/events/e9')
     expect(desktop.getByText('Sala B, Córdoba')).toBeInTheDocument()
     expect(desktop.queryByText(/No se encontraron shows futuros/)).not.toBeInTheDocument()
+  })
+
+  it('shows approved discoveries on the future cartelera tab', async () => {
+    vi.mocked(searchApprovedDiscoveries).mockResolvedValue([
+      { id: 'd1', artist_name: 'Divididos', venue_name: 'Obras', city: 'CABA', starts_at: '2027-04-01T21:00:00Z', ticket_url: null },
+    ])
+    render(await BuscarPage({ searchParams: Promise.resolve({}) }))
+    expect(screen.getByText('Recién anunciados (1)')).toBeInTheDocument()
+    expect(screen.getByText('Divididos')).toBeInTheDocument()
   })
 })
