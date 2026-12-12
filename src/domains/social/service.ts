@@ -2,6 +2,7 @@ import { revalidatePath } from 'next/cache'
 import { createClient } from '@/src/core/lib/supabase/server'
 import { validateUUID } from '@/src/core/lib/validation'
 import { sanitizeError } from '@/src/core/lib/validation'
+import { createRateLimiter } from '@/src/core/lib/rate-limit'
 import type { ActionResult } from '@/src/core/types'
 
 export async function togglePublicProfile(
@@ -70,6 +71,7 @@ export async function unfollowUser(targetUserId: string): Promise<ActionResult> 
 }
 
 const MAX_REPORT_REASON_LENGTH = 500
+const profileReportLimiter = createRateLimiter({ windowMs: 10 * 60 * 1000, maxRequests: 5 })
 
 export async function reportUserProfile(
   targetUserId: string,
@@ -95,6 +97,10 @@ export async function reportUserProfile(
   }
   if (user.id === targetUserId) {
     return { error: 'No podés reportarte a vos mismo.', errorCode: 'VALIDATION' }
+  }
+
+  if (!profileReportLimiter.check(user.id).allowed) {
+    return { error: 'Enviaste demasiados reportes. Esperá unos minutos e intentá de nuevo.', errorCode: 'RATE_LIMITED' }
   }
 
   const { error } = await supabase.from('profile_reports').insert({

@@ -3,6 +3,11 @@ import { reportUserProfile } from './service'
 
 const mockInsert = vi.fn()
 const mockGetUser = vi.fn()
+const { mockRateCheck } = vi.hoisted(() => ({ mockRateCheck: vi.fn() }))
+
+vi.mock('@/src/core/lib/rate-limit', () => ({
+  createRateLimiter: vi.fn(() => ({ check: mockRateCheck })),
+}))
 
 vi.mock('@/src/core/lib/supabase/server', () => ({
   createClient: async () => ({
@@ -26,6 +31,7 @@ describe('reportUserProfile', () => {
     mockGetUser.mockResolvedValue({
       data: { user: { id: '11111111-1111-4111-8111-111111111111' } },
     })
+    mockRateCheck.mockReturnValue({ allowed: true, retryAfterSeconds: 0 })
     mockInsert.mockResolvedValue({ error: null })
   })
 
@@ -50,5 +56,21 @@ describe('reportUserProfile', () => {
       target_user_id: targetId,
       reason: 'Harassment',
     })
+    expect(mockRateCheck).toHaveBeenCalledWith('11111111-1111-4111-8111-111111111111')
+  })
+
+  it('rejects the sixth report without inserting it', async () => {
+    mockRateCheck.mockReturnValue({ allowed: false, retryAfterSeconds: 600 })
+    const res = await reportUserProfile('22222222-2222-4222-8222-222222222222', 'Spam')
+    expect(res.errorCode).toBe('RATE_LIMITED')
+    expect(mockInsert).not.toHaveBeenCalled()
+  })
+
+  it('rejects unauthenticated users', async () => {
+    mockGetUser.mockResolvedValue({ data: { user: null } })
+    const res = await reportUserProfile('22222222-2222-4222-8222-222222222222', 'Spam')
+    expect(res.errorCode).toBe('UNAUTHENTICATED')
+    expect(mockRateCheck).not.toHaveBeenCalled()
+    expect(mockInsert).not.toHaveBeenCalled()
   })
 })
