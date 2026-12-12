@@ -12,7 +12,6 @@ interface StatusButtonProps {
     eventDate: string
     hasTicket?: boolean
     zone?: string | null
-    interestedOnly?: boolean
 }
 
 /**
@@ -27,7 +26,6 @@ export function AttendanceStatusButtons({
     eventDate,
     hasTicket = false,
     zone = null,
-    interestedOnly = false,
 }: StatusButtonProps) {
     const [activeStatus, setActiveStatus] = useState<AttendanceStatus | null>(currentStatus)
     const [ticketOwned, setTicketOwned] = useState<boolean>(hasTicket)
@@ -38,9 +36,9 @@ export function AttendanceStatusButtons({
     const [, startTransition] = useTransition()
 
     const isPast = isPastEvent(eventDate)
-    const options = (interestedOnly ? ['interested' as AttendanceStatus] : allowedStatuses(eventDate)).map((value) => ({
+    const options = allowedStatuses(eventDate).map((value) => ({
         value,
-        label: interestedOnly && value === 'interested' ? 'Me interesa' : statusLabel(value, eventDate),
+        label: statusLabel(value, eventDate),
     }))
 
     function handleSelect(status: AttendanceStatus) {
