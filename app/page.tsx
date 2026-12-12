@@ -18,7 +18,6 @@ import { gql } from 'urql'
 import { getClient } from '@/src/graphql/client'
 import type { GraphQLArtist, GraphQLFestival } from '@/src/core/types'
 import { routes } from '@/src/core/lib/routes'
-import { formatDate } from '@/src/core/lib/utils'
 import { isPastEvent } from '@/src/core/lib/dates'
 import { StarRating } from '@/src/core/components/ui'
 import { Container } from '@/src/core/components/layout'
@@ -30,7 +29,6 @@ import { createClient } from '@/src/core/lib/supabase/server'
 import { getServerDictionary } from '@/src/core/i18n/server'
 import { getOnboardingState } from '@/src/domains/onboarding/service'
 import { HomeOnboardingClient } from '@/src/domains/onboarding/components/HomeOnboardingClient'
-import { searchApprovedDiscoveries } from '@/src/domains/search/service'
 
 export async function HomeOnboardingSection({ userId }: { userId: string }) {
   const supabase = await createClient()
@@ -155,7 +153,7 @@ interface HomePageProps {
 export default async function HomePage({ searchParams }: HomePageProps = {}) {
   const params = searchParams ? await searchParams : {}
   const userId = await getCurrentUserId()
-  const [allEvents, homeResult, catalogUpcoming, communityHighlights, profile, featuredEvents, discoveries] = await Promise.all([
+  const [allEvents, homeResult, catalogUpcoming, communityHighlights, profile, featuredEvents] = await Promise.all([
     userId ? listMyEvents() : Promise.resolve([]),
     getClient().query<{
       wishlistArtists: Array<Pick<GraphQLArtist, 'id' | 'name'>>
@@ -165,7 +163,6 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
     userId ? Promise.resolve(null) : getGuestCommunityHighlights(),
     userId ? findProfile(userId) : Promise.resolve(null),
     userId ? Promise.resolve([]) : listActiveFeaturedEvents(),
-    userId ? Promise.resolve([]) : searchApprovedDiscoveries(6),
   ])
   if (homeResult.error) throw homeResult.error
   const data = homeResult.data
@@ -386,25 +383,6 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
               })}
             </ul>
           </Container>
-        </section>
-      )}
-      {isGuest && discoveries.length > 0 && (
-        <section className="mx-auto max-w-5xl px-4 py-8" aria-labelledby="discovered-events-title">
-          <h2 id="discovered-events-title" className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mb-3">Shows recién anunciados</h2>
-          <ul className="divide-y divide-ritual-border-subtle">
-            {discoveries.map((ev) => (
-              <li key={ev.id} className="flex items-center justify-between gap-4 py-3">
-                <span>
-                  <span className="block font-dense font-extrabold text-ritual-bone">{ev.artist_name}</span>
-                  <span className="block font-label text-xs text-ritual-gray-text">{[ev.venue_name, ev.city].filter(Boolean).join(', ')}</span>
-                </span>
-                <span className="flex items-center gap-3">
-                  <span className="font-label text-xs text-ritual-gray-text">{formatDate(ev.starts_at, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                  {ev.ticket_url && <a href={ev.ticket_url} target="_blank" rel="noreferrer" className="font-label text-xs text-ritual-red">Entradas</a>}
-                </span>
-              </li>
-            ))}
-          </ul>
         </section>
       )}
 

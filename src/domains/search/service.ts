@@ -90,36 +90,6 @@ export interface UpcomingEvent {
     venueCity: string | null
 }
 
-export interface ApprovedDiscovery {
-    id: string
-    artist_name: string
-    venue_name: string | null
-    city: string | null
-    starts_at: string
-    ticket_url: string | null
-}
-
-/** Approved feed items are public discoveries, separate from the curated event catalog. */
-export async function searchApprovedDiscoveries(limit = 12): Promise<ApprovedDiscovery[]> {
-    try {
-        const supabase = await createClient()
-        const { data, error } = await supabase
-            .from('discovered_events')
-            .select('id, artist_name, venue_name, city, starts_at, ticket_url')
-            .eq('status', 'approved')
-            .gte('starts_at', new Date().toISOString())
-            .order('starts_at', { ascending: true })
-            .limit(limit)
-        if (error) {
-            console.error('Error buscando eventos descubiertos:', error)
-            return []
-        }
-        return (data ?? []) as ApprovedDiscovery[]
-    } catch {
-        return []
-    }
-}
-
 const MAX_UPCOMING_RESULTS = 30
 
 interface UpcomingRow {
@@ -138,8 +108,6 @@ interface UpcomingRow {
 export async function searchUpcomingEvents(query: { keyword?: string; city?: string }): Promise<UpcomingEvent[]> {
     const keyword = query.keyword?.trim()
     const city = query.city?.trim()
-    if (!keyword && !city) return []
-
     const supabase = await createClient()
     const venues = city ? 'venues!inner ( name, city )' : 'venues ( name, city )'
     const base = (extra = '') => {

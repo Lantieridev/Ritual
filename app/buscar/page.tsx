@@ -9,7 +9,7 @@ import { SetlistResults } from '@/src/domains/events/components/SetlistResults'
 import { FutureEventsResults } from '@/src/domains/events/components/FutureEventsResults'
 import { isTicketmasterConfigured, searchTicketmasterEvents } from '@/src/core/lib/ticketmaster'
 import { isSetlistFmConfigured, getSetlistsByArtist } from '@/src/core/lib/setlistfm'
-import { searchCatalog, searchNearby, searchUpcomingEvents, searchApprovedDiscoveries, type UpcomingEvent } from '@/src/domains/search/service'
+import { searchCatalog, searchNearby, searchUpcomingEvents, type UpcomingEvent } from '@/src/domains/search/service'
 import { festivalMetaLine } from '@/src/domains/search/festivalMeta'
 import { toSearchRows, nearbyToSearchRows, filterLabel, parseSearchFilter, type SearchFilter } from '@/src/domains/search/rows'
 import { SearchField } from '@/src/domains/search/components/SearchField'
@@ -21,6 +21,7 @@ import { EmptyState } from '@/src/core/components/ui/EmptyState'
 import { createClient } from '@/src/core/lib/supabase/server'
 import { findProfile } from '@/src/domains/auth/service'
 import { getCurrentUserId } from '@/src/core/auth/session'
+import { getServerDictionary } from '@/src/core/i18n/server'
 
 export const metadata: Metadata = {
   title: 'Buscar | RITUAL',
@@ -65,7 +66,9 @@ export default async function BuscarPage({ searchParams }: PageProps) {
   let tmEvents: Awaited<ReturnType<typeof searchTicketmasterEvents>>['events'] = []
   let tmError: string | undefined
   let upcoming: UpcomingEvent[] = []
-  const discoveries = tab === 'cartelera' && source === 'future' ? await searchApprovedDiscoveries() : []
+  if (tab === 'cartelera' && source === 'future' && !hasQuery) {
+    upcoming = await searchUpcomingEvents({})
+  }
   let slSetlists: Awaited<ReturnType<typeof getSetlistsByArtist>>['setlists'] = []
   let slError: string | undefined
 
@@ -106,6 +109,10 @@ export default async function BuscarPage({ searchParams }: PageProps) {
   const isGuest = (await getCurrentUserId()) === null
   const query = params.q?.trim() ?? ''
   const filtro: SearchFilter = parseSearchFilter(params.filtro)
+  const { locale } = await getServerDictionary()
+  const searchCopy = locale === 'en'
+    ? { upcoming: 'Upcoming shows', noUpcoming: 'There are no upcoming shows listed yet.' }
+    : { upcoming: 'Próximos shows', noUpcoming: 'Todavía no hay shows futuros publicados.' }
 
   // Independiente de `tab` Y de `filtro`, a propósito: el chip screen
   // mobile necesita resultados del catálogo sin importar en qué tab
@@ -214,7 +221,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
             <p className="mt-4 font-body text-sm text-ritual-gray-text">La búsqueda de historial solo funciona por artista.</p>
           )}
 
-          {source === 'future' && upcoming.length > 0 && (
+          {source === 'future' && upcoming.length > 0 && hasQuery && (
             <section className="mt-6">
               <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mb-3">
                 En Ritual ({upcoming.length})
@@ -239,20 +246,19 @@ export default async function BuscarPage({ searchParams }: PageProps) {
             </section>
           )}
 
-          {source === 'future' && discoveries.length > 0 && (
-            <section className="mt-8" aria-label="Shows recién anunciados">
-              <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mb-3">Recién anunciados ({discoveries.length})</p>
+          {source === 'future' && upcoming.length > 0 && !hasQuery && (
+            <section className="mt-8" aria-label={searchCopy.upcoming}>
+              <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mb-3">{searchCopy.upcoming} ({upcoming.length})</p>
               <ul className="divide-y divide-ritual-border-subtle">
-                {discoveries.map((ev) => (
-                  <li key={ev.id} className="flex items-center justify-between gap-4 py-3">
-                    <span>
-                      <span className="block font-dense font-extrabold text-ritual-bone">{ev.artist_name}</span>
-                      <span className="block font-label text-xs text-ritual-gray-text">{[ev.venue_name, ev.city].filter(Boolean).join(', ')}</span>
-                    </span>
-                    <span className="flex items-center gap-3">
-                      <span className="font-label text-xs text-ritual-gray-text">{formatDate(ev.starts_at, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
-                      {ev.ticket_url && <a href={ev.ticket_url} target="_blank" rel="noreferrer" className="font-label text-xs text-ritual-red">Entradas</a>}
-                    </span>
+                {upcoming.map((ev) => (
+                  <li key={ev.id}>
+                    <Link href={routes.events.detail(ev.id)} className="flex items-center justify-between gap-4 py-3">
+                      <span className="min-w-0">
+                        <span className="block font-dense font-extrabold text-ritual-bone truncate">{ev.name || 'Recital'}</span>
+                        <span className="block font-label text-xs text-ritual-gray-text truncate">{[ev.venueName, ev.venueCity].filter(Boolean).join(', ')}</span>
+                      </span>
+                      <span className="font-label text-xs text-ritual-gray-text whitespace-nowrap">{formatDate(ev.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                    </Link>
                   </li>
                 ))}
               </ul>
@@ -261,15 +267,15 @@ export default async function BuscarPage({ searchParams }: PageProps) {
 
           {hasQuery && !tmError && !slError && (
             <>
-              {source === 'future' && (tmEvents.length > 0 || upcoming.length === 0) && (
+          {source === 'future' && (tmEvents.length > 0 || upcoming.length === 0) && (
                 <FutureEventsResults events={tmEvents} searchQuery={params.artist || params.location} />
               )}
               {source === 'past' && slConfigured && params.artist?.trim() && <SetlistResults setlists={slSetlists} />}
             </>
           )}
 
-          {!hasQuery && source === 'future' && (
-            <EmptyState title="Buscá tu música" description="Artista o ciudad para shows futuros." className="border-dashed mt-8" />
+          {!hasQuery && source === 'future' && upcoming.length === 0 && (
+            <EmptyState title={searchCopy.upcoming} description={searchCopy.noUpcoming} className="border-dashed mt-8" />
           )}
           {!hasQuery && source === 'past' && slConfigured && (
             <EmptyState title="Historial de shows" description="Nombre exacto del artista, vía Setlist.fm." className="border-dashed mt-8" />

@@ -11,7 +11,7 @@ vi.mock('@/src/domains/taste/service', () => ({
   findRankingContext: (userId: string) => mockFindRankingContext(userId),
 }))
 
-import { searchCatalog, searchNearby, searchUpcomingEvents, searchApprovedDiscoveries } from '@/src/domains/search/service'
+import { searchCatalog, searchNearby, searchUpcomingEvents } from '@/src/domains/search/service'
 import { haversineKm } from '@/src/core/lib/geo'
 
 function makeQueryBuilder(result: { data: unknown; error: unknown }) {
@@ -26,32 +26,17 @@ function makeQueryBuilder(result: { data: unknown; error: unknown }) {
   return builder
 }
 
-function makeSupabase(overrides: Partial<Record<'events' | 'artists' | 'venues' | 'festivals' | 'discovered_events', { data: unknown; error: unknown }>> = {}) {
+function makeSupabase(overrides: Partial<Record<'events' | 'artists' | 'venues' | 'festivals', { data: unknown; error: unknown }>> = {}) {
   const defaults = { data: [], error: null }
   const byTable: Record<string, { data: unknown; error: unknown }> = {
     events: overrides.events ?? defaults,
     artists: overrides.artists ?? defaults,
     venues: overrides.venues ?? defaults,
     festivals: overrides.festivals ?? defaults,
-    discovered_events: overrides.discovered_events ?? defaults,
   }
   const fromMock = vi.fn((table: string) => makeQueryBuilder(byTable[table]))
   return { from: fromMock }
 }
-
-describe('searchApprovedDiscoveries', () => {
-  it('returns approved upcoming discoveries and queries by status and date', async () => {
-    const rows = [{ id: 'd1', artist_name: 'Divididos', venue_name: 'Obras', city: 'CABA', starts_at: '2099-04-01T21:00:00Z', ticket_url: 'https://tickets.test' }]
-    const supabase = makeSupabase({ discovered_events: { data: rows, error: null } })
-    mockCreateClient.mockResolvedValue(supabase)
-
-    await expect(searchApprovedDiscoveries()).resolves.toEqual(rows)
-    const query = vi.mocked(supabase.from).mock.results[0].value
-    expect(query.select).toHaveBeenCalledWith('id, artist_name, venue_name, city, starts_at, ticket_url')
-    expect(query.eq).toHaveBeenCalledWith('status', 'approved')
-    expect(query.gte).toHaveBeenCalledWith('starts_at', expect.any(String))
-  })
-})
 
 describe('searchCatalog', () => {
   beforeEach(() => {
@@ -149,6 +134,21 @@ describe('searchCatalog', () => {
 
     expect(result).toEqual({ events: [], artists: [], venues: [], festivals: [] })
     expect(supabase.from).not.toHaveBeenCalled()
+  })
+})
+
+describe('searchUpcomingEvents without filters', () => {
+  it('returns upcoming catalog events without requiring a keyword or city', async () => {
+    const rows = [{ id: 'future-1', name: 'Show futuro', date: '2099-04-01T21:00:00Z', venues: { name: 'Obras', city: 'CABA' } }]
+    const eventsBuilder = makeQueryBuilder({ data: rows, error: null })
+    const supabase = { from: vi.fn(() => eventsBuilder) }
+    mockCreateClient.mockResolvedValue(supabase)
+
+    await expect(searchUpcomingEvents({})).resolves.toEqual([
+      { id: 'future-1', name: 'Show futuro', date: '2099-04-01T21:00:00Z', venueName: 'Obras', venueCity: 'CABA' },
+    ])
+    expect(supabase.from).toHaveBeenCalledWith('events')
+    expect(eventsBuilder.gte).toHaveBeenCalledWith('date', expect.any(String))
   })
 })
 
@@ -269,9 +269,14 @@ describe('searchUpcomingEvents', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
-  it('returns nothing without a keyword or a city', async () => {
-    expect(await searchUpcomingEvents({ keyword: '  ' })).toEqual([])
-    expect(mockCreateClient).not.toHaveBeenCalled()
+  it('returns catalog upcoming events without a keyword or a city', async () => {
+    const { client, builders } = upcomingSupabase({ data: [row('upcoming', '2027-02-01')], error: null })
+    mockCreateClient.mockReturnValue(Promise.resolve(client))
+    expect(await searchUpcomingEvents({ keyword: '  ' })).toEqual([
+      { id: 'upcoming', name: 'upcoming', date: '2027-02-01', venueName: 'Sala B', venueCity: 'Córdoba' },
+    ])
+    expect(builders).toHaveLength(1)
+    expect(builders[0].gte).toHaveBeenCalledWith('date', expect.any(String))
   })
 
   it('merges matches by show name and by lineup, without duplicates, soonest first', async () => {

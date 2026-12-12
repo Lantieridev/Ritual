@@ -3,14 +3,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, within } from '@testing-library/react'
 import BuscarPage from '@/app/buscar/page'
 import { getCurrentUserId } from '@/src/core/auth/session'
-import { searchCatalog, searchNearby, searchUpcomingEvents, searchApprovedDiscoveries } from '@/src/domains/search/service'
+import { searchCatalog, searchNearby, searchUpcomingEvents } from '@/src/domains/search/service'
 import type { CatalogSearchResults, NearbySearchResult } from '@/src/domains/search/service'
 
 vi.mock('@/src/domains/search/service', () => ({
   searchCatalog: vi.fn(),
   searchNearby: vi.fn(),
   searchUpcomingEvents: vi.fn(async () => []),
-  searchApprovedDiscoveries: vi.fn(async () => []),
 }))
 
 vi.mock('@/src/core/lib/supabase/server', () => ({
@@ -20,6 +19,8 @@ vi.mock('@/src/core/lib/supabase/server', () => ({
 vi.mock('@/src/core/auth/session', () => ({
   getCurrentUserId: vi.fn(async () => null),
 }))
+
+vi.mock('@/src/core/i18n/server', () => ({ getServerDictionary: async () => ({ dict: { search: { upcoming: 'Próximos shows', noUpcoming: 'Todavía no hay shows futuros publicados.' } } }) }))
 
 vi.mock('@/src/domains/auth/service', () => ({
   findProfile: vi.fn(async () => null),
@@ -99,7 +100,6 @@ describe('BuscarPage — mobile chip-filter screen (WU4)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     vi.mocked(searchCatalog).mockResolvedValue(EMPTY)
-    vi.mocked(searchApprovedDiscoveries).mockResolvedValue([])
     vi.mocked(searchNearby).mockResolvedValue({ status: 'no-session' })
   })
 
@@ -215,17 +215,20 @@ describe('BuscarPage — upcoming shows from the database', () => {
     const desktop = within(screen.getByTestId('buscar-desktop'))
 
     expect(searchUpcomingEvents).toHaveBeenCalledWith({ keyword: 'Divididos', city: undefined })
-    expect(desktop.getByRole('link', { name: /Divididos en vivo/ })).toHaveAttribute('href', '/events/e9')
-    expect(desktop.getByText('Sala B, Córdoba')).toBeInTheDocument()
+    expect(desktop.getAllByRole('link', { name: /Divididos en vivo/ }).some((link) => link.getAttribute('href') === '/events/e9')).toBe(true)
+    expect(desktop.getAllByText('Sala B, Córdoba').length).toBeGreaterThan(0)
     expect(desktop.queryByText(/No se encontraron shows futuros/)).not.toBeInTheDocument()
   })
 
-  it('shows approved discoveries on the future cartelera tab', async () => {
-    vi.mocked(searchApprovedDiscoveries).mockResolvedValue([
-      { id: 'd1', artist_name: 'Divididos', venue_name: 'Obras', city: 'CABA', starts_at: '2027-04-01T21:00:00Z', ticket_url: null },
+  it('lists upcoming catalog shows on the future tab without a query and excludes past shows', async () => {
+    vi.mocked(searchUpcomingEvents).mockResolvedValue([
+      { id: 'future-1', name: 'Show futuro', date: '2027-01-09T21:00:00Z', venueName: 'Sala B', venueCity: 'Córdoba' },
     ])
     render(await BuscarPage({ searchParams: Promise.resolve({}) }))
-    expect(screen.getByText('Recién anunciados (1)')).toBeInTheDocument()
-    expect(screen.getByText('Divididos')).toBeInTheDocument()
+    const desktop = within(screen.getByTestId('buscar-desktop'))
+    expect(searchUpcomingEvents).toHaveBeenCalledWith({})
+    expect(desktop.getAllByRole('link', { name: /Show futuro/ }).some((link) => link.getAttribute('href') === '/events/future-1')).toBe(true)
+    expect(desktop.queryByText(/Show pasado/)).not.toBeInTheDocument()
   })
+
 })

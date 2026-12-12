@@ -47,6 +47,7 @@ export const esAR = {
       recent: "Búsquedas recientes",
       suggestedArtists: "Artistas sugeridos",
       upcoming: "Próximos shows",
+      noUpcoming: "Todavía no hay shows futuros publicados.",
       shows: "Shows",
       artists: "Artistas",
       venues: "Sedes",
