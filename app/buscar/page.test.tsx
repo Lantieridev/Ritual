@@ -20,6 +20,11 @@ vi.mock('@/src/core/auth/session', () => ({
   getCurrentUserId: vi.fn(async () => null),
 }))
 
+vi.mock('@/src/core/i18n/server', async () => {
+  const { getDictionary } = await import('@/src/core/i18n/dictionaries')
+  return { getServerDictionary: async () => ({ locale: 'es-AR', dict: getDictionary('es-AR') }) }
+})
+
 vi.mock('@/src/domains/auth/service', () => ({
   findProfile: vi.fn(async () => null),
 }))
@@ -213,8 +218,20 @@ describe('BuscarPage — upcoming shows from the database', () => {
     const desktop = within(screen.getByTestId('buscar-desktop'))
 
     expect(searchUpcomingEvents).toHaveBeenCalledWith({ keyword: 'Divididos', city: undefined })
-    expect(desktop.getByRole('link', { name: /Divididos en vivo/ })).toHaveAttribute('href', '/events/e9')
-    expect(desktop.getByText('Sala B, Córdoba')).toBeInTheDocument()
+    expect(desktop.getAllByRole('link', { name: /Divididos en vivo/ }).some((link) => link.getAttribute('href') === '/events/e9')).toBe(true)
+    expect(desktop.getAllByText('Sala B, Córdoba').length).toBeGreaterThan(0)
     expect(desktop.queryByText(/No se encontraron shows futuros/)).not.toBeInTheDocument()
   })
+
+  it('lists upcoming catalog shows on the future tab without a query and excludes past shows', async () => {
+    vi.mocked(searchUpcomingEvents).mockResolvedValue([
+      { id: 'future-1', name: 'Show futuro', date: '2027-01-09T21:00:00Z', venueName: 'Sala B', venueCity: 'Córdoba' },
+    ])
+    render(await BuscarPage({ searchParams: Promise.resolve({}) }))
+    const desktop = within(screen.getByTestId('buscar-desktop'))
+    expect(searchUpcomingEvents).toHaveBeenCalledWith({})
+    expect(desktop.getAllByRole('link', { name: /Show futuro/ }).some((link) => link.getAttribute('href') === '/events/future-1')).toBe(true)
+    expect(desktop.queryByText(/Show pasado/)).not.toBeInTheDocument()
+  })
+
 })

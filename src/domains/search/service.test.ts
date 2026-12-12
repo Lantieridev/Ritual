@@ -19,6 +19,8 @@ function makeQueryBuilder(result: { data: unknown; error: unknown }) {
   const chain = () => builder
   builder.select = vi.fn(chain)
   builder.ilike = vi.fn(chain)
+  builder.eq = vi.fn(chain)
+  builder.gte = vi.fn(chain)
   builder.order = vi.fn(chain)
   builder.limit = vi.fn(() => Promise.resolve(result))
   return builder
@@ -132,6 +134,21 @@ describe('searchCatalog', () => {
 
     expect(result).toEqual({ events: [], artists: [], venues: [], festivals: [] })
     expect(supabase.from).not.toHaveBeenCalled()
+  })
+})
+
+describe('searchUpcomingEvents without filters', () => {
+  it('returns upcoming catalog events without requiring a keyword or city', async () => {
+    const rows = [{ id: 'future-1', name: 'Show futuro', date: '2099-04-01T21:00:00Z', venues: { name: 'Obras', city: 'CABA' } }]
+    const eventsBuilder = makeQueryBuilder({ data: rows, error: null })
+    const supabase = { from: vi.fn(() => eventsBuilder) }
+    mockCreateClient.mockResolvedValue(supabase)
+
+    await expect(searchUpcomingEvents({})).resolves.toEqual([
+      { id: 'future-1', name: 'Show futuro', date: '2099-04-01T21:00:00Z', venueName: 'Obras', venueCity: 'CABA' },
+    ])
+    expect(supabase.from).toHaveBeenCalledWith('events')
+    expect(eventsBuilder.gte).toHaveBeenCalledWith('date', expect.any(String))
   })
 })
 
@@ -252,9 +269,14 @@ describe('searchUpcomingEvents', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
   })
 
-  it('returns nothing without a keyword or a city', async () => {
-    expect(await searchUpcomingEvents({ keyword: '  ' })).toEqual([])
-    expect(mockCreateClient).not.toHaveBeenCalled()
+  it('returns catalog upcoming events without a keyword or a city', async () => {
+    const { client, builders } = upcomingSupabase({ data: [row('upcoming', '2027-02-01')], error: null })
+    mockCreateClient.mockReturnValue(Promise.resolve(client))
+    expect(await searchUpcomingEvents({ keyword: '  ' })).toEqual([
+      { id: 'upcoming', name: 'upcoming', date: '2027-02-01', venueName: 'Sala B', venueCity: 'Córdoba' },
+    ])
+    expect(builders).toHaveLength(1)
+    expect(builders[0].gte).toHaveBeenCalledWith('date', expect.any(String))
   })
 
   it('merges matches by show name and by lineup, without duplicates, soonest first', async () => {

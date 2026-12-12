@@ -49,6 +49,7 @@ export const en: Dictionary = {
       recent: "Recent searches",
       suggestedArtists: "Suggested artists",
       upcoming: "Upcoming shows",
+      noUpcoming: "There are no upcoming shows listed yet.",
       shows: "Shows",
       artists: "Artists",
       venues: "Venues",

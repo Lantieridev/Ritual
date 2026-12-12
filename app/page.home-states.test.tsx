@@ -44,6 +44,7 @@ vi.mock('@/src/domains/recommendations/service', () => ({
   getFirstTimeSeeds: vi.fn(async () => ({ names: [], note: 'Para arrancar' })),
 }))
 
+
 vi.mock('@/src/domains/events/service', () => ({
   listMyEvents: vi.fn(async () => []),
   listUpcomingEvents: vi.fn(async () => []),
@@ -118,6 +119,7 @@ describe('HomePage integration — home states', () => {
       })
     )
   })
+
 
   it('(b) with a user, listUpcomingEvents is not called', async () => {
     vi.mocked(getCurrentUserId).mockResolvedValue('user-123')

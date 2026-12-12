@@ -21,6 +21,7 @@ import { EmptyState } from '@/src/core/components/ui/EmptyState'
 import { createClient } from '@/src/core/lib/supabase/server'
 import { findProfile } from '@/src/domains/auth/service'
 import { getCurrentUserId } from '@/src/core/auth/session'
+import { getServerDictionary } from '@/src/core/i18n/server'
 
 export const metadata: Metadata = {
   title: 'Buscar | RITUAL',
@@ -65,6 +66,9 @@ export default async function BuscarPage({ searchParams }: PageProps) {
   let tmEvents: Awaited<ReturnType<typeof searchTicketmasterEvents>>['events'] = []
   let tmError: string | undefined
   let upcoming: UpcomingEvent[] = []
+  if (tab === 'cartelera' && source === 'future' && !hasQuery) {
+    upcoming = await searchUpcomingEvents({})
+  }
   let slSetlists: Awaited<ReturnType<typeof getSetlistsByArtist>>['setlists'] = []
   let slError: string | undefined
 
@@ -105,6 +109,8 @@ export default async function BuscarPage({ searchParams }: PageProps) {
   const isGuest = (await getCurrentUserId()) === null
   const query = params.q?.trim() ?? ''
   const filtro: SearchFilter = parseSearchFilter(params.filtro)
+  const { dict } = await getServerDictionary()
+  const searchCopy = dict.layout.search
 
   // Independiente de `tab` Y de `filtro`, a propósito: el chip screen
   // mobile necesita resultados del catálogo sin importar en qué tab
@@ -213,7 +219,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
             <p className="mt-4 font-body text-sm text-ritual-gray-text">La búsqueda de historial solo funciona por artista.</p>
           )}
 
-          {source === 'future' && upcoming.length > 0 && (
+          {source === 'future' && upcoming.length > 0 && hasQuery && (
             <section className="mt-6">
               <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mb-3">
                 En Ritual ({upcoming.length})
@@ -238,6 +244,25 @@ export default async function BuscarPage({ searchParams }: PageProps) {
             </section>
           )}
 
+          {source === 'future' && upcoming.length > 0 && !hasQuery && (
+            <section className="mt-8" aria-label={searchCopy.upcoming}>
+              <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text mb-3">{searchCopy.upcoming} ({upcoming.length})</p>
+              <ul className="divide-y divide-ritual-border-subtle">
+                {upcoming.map((ev) => (
+                  <li key={ev.id}>
+                    <Link href={routes.events.detail(ev.id)} className="flex items-center justify-between gap-4 py-3">
+                      <span className="min-w-0">
+                        <span className="block font-dense font-extrabold text-ritual-bone truncate">{ev.name || 'Recital'}</span>
+                        <span className="block font-label text-xs text-ritual-gray-text truncate">{[ev.venueName, ev.venueCity].filter(Boolean).join(', ')}</span>
+                      </span>
+                      <span className="font-label text-xs text-ritual-gray-text whitespace-nowrap">{formatDate(ev.date, { day: 'numeric', month: 'short', year: 'numeric' })}</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           {hasQuery && !tmError && !slError && (
             <>
               {source === 'future' && (tmEvents.length > 0 || upcoming.length === 0) && (
@@ -247,8 +272,8 @@ export default async function BuscarPage({ searchParams }: PageProps) {
             </>
           )}
 
-          {!hasQuery && source === 'future' && (
-            <EmptyState title="Buscá tu música" description="Artista o ciudad para shows futuros." className="border-dashed mt-8" />
+          {!hasQuery && source === 'future' && upcoming.length === 0 && (
+            <EmptyState title={searchCopy.upcoming} description={searchCopy.noUpcoming} className="border-dashed mt-8" />
           )}
           {!hasQuery && source === 'past' && slConfigured && (
             <EmptyState title="Historial de shows" description="Nombre exacto del artista, vía Setlist.fm." className="border-dashed mt-8" />
