@@ -6,6 +6,7 @@ export interface NotificationItem {
     type: NotificationType
     title: string
     body: string
+    payload: Record<string, unknown>
     readAt: string | null
     createdAt: string
 }
@@ -21,7 +22,7 @@ export async function listNotifications(userId: string, limit: number): Promise<
     const supabase = await createClient()
     const { data, error } = await supabase
         .from('notifications')
-        .select('id, type, title, body, read_at, created_at')
+        .select('id, type, title, body, payload, read_at, created_at')
         .eq('user_id', userId)
         .eq('in_app', true)
         .order('created_at', { ascending: false })
@@ -33,6 +34,7 @@ export async function listNotifications(userId: string, limit: number): Promise<
         type: row.type as NotificationType,
         title: row.title as string,
         body: row.body as string,
+        payload: (row.payload ?? {}) as Record<string, unknown>,
         readAt: (row.read_at as string | null) ?? null,
         createdAt: row.created_at as string,
     }))

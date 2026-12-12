@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import { routes } from '@/src/core/lib/routes'
 import type { NotificationItem } from '../data'
+import { routes as appRoutes } from '@/src/core/lib/routes'
 
 interface NotificationListProps {
     items: readonly NotificationItem[]
@@ -29,7 +30,9 @@ export function NotificationList({ items }: NotificationListProps) {
             {items.map((item) => (
                 <li key={item.id} data-unread={item.readAt === null ? 'true' : 'false'} className="py-4 space-y-1">
                     <h3 className={item.readAt === null ? 'font-semibold text-ritual-bone' : 'text-ritual-gray-text'}>
-                        {item.title}
+                        {item.type === 'artist_event_announced' && typeof item.payload.eventId === 'string' ? (
+                            <Link href={appRoutes.events.detail(item.payload.eventId)} className="hover:underline">{item.title}</Link>
+                        ) : item.title}
                     </h3>
                     <p className="whitespace-pre-line text-sm text-ritual-gray-text">{item.body}</p>
                     <time dateTime={item.createdAt} className="block text-xs text-ritual-gray-text">
