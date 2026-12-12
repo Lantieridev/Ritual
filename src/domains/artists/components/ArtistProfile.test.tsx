@@ -1,9 +1,16 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { ArtistProfile } from '@/src/domains/artists/components/ArtistProfile'
 import type { ArtistWithEvents } from '@/src/domains/artists/service'
 import type { FutureEvent } from '@/src/core/types'
+import { setAttendanceStatus, removeAttendance } from '@/src/domains/events/attendance-actions'
+
+vi.mock('@/src/domains/events/attendance-actions', () => ({
+  setAttendanceStatus: vi.fn(), removeAttendance: vi.fn(), setTicket: vi.fn(),
+}))
+
+beforeEach(() => { vi.clearAllMocks() })
 
 const wentEvent: ArtistWithEvents['events'][number] = {
   id: 'e1',
@@ -95,6 +102,30 @@ describe('ArtistProfile', () => {
 
     expect(screen.getByText('Arena Central')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Arena Central/ })).toHaveAttribute('href', '/events/e2')
+  })
+
+  it('marks and unmarks an upcoming show as interested', async () => {
+    const upcoming = { ...wentEvent, id: 'e2', date: '2099-01-01', attendance: [] }
+    vi.mocked(setAttendanceStatus).mockResolvedValue({})
+    const { rerender } = render(<ArtistProfile {...baseProps} internalUpcoming={[upcoming]} canMarkAttendance upcomingStatuses={{ e2: null }} />)
+    const button = screen.getByRole('button', { name: /Me interesa/ })
+    await import('@testing-library/user-event').then(({ default: userEvent }) => userEvent.click(button))
+    expect(setAttendanceStatus).toHaveBeenCalledWith('e2', 'interested')
+    rerender(<ArtistProfile {...baseProps} internalUpcoming={[upcoming]} canMarkAttendance upcomingStatuses={{ e2: 'interested' }} />)
+    expect(screen.getByRole('button', { name: /Me interesa/ })).toHaveAttribute('aria-pressed', 'true')
+    vi.mocked(removeAttendance).mockResolvedValue({})
+    await import('@testing-library/user-event').then(({ default: userEvent }) => userEvent.click(screen.getByRole('button', { name: /Me interesa/ })))
+    expect(removeAttendance).toHaveBeenCalledWith('e2')
+  })
+
+  it('does not show attendance controls to visitors and reports action errors', async () => {
+    const upcoming = { ...wentEvent, id: 'e2', date: '2099-01-01', attendance: [] }
+    const guest = render(<ArtistProfile {...baseProps} internalUpcoming={[upcoming]} canMarkAttendance={false} />)
+    expect(screen.queryByRole('button', { name: /Me interesa/ })).not.toBeInTheDocument()
+    guest.rerender(<ArtistProfile {...baseProps} internalUpcoming={[upcoming]} canMarkAttendance upcomingStatuses={{ e2: null }} />)
+    vi.mocked(setAttendanceStatus).mockResolvedValue({ error: 'No se pudo guardar' })
+    await import('@testing-library/user-event').then(({ default: userEvent }) => userEvent.click(screen.getByRole('button', { name: /Me interesa/ })))
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo guardar')
   })
 
   it('shows external (Ticketmaster) upcoming shows with a Tickets link', () => {
