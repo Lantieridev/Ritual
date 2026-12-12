@@ -1,9 +1,17 @@
 // @vitest-environment jsdom
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { ArtistProfile } from '@/src/domains/artists/components/ArtistProfile'
 import type { ArtistWithEvents } from '@/src/domains/artists/service'
 import type { FutureEvent } from '@/src/core/types'
+import { setAttendanceStatus, removeAttendance } from '@/src/domains/events/attendance-actions'
+
+vi.mock('@/src/domains/events/attendance-actions', () => ({
+  setAttendanceStatus: vi.fn(), removeAttendance: vi.fn(), setTicket: vi.fn(),
+}))
+
+beforeEach(() => { vi.clearAllMocks() })
 
 const wentEvent: ArtistWithEvents['events'][number] = {
   id: 'e1',
@@ -95,6 +103,47 @@ describe('ArtistProfile', () => {
 
     expect(screen.getByText('Arena Central')).toBeInTheDocument()
     expect(screen.getByRole('link', { name: /Arena Central/ })).toHaveAttribute('href', '/events/e2')
+  })
+
+  describe('attendance on upcoming shows', () => {
+    const upcoming = { ...wentEvent, id: 'e2', date: '2099-01-01', attendance: [] }
+    const saved = { id: 'a1', status: 'interested' as const, rating: null, review: null, notes: null, used_ear_protection: null, zone: null }
+
+    it('marks a show as interested', async () => {
+      vi.mocked(setAttendanceStatus).mockResolvedValue({})
+      render(<ArtistProfile {...baseProps} internalUpcoming={[upcoming]} canMarkAttendance />)
+      await userEvent.click(screen.getByRole('button', { name: 'Me interesa' }))
+      expect(setAttendanceStatus).toHaveBeenCalledWith('e2', 'interested')
+    })
+
+    it('removes the mark when it was already saved', async () => {
+      vi.mocked(removeAttendance).mockResolvedValue({})
+      render(<ArtistProfile {...baseProps} internalUpcoming={[upcoming]} canMarkAttendance attendanceByEvent={{ e2: saved }} />)
+      const button = screen.getByRole('button', { name: 'Me interesa' })
+      expect(button).toHaveAttribute('aria-pressed', 'true')
+      await userEvent.click(button)
+      expect(removeAttendance).toHaveBeenCalledWith('e2')
+    })
+
+    it('shows a saved "Voy" and its ticket', () => {
+      render(<ArtistProfile {...baseProps} internalUpcoming={[upcoming]} canMarkAttendance attendanceByEvent={{ e2: { ...saved, status: 'going', has_ticket: true, zone: 'Campo' } }} />)
+      expect(screen.getByRole('button', { name: 'Voy' })).toHaveAttribute('aria-pressed', 'true')
+      expect(screen.getByRole('button', { name: 'Me interesa' })).toHaveAttribute('aria-pressed', 'false')
+      expect(screen.getByLabelText('Sector')).toHaveValue('Campo')
+    })
+
+    it('shows the error when saving fails', async () => {
+      vi.mocked(setAttendanceStatus).mockResolvedValue({ error: 'No se pudo guardar' })
+      render(<ArtistProfile {...baseProps} internalUpcoming={[upcoming]} canMarkAttendance />)
+      await userEvent.click(screen.getByRole('button', { name: 'Me interesa' }))
+      expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo guardar')
+    })
+
+    it('gives visitors the link without the buttons', () => {
+      render(<ArtistProfile {...baseProps} internalUpcoming={[upcoming]} />)
+      expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toContain('/events/e2')
+      expect(screen.queryByRole('button', { name: 'Me interesa' })).not.toBeInTheDocument()
+    })
   })
 
   it('shows external (Ticketmaster) upcoming shows with a Tickets link', () => {

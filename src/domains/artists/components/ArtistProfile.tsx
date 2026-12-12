@@ -6,6 +6,8 @@ import { routes } from '@/src/core/lib/routes'
 import { formatDate } from '@/src/core/lib/utils'
 import { eventYear } from '@/src/core/lib/dates'
 import { StarRating } from '@/src/core/components/ui'
+import { AttendanceStatusButtons } from '@/src/domains/events/components/AttendanceStatusButtons'
+import type { EventAttendance } from '@/src/domains/events/attendance-data'
 
 interface ArtistProfileProps {
     artist: ArtistWithEvents
@@ -13,6 +15,8 @@ interface ArtistProfileProps {
     similarArtists: { name: string }[] // Last.fm returns more fields, but only `name` is used here
     upcomingEvents: FutureEvent[] // External (Ticketmaster)
     internalUpcoming: ArtistWithEvents['events']
+    attendanceByEvent?: Record<string, EventAttendance | null>
+    canMarkAttendance?: boolean
     internalPast: ArtistWithEvents['events']
     timesSeen: number
     averageRating: number | null
@@ -33,6 +37,8 @@ export function ArtistProfile({
     similarArtists,
     upcomingEvents,
     internalUpcoming,
+    attendanceByEvent = {},
+    canMarkAttendance = false,
     internalPast,
     timesSeen,
     averageRating,
@@ -52,15 +58,24 @@ export function ArtistProfile({
                     <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">Próximas funciones</h2>
                     <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                         {internalUpcoming.map((ev) => (
-                            <Link
-                                key={ev.id}
-                                href={routes.events.detail(ev.id)}
-                                className="block border border-ritual-border bg-ritual-surface p-5 hover:border-ritual-border-2 transition-colors"
-                            >
-                                <p className="font-display text-4xl uppercase text-ritual-red-hover">{formatDate(ev.date, { day: 'numeric', month: 'short' })}</p>
-                                <p className="font-subtitle font-black uppercase text-ritual-bone mt-2">{ev.venues?.name ?? 'Sede por confirmar'}</p>
-                                {ev.venues?.city && <p className="font-label text-xs text-ritual-gray-text mt-1">{ev.venues.city}</p>}
-                            </Link>
+                            <article key={ev.id} className="border border-ritual-border bg-ritual-surface p-5">
+                                <Link href={routes.events.detail(ev.id)} className="block hover:text-ritual-red-hover transition-colors">
+                                    <p className="font-display text-4xl uppercase text-ritual-red-hover">{formatDate(ev.date, { day: 'numeric', month: 'short' })}</p>
+                                    <p className="font-subtitle font-black uppercase text-ritual-bone mt-2">{ev.venues?.name ?? 'Sede por confirmar'}</p>
+                                    {ev.venues?.city && <p className="font-label text-xs text-ritual-gray-text mt-1">{ev.venues.city}</p>}
+                                </Link>
+                                {canMarkAttendance && (
+                                    <div className="mt-4">
+                                        <AttendanceStatusButtons
+                                            eventId={ev.id}
+                                            currentStatus={attendanceByEvent[ev.id]?.status ?? null}
+                                            eventDate={ev.date}
+                                            hasTicket={attendanceByEvent[ev.id]?.has_ticket ?? false}
+                                            zone={attendanceByEvent[ev.id]?.zone ?? null}
+                                        />
+                                    </div>
+                                )}
+                            </article>
                         ))}
                         {upcomingEvents.slice(0, 3 - internalUpcoming.length).map((ev) => (
                             <div key={ev.id} className="border border-dashed border-ritual-border p-5">

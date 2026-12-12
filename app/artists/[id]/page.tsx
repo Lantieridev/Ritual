@@ -21,6 +21,7 @@ import { ArtistProfile } from '@/src/domains/artists/components/ArtistProfile'
 import { buildArtistEnrichment } from '@/src/domains/artists/enrichment'
 import { generateMusicGroupJsonLd } from '@/src/core/seo/jsonld'
 import { getAppBaseUrl } from '@/src/core/lib/app-url'
+import { getAttendanceForEventsBatch } from '@/src/domains/events/service'
 
 const ArtistDetailQuery = gql`
   query ArtistDetail($id: ID!) {
@@ -129,7 +130,8 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
     }
 
     const inWishlist = wishlistIds.includes(artist.id)
-    const canAddShows = (await getCurrentUserId()) !== null
+    const userId = await getCurrentUserId()
+    const canAddShows = userId !== null
 
     const {
         heroImage: externalHeroImage,
@@ -145,6 +147,10 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
         averageRating,
         bestNight,
     } = buildArtistEnrichment(artist, spotifyArtist, lastfmArtist)
+    const upcomingAttendance = userId
+        ? await getAttendanceForEventsBatch(internalUpcoming.map((event) => event.id), userId)
+        : internalUpcoming.map(() => null)
+    const attendanceByEvent = Object.fromEntries(internalUpcoming.map((event, index) => [event.id, upcomingAttendance[index] ?? null]))
     // Without a Spotify or stored picture, ask the other catalogue and credit it.
     const catalog = !isDemo && !externalHeroImage ? await getArtistImage(artist.name) : null
     const heroImage = isDemo ? getDemoArtwork(artist.name) : (externalHeroImage ?? catalog?.image)
@@ -244,6 +250,8 @@ export default async function ArtistDetailPage({ params }: ArtistDetailPageProps
                     similarArtists={similarArtists}
                     upcomingEvents={upcomingEvents}
                     internalUpcoming={internalUpcoming}
+                    attendanceByEvent={attendanceByEvent}
+                    canMarkAttendance={canAddShows}
                     internalPast={internalPast}
                     timesSeen={timesSeen}
                     canAddShows={canAddShows}
