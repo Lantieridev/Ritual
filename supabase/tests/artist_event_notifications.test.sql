@@ -50,6 +50,8 @@ select is((select count(*)::int from public.notifications where user_id = '11111
 
 insert into public.events (id, name, date, status, created_by) values
  ('eeeeeeee-aaaa-0000-0000-000000000003', 'Show propio', now() + interval '8 days', 'verified', '11111111-aaaa-0000-0000-000000000001');
+-- The insert trigger replaces created_by with the session user, so set the author before the lineup arrives.
+update public.events set created_by = '11111111-aaaa-0000-0000-000000000001' where id = 'eeeeeeee-aaaa-0000-0000-000000000003';
 insert into public.lineups (event_id, artist_id, is_headliner) values
  ('eeeeeeee-aaaa-0000-0000-000000000003', 'aaaaaaaa-aaaa-0000-0000-000000000001', true);
 select is((select count(*)::int from public.notifications where user_id = '11111111-aaaa-0000-0000-000000000001' and type = 'artist_event_announced'), 1, 'event creator is not notified about their own event');
