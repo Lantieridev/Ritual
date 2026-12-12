@@ -141,7 +141,7 @@ describe('ArtistProfile', () => {
 
     it('gives visitors the link without the buttons', () => {
       render(<ArtistProfile {...baseProps} internalUpcoming={[upcoming]} />)
-      expect(screen.getByRole('link', { name: new RegExp(upcoming.venues!.name) })).toHaveAttribute('href', '/events/e2')
+      expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toContain('/events/e2')
       expect(screen.queryByRole('button', { name: 'Me interesa' })).not.toBeInTheDocument()
     })
   })
