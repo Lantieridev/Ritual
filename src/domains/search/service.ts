@@ -106,9 +106,16 @@ interface UpcomingRow {
  * aprobado (ADR 0010).
  * Sin artista ni ciudad devuelve los próximos shows de todo el catálogo.
  */
-export async function searchUpcomingEvents(query: { keyword?: string; city?: string }): Promise<UpcomingEvent[]> {
+import { getDateWindowBounds, type EventDateWindow } from './dateWindow'
+
+export async function searchUpcomingEvents(query: {
+    keyword?: string
+    city?: string
+    window?: EventDateWindow
+}): Promise<UpcomingEvent[]> {
     const keyword = query.keyword?.trim()
     const city = query.city?.trim()
+    const bounds = getDateWindowBounds(query.window ?? 'upcoming')
 
     const supabase = await createClient()
     const venues = city ? 'venues!inner ( name, city )' : 'venues ( name, city )'
@@ -116,7 +123,9 @@ export async function searchUpcomingEvents(query: { keyword?: string; city?: str
         let builder = supabase
             .from('events')
             .select(`id, name, date, ${venues}${extra}`)
-            .gte('date', new Date().toISOString())
+        if (bounds.gte) builder = builder.gte('date', bounds.gte)
+        if (bounds.lte) builder = builder.lte('date', bounds.lte)
+        if (bounds.lt) builder = builder.lt('date', bounds.lt)
         if (city) builder = builder.ilike('venues.city', `%${escapeLikeWildcards(city)}%`)
         return builder
     }
@@ -129,7 +138,7 @@ export async function searchUpcomingEvents(query: { keyword?: string; city?: str
           ]
         : [base()]
 
-    const results = await Promise.all(queries.map((q) => q.order('date', { ascending: true }).limit(MAX_UPCOMING_RESULTS)))
+    const results = await Promise.all(queries.map((q) => q.order('date', { ascending: bounds.ascending }).limit(MAX_UPCOMING_RESULTS)))
 
     const byId = new Map<string, UpcomingEvent>()
     for (const { data, error } of results) {
@@ -146,7 +155,10 @@ export async function searchUpcomingEvents(query: { keyword?: string; city?: str
     }
 
     return [...byId.values()]
-        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+        .sort((a, b) => {
+            const diff = new Date(a.date).getTime() - new Date(b.date).getTime()
+            return bounds.ascending ? diff : -diff
+        })
         .slice(0, MAX_UPCOMING_RESULTS)
 }
 

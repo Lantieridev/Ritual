@@ -14,6 +14,8 @@ import { festivalMetaLine } from '@/src/domains/search/festivalMeta'
 import { toSearchRows, nearbyToSearchRows, filterLabel, parseSearchFilter, type SearchFilter } from '@/src/domains/search/rows'
 import { SearchField } from '@/src/domains/search/components/SearchField'
 import { SearchFilters } from '@/src/domains/search/components/SearchFilters'
+import { QuickFilterChips } from '@/src/domains/search/components/QuickFilterChips'
+import { parseDateWindow } from '@/src/domains/search/dateWindow'
 import { SearchRowList } from '@/src/domains/search/components/SearchRowList'
 import { NearbyNotice } from '@/src/domains/search/components/NearbyNotice'
 import { formatDate } from '@/src/core/lib/utils'
@@ -32,6 +34,7 @@ type SearchParams = {
   artist?: string
   location?: string
   source?: 'future' | 'past'
+  window?: string
   tab?: 'cartelera' | 'archivo'
   q?: string
   filtro?: string
@@ -58,6 +61,7 @@ export default async function BuscarPage({ searchParams }: PageProps) {
   const params = await searchParams
   const tab = params.tab ?? 'cartelera'
   const source = params.source ?? 'future'
+  const dateWindow = parseDateWindow(params.window ?? (source === 'past' ? 'past' : 'upcoming'))
   const hasQuery = Boolean(params.artist?.trim() || params.location?.trim())
 
   const tmConfigured = isTicketmasterConfigured()
@@ -66,8 +70,8 @@ export default async function BuscarPage({ searchParams }: PageProps) {
   let tmEvents: Awaited<ReturnType<typeof searchTicketmasterEvents>>['events'] = []
   let tmError: string | undefined
   let upcoming: UpcomingEvent[] = []
-  if (tab === 'cartelera' && source === 'future' && !hasQuery) {
-    upcoming = await searchUpcomingEvents({})
+  if (tab === 'cartelera' && !hasQuery) {
+    upcoming = await searchUpcomingEvents({ window: dateWindow })
   }
   let slSetlists: Awaited<ReturnType<typeof getSetlistsByArtist>>['setlists'] = []
   let slError: string | undefined
@@ -78,17 +82,23 @@ export default async function BuscarPage({ searchParams }: PageProps) {
         tmConfigured
           ? searchTicketmasterEvents({ keyword: params.artist, city: params.location })
           : Promise.resolve({ events: [], total: 0, error: undefined }),
-        searchUpcomingEvents({ keyword: params.artist, city: params.location }),
+        searchUpcomingEvents({ keyword: params.artist, city: params.location, window: dateWindow }),
       ])
 
       tmEvents = tmResult.events
       tmError = tmResult.error
       upcoming = upcomingResult
     }
-    if (hasQuery && source === 'past' && slConfigured && params.artist?.trim()) {
-      const result = await getSetlistsByArtist(params.artist.trim())
-      slSetlists = result.setlists
-      slError = result.error
+    if (hasQuery && source === 'past') {
+      const [slResult, upcomingResult] = await Promise.all([
+        slConfigured && params.artist?.trim()
+          ? getSetlistsByArtist(params.artist.trim())
+          : Promise.resolve({ setlists: [], error: undefined }),
+        searchUpcomingEvents({ keyword: params.artist, city: params.location, window: 'past' }),
+      ])
+      slSetlists = slResult.setlists
+      slError = slResult.error
+      upcoming = upcomingResult
     }
   }
 
@@ -198,6 +208,19 @@ export default async function BuscarPage({ searchParams }: PageProps) {
               Historial pasado
             </Link>
           </div>
+
+          <QuickFilterChips
+            activeWindow={dateWindow}
+            artist={params.artist}
+            activeCity={params.location}
+            profileCity={profileLocation}
+            labels={{
+              upcoming: searchCopy.chipUpcoming,
+              thisMonth: searchCopy.chipThisMonth,
+              past: searchCopy.chipPast,
+              city: searchCopy.chipCity,
+            }}
+          />
 
           <Suspense fallback={<div className="h-24 animate-pulse bg-ritual-surface max-w-md" />}>
             <SearchEventsForm
