@@ -15,6 +15,8 @@ import { DeleteEventAction, EventWeather, EventChat } from '@/src/domains/events
 import { EventExpensesPanel } from '@/src/domains/expenses/components'
 import type { ExpenseWithSplits } from '@/src/domains/expenses/components'
 import { AttendanceStatusButtons } from '@/src/domains/events/components/AttendanceStatusButtons'
+import { TicketWalletCard } from '@/src/domains/events/components/TicketWalletCard'
+import { getTicketPass } from '@/src/domains/events/ticket-actions'
 import { RatingAndReviewForm } from '@/src/domains/events/components/RatingAndReviewForm'
 import { PhotoGallery } from '@/src/domains/events/components/PhotoGallery'
 import { searchSpotifyArtist, getBestSpotifyImage, isSpotifyConfigured } from '@/src/core/lib/spotify'
@@ -121,13 +123,14 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
   const shareUrl = `${getAppBaseUrl()}${routes.events.detail(event.id)}`
   const mainArtist = event.lineups?.[0]?.artists
   // These four reads are independent of each other: run them together instead of one after another.
-  const [canEdit, { data }, artistImage, weather, { dict }] = await Promise.all([
+  const [canEdit, { data }, artistImage, weather, { dict }, ticketPass] = await Promise.all([
     isDemo ? Promise.resolve(false) : canEditEvent(event.id),
     getClient().query(EventDetailPageQuery, { eventId: id }).toPromise(),
     !isDemo && mainArtist ? getArtistImage(mainArtist.name) : Promise.resolve({ image: null, source: null }),
     // Clima exacto del show (issue #8); getEventWeather nunca lanza.
     getEventWeather({ date: event.date }, event.venues),
     getServerDictionary(),
+    !isDemo && attendance?.has_ticket ? getTicketPass(event.id) : Promise.resolve(null),
   ])
   const directionsUrl = buildVenueDirectionsUrl(event.venues)
   // GraphQL responde en camelCase (userId, eventId); EventExpensesPanel y
@@ -327,6 +330,16 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
               eventDate={event.date}
               hasTicket={attendance?.has_ticket ?? false}
               zone={attendance?.zone ?? null}
+            />
+          )}
+          {!isDemo && !isPast && attendance?.has_ticket && (
+            <TicketWalletCard
+              eventId={event.id}
+              eventName={event.name || mainArtist?.name || 'Recital'}
+              eventDate={formatDate(event.date)}
+              venueName={event.venues?.name ?? null}
+              zone={attendance.zone ?? null}
+              initialTicket={ticketPass}
             />
           )}
         </section>
