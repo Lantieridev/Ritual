@@ -6,7 +6,7 @@ export type TicketStatus = 'none' | 'to_buy' | 'bought' | 'sold_out'
 export interface TicketNudgeItem {
   id: string
   name: string
-  date: string
+  date: string | null
   ticketUrl: string | null
   onSaleAt: string | null
   isSaleOpen: boolean
@@ -42,7 +42,9 @@ export function buildTicketNudges(
 
   items.sort((a, b) => {
     if (a.isSaleOpen !== b.isSaleOpen) return a.isSaleOpen ? -1 : 1
-    return new Date(a.date).getTime() - new Date(b.date).getTime()
+    const aMs = a.date ? new Date(a.date).getTime() : Number.MAX_SAFE_INTEGER
+    const bMs = b.date ? new Date(b.date).getTime() : Number.MAX_SAFE_INTEGER
+    return aMs - bMs
   })
 
   return items

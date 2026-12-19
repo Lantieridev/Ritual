@@ -4,7 +4,7 @@ import { useState, useTransition } from 'react'
 import Link from 'next/link'
 import { setTicketStatus, type TicketStatus } from '@/src/domains/events/attendance-actions'
 import type { TicketNudgeItem } from '@/src/domains/events/ticket-nudges'
-import { useTranslations } from '@/src/core/i18n/context'
+import { useDictionary } from '@/src/core/i18n'
 
 interface TicketNudgeBannerProps {
   items: TicketNudgeItem[]
@@ -13,7 +13,7 @@ interface TicketNudgeBannerProps {
 const DISMISS_PREFIX = 'ritual:ticket-nudge-dismissed:'
 
 export function TicketNudgeBanner({ items }: TicketNudgeBannerProps) {
-  const { t } = useTranslations()
+  const t = useDictionary()
   const [dismissedIds, setDismissedIds] = useState<Record<string, boolean>>(() => {
     if (typeof window === 'undefined') return {}
     const initial: Record<string, boolean> = {}
