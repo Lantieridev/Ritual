@@ -129,7 +129,7 @@ describe('RatingAndReviewForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Guardar memoria' }))
 
     await waitFor(() => {
-      expect(mockSaveMemory).toHaveBeenCalledWith('e1', expect.not.objectContaining({ usedEarProtection: expect.anything() }))
+      expect(mockSaveMemory).toHaveBeenCalledWith(expect.not.objectContaining({ usedEarProtection: expect.anything() }))
     })
   })
 
@@ -160,7 +160,7 @@ describe('RatingAndReviewForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Guardar memoria' }))
 
     await waitFor(() => {
-      expect(mockSaveMemory).toHaveBeenCalledWith('e1', expect.objectContaining({ zone: 'Campo General' }))
+      expect(mockSaveMemory).toHaveBeenCalledWith(expect.objectContaining({ eventId: 'e1', zone: 'Campo General' }))
     })
   })
 
@@ -170,7 +170,7 @@ describe('RatingAndReviewForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Guardar memoria' }))
 
     await waitFor(() => {
-      expect(mockSaveMemory).toHaveBeenCalledWith('e1', expect.not.objectContaining({ zone: expect.anything() }))
+      expect(mockSaveMemory).toHaveBeenCalledWith(expect.not.objectContaining({ zone: expect.anything() }))
     })
   })
 })

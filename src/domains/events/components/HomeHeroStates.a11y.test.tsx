@@ -6,12 +6,14 @@ import { MorningAfterScore } from '@/src/domains/events/components/MorningAfterS
 import type { EventWithAttendance } from '@/src/domains/events/service'
 import * as attendanceActions from '@/src/domains/events/attendance-actions'
 
+const mockSaveMemory = vi.fn().mockResolvedValue({ data: { saveMemory: { error: null } } })
+
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
 vi.mock('urql', async () => {
   const actual = await vi.importActual<typeof import('urql')>('urql')
   return {
     ...actual,
-    useMutation: () => [{ fetching: false }, vi.fn().mockResolvedValue({ data: {} })],
+    useMutation: () => [{ fetching: false }, mockSaveMemory],
   }
 })
 vi.mock('@/src/domains/events/attendance-actions', () => ({ saveMemory: vi.fn(async () => ({})) }))
@@ -208,7 +210,7 @@ describe('HomeHeroStates — Accessibility (A11y)', () => {
     })
 
     it('muestra los errores con role="alert"', async () => {
-      vi.spyOn(attendanceActions, 'saveMemory').mockResolvedValueOnce({ error: 'Error al guardar puntaje' } as never)
+      mockSaveMemory.mockResolvedValueOnce({ data: { saveMemory: { error: 'Error al guardar puntaje' } } })
 
       render(<MorningAfterScore eventId="e1" />)
       const group = screen.getByRole('group', { name: 'Puntaje del show' })
