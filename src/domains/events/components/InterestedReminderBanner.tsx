@@ -1,7 +1,15 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { setAttendanceStatus, type AttendanceStatus } from '@/src/domains/events/attendance-actions'
+import { useMutation, gql } from 'urql'
+import { unwrapMutation } from '@/src/graphql/mutation-result'
+import type { AttendanceStatus } from '@/src/domains/events/attendance-actions'
+
+const SetAttendanceStatusMutation = gql`
+  mutation SetAttendanceStatus($eventId: ID!, $status: AttendanceStatus!) {
+    setAttendanceStatus(eventId: $eventId, status: $status) { error }
+  }
+`
 
 export interface ReminderEvent {
   id: string
@@ -30,6 +38,7 @@ export function InterestedReminderBanner({ events }: InterestedReminderBannerPro
   const [pendingId, setPendingId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [, startTransition] = useTransition()
+  const [, setAttendanceStatus] = useMutation(SetAttendanceStatusMutation)
 
   const activeEvent = events.find((ev) => !dismissedIds[ev.id])
   if (!activeEvent) return null
@@ -46,7 +55,11 @@ export function InterestedReminderBanner({ events }: InterestedReminderBannerPro
     setPendingId(id)
     setError(null)
     startTransition(async () => {
-      const result = await setAttendanceStatus(id, status)
+      const result = unwrapMutation(
+        await setAttendanceStatus({ eventId: id, status }),
+        'setAttendanceStatus',
+        'No se pudo actualizar la asistencia.'
+      )
       if (result.error) {
         setError(result.error)
       } else {

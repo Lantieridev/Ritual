@@ -25,8 +25,16 @@
       "schedule": "0 16 * * *"
     },
     {
+      "path": "/api/cron/weekly-upcoming-digest",
+      "schedule": "0 16 * * 1"
+    },
+    {
       "path": "/api/cron/reset-demo-user",
       "schedule": "0 6 * * *"
+    },
+    {
+      "path": "/api/cron/discover-artist-shows",
+      "schedule": "0 5 * * *"
     }
   ]
 }

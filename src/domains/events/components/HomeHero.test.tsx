@@ -12,6 +12,13 @@ import type { EventWithAttendance } from '@/src/domains/events/service'
 import { setAttendanceStatus, setTicket } from '@/src/domains/events/attendance-actions'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }), usePathname: () => '/' }))
+vi.mock('urql', async () => {
+  const actual = await vi.importActual<typeof import('urql')>('urql')
+  return {
+    ...actual,
+    useMutation: () => [{ fetching: false }, vi.fn().mockResolvedValue({ data: {} })],
+  }
+})
 vi.mock('@/src/domains/events/attendance-actions', () => ({
   saveMemory: vi.fn(async () => ({})),
   setAttendanceStatus: vi.fn(async () => ({ ok: true })),

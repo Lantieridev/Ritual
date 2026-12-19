@@ -32,7 +32,9 @@ export default async function AdminDiscoveredPage() {
 
   // Fact-check context is best effort: a failed lookup only hides a hint, never the queue.
   const [artists, venues, events, eventSources] = await Promise.all([
-    fetchInChunks(artistIds, (ids) => supabase.from('artists').select('id, status, spotify_id').in('id', ids)),
+    fetchAllPages<{ id: string; name: string; status: string | null; spotify_id: string | null }>((from, to) =>
+      supabase.from('artists').select('id, name, status, spotify_id').order('id').range(from, to)
+    ),
     // `*` because venues.website only exists once its migration is applied.
     fetchAllPages((from, to) => supabase.from('venues').select('*').order('id').range(from, to)),
     fetchInChunks(artistIds, (ids) =>

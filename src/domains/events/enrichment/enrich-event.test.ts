@@ -5,6 +5,13 @@ vi.mock('@/src/core/lib/ticketmaster', () => ({
   searchTicketmasterEvents: vi.fn(),
 }))
 
+vi.mock('@/src/core/lib/setlistfm', () => ({
+  isSetlistFmConfigured: vi.fn(() => false),
+  getSetlistsByArtist: vi.fn(async () => ({ setlists: [], total: 0 })),
+  normalizeSetlist: vi.fn(() => ({ setlist: [] })),
+  parseSetlistDate: vi.fn((d: string) => d),
+}))
+
 import { enrichEventFromExternal } from '@/src/domains/events/enrichment/enrich-event'
 import { isTicketmasterConfigured, searchTicketmasterEvents } from '@/src/core/lib/ticketmaster'
 import type { FutureEvent } from '@/src/core/types'
