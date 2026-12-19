@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { generateWebApplicationJsonLd } from '@/src/core/seo/jsonld'
 import { getAppBaseUrl } from '@/src/core/lib/app-url'
 import { getLocale } from '@/src/core/i18n/server'
+import { getDictionary } from '@/src/core/i18n/dictionaries'
 import { GuestValueProp } from '@/src/domains/events/components/GuestValueProp'
 import { listMyEvents, listUpcomingEvents } from '@/src/domains/events/service'
 import { getGuestCommunityHighlights } from '@/src/domains/events/community-highlights'
@@ -54,6 +55,8 @@ export async function HomeOnboardingSection({ userId }: { userId: string }) {
   )
 }
 import { getHomeSuggestions, getFirstTimeSeeds } from '@/src/domains/recommendations/service'
+import { pickVenueSuggestions } from '@/src/domains/recommendations/venue-suggestions'
+import { VenueSuggestionsStrip } from '@/src/domains/recommendations/components/VenueSuggestionsStrip'
 import { getDemoArtwork, getDemoFeaturedEvents } from '@/src/domains/demo/data'
 import { formatReason } from '@/src/domains/recommendations/reasons'
 import { SuggestionsStrip, SuggestionsStripSkeleton } from '@/src/domains/recommendations/components/SuggestionsStrip'
@@ -255,6 +258,8 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
   // propio Suspense, igual que `seeds`/`details` (R1-008).
   const seedsPromise = heroState.kind === 'first-time' && userId ? getFirstTimeSeeds(userId) : undefined
   const locale = await getLocale()
+  const dict = getDictionary(locale)
+  const venueSuggestions = !isGuest ? pickVenueSuggestions(allEvents, catalogUpcoming) : []
 
   return (
     <main>
@@ -312,6 +317,8 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
       {!isGuest && <OnThisDayStrip items={pickOnThisDay(allEvents, now)} />}
 
       {!isGuest && suggestionsElement}
+
+      {!isGuest && <VenueSuggestionsStrip suggestions={venueSuggestions} labels={dict.venueSuggestions} />}
 
       {upcomingFestivals.length > 0 && (
         <section className="snap-start py-12 md:py-28 bg-ritual-panel">
