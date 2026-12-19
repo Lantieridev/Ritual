@@ -249,4 +249,7 @@ export const en: Dictionary = {
   expenses: {
     offlineQueuedNotice: "Saved on your device. It will sync when you're back online.",
   },
+  eventDetail: {
+    directions: "Directions",
+  },
 };
