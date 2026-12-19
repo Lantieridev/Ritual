@@ -6,7 +6,13 @@ import { MorningAfterScore } from '@/src/domains/events/components/MorningAfterS
 const { refresh, saveMemory } = vi.hoisted(() => ({ refresh: vi.fn(), saveMemory: vi.fn() }))
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }))
-vi.mock('@/src/domains/events/attendance-actions', () => ({ saveMemory }))
+vi.mock('urql', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('urql')>()
+  return {
+    ...actual,
+    useMutation: () => [{ fetching: false }, saveMemory],
+  }
+})
 
 beforeEach(() => {
   refresh.mockReset()
@@ -22,13 +28,13 @@ describe('MorningAfterScore', () => {
   })
 
   it('guarda el puntaje elegido y refresca Home para salir del estado', async () => {
-    saveMemory.mockResolvedValue({})
+    saveMemory.mockResolvedValue({ data: { saveMemory: { error: null } } })
     render(<MorningAfterScore eventId="e1" />)
 
     fireEvent.click(screen.getByRole('button', { name: '4' }))
 
     await waitFor(() => expect(refresh).toHaveBeenCalled())
-    expect(saveMemory).toHaveBeenCalledWith('e1', { rating: 4 })
+    expect(saveMemory).toHaveBeenCalledWith({ eventId: 'e1', rating: 4 })
   })
 
   it('ilumina en rojo hasta el puntaje elegido', () => {
@@ -43,7 +49,7 @@ describe('MorningAfterScore', () => {
   })
 
   it('si no se pudo guardar, lo dice y no deja nada marcado', async () => {
-    saveMemory.mockResolvedValue({ error: 'No se pudo guardar el puntaje.' })
+    saveMemory.mockResolvedValue({ data: { saveMemory: { error: 'No se pudo guardar el puntaje.' } } })
     render(<MorningAfterScore eventId="e1" />)
 
     fireEvent.click(screen.getByRole('button', { name: '2' }))

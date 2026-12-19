@@ -5,16 +5,20 @@ import userEvent from '@testing-library/user-event'
 
 const mockSaveMemory = vi.fn()
 
-vi.mock('@/src/domains/events/attendance-actions', () => ({
-  saveMemory: (...args: unknown[]) => mockSaveMemory(...args),
-}))
+vi.mock('urql', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('urql')>()
+  return {
+    ...actual,
+    useMutation: () => [{ fetching: false }, mockSaveMemory],
+  }
+})
 
 import { RatingAndReviewForm } from '@/src/domains/events/components/RatingAndReviewForm'
 
 describe('RatingAndReviewForm', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockSaveMemory.mockResolvedValue({})
+    mockSaveMemory.mockResolvedValue({ data: { saveMemory: { error: null } } })
   })
 
   it('pre-fills the review/notes from the initial values', () => {
@@ -37,7 +41,14 @@ describe('RatingAndReviewForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Guardar memoria' }))
 
     await waitFor(() => {
-      expect(mockSaveMemory).toHaveBeenCalledWith('e1', { rating: 3, review: undefined, notes: undefined })
+      expect(mockSaveMemory).toHaveBeenCalledWith({
+        eventId: 'e1',
+        rating: 3,
+        review: undefined,
+        notes: undefined,
+        usedEarProtection: undefined,
+        zone: undefined,
+      })
     })
   })
 
