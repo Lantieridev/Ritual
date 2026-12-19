@@ -40,6 +40,8 @@ const stats: StatsData = {
   uniqueCountries: ['AR'],
   showsByYear: { '2025': 2, '2026': 3 },
   topArtists: [{ name: 'Bandalos Chinos', count: 2 }],
+  topCities: [],
+  artistDiscovery: { firstTime: 0, repeat: 0 },
   topVenues: [{ name: 'Niceto', city: 'CABA', count: 2 }],
   averageRating: 4.5,
   totalRated: 3,

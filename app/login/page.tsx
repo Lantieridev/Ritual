@@ -3,18 +3,20 @@ import { createClient } from '@/src/core/lib/supabase/server'
 import { LoginForm, DemoLoginButton, SocialLoginButtons } from '@/src/domains/auth/components'
 import { getDemoCredentials } from '@/src/core/auth/demo-account'
 import { loginErrorMessage } from '@/src/core/lib/validation'
+import { safeNextPath } from '@/src/core/auth/mfa'
 
 export const metadata = { title: 'Ingresar | RITUAL' }
 
-export default async function LoginPage({ searchParams }: { searchParams?: Promise<{ demo?: string; error?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams?: Promise<{ demo?: string; error?: string; next?: string }> }) {
     const params = searchParams ? await searchParams : {}
+    const next = safeNextPath(params.next)
     const demoAvailable = getDemoCredentials() !== null
     const errorMessage = loginErrorMessage(params.error)
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
     if (user) {
-        redirect('/')
+        redirect(next)
     }
 
     return (
@@ -34,6 +36,11 @@ export default async function LoginPage({ searchParams }: { searchParams?: Promi
                                     La cuenta demo no está disponible ahora. Probá de nuevo en un rato.
                                 </p>
                             )}
+                            {params.demo === 'rate_limited' && (
+                                <p role="alert" className="font-body text-sm text-ritual-red-hover text-center">
+                                    Demasiados intentos. Esperá un minuto e intentá de nuevo.
+                                </p>
+                            )}
                         </div>
                     )}
                     {demoAvailable && <p className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">O ingresá con tu cuenta</p>}
@@ -42,9 +49,9 @@ export default async function LoginPage({ searchParams }: { searchParams?: Promi
                             {errorMessage}
                         </p>
                     )}
-                    <LoginForm />
+                    <LoginForm next={next} />
                     <div className="mt-5">
-                        <SocialLoginButtons />
+                        <SocialLoginButtons nextPath={next} />
                     </div>
                 </div>
                 <div className="border-t border-dashed border-ritual-border mt-0" />

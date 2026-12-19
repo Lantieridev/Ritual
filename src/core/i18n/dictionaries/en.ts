@@ -249,4 +249,28 @@ export const en: Dictionary = {
   expenses: {
     offlineQueuedNotice: "Saved on your device. It will sync when you're back online.",
   },
+  venueSuggestions: {
+    title: "At your venues",
+    note: "Upcoming shows at the venues you've visited most",
+    viewAll: "View all",
+    visitsSuffix: "shows attended",
+  },
+  festivals: {
+    lineup: {
+      badgeSeen: "Seen",
+      badgeWishlist: "Wishlist",
+    },
+  },
+  eventDetail: {
+    directions: "Directions",
+  },
+  pwa: {
+    installNudge: {
+      title: "Install RITUAL",
+      description: "Add it to your home screen for quick offline access at shows.",
+      iosHint: "Tap Share and then \"Add to Home Screen\".",
+      install: "Install",
+      dismiss: "Dismiss",
+    },
+  },
 };

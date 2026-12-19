@@ -14,6 +14,8 @@ function makeStats(overrides: Partial<StatsData> = {}): StatsData {
         uniqueCountries: [],
         showsByYear: {},
         topArtists: [],
+        topCities: [],
+        artistDiscovery: { firstTime: 0, repeat: 0 },
         topVenues: [],
         averageRating: null,
         totalRated: 0,

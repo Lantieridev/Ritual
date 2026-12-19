@@ -247,6 +247,30 @@ export const esAR = {
   expenses: {
     offlineQueuedNotice: "Guardado en tu dispositivo. Se sincroniza cuando vuelva la señal.",
   },
+  venueSuggestions: {
+    title: "En tus salas",
+    note: "Próximos shows en los lugares donde más fuiste",
+    viewAll: "Ver todo",
+    visitsSuffix: "shows vistos",
+  },
+  festivals: {
+    lineup: {
+      badgeSeen: "Visto",
+      badgeWishlist: "Wishlist",
+    },
+  },
+  eventDetail: {
+    directions: "Cómo llegar",
+  },
+  pwa: {
+    installNudge: {
+      title: "Instalá RITUAL",
+      description: "Agregala a tu pantalla de inicio para acceder rápido y sin conexión en los recitales.",
+      iosHint: "Tocá Compartir y después \"Agregar a inicio\".",
+      install: "Instalar",
+      dismiss: "Cerrar",
+    },
+  },
 } as const;
 
 type DeepStringify<T> = {

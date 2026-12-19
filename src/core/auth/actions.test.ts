@@ -15,9 +15,11 @@ vi.mock('next/headers', () => ({
   headers: vi.fn(async () => new Headers()),
 }))
 
+const rateLimit = vi.hoisted(() => ({ allowed: true }))
+
 vi.mock('@/src/core/lib/rate-limit', () => ({
   createRateLimiter: () => ({
-    check: () => ({ allowed: true, remaining: 10, resetAt: 0 }),
+    check: () => ({ allowed: rateLimit.allowed, remaining: 10, resetAt: 0 }),
   }),
   getClientIpFromHeaders: () => '127.0.0.1',
 }))
@@ -99,6 +101,33 @@ describe('login', () => {
     await login(null, makeFormData({ email: 'martin@example.com', password: 'secret123' }))
 
     expect(mockRedirect).toHaveBeenCalledWith('/')
+  })
+
+  it('goes to the validated next path on success', async () => {
+    const supabase = makeSupabase({})
+    mockCreateClient.mockReturnValue(Promise.resolve(supabase))
+
+    await login(null, makeFormData({ email: 'martin@example.com', password: 'secret123', next: '/profile?tab=stats' }))
+
+    expect(mockRedirect.mock.calls[0]).toEqual(['/profile?tab=stats'])
+  })
+
+  it('ignores an external next and goes home', async () => {
+    const supabase = makeSupabase({})
+    mockCreateClient.mockReturnValue(Promise.resolve(supabase))
+
+    await login(null, makeFormData({ email: 'martin@example.com', password: 'secret123', next: '//evil.example' }))
+
+    expect(mockRedirect.mock.calls[0]).toEqual(['/'])
+  })
+
+  it('carries next through the second-factor challenge', async () => {
+    const supabase = makeSupabase({ signInUser: { id: 'u1', app_metadata: {}, factors: [{ factor_type: 'totp', status: 'verified' }] } })
+    mockCreateClient.mockReturnValue(Promise.resolve(supabase))
+
+    await login(null, makeFormData({ email: 'martin@example.com', password: 'secret123', next: '/profile' }))
+
+    expect(mockRedirect.mock.calls[0]).toEqual(['/login/mfa?next=%2Fprofile'])
   })
 
   it('returns a sanitized error and does not redirect on invalid credentials', async () => {
@@ -283,6 +312,20 @@ describe('requestPasswordReset', () => {
     expect(result).toEqual({
       success: 'Si el email está registrado, te enviamos las instrucciones para restablecer tu contraseña.',
     })
+  })
+
+  it('refuses without sending an email once the caller is rate limited', async () => {
+    const supabase = makeSupabase({})
+    mockCreateClient.mockReturnValue(Promise.resolve(supabase))
+    rateLimit.allowed = false
+    try {
+      const result = await requestPasswordReset(null, makeFormData({ email: 'martin@example.com' }))
+
+      expect(result).toEqual({ error: 'Demasiados intentos. Esperá un minuto e intentá de nuevo.' })
+      expect(supabase.auth.resetPasswordForEmail).not.toHaveBeenCalled()
+    } finally {
+      rateLimit.allowed = true
+    }
   })
 
   it('returns sanitized error when resetPasswordForEmail fails', async () => {

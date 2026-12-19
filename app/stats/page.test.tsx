@@ -30,6 +30,11 @@ const STATS: StatsData = {
         { name: 'Divididos', count: 7 },
         { name: 'Las Pelotas', count: 5 },
     ],
+    topCities: [
+        { name: 'CABA', count: 35 },
+        { name: 'La Plata', count: 5 },
+    ],
+    artistDiscovery: { firstTime: 17, repeat: 27 },
     topVenues: [],
     averageRating: 4.2,
     totalRated: 31,
@@ -94,6 +99,15 @@ describe('Números', () => {
         expect(within(repeated).getByText('Divididos')).toBeInTheDocument()
         expect(screen.getByText('19 de 32')).toBeInTheDocument()
         expect(screen.getByRole('img', { name: '59% de los shows con protección auditiva' })).toBeInTheDocument()
+    })
+
+    it('renders first-time vs repeat artist ratio and top cities breakdown', async () => {
+        await renderPage()
+        expect(screen.getByText('39% primera vez (17)')).toBeInTheDocument()
+        expect(screen.getByText('61% repetidos (27)')).toBeInTheDocument()
+        expect(screen.getByRole('img', { name: '39% primera vez, 61% repetidos' })).toBeInTheDocument()
+        expect(screen.getByText('Top 5 ciudades')).toBeInTheDocument()
+        expect(screen.getByText('35')).toBeInTheDocument()
     })
 
     it('labels the record year and shows upcoming shows as "attended + upcoming"', async () => {

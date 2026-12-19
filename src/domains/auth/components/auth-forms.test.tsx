@@ -36,6 +36,19 @@ describe('Auth forms', () => {
       expect(loginMock).toHaveBeenCalledTimes(1)
     })
 
+    it('submits the next path along with the credentials', async () => {
+      loginMock.mockResolvedValue({ error: 'x' })
+      render(<LoginForm next="/profile" />)
+
+      await userEvent.type(screen.getByLabelText(/Email/i), 'user@example.com')
+      await userEvent.type(screen.getByLabelText(/Contraseña/i), 'secret123')
+      await userEvent.click(screen.getByRole('button', { name: 'Cortar y entrar' }))
+
+      await waitFor(() => expect(loginMock).toHaveBeenCalledTimes(1))
+      const formData = loginMock.mock.calls[0][1] as FormData
+      expect(formData.get('next')).toBe('/profile')
+    })
+
     it('renders links to forgot-password and signup', () => {
       render(<LoginForm />)
       expect(screen.getByRole('link', { name: /¿Olvidaste tu contraseña\?/i })).toHaveAttribute('href', '/forgot-password')
