@@ -31,6 +31,8 @@ import { getDemoArtwork, isDemoId } from '@/src/domains/demo/data'
 import { Poster, dateLines } from '@/src/core/components/ui/Poster'
 import { PhotoCredit } from '@/src/core/components/ui/PhotoCredit'
 import { pickHeroPicture } from '@/src/domains/events/hero-picture'
+import { getEventDiscoverySources } from '@/src/domains/events/discovery/event-source'
+import { createClient } from '@/src/core/lib/supabase/server'
 import { getServerDictionary } from '@/src/core/i18n/server'
 import { buildVenueDirectionsUrl } from '@/src/domains/venues/directions'
 import { getArtistImage } from '@/src/core/lib/artist-image'
@@ -196,6 +198,9 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
   // Sample shows never happened: nothing about them goes to search engines.
   const jsonLd = isDemo ? null : generateEventJsonLd(event)
   const expensesDefaultDate = String(event.date).slice(0, 10)
+  const discoverySources = isDemo
+    ? []
+    : await getEventDiscoverySources(await createClient(), event.id)
 
   // Modo recital activo — issue #9. La ventana se resuelve contra el rango
   // real del show (el festival completo si el evento es un día de uno) y con
@@ -292,6 +297,38 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
         {isDemo && (
           <p className="font-body italic text-sm text-ritual-gray-text">
             Show de muestra: ni la fecha ni la reseña son reales.
+          </p>
+        )}
+
+        {discoverySources.length > 0 && (
+          <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text">
+            {dict.discoverySource.label}:{' '}
+            {discoverySources.map((src, idx) => {
+              const label =
+                src.source === 'linktree'
+                  ? dict.discoverySource.linktree
+                  : src.source === 'official_website'
+                    ? dict.discoverySource.officialWebsite
+                    : dict.discoverySource.externalSource
+              const href = safeHref(src.sourceUrl)
+              return (
+                <span key={src.sourceUrl}>
+                  {idx > 0 ? ' · ' : ''}
+                  {href ? (
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline hover:text-ritual-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ritual-bone"
+                    >
+                      {label}
+                    </a>
+                  ) : (
+                    label
+                  )}
+                </span>
+              )
+            })}
           </p>
         )}
 

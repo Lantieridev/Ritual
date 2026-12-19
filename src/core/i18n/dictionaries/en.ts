@@ -311,4 +311,10 @@ export const en: Dictionary = {
       dismiss: "Dismiss",
     },
   },
+  discoverySource: {
+    label: "Discovered from",
+    officialWebsite: "Official website",
+    linktree: "Linktree",
+    externalSource: "External source",
+  },
 };
