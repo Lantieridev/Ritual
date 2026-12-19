@@ -144,6 +144,9 @@ export async function signout() {
 }
 
 export async function requestPasswordReset(prevState: AuthActionState, formData: FormData) {
+    if (!(await checkAuthRateLimit())) {
+        return { error: RATE_LIMIT_ERROR }
+    }
     const supabase = await createClient()
 
     const email = formData.get('email') as string
