@@ -9,7 +9,8 @@ const CHUNKS_DIR = path.join(NEXT_STATIC, 'chunks');
 // JS re-measured 2026-12-10: 50 chunks (1,290,547 B) with the guest hero ticket back; budget keeps ~3% headroom.
 const MAX_FONT_FILES = 13;
 const MAX_FONT_BYTES = 144 * 1024;
-const MAX_JS_BYTES = 1300 * 1024;
+// JS re-measured 2026-12-19: 50 chunks (1,337,034 B) after ticket wallet QR, ticket status, and companions; budget keeps ~2.6% headroom.
+const MAX_JS_BYTES = 1340 * 1024;
 
 function sumFiles(dir, ext) {
   if (!fs.existsSync(dir)) {
