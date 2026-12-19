@@ -283,6 +283,12 @@ export const esAR = {
   },
   eventDetail: {
     directions: "Cómo llegar",
+    locationCheckin: {
+      button: "Check-in en el venue",
+      checking: "Verificando ubicación...",
+      outsideRadius: "No parecés estar cerca del venue. Podés marcar «Fui» manualmente.",
+      unavailable: "No se pudo obtener tu ubicación. Podés marcar «Fui» manualmente.",
+    },
   },
   pwa: {
     installNudge: {

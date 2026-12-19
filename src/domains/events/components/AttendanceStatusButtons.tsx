@@ -2,7 +2,10 @@
 
 import { useState, useTransition } from 'react'
 import { isPastEvent } from '@/src/core/lib/dates'
+import { useDictionary } from '@/src/core/i18n'
+import type { LatLng } from '@/src/core/lib/geo'
 import { allowedStatuses, statusLabel } from '@/src/domains/events/attendance-rules'
+import { isShowDay, isWithinVenueRadius } from '@/src/domains/events/location-checkin'
 import { setAttendanceStatus, removeAttendance, setTicket } from '@/src/domains/events/attendance-actions'
 import type { AttendanceStatus } from '@/src/domains/events/attendance-actions'
 
@@ -12,6 +15,7 @@ interface StatusButtonProps {
     eventDate: string
     hasTicket?: boolean
     zone?: string | null
+    venueCoords?: LatLng | null
 }
 
 /**
@@ -26,12 +30,21 @@ export function AttendanceStatusButtons({
     eventDate,
     hasTicket = false,
     zone = null,
+    venueCoords = null,
 }: StatusButtonProps) {
+    const dict = useDictionary()
     const [activeStatus, setActiveStatus] = useState<AttendanceStatus | null>(currentStatus)
+    const [prevCurrentStatus, setPrevCurrentStatus] = useState<AttendanceStatus | null>(currentStatus)
+    if (currentStatus !== prevCurrentStatus) {
+        setPrevCurrentStatus(currentStatus)
+        setActiveStatus(currentStatus)
+    }
     const [ticketOwned, setTicketOwned] = useState<boolean>(hasTicket)
     const [zoneInput, setZoneInput] = useState<string>(zone ?? '')
     const [loadingStatus, setLoadingStatus] = useState<AttendanceStatus | null>(null)
     const [loadingTicket, setLoadingTicket] = useState(false)
+    const [checkingIn, setCheckingIn] = useState(false)
+    const [checkinNotice, setCheckinNotice] = useState<string | null>(null)
     const [error, setError] = useState<string | null>(null)
     const [, startTransition] = useTransition()
 
@@ -96,6 +109,54 @@ export function AttendanceStatusButtons({
     }
 
     const canHaveTicket = !isPast && (activeStatus === 'going' || activeStatus === 'went')
+    const canLocationCheckin =
+        isShowDay(eventDate) &&
+        Boolean(venueCoords) &&
+        activeStatus !== 'went' &&
+        typeof navigator !== 'undefined' &&
+        Boolean(navigator.geolocation)
+
+    function handleLocationCheckin() {
+        if (!venueCoords || checkingIn || loadingStatus) return
+        if (typeof navigator === 'undefined' || !navigator.geolocation) {
+            setCheckinNotice(dict.eventDetail.locationCheckin.unavailable)
+            return
+        }
+
+        setCheckingIn(true)
+        setCheckinNotice(null)
+        setError(null)
+
+        navigator.geolocation.getCurrentPosition(
+            (position) => {
+                const userLocation: LatLng = {
+                    lat: position.coords.latitude,
+                    lng: position.coords.longitude,
+                }
+                if (!isWithinVenueRadius(userLocation, venueCoords)) {
+                    setCheckingIn(false)
+                    setCheckinNotice(dict.eventDetail.locationCheckin.outsideRadius)
+                    return
+                }
+
+                const previous = activeStatus
+                setActiveStatus('went')
+                startTransition(async () => {
+                    const result = await setAttendanceStatus(eventId, 'went')
+                    if (result.error) {
+                        setActiveStatus(previous)
+                        setError(result.error)
+                    }
+                    setCheckingIn(false)
+                })
+            },
+            () => {
+                setCheckingIn(false)
+                setCheckinNotice(dict.eventDetail.locationCheckin.unavailable)
+            },
+            { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 },
+        )
+    }
 
     return (
         <div>
@@ -149,6 +210,28 @@ export function AttendanceStatusButtons({
                         />
                     )}
                 </div>
+            )}
+
+            {canLocationCheckin && (
+                <div className="mt-3">
+                    <button
+                        type="button"
+                        disabled={checkingIn || Boolean(loadingStatus)}
+                        aria-busy={checkingIn}
+                        onClick={handleLocationCheckin}
+                        className="px-3 py-2 border border-ritual-border font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-bone hover:border-ritual-red hover:bg-ritual-surface transition-colors disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                        {checkingIn
+                            ? dict.eventDetail.locationCheckin.checking
+                            : dict.eventDetail.locationCheckin.button}
+                    </button>
+                </div>
+            )}
+
+            {checkinNotice && (
+                <p role="status" className="mt-2 font-body text-xs text-ritual-gray-text">
+                    {checkinNotice}
+                </p>
             )}
 
             {error && (
