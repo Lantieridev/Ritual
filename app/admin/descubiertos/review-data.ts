@@ -1,5 +1,13 @@
 /** Pure helpers for the discovered-events review screen: matching, formatting and fact-check links. */
 
+export type MatchConfidence = 'exact' | 'high' | 'medium'
+
+export interface EntityMatch {
+  id: string
+  name: string
+  confidence: MatchConfidence
+}
+
 export interface DiscoveredEventRow {
   id: string
   artist_name: string
@@ -17,6 +25,10 @@ export interface DiscoveredEventRow {
   is_new_artist: boolean
   spotify_id: string | null
   venue_website: string | null
+  /** Auto-matched existing artist with confidence indicator. */
+  matched_artist: EntityMatch | null
+  /** Auto-matched existing venue with confidence indicator. */
+  matched_venue: EntityMatch | null
   /** Other sources that detected the same artist on the same day. */
   other_sources: string[]
   /** All source evidence links for this discovered event. */
@@ -166,14 +178,107 @@ export interface RawDiscovered {
   first_seen_at: string
 }
 
+/** Dice coefficient on character bigrams of normalized keys (0..1). */
+function bigramSimilarity(a: string, b: string): number {
+  if (a === b) return 1
+  if (a.length < 2 || b.length < 2) return 0
+  const bigrams = new Map<string, number>()
+  for (let i = 0; i < a.length - 1; i++) {
+    const bg = a.slice(i, i + 2)
+    bigrams.set(bg, (bigrams.get(bg) ?? 0) + 1)
+  }
+  let hits = 0
+  for (let i = 0; i < b.length - 1; i++) {
+    const bg = b.slice(i, i + 2)
+    const count = bigrams.get(bg) ?? 0
+    if (count > 0) {
+      hits++
+      bigrams.set(bg, count - 1)
+    }
+  }
+  return (2 * hits) / (a.length - 1 + (b.length - 1))
+}
+
+function scoreNameMatch(queryKey: string, candidateKey: string): MatchConfidence | null {
+  if (!queryKey || !candidateKey) return null
+  if (queryKey === candidateKey) return 'exact'
+  if (
+    queryKey.length >= 4 &&
+    candidateKey.length >= 4 &&
+    (queryKey.includes(candidateKey) || candidateKey.includes(queryKey))
+  ) {
+    return 'high'
+  }
+  const sim = bigramSimilarity(queryKey, candidateKey)
+  if (sim >= 0.85) return 'high'
+  if (sim >= 0.7) return 'medium'
+  return null
+}
+
+const CONFIDENCE_RANK: Record<MatchConfidence, number> = { exact: 3, high: 2, medium: 1 }
+
+export function matchArtist(
+  artistName: string,
+  artistId: string | null,
+  artists: Array<{ id: string; name?: string | null; status: string | null; spotify_id: string | null }>
+): EntityMatch | null {
+  if (artistId) {
+    const linked = artists.find((a) => a.id === artistId)
+    if (linked) {
+      return { id: linked.id, name: linked.name ?? artistName, confidence: 'exact' }
+    }
+  }
+  const key = discoveryKey(artistName)
+  if (!key) return null
+
+  let best: { match: EntityMatch; rank: number } | null = null
+  for (const artist of artists) {
+    if (!artist.name) continue
+    const confidence = scoreNameMatch(key, discoveryKey(artist.name))
+    if (!confidence) continue
+    const rank = CONFIDENCE_RANK[confidence]
+    if (!best || rank > best.rank) {
+      best = { match: { id: artist.id, name: artist.name, confidence }, rank }
+      if (confidence === 'exact') break
+    }
+  }
+  return best?.match ?? null
+}
+
+export function matchVenue(
+  venueName: string | null,
+  city: string | null,
+  venues: Array<{ id?: string; name: string; city?: string | null; website?: string | null }>
+): EntityMatch | null {
+  const key = discoveryKey(venueName)
+  if (!key) return null
+  const cityKey = discoveryKey(city)
+
+  let best: { match: EntityMatch; score: number } | null = null
+  for (const venue of venues) {
+    const confidence = scoreNameMatch(key, discoveryKey(venue.name))
+    if (!confidence) continue
+    const sameCity = cityKey && venue.city && discoveryKey(venue.city) === cityKey ? 1 : 0
+    const score = CONFIDENCE_RANK[confidence] * 2 + sameCity
+    if (!best || score > best.score) {
+      best = {
+        match: { id: venue.id ?? discoveryKey(venue.name), name: venue.name, confidence },
+        score,
+      }
+    }
+  }
+  return best?.match ?? null
+}
+
 export function buildReviewRows(
   raw: RawDiscovered[],
-  artists: Array<{ id: string; status: string | null; spotify_id: string | null }>,
-  venues: Array<{ name: string; website?: string | null }>,
+  artists: Array<{ id: string; name?: string | null; status: string | null; spotify_id: string | null }>,
+  venues: Array<{ id?: string; name: string; city?: string | null; website?: string | null }>,
   catalogue: Array<{ id: string; date: string; artistIds: string[] }>,
   eventSources: Array<{ discovered_event_id: string; source: string; source_url: string }> = []
 ): DiscoveredEventRow[] {
   const artistById = new Map(artists.map((a) => [a.id, a]))
+  const venueById = new Map(venues.map((v) => [v.id ?? discoveryKey(v.name), v]))
   const websiteByKey = new Map(
     venues.filter((v) => safeUrl(v.website)).map((v) => [discoveryKey(v.name), v.website as string])
   )
@@ -185,7 +290,11 @@ export function buildReviewRows(
   }
 
   return raw.map(({ artist_id, artist_key, raw_title, ...row }) => {
-    const artist = artist_id ? artistById.get(artist_id) : undefined
+    const matched_artist = matchArtist(row.artist_name, artist_id, artists)
+    const matched_venue = matchVenue(row.venue_name, row.city, venues)
+    const resolvedArtistId = artist_id ?? matched_artist?.id ?? null
+    const artist = resolvedArtistId ? artistById.get(resolvedArtistId) : undefined
+    const matchedVenueRecord = matched_venue ? venueById.get(matched_venue.id) : undefined
     const others = raw.filter(
       (o) =>
         o.id !== row.id &&
@@ -209,8 +318,8 @@ export function buildReviewRows(
         ...sources.map((s) => s.source).filter((s) => s.toLowerCase() !== row.source.toLowerCase()),
       ])
     ).sort()
-    const match = artist_id
-      ? catalogue.find((e) => e.artistIds.includes(artist_id) && argentinaDay(e.date) === row.event_day)
+    const match = resolvedArtistId
+      ? catalogue.find((e) => e.artistIds.includes(resolvedArtistId) && argentinaDay(e.date) === row.event_day)
       : undefined
 
     return {
@@ -218,7 +327,11 @@ export function buildReviewRows(
       raw_title: raw_title ?? null,
       is_new_artist: artist ? artist.status === 'unverified' : true,
       spotify_id: artist?.spotify_id ?? null,
-      venue_website: websiteByKey.get(discoveryKey(row.venue_name)) ?? null,
+      venue_website:
+        websiteByKey.get(discoveryKey(row.venue_name)) ??
+        (safeUrl(matchedVenueRecord?.website) ? (matchedVenueRecord?.website as string) : null),
+      matched_artist,
+      matched_venue,
       other_sources: otherSources,
       sources,
       catalogue_event_id: row.matched_event_id ?? match?.id ?? null,

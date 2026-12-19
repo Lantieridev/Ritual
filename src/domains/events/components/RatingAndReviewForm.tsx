@@ -1,8 +1,31 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import { saveMemory } from '@/src/domains/events/attendance-actions'
+import { useMutation, gql } from 'urql'
+import { unwrapMutation } from '@/src/graphql/mutation-result'
 import { StarRating } from '@/src/core/components/ui'
+
+const SaveMemoryMutation = gql`
+  mutation SaveMemory(
+    $eventId: ID!
+    $rating: Int
+    $review: String
+    $notes: String
+    $usedEarProtection: Boolean
+    $zone: String
+  ) {
+    saveMemory(
+      eventId: $eventId
+      rating: $rating
+      review: $review
+      notes: $notes
+      usedEarProtection: $usedEarProtection
+      zone: $zone
+    ) {
+      error
+    }
+  }
+`
 
 interface RatingAndReviewFormProps {
     eventId: string
@@ -36,20 +59,26 @@ export function RatingAndReviewForm({
     const [saved, setSaved] = useState(false)
     const [error, setError] = useState<string | null>(null)
     const [isPending, startTransition] = useTransition()
+    const [, saveMemory] = useMutation(SaveMemoryMutation)
 
     function handleSubmit(e: React.FormEvent) {
         e.preventDefault()
         setSaved(false)
         setError(null)
         startTransition(async () => {
-            const result = await saveMemory(eventId, {
-                rating: rating > 0 ? rating : undefined,
-                review: review.trim() || undefined,
-                notes: notes.trim() || undefined,
-                usedEarProtection: usedEarProtection ?? undefined,
-                zone: zone.trim() || undefined,
-            })
-            if (result?.error) {
+            const result = unwrapMutation(
+                await saveMemory({
+                    eventId,
+                    rating: rating > 0 ? rating : undefined,
+                    review: review.trim() || undefined,
+                    notes: notes.trim() || undefined,
+                    usedEarProtection: usedEarProtection ?? undefined,
+                    zone: zone.trim() || undefined,
+                }),
+                'saveMemory',
+                'No se pudo guardar la memoria.'
+            )
+            if (result.error) {
                 setError(result.error)
             } else {
                 setSaved(true)

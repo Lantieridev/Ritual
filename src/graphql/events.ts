@@ -392,6 +392,8 @@ builder.mutationField('saveMemory', (t) =>
             rating: t.arg.int(),
             review: t.arg.string(),
             notes: t.arg.string(),
+            usedEarProtection: t.arg.boolean(),
+            zone: t.arg.string(),
         },
         resolve: async (_root, args) =>
             toMutationResult(
@@ -399,6 +401,8 @@ builder.mutationField('saveMemory', (t) =>
                     rating: args.rating ?? undefined,
                     review: args.review ?? undefined,
                     notes: args.notes ?? undefined,
+                    usedEarProtection: args.usedEarProtection ?? undefined,
+                    zone: args.zone ?? undefined,
                 })
             ),
     })
