@@ -31,6 +31,8 @@ const ROWS: DiscoveredEventRow[] = SHOWS.map(([artist, venue, city, day], i) => 
   venue_website: i < 2 ? 'https://example.com/agenda' : null,
   other_sources: i === 1 ? ['fuente-c.example'] : [],
   catalogue_event_id: null,
+  matched_artist: null,
+  matched_venue: null,
 }))
 
 export function Harness() {

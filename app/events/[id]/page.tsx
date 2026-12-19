@@ -15,7 +15,10 @@ import { DeleteEventAction, EventWeather, EventChat } from '@/src/domains/events
 import { EventExpensesPanel } from '@/src/domains/expenses/components'
 import type { ExpenseWithSplits } from '@/src/domains/expenses/components'
 import { AttendanceStatusButtons } from '@/src/domains/events/components/AttendanceStatusButtons'
+import { parseVenueCoords } from '@/src/domains/events/location-checkin'
 import { RatingAndReviewForm } from '@/src/domains/events/components/RatingAndReviewForm'
+import { CompanionsSection } from '@/src/domains/events/components/CompanionsSection'
+import { getCompanionsForAttendance } from '@/src/domains/events/companions-data'
 import { PhotoGallery } from '@/src/domains/events/components/PhotoGallery'
 import { searchSpotifyArtist, getBestSpotifyImage, isSpotifyConfigured } from '@/src/core/lib/spotify'
 import { generateEventJsonLd } from '@/src/domains/events/jsonld'
@@ -327,6 +330,7 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
               eventDate={event.date}
               hasTicket={attendance?.has_ticket ?? false}
               zone={attendance?.zone ?? null}
+              venueCoords={parseVenueCoords(event.venues)}
             />
           )}
         </section>
@@ -501,6 +505,15 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
               initialUsedEarProtection={attendance?.used_ear_protection}
               initialZone={attendance?.zone}
             />
+            {attendance && userId && (
+              <div className="mt-6 border-t border-ritual-border-subtle pt-6">
+                <CompanionsSection
+                  attendanceId={attendance.id}
+                  initialCompanions={await getCompanionsForAttendance(attendance.id, userId)}
+                  canEdit={true}
+                />
+              </div>
+            )}
           </section>
         )}
 

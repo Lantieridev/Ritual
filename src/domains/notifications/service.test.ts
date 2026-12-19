@@ -80,6 +80,7 @@ describe('notifications service', () => {
             'day_before_reminder',
             'admin_message',
             'artist_event_announced',
+            'weekly_upcoming_digest',
         ])
         expect(views.find((v) => v.type === 'admin_message')).toMatchObject({ inApp: true, email: false })
         expect(views.find((v) => v.type === 'post_show_reminder')).toMatchObject({ inApp: true, email: true })
