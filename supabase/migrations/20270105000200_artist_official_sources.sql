@@ -27,8 +27,8 @@ create policy "Read artist official sources"
 
 create policy "Moderators manage artist official sources"
   on public.artist_official_sources for all to authenticated
-  using ((select public.is_moderator()))
-  with check ((select public.is_moderator()));
+  using ((select public.is_moderator()) and (select public.mfa_satisfied()))
+  with check ((select public.is_moderator()) and (select public.mfa_satisfied()));
 
 -- Allow reading discovered_events that are already matched/approved so the event page
 -- can display the discovery source attribution.
