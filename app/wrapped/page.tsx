@@ -16,6 +16,7 @@ import { getArtistImage } from '@/src/core/lib/artist-image'
 import { getViewer } from '@/src/core/auth/session'
 import { isDemoAccount } from '@/src/core/auth/demo-account'
 import { getDemoArtwork } from '@/src/domains/demo/data'
+import { getServerDictionary } from '@/src/core/i18n/server'
 
 export const metadata: Metadata = {
     title: 'Tu Wrapped | RITUAL',
@@ -32,11 +33,12 @@ export default async function WrappedPage({ searchParams }: PageProps) {
     const selectedYear = parseYearParam(yearParam, currentYear)
 
     const userId = await getCurrentUserId()
-    const [stats, allEvents, allExpenses, profile] = await Promise.all([
+    const [stats, allEvents, allExpenses, profile, { dict }] = await Promise.all([
         getStats(),
         listMyEvents(),
         listExpenses(userId),
         findProfile(userId ?? undefined),
+        getServerDictionary(),
     ])
 
     const {
@@ -48,6 +50,9 @@ export default async function WrappedPage({ searchParams }: PageProps) {
         bestNight,
         availableYears,
         hasData,
+        showMilestones,
+        mostSeenArtist,
+        yearOverYear,
     } = buildWrappedSummary(allEvents, stats, selectedYear)
 
     // Guests and the seeded demo account use the sample photos; everyone else asks the catalogues.
@@ -146,6 +151,71 @@ export default async function WrappedPage({ searchParams }: PageProps) {
                                     }
                                 />
                             </section>
+
+                            <section className="border-t border-ritual-border-subtle pt-6">
+                                <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
+                                    {dict.wrapped.yoyHeading.replace('{year}', String(yearOverYear.previousYear))}
+                                </h2>
+                                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                    {[
+                                        { label: dict.wrapped.yoyShows, metric: yearOverYear.shows },
+                                        { label: dict.wrapped.yoyArtists, metric: yearOverYear.artists },
+                                        { label: dict.wrapped.yoyVenues, metric: yearOverYear.venues },
+                                    ].map(({ label, metric }) => {
+                                        const deltaText = metric.delta > 0 ? `+${metric.delta}` : metric.delta < 0 ? String(metric.delta) : '='
+                                        const deltaColor =
+                                            metric.delta > 0
+                                                ? 'text-emerald-400'
+                                                : metric.delta < 0
+                                                  ? 'text-ritual-red-hover'
+                                                  : 'text-ritual-gray-text'
+                                        return (
+                                            <div key={label} className="border border-ritual-border-subtle p-4">
+                                                <p className="font-label text-ritual-micro uppercase tracking-[0.14em] text-ritual-gray-text">{label}</p>
+                                                <div className="mt-2 flex items-baseline gap-2">
+                                                    <span className="font-figure text-2xl text-ritual-bone">{metric.current}</span>
+                                                    <span className={`font-label text-xs font-semibold ${deltaColor}`}>{deltaText}</span>
+                                                </div>
+                                                <p className="mt-1 font-label text-[11px] text-ritual-gray-text">
+                                                    {dict.wrapped.yoyPrevious.replace('{count}', String(metric.previous))}
+                                                </p>
+                                            </div>
+                                        )
+                                    })}
+                                </div>
+                            </section>
+
+                            {(showMilestones.length > 0 || mostSeenArtist !== null) && (
+                                <section className="border-t border-ritual-border-subtle pt-6">
+                                    <h2 className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
+                                        {dict.wrapped.milestonesHeading}
+                                    </h2>
+                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                        {showMilestones.map((m) => (
+                                            <div key={m.count} className="border border-ritual-border-subtle p-4">
+                                                <p className="font-label text-ritual-micro uppercase tracking-[0.14em] text-ritual-red-hover">
+                                                    {dict.wrapped.nthShowLabel.replace('{count}', String(m.count))}
+                                                </p>
+                                                <p className="mt-1 font-dense font-extrabold text-ritual-bone truncate">
+                                                    {m.eventName ?? formatDate(m.date)}
+                                                </p>
+                                                <p className="mt-1 font-label text-[11px] text-ritual-gray-text">{formatDate(m.date)}</p>
+                                            </div>
+                                        ))}
+                                        {mostSeenArtist && (
+                                            <div className="border border-ritual-border-subtle p-4">
+                                                <p className="font-label text-ritual-micro uppercase tracking-[0.14em] text-ritual-gray-text">
+                                                    {dict.wrapped.mostSeenArtistLabel}
+                                                </p>
+                                                <p className="mt-1 font-dense font-extrabold text-ritual-bone truncate">{mostSeenArtist.name}</p>
+                                                <p className="mt-1 font-label text-[11px] text-ritual-gray-text">
+                                                    {dict.wrapped.mostSeenArtistCount.replace('{count}', String(mostSeenArtist.count))}
+                                                </p>
+                                            </div>
+                                        )}
+                                    </div>
+                                </section>
+                            )}
 
                             {topArtistsThisYear.length > 0 && (
                                 <section>

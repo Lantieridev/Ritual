@@ -249,4 +249,15 @@ export const en: Dictionary = {
   expenses: {
     offlineQueuedNotice: "Saved on your device. It will sync when you're back online.",
   },
+  wrapped: {
+    milestonesHeading: "Milestones",
+    nthShowLabel: "Show #{count}",
+    mostSeenArtistLabel: "Most-seen artist ever",
+    mostSeenArtistCount: "{count} shows total",
+    yoyHeading: "Comparison vs {year}",
+    yoyShows: "Shows",
+    yoyArtists: "Artists",
+    yoyVenues: "Venues",
+    yoyPrevious: "Previous year: {count}",
+  },
 };

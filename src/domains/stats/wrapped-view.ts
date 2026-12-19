@@ -4,6 +4,29 @@ import { aggregateEventStats, festivalSeenAsEvents } from '@/src/domains/stats/a
 import type { StatsData } from '@/src/domains/stats/data'
 import type { EventWithAttendance } from '@/src/domains/events/service'
 
+export const SHOW_MILESTONE_THRESHOLDS = [10, 25, 50, 100] as const
+
+export interface ShowMilestone {
+    count: (typeof SHOW_MILESTONE_THRESHOLDS)[number]
+    eventId: string
+    eventName: string | null
+    date: string
+}
+
+export interface YearOverYearMetric {
+    current: number
+    previous: number
+    delta: number
+}
+
+export interface YearOverYearComparison {
+    previousYear: number
+    hasPreviousYearData: boolean
+    shows: YearOverYearMetric
+    artists: YearOverYearMetric
+    venues: YearOverYearMetric
+}
+
 export interface WrappedSummary {
     /** Shows "fui" del año, ordenados ascendente por fecha — listos para la timeline. */
     attendedThisYear: EventWithAttendance[]
@@ -21,6 +44,9 @@ export interface WrappedSummary {
     firstTimeArtists: number
     firstTimeVenues: number
     firstTimeCities: number
+    showMilestones: ShowMilestone[]
+    mostSeenArtist: { name: string; count: number } | null
+    yearOverYear: YearOverYearComparison
 }
 
 /**
@@ -99,6 +125,62 @@ export function buildWrappedSummary(
     const firstTimeVenues = agg.topVenues.filter((v) => !priorVenues.has(v.name)).length
     const firstTimeCities = [...currentCities].filter((c) => !priorCities.has(c)).length
 
+    const allAttendedChrono = allEvents
+        .filter((ev) => ev.attendance?.[0]?.status === 'went')
+        .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+
+    const showMilestones: ShowMilestone[] = []
+    for (const threshold of SHOW_MILESTONE_THRESHOLDS) {
+        const milestoneEvent = allAttendedChrono[threshold - 1]
+        if (milestoneEvent && eventYear(milestoneEvent.date) === selectedYear) {
+            showMilestones.push({
+                count: threshold,
+                eventId: milestoneEvent.id,
+                eventName: milestoneEvent.name ?? null,
+                date: milestoneEvent.date,
+            })
+        }
+    }
+
+    const topLifetimeArtist = lifetimeStats.topArtists[0]
+    const mostSeenArtist = topLifetimeArtist
+        ? { name: topLifetimeArtist.name, count: topLifetimeArtist.count }
+        : null
+
+    const previousYear = selectedYear - 1
+    const attendedLastYear = allEvents.filter(
+        (ev) => eventYear(ev.date) === previousYear && ev.attendance?.[0]?.status === 'went'
+    )
+    const seenLastYear = (lifetimeStats.festivalSeenArtists ?? []).filter((s) => eventYear(s.date) === previousYear)
+    const lastYearAgg = aggregateEventStats([
+        ...attendedLastYear.map((ev) => ({
+            lineups: ev.lineups?.map((l) => ({ artists: l.artists })) ?? null,
+            venues: ev.venues,
+            rating: ev.attendance?.[0]?.rating ?? null,
+        })),
+        ...festivalSeenAsEvents(seenLastYear, new Set(attendedLastYear.map((ev) => ev.id))),
+    ])
+
+    const yearOverYear: YearOverYearComparison = {
+        previousYear,
+        hasPreviousYearData: attendedLastYear.length > 0,
+        shows: {
+            current: attendedThisYear.length,
+            previous: attendedLastYear.length,
+            delta: attendedThisYear.length - attendedLastYear.length,
+        },
+        artists: {
+            current: agg.uniqueArtists,
+            previous: lastYearAgg.uniqueArtists,
+            delta: agg.uniqueArtists - lastYearAgg.uniqueArtists,
+        },
+        venues: {
+            current: agg.uniqueVenues,
+            previous: lastYearAgg.uniqueVenues,
+            delta: agg.uniqueVenues - lastYearAgg.uniqueVenues,
+        },
+    }
+
     return {
         attendedThisYear,
         uniqueArtists: agg.uniqueArtists,
@@ -114,5 +196,8 @@ export function buildWrappedSummary(
         firstTimeArtists,
         firstTimeVenues,
         firstTimeCities,
+        showMilestones,
+        mostSeenArtist,
+        yearOverYear,
     }
 }
