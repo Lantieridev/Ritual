@@ -124,39 +124,63 @@ export function sanitizeError(error: { message?: string } | null | undefined): s
  * anything unrecognized falls back to a generic message instead of leaking
  * the raw Supabase Auth error text.
  */
+const AUTH_ERROR_MESSAGES = {
+    invalidCredentials: 'Email o contraseña incorrectos.',
+    emailNotConfirmed: 'Confirmá tu email antes de iniciar sesión.',
+    passwordTooShort: 'La contraseña debe tener al menos 6 caracteres.',
+    samePassword: 'La nueva contraseña debe ser diferente a la anterior.',
+    invalidEmail: 'El email no es válido.',
+    rateLimited: 'Demasiados intentos. Probá de nuevo en unos minutos.',
+    invalidLink: 'El enlace de recuperación es inválido o venció. Solicitá uno nuevo.',
+    unexpected: 'Ocurrió un error inesperado. Intentá de nuevo.',
+} as const
+
 export function sanitizeAuthError(error: { message?: string } | null | undefined): string {
     if (!error?.message) return 'Ocurrió un error inesperado.'
 
     const msg = error.message.toLowerCase()
 
     if (msg.includes('invalid login credentials')) {
-        return 'Email o contraseña incorrectos.'
+        return AUTH_ERROR_MESSAGES.invalidCredentials
     }
     if (msg.includes('email not confirmed')) {
-        return 'Confirmá tu email antes de iniciar sesión.'
+        return AUTH_ERROR_MESSAGES.emailNotConfirmed
     }
     if (msg.includes('password should be at least') || msg.includes('password is too short')) {
-        return 'La contraseña debe tener al menos 6 caracteres.'
+        return AUTH_ERROR_MESSAGES.passwordTooShort
     }
     if (msg.includes('same password') || msg.includes('should be different')) {
-        return 'La nueva contraseña debe ser diferente a la anterior.'
+        return AUTH_ERROR_MESSAGES.samePassword
     }
     if (
         msg.includes('unable to validate email address') ||
         msg.includes('invalid email') ||
         (msg.includes('email address') && msg.includes('is invalid'))
     ) {
-        return 'El email no es válido.'
+        return AUTH_ERROR_MESSAGES.invalidEmail
     }
     if (msg.includes('rate limit') || msg.includes('too many requests')) {
-        return 'Demasiados intentos. Probá de nuevo en unos minutos.'
+        return AUTH_ERROR_MESSAGES.rateLimited
     }
     if (msg.includes('token') || msg.includes('expired') || msg.includes('session') || msg.includes('jwt')) {
-        return 'El enlace de recuperación es inválido o venció. Solicitá uno nuevo.'
+        return AUTH_ERROR_MESSAGES.invalidLink
     }
 
     if (process.env.NODE_ENV === 'development') return error.message
-    return 'Ocurrió un error inesperado. Intentá de nuevo.'
+    return AUTH_ERROR_MESSAGES.unexpected
+}
+
+const KNOWN_AUTH_ERROR_MESSAGES = new Set<string>(Object.values(AUTH_ERROR_MESSAGES))
+
+/**
+ * The message the login page shows for its `?error=` param. Anyone can craft
+ * that URL, so only codes and messages this app produces are rendered;
+ * anything else becomes the generic message instead of being echoed.
+ */
+export function loginErrorMessage(param: string | undefined): string | null {
+    if (!param) return null
+    if (param === 'oauth_cancelled') return 'Cancelaste el inicio de sesión. Podés intentar de nuevo cuando quieras.'
+    return KNOWN_AUTH_ERROR_MESSAGES.has(param) ? param : AUTH_ERROR_MESSAGES.unexpected
 }
 
 /**

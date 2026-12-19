@@ -2,12 +2,14 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/src/core/lib/supabase/server'
 import { LoginForm, DemoLoginButton, SocialLoginButtons } from '@/src/domains/auth/components'
 import { getDemoCredentials } from '@/src/core/auth/demo-account'
+import { loginErrorMessage } from '@/src/core/lib/validation'
 
 export const metadata = { title: 'Ingresar | RITUAL' }
 
 export default async function LoginPage({ searchParams }: { searchParams?: Promise<{ demo?: string; error?: string }> }) {
     const params = searchParams ? await searchParams : {}
     const demoAvailable = getDemoCredentials() !== null
+    const errorMessage = loginErrorMessage(params.error)
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
@@ -35,11 +37,9 @@ export default async function LoginPage({ searchParams }: { searchParams?: Promi
                         </div>
                     )}
                     {demoAvailable && <p className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-4">O ingresá con tu cuenta</p>}
-                    {params.error && (
+                    {errorMessage && (
                         <p role="alert" className="mb-4 border border-ritual-red/20 bg-ritual-red/10 p-3 font-body text-sm text-ritual-red-hover">
-                            {params.error === 'oauth_cancelled'
-                                ? 'Cancelaste el inicio de sesión. Podés intentar de nuevo cuando quieras.'
-                                : params.error}
+                            {errorMessage}
                         </p>
                     )}
                     <LoginForm />
