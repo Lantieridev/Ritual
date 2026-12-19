@@ -74,7 +74,13 @@ describe('notifications service', () => {
 
         const views = await getMyNotificationPreferences()
 
-        expect(views.map((v) => v.type)).toEqual(['moderation_rejected', 'post_show_reminder', 'admin_message', 'artist_event_announced'])
+        expect(views.map((v) => v.type)).toEqual([
+            'moderation_rejected',
+            'post_show_reminder',
+            'day_before_reminder',
+            'admin_message',
+            'artist_event_announced',
+        ])
         expect(views.find((v) => v.type === 'admin_message')).toMatchObject({ inApp: true, email: false })
         expect(views.find((v) => v.type === 'post_show_reminder')).toMatchObject({ inApp: true, email: true })
     })
