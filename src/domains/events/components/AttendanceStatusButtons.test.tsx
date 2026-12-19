@@ -9,10 +9,20 @@ const mockRemoveAttendance = vi.fn()
 const mockSetTicket = vi.fn()
 const mockSetTicketStatus = vi.fn()
 
+vi.mock('urql', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('urql')>()
+  return {
+    ...actual,
+    useMutation: (query: { definitions?: Array<{ name?: { value?: string } }> }) => {
+      const opName = query?.definitions?.[0]?.name?.value
+      if (opName === 'RemoveAttendance') return [{ fetching: false }, mockRemoveAttendance]
+      if (opName === 'SetTicket') return [{ fetching: false }, mockSetTicket]
+      return [{ fetching: false }, mockSetAttendanceStatus]
+    },
+  }
+})
+
 vi.mock('@/src/domains/events/attendance-actions', () => ({
-  setAttendanceStatus: (...args: unknown[]) => mockSetAttendanceStatus(...args),
-  removeAttendance: (...args: unknown[]) => mockRemoveAttendance(...args),
-  setTicket: (...args: unknown[]) => mockSetTicket(...args),
   setTicketStatus: (...args: unknown[]) => mockSetTicketStatus(...args),
 }))
 
@@ -36,13 +46,13 @@ describe('AttendanceStatusButtons', () => {
   })
 
   it('offers "No voy" on future shows and stores it as missed', async () => {
-    mockSetAttendanceStatus.mockResolvedValue({})
+    mockSetAttendanceStatus.mockResolvedValue({ data: { setAttendanceStatus: { error: null } } })
     render(<AttendanceStatusButtons eventId="e1" currentStatus={null} eventDate={FUTURE_DATE} />)
 
     await userEvent.click(screen.getByRole('button', { name: 'No voy' }))
 
     await waitFor(() => {
-      expect(mockSetAttendanceStatus).toHaveBeenCalledWith('e1', 'missed')
+      expect(mockSetAttendanceStatus).toHaveBeenCalledWith({ eventId: 'e1', status: 'missed' })
     })
     expect(mockRemoveAttendance).not.toHaveBeenCalled()
   })
@@ -70,19 +80,19 @@ describe('AttendanceStatusButtons', () => {
   })
 
   it('calls setAttendanceStatus and marks the option active on success', async () => {
-    mockSetAttendanceStatus.mockResolvedValue({})
+    mockSetAttendanceStatus.mockResolvedValue({ data: { setAttendanceStatus: { error: null } } })
     render(<AttendanceStatusButtons eventId="e1" currentStatus={null} eventDate={FUTURE_DATE} />)
 
     await userEvent.click(screen.getByRole('button', { name: 'Voy' }))
 
-    expect(mockSetAttendanceStatus).toHaveBeenCalledWith('e1', 'going')
+    expect(mockSetAttendanceStatus).toHaveBeenCalledWith({ eventId: 'e1', status: 'going' })
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Voy' })).toHaveClass('bg-ritual-red')
     })
   })
 
   it('does not mark the option active when the action returns an error', async () => {
-    mockSetAttendanceStatus.mockResolvedValue({ error: 'boom' })
+    mockSetAttendanceStatus.mockResolvedValue({ data: { setAttendanceStatus: { error: 'boom' } } })
     render(<AttendanceStatusButtons eventId="e1" currentStatus={null} eventDate={FUTURE_DATE} />)
 
     await userEvent.click(screen.getByRole('button', { name: 'Voy' }))
@@ -94,7 +104,7 @@ describe('AttendanceStatusButtons', () => {
   })
 
   it('calls removeAttendance and clears the active state when clicking the already active button', async () => {
-    mockRemoveAttendance.mockResolvedValue({})
+    mockRemoveAttendance.mockResolvedValue({ data: { removeAttendance: { error: null } } })
     render(<AttendanceStatusButtons eventId="e1" currentStatus="going" eventDate={FUTURE_DATE} />)
 
     const goingBtn = screen.getByRole('button', { name: 'Voy' })
@@ -102,7 +112,7 @@ describe('AttendanceStatusButtons', () => {
 
     await userEvent.click(goingBtn)
 
-    expect(mockRemoveAttendance).toHaveBeenCalledWith('e1')
+    expect(mockRemoveAttendance).toHaveBeenCalledWith({ eventId: 'e1' })
     expect(mockSetAttendanceStatus).not.toHaveBeenCalled()
     await waitFor(() => {
       expect(goingBtn).toHaveAttribute('aria-pressed', 'false')
@@ -111,7 +121,7 @@ describe('AttendanceStatusButtons', () => {
   })
 
   it('restores the active state when removeAttendance returns an error', async () => {
-    mockRemoveAttendance.mockResolvedValue({ error: 'boom' })
+    mockRemoveAttendance.mockResolvedValue({ data: { removeAttendance: { error: 'boom' } } })
     render(<AttendanceStatusButtons eventId="e1" currentStatus="going" eventDate={FUTURE_DATE} />)
 
     const goingBtn = screen.getByRole('button', { name: 'Voy' })
@@ -208,7 +218,7 @@ describe('AttendanceStatusButtons', () => {
     })
 
     it('marks attendance as went when browser location is within venue radius', async () => {
-      mockSetAttendanceStatus.mockResolvedValue({})
+      mockSetAttendanceStatus.mockResolvedValue({ data: { setAttendanceStatus: { error: null } } })
       mockGeolocation({
         getCurrentPosition: (success) =>
           success({ coords: { latitude: -34.5453, longitude: -58.4498 } } as GeolocationPosition),
@@ -226,7 +236,7 @@ describe('AttendanceStatusButtons', () => {
       await userEvent.click(screen.getByRole('button', { name: 'Check-in en el venue' }))
 
       await waitFor(() => {
-        expect(mockSetAttendanceStatus).toHaveBeenCalledWith('e1', 'went')
+        expect(mockSetAttendanceStatus).toHaveBeenCalledWith({ eventId: 'e1', status: 'went' })
       })
       expect(screen.getByRole('button', { name: 'Fui' })).toHaveAttribute('aria-pressed', 'true')
     })
@@ -253,7 +263,7 @@ describe('AttendanceStatusButtons', () => {
     })
 
     it('shows notice when location permission is denied and keeps manual Fui working', async () => {
-      mockSetAttendanceStatus.mockResolvedValue({})
+      mockSetAttendanceStatus.mockResolvedValue({ data: { setAttendanceStatus: { error: null } } })
       mockGeolocation({
         getCurrentPosition: (_success, error) =>
           error?.({ code: 1, message: 'Denied' } as GeolocationPositionError),
@@ -273,7 +283,7 @@ describe('AttendanceStatusButtons', () => {
 
       await userEvent.click(screen.getByRole('button', { name: 'Fui' }))
       await waitFor(() => {
-        expect(mockSetAttendanceStatus).toHaveBeenCalledWith('e1', 'went')
+        expect(mockSetAttendanceStatus).toHaveBeenCalledWith({ eventId: 'e1', status: 'went' })
       })
     })
   })

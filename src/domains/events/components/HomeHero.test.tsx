@@ -11,12 +11,22 @@ import type { EventWithAttendance } from '@/src/domains/events/service'
 // MobileTabBar, que hace falta acá para disparar la acción hoisted.
 import { setAttendanceStatus, setTicket } from '@/src/domains/events/attendance-actions'
 
+const { mockSetAttendanceStatus, mockSetTicket } = vi.hoisted(() => ({
+  mockSetAttendanceStatus: vi.fn().mockResolvedValue({ data: { setAttendanceStatus: { error: null } } }),
+  mockSetTicket: vi.fn().mockResolvedValue({ data: { setTicket: { error: null } } }),
+}))
+
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }), usePathname: () => '/' }))
 vi.mock('urql', async () => {
   const actual = await vi.importActual<typeof import('urql')>('urql')
   return {
     ...actual,
-    useMutation: () => [{ fetching: false }, vi.fn().mockResolvedValue({ data: {} })],
+    useMutation: (query: { definitions?: Array<{ name?: { value?: string } }> }) => {
+      const opName = query?.definitions?.[0]?.name?.value
+      if (opName === 'SetTicket') return [{ fetching: false }, mockSetTicket]
+      if (opName === 'SetAttendanceStatus') return [{ fetching: false }, mockSetAttendanceStatus]
+      return [{ fetching: false }, vi.fn().mockResolvedValue({ data: {} })]
+    },
   }
 })
 vi.mock('@/src/domains/events/attendance-actions', () => ({
@@ -354,7 +364,7 @@ describe('HomeHero — ticket ownership & attendance states (S1)', () => {
     expect(screen.queryByTestId('hero-ticket-column')).not.toBeInTheDocument()
     const btn = screen.getByRole('button', { name: 'Voy' })
     fireEvent.click(btn)
-    expect(setAttendanceStatus).toHaveBeenCalledWith('e1', 'going')
+    expect(mockSetAttendanceStatus).toHaveBeenCalledWith({ eventId: 'e1', status: 'going' })
   })
 
   it('going without ticket renders draft ticket, "¿Ya la sacaste?", "Ya tengo entrada" calling setTicket, and valid ticket_url', () => {
@@ -369,7 +379,7 @@ describe('HomeHero — ticket ownership & attendance states (S1)', () => {
     const buyLink = screen.getByRole('link', { name: /Comprar entrada/i })
     expect(buyLink).toHaveAttribute('href', 'https://tickets.example.com/divididos')
     fireEvent.click(screen.getByRole('button', { name: /Ya tengo entrada/i }))
-    expect(setTicket).toHaveBeenCalledWith('e1', true)
+    expect(mockSetTicket).toHaveBeenCalledWith({ eventId: 'e1', hasTicket: true })
   })
 
   it('going with has_ticket renders iron TicketEmbed with real zone and omits "Campo general" when zone is empty', () => {

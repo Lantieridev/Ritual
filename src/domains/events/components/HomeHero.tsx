@@ -10,7 +10,13 @@ import { MobileHeroAction } from '@/src/core/components/layout/MobileAction'
 import { routes } from '@/src/core/lib/routes'
 import { formatDate } from '@/src/core/lib/utils'
 import { safeHref } from '@/src/core/lib/validation'
-import { setTicket } from '@/src/domains/events/attendance-actions'
+import { useMutation, gql } from 'urql'
+
+const SetTicketMutation = gql`
+  mutation SetTicket($eventId: ID!, $hasTicket: Boolean!) {
+    setTicket(eventId: $eventId, hasTicket: $hasTicket) { error }
+  }
+`
 import type { HomeHeroState } from '@/src/domains/events/home-view'
 import type { EventWithAttendance } from '@/src/domains/events/service'
 import type { HeroVenueDetails } from '@/src/domains/events/hero-details'
@@ -113,6 +119,7 @@ export function HomeHero({
   const resolvedBg = backgroundImage instanceof Promise ? use(backgroundImage) : backgroundImage
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
+  const [, setTicket] = useMutation(SetTicketMutation)
   const [open, setOpen] = useState(initialOpen)
   // En mobile la acción vive fija abajo y se puede tocar con la página
   // scrolleada: se vuelve al hero para que la entrada se abra a la vista.
@@ -261,7 +268,7 @@ export function HomeHero({
                     disabled={isPending}
                     onClick={() => {
                       startTransition(async () => {
-                        await setTicket(event.id, true)
+                        await setTicket({ eventId: event.id, hasTicket: true })
                         router.refresh()
                       })
                     }}

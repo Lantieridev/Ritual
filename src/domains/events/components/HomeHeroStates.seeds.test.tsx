@@ -2,6 +2,13 @@
 import { describe, it, expect, vi } from 'vitest'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
+vi.mock('urql', async () => {
+  const actual = await vi.importActual<typeof import('urql')>('urql')
+  return {
+    ...actual,
+    useMutation: () => [{ fetching: false }, vi.fn().mockResolvedValue({ data: {} })],
+  }
+})
 import { render, screen, act } from '@testing-library/react'
 import { HomeHero } from '@/src/domains/events/components/HomeHero'
 
