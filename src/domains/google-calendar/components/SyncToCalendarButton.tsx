@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import { useI18n } from '@/src/core/i18n/client'
+import { useDictionary } from '@/src/core/i18n/client'
 
 interface SyncToCalendarButtonProps {
     eventId: string
@@ -10,7 +10,7 @@ interface SyncToCalendarButtonProps {
 }
 
 export function SyncToCalendarButton({ eventId, isConnected }: SyncToCalendarButtonProps) {
-    const { t } = useI18n()
+    const t = useDictionary()
     const [status, setStatus] = useState<'idle' | 'syncing' | 'synced' | 'error'>('idle')
     const [errorMessage, setErrorMessage] = useState<string | null>(null)
 

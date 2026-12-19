@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useI18n } from '@/src/core/i18n/client'
+import { useDictionary } from '@/src/core/i18n/client'
 
 interface GoogleCalendarSectionProps {
     initialConnected: boolean
@@ -9,7 +9,7 @@ interface GoogleCalendarSectionProps {
 }
 
 export function GoogleCalendarSection({ initialConnected, oauthStatus }: GoogleCalendarSectionProps) {
-    const { t } = useI18n()
+    const t = useDictionary()
     const [connected, setConnected] = useState(initialConnected)
     const [disconnecting, setDisconnecting] = useState(false)
     const [error, setError] = useState<string | null>(null)
