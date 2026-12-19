@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
-import { useI18n } from '@/src/core/i18n/context'
+import { useI18n } from '@/src/core/i18n/client'
 import type { AttendanceCompanion } from '@/src/domains/events/companions'
 
 interface CompanionsSectionProps {

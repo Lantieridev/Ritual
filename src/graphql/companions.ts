@@ -4,13 +4,22 @@ import {
     removeCompanionFromAttendance,
 } from '@/src/domains/events/companions-data'
 
-const AttendanceCompanionRef = builder.simpleObject('AttendanceCompanion', {
+interface AttendanceCompanionGraphQL {
+    id: string
+    attendanceId: string
+    companionUserId: string | null
+    displayName: string
+    username: string | null
+}
+
+const AttendanceCompanionRef = builder.objectRef<AttendanceCompanionGraphQL>('AttendanceCompanion')
+AttendanceCompanionRef.implement({
     fields: (t) => ({
-        id: t.id(),
-        attendanceId: t.string(),
-        companionUserId: t.string({ nullable: true }),
-        displayName: t.string(),
-        username: t.string({ nullable: true }),
+        id: t.exposeID('id'),
+        attendanceId: t.exposeString('attendanceId'),
+        companionUserId: t.exposeString('companionUserId', { nullable: true }),
+        displayName: t.exposeString('displayName'),
+        username: t.exposeString('username', { nullable: true }),
     }),
 })
 
@@ -23,7 +32,7 @@ builder.mutationField('addAttendanceCompanion', (t) =>
             name: t.arg.string({ required: true }),
         },
         resolve: async (_root, args, ctx) => {
-            if (!ctx.user) {
+            if (!ctx.userId) {
                 throw new Error('Not authenticated')
             }
             const result = await addCompanionToAttendance(
@@ -51,7 +60,7 @@ builder.mutationField('removeAttendanceCompanion', (t) =>
             companionId: t.arg.id({ required: true }),
         },
         resolve: async (_root, args, ctx) => {
-            if (!ctx.user) {
+            if (!ctx.userId) {
                 throw new Error('Not authenticated')
             }
             const result = await removeCompanionFromAttendance(String(args.companionId))
