@@ -101,9 +101,9 @@ select is(
 select is(
   (select count(*)::int from public.events), 1, 'ingestion created no event');
 
--- Reading: anon sees pending only; a matched row stays hidden from the public.
+-- Reading: anon sees pending and matched/approved rows (for source attribution).
 set local role anon;
-select is((select count(*)::int from public.discovered_events), 1, 'anon sees only pending rows');
+select is((select count(*)::int from public.discovered_events), 2, 'anon sees pending and matched rows');
 reset role;
 
 -- Moderation
