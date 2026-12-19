@@ -93,7 +93,7 @@ describe('notifications data', () => {
   })
 
   it('listPreferenceRows returns rows and upsertPreference writes with onConflict', async () => {
-    const prefRows = [{ type: 'day_before_reminder', in_app: true, email: false }]
+    const prefRows = [{ type: 'post_show_reminder', in_app: true, email: false }]
     const listQb = makeQueryBuilder({ data: prefRows, error: null })
     mockCreateClient.mockResolvedValue({ from: vi.fn(() => listQb) })
     expect(await listPreferenceRows('user-1')).toEqual(prefRows)
@@ -101,13 +101,13 @@ describe('notifications data', () => {
     const upsertQb = makeQueryBuilder({ error: null })
     const fromMock = vi.fn(() => upsertQb)
     mockCreateClient.mockResolvedValue({ from: fromMock })
-    await upsertPreference('user-1', 'day_before_reminder', { inApp: false, email: true })
+    await upsertPreference('user-1', 'post_show_reminder', { inApp: false, email: true })
 
     expect(fromMock).toHaveBeenCalledWith('notification_preferences')
     expect(upsertQb.upsert).toHaveBeenCalledWith(
       expect.objectContaining({
         user_id: 'user-1',
-        type: 'day_before_reminder',
+        type: 'post_show_reminder',
         in_app: false,
         email: true,
       }),
