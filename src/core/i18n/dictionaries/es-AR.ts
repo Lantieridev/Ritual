@@ -247,6 +247,9 @@ export const esAR = {
   expenses: {
     offlineQueuedNotice: "Guardado en tu dispositivo. Se sincroniza cuando vuelva la señal.",
   },
+  eventDetail: {
+    directions: "Cómo llegar",
+  },
 } as const;
 
 type DeepStringify<T> = {
