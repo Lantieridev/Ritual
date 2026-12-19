@@ -263,6 +263,16 @@ export const en: Dictionary = {
     yoyArtists: "Artists",
     yoyVenues: "Venues",
     yoyPrevious: "Previous year: {count}",
+    crewHeading: "Your crew",
+    crewShowCount: "{count} shows together",
+  },
+  companions: {
+    label: "Went with",
+    placeholder: "Name or @username",
+    add: "Add",
+    removeAria: "Remove {name}",
+    empty: "Solo show or no companions added yet.",
+    errorGeneric: "Could not update companions.",
   },
   venueSuggestions: {
     title: "At your venues",

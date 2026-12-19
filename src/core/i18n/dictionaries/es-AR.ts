@@ -261,6 +261,16 @@ export const esAR = {
     yoyArtists: "Artistas",
     yoyVenues: "Venues",
     yoyPrevious: "Año anterior: {count}",
+    crewHeading: "Tu banda",
+    crewShowCount: "{count} shows juntos",
+  },
+  companions: {
+    label: "Fuiste con",
+    placeholder: "Nombre o @usuario",
+    add: "Agregar",
+    removeAria: "Quitar a {name}",
+    empty: "Fuiste solo o todavía no agregaste acompañantes.",
+    errorGeneric: "No se pudieron actualizar los acompañantes.",
   },
   venueSuggestions: {
     title: "En tus salas",
