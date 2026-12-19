@@ -68,10 +68,13 @@ describe('RatingAndReviewForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Guardar memoria' }))
 
     await waitFor(() => {
-      expect(mockSaveMemory).toHaveBeenCalledWith('e1', {
+      expect(mockSaveMemory).toHaveBeenCalledWith({
+        eventId: 'e1',
         rating: undefined,
         review: 'Buen show',
         notes: undefined,
+        usedEarProtection: undefined,
+        zone: undefined,
       })
     })
   })
@@ -87,7 +90,7 @@ describe('RatingAndReviewForm', () => {
   })
 
   it('shows the error message when saving fails', async () => {
-    mockSaveMemory.mockResolvedValue({ error: 'No se pudo guardar' })
+    mockSaveMemory.mockResolvedValue({ data: { saveMemory: { error: 'No se pudo guardar' } } })
     render(<RatingAndReviewForm eventId="e1" />)
 
     await userEvent.click(screen.getByRole('button', { name: 'Guardar memoria' }))
@@ -105,7 +108,7 @@ describe('RatingAndReviewForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Guardar memoria' }))
 
     await waitFor(() => {
-      expect(mockSaveMemory).toHaveBeenCalledWith('e1', expect.objectContaining({ usedEarProtection: true }))
+      expect(mockSaveMemory).toHaveBeenCalledWith(expect.objectContaining({ eventId: 'e1', usedEarProtection: true }))
     })
   })
 
@@ -116,7 +119,7 @@ describe('RatingAndReviewForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Guardar memoria' }))
 
     await waitFor(() => {
-      expect(mockSaveMemory).toHaveBeenCalledWith('e1', expect.objectContaining({ usedEarProtection: false }))
+      expect(mockSaveMemory).toHaveBeenCalledWith(expect.objectContaining({ eventId: 'e1', usedEarProtection: false }))
     })
   })
 

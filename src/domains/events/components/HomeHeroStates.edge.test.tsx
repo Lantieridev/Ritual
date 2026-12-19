@@ -5,6 +5,13 @@ import { MorningAfterHero, PastOnlyHero, GuestHero } from '@/src/domains/events/
 import type { EventWithAttendance, EventWithRelations } from '@/src/domains/events/service'
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }))
+vi.mock('urql', async () => {
+  const actual = await vi.importActual<typeof import('urql')>('urql')
+  return {
+    ...actual,
+    useMutation: () => [{ fetching: false }, vi.fn().mockResolvedValue({ data: {} })],
+  }
+})
 vi.mock('@/src/domains/events/attendance-actions', () => ({ saveMemory: vi.fn(async () => ({})) }))
 
 // We need to render the components with degenerate data to ensure they don't crash
