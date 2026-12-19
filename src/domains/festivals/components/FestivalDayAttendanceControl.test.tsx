@@ -7,18 +7,25 @@ const setAttendanceStatusMock = vi.fn()
 const removeAttendanceMock = vi.fn()
 const setTicketMock = vi.fn()
 
-vi.mock('@/src/domains/events/attendance-actions', () => ({
-    setAttendanceStatus: (...args: unknown[]) => setAttendanceStatusMock(...args),
-    removeAttendance: (...args: unknown[]) => removeAttendanceMock(...args),
-    setTicket: (...args: unknown[]) => setTicketMock(...args),
-}))
+vi.mock('urql', async (importOriginal) => {
+    const actual = await importOriginal<typeof import('urql')>()
+    return {
+        ...actual,
+        useMutation: (query: { definitions?: Array<{ name?: { value?: string } }> }) => {
+            const opName = query?.definitions?.[0]?.name?.value
+            if (opName === 'RemoveAttendance') return [{ fetching: false }, removeAttendanceMock]
+            if (opName === 'SetTicket') return [{ fetching: false }, setTicketMock]
+            return [{ fetching: false }, setAttendanceStatusMock]
+        },
+    }
+})
 
 describe('FestivalDayAttendanceControl', () => {
     beforeEach(() => {
         vi.clearAllMocks()
-        setAttendanceStatusMock.mockResolvedValue({})
-        removeAttendanceMock.mockResolvedValue({})
-        setTicketMock.mockResolvedValue({})
+        setAttendanceStatusMock.mockResolvedValue({ data: { setAttendanceStatus: { error: null } } })
+        removeAttendanceMock.mockResolvedValue({ data: { removeAttendance: { error: null } } })
+        setTicketMock.mockResolvedValue({ data: { setTicket: { error: null } } })
     })
 
     it('renders future labels ("Me interesa", "Voy") and calls setAttendanceStatus with eventId', async () => {
@@ -39,7 +46,7 @@ describe('FestivalDayAttendanceControl', () => {
 
         fireEvent.click(goingBtn)
         await waitFor(() => {
-            expect(setAttendanceStatusMock).toHaveBeenCalledWith('evt-1', 'going')
+            expect(setAttendanceStatusMock).toHaveBeenCalledWith({ eventId: 'evt-1', status: 'going' })
         })
     })
 
@@ -61,7 +68,7 @@ describe('FestivalDayAttendanceControl', () => {
 
         fireEvent.click(wentBtn)
         await waitFor(() => {
-            expect(setAttendanceStatusMock).toHaveBeenCalledWith('evt-2', 'went')
+            expect(setAttendanceStatusMock).toHaveBeenCalledWith({ eventId: 'evt-2', status: 'went' })
         })
     })
 
@@ -80,7 +87,7 @@ describe('FestivalDayAttendanceControl', () => {
         const ticketBtn = screen.getByRole('button', { name: 'Tengo entrada' })
         fireEvent.click(ticketBtn)
         await waitFor(() => {
-            expect(setTicketMock).toHaveBeenCalledWith('evt-1', true)
+            expect(setTicketMock).toHaveBeenCalledWith({ eventId: 'evt-1', hasTicket: true })
         })
     })
 
@@ -113,7 +120,7 @@ describe('FestivalDayAttendanceControl', () => {
 
         fireEvent.click(screen.getByRole('button', { name: 'Me interesa' }))
         await waitFor(() => {
-            expect(removeAttendanceMock).toHaveBeenCalledWith('evt-1')
+            expect(removeAttendanceMock).toHaveBeenCalledWith({ eventId: 'evt-1' })
         })
     })
 })

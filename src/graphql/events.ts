@@ -16,6 +16,7 @@ import {
     getEventMessages,
     addEventMessage,
 } from '@/src/domains/events/service'
+import { removeAttendance } from '@/src/domains/events/attendance-actions'
 import type { EventWithAttendance, EventMessage } from '@/src/domains/events/service'
 import type { EventWithRelations, LineupRow } from '@/src/core/types'
 import type { FutureEvent } from '@/src/core/types'
@@ -345,6 +346,17 @@ builder.mutationField('setAttendanceStatus', (t) =>
         },
         resolve: async (_root, args) =>
             toMutationResult(await setAttendanceStatus(String(args.eventId), args.status)),
+    })
+)
+
+builder.mutationField('removeAttendance', (t) =>
+    t.field({
+        type: MutationResultRef,
+        args: {
+            eventId: t.arg.id({ required: true }),
+        },
+        resolve: async (_root, args) =>
+            toMutationResult(await removeAttendance(String(args.eventId))),
     })
 )
 

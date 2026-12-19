@@ -6,8 +6,27 @@ import { useDictionary } from '@/src/core/i18n'
 import type { LatLng } from '@/src/core/lib/geo'
 import { allowedStatuses, statusLabel } from '@/src/domains/events/attendance-rules'
 import { isShowDay, isWithinVenueRadius } from '@/src/domains/events/location-checkin'
-import { setAttendanceStatus, removeAttendance, setTicket } from '@/src/domains/events/attendance-actions'
+import { useMutation, gql } from 'urql'
+import { unwrapMutation } from '@/src/graphql/mutation-result'
 import type { AttendanceStatus } from '@/src/domains/events/attendance-actions'
+
+const SetAttendanceStatusMutation = gql`
+  mutation SetAttendanceStatus($eventId: ID!, $status: AttendanceStatus!) {
+    setAttendanceStatus(eventId: $eventId, status: $status) { error }
+  }
+`
+
+const RemoveAttendanceMutation = gql`
+  mutation RemoveAttendance($eventId: ID!) {
+    removeAttendance(eventId: $eventId) { error }
+  }
+`
+
+const SetTicketMutation = gql`
+  mutation SetTicket($eventId: ID!, $hasTicket: Boolean!, $zone: String) {
+    setTicket(eventId: $eventId, hasTicket: $hasTicket, zone: $zone) { error }
+  }
+`
 
 interface StatusButtonProps {
     eventId: string
@@ -47,6 +66,9 @@ export function AttendanceStatusButtons({
     const [checkinNotice, setCheckinNotice] = useState<string | null>(null)
     const [error, setError] = useState<string | null>(null)
     const [, startTransition] = useTransition()
+    const [, setAttendanceStatus] = useMutation(SetAttendanceStatusMutation)
+    const [, removeAttendance] = useMutation(RemoveAttendanceMutation)
+    const [, setTicket] = useMutation(SetTicketMutation)
 
     const isPast = isPastEvent(eventDate)
     const options = allowedStatuses(eventDate).map((value) => ({
@@ -63,8 +85,16 @@ export function AttendanceStatusButtons({
         setError(null)
         startTransition(async () => {
             const result = isRemoving
-                ? await removeAttendance(eventId)
-                : await setAttendanceStatus(eventId, status)
+                ? unwrapMutation(
+                      await removeAttendance({ eventId }),
+                      'removeAttendance',
+                      'No se pudo actualizar la asistencia.'
+                  )
+                : unwrapMutation(
+                      await setAttendanceStatus({ eventId, status }),
+                      'setAttendanceStatus',
+                      'No se pudo actualizar la asistencia.'
+                  )
             if (result.error) {
                 setActiveStatus(previous)
                 setError(result.error)
@@ -82,7 +112,11 @@ export function AttendanceStatusButtons({
         setLoadingTicket(true)
         setError(null)
         startTransition(async () => {
-            const result = await setTicket(eventId, next, normalizedZone)
+            const result = unwrapMutation(
+                await setTicket({ eventId, hasTicket: next, zone: normalizedZone }),
+                'setTicket',
+                'No se pudo actualizar la entrada.'
+            )
             if (result.error) {
                 setTicketOwned(previous)
                 setError(result.error)
@@ -99,7 +133,11 @@ export function AttendanceStatusButtons({
         setLoadingTicket(true)
         setError(null)
         startTransition(async () => {
-            const result = await setTicket(eventId, true, normalizedZone)
+            const result = unwrapMutation(
+                await setTicket({ eventId, hasTicket: true, zone: normalizedZone }),
+                'setTicket',
+                'No se pudo actualizar la zona.'
+            )
             if (result.error) {
                 setZoneInput(previousZone)
                 setError(result.error)
@@ -142,7 +180,11 @@ export function AttendanceStatusButtons({
                 const previous = activeStatus
                 setActiveStatus('went')
                 startTransition(async () => {
-                    const result = await setAttendanceStatus(eventId, 'went')
+                    const result = unwrapMutation(
+                        await setAttendanceStatus({ eventId, status: 'went' }),
+                        'setAttendanceStatus',
+                        'No se pudo actualizar la asistencia.'
+                    )
                     if (result.error) {
                         setActiveStatus(previous)
                         setError(result.error)

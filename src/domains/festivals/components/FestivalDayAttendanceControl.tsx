@@ -1,12 +1,27 @@
 'use client'
 
 import { useState, useTransition } from 'react'
-import {
-    setAttendanceStatus,
-    removeAttendance,
-    setTicket,
-    type AttendanceStatus,
-} from '@/src/domains/events/attendance-actions'
+import { useMutation, gql } from 'urql'
+import { unwrapMutation } from '@/src/graphql/mutation-result'
+import type { AttendanceStatus } from '@/src/domains/events/attendance-actions'
+
+const SetAttendanceStatusMutation = gql`
+  mutation SetAttendanceStatus($eventId: ID!, $status: AttendanceStatus!) {
+    setAttendanceStatus(eventId: $eventId, status: $status) { error }
+  }
+`
+
+const RemoveAttendanceMutation = gql`
+  mutation RemoveAttendance($eventId: ID!) {
+    removeAttendance(eventId: $eventId) { error }
+  }
+`
+
+const SetTicketMutation = gql`
+  mutation SetTicket($eventId: ID!, $hasTicket: Boolean!) {
+    setTicket(eventId: $eventId, hasTicket: $hasTicket) { error }
+  }
+`
 import { allowedStatuses, statusLabel } from '@/src/domains/events/attendance-rules'
 
 interface FestivalDayAttendanceControlProps {
@@ -30,6 +45,9 @@ export function FestivalDayAttendanceControl({
     const [hasTicket, setHasTicket] = useState(initialHasTicket)
     const [error, setError] = useState<string | null>(null)
     const [isPending, startTransition] = useTransition()
+    const [, setAttendanceStatus] = useMutation(SetAttendanceStatusMutation)
+    const [, removeAttendance] = useMutation(RemoveAttendanceMutation)
+    const [, setTicket] = useMutation(SetTicketMutation)
 
     const allowed = allowedStatuses(eventDate)
     const canHaveTicket = status === 'going' || status === 'went'
@@ -43,8 +61,16 @@ export function FestivalDayAttendanceControl({
 
         startTransition(async () => {
             const res = isRemoving
-                ? await removeAttendance(eventId)
-                : await setAttendanceStatus(eventId, next)
+                ? unwrapMutation(
+                      await removeAttendance({ eventId }),
+                      'removeAttendance',
+                      'No se pudo actualizar la asistencia.'
+                  )
+                : unwrapMutation(
+                      await setAttendanceStatus({ eventId, status: next }),
+                      'setAttendanceStatus',
+                      'No se pudo actualizar la asistencia.'
+                  )
 
             if (res.error) {
                 setStatus(prev)
@@ -60,7 +86,11 @@ export function FestivalDayAttendanceControl({
         setError(null)
 
         startTransition(async () => {
-            const res = await setTicket(eventId, next)
+            const res = unwrapMutation(
+                await setTicket({ eventId, hasTicket: next }),
+                'setTicket',
+                'No se pudo actualizar la entrada.'
+            )
             if (res.error) {
                 setHasTicket(prev)
                 setError(res.error)
