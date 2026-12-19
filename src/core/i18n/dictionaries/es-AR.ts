@@ -247,6 +247,12 @@ export const esAR = {
   expenses: {
     offlineQueuedNotice: "Guardado en tu dispositivo. Se sincroniza cuando vuelva la señal.",
   },
+  festivals: {
+    lineup: {
+      badgeSeen: "Visto",
+      badgeWishlist: "Wishlist",
+    },
+  },
   eventDetail: {
     directions: "Cómo llegar",
   },

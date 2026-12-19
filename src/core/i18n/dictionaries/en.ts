@@ -249,6 +249,12 @@ export const en: Dictionary = {
   expenses: {
     offlineQueuedNotice: "Saved on your device. It will sync when you're back online.",
   },
+  festivals: {
+    lineup: {
+      badgeSeen: "Seen",
+      badgeWishlist: "Wishlist",
+    },
+  },
   eventDetail: {
     directions: "Directions",
   },
