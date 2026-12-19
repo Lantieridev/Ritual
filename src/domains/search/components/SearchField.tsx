@@ -19,7 +19,7 @@ export function SearchField({ defaultValue, filter }: SearchFieldProps) {
       <label htmlFor="buscar-mobile-q" className="sr-only">
         Buscar
       </label>
-      <div className="flex items-center gap-[10px] border-b-2 border-ritual-red pb-[10px]">
+      <div className="flex items-center gap-[10px] border-b-2 border-ritual-red pb-[10px] focus-within:ring-2 focus-within:ring-ritual-red-hover focus-within:ring-offset-2 focus-within:ring-offset-ritual-bg">
         <span aria-hidden="true" className="font-label text-sm text-ritual-red-hover">
           /
         </span>

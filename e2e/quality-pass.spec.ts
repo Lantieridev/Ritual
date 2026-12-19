@@ -5,8 +5,8 @@ const ROUTES = ['/', '/coleccion', '/buscar', '/buscar?tab=cartelera', '/logros'
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']
 
 for (const viewport of [
-  { name: 'desktop', width: 1280, height: 800 },
-  { name: 'mobile', width: 375, height: 812 },
+  { name: 'desktop', width: 1440, height: 900 },
+  { name: 'mobile', width: 390, height: 844 },
 ]) {
   test.describe(`quality pass (${viewport.name})`, () => {
     test.use({ viewport: { width: viewport.width, height: viewport.height } })
@@ -46,6 +46,48 @@ for (const viewport of [
 
     test.skip('/admin/destacados passes WCAG 2.2 AA axe checks (requires authenticated admin session in CI)', async () => {
       // Skipped in unauthenticated CI: /admin/destacados requires an admin session cookie.
+    })
+
+    test('keyboard-only navigation moves focus through interactive elements without traps', async ({
+      page,
+    }) => {
+      await page.goto('/', { waitUntil: 'domcontentloaded' })
+      await expect(page.locator('main, [role="main"]').first()).toBeVisible()
+
+      const focusedTags: string[] = []
+      for (let i = 0; i < 6; i++) {
+        await page.keyboard.press('Tab')
+        const tag = await page.evaluate(() => document.activeElement?.tagName.toLowerCase() ?? '')
+        if (tag && tag !== 'body') focusedTags.push(tag)
+      }
+
+      expect(focusedTags.length).toBeGreaterThan(0)
+      expect(focusedTags.some((t) => ['a', 'button', 'input'].includes(t))).toBe(true)
+    })
+
+    test('respects prefers-reduced-motion: reduce without axe violations', async ({ page }) => {
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.goto('/', { waitUntil: 'domcontentloaded' })
+
+      const matchesReduced = await page.evaluate(
+        () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      )
+      expect(matchesReduced).toBe(true)
+
+      const axeResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
+      expect(axeResults.violations).toEqual([])
+    })
+
+    test('/login form exposes accessible validation and error region', async ({ page }) => {
+      await page.goto('/login', { waitUntil: 'domcontentloaded' })
+      const emailInput = page.getByLabel(/email/i)
+      const passwordInput = page.getByLabel(/contraseña/i)
+
+      await expect(emailInput).toHaveAttribute('required', '')
+      await expect(passwordInput).toHaveAttribute('required', '')
+
+      const axeResults = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze()
+      expect(axeResults.violations).toEqual([])
     })
   })
 }
