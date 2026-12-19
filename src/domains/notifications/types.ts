@@ -1,4 +1,4 @@
-export const NOTIFICATION_TYPES = ['moderation_rejected', 'post_show_reminder', 'admin_message', 'artist_event_announced'] as const
+export const NOTIFICATION_TYPES = ['moderation_rejected', 'post_show_reminder', 'admin_message', 'artist_event_announced', 'weekly_upcoming_digest'] as const
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
 
@@ -26,6 +26,10 @@ export const NOTIFICATION_TYPE_LABELS: Record<NotificationType, { label: string;
     artist_event_announced: {
         label: 'Nuevo show de un artista seguido',
         description: 'Cuando un artista de tu wishlist anuncia un show futuro.',
+    },
+    weekly_upcoming_digest: {
+        label: 'Resumen semanal de próximos shows',
+        description: 'Un resumen semanal con próximos shows de artistas que seguís o ya viste.',
     },
 }
 

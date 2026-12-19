@@ -17,6 +17,7 @@ describe('notification types', () => {
 
     it('recognises valid types and rejects anything else', () => {
         expect(isNotificationType('artist_event_announced')).toBe(true)
+        expect(isNotificationType('weekly_upcoming_digest')).toBe(true)
         expect(isNotificationType('admin_message')).toBe(true)
         expect(isNotificationType('nope')).toBe(false)
     })
