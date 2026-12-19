@@ -158,4 +158,121 @@ describe('AttendanceStatusButtons', () => {
     })
     expect(ticketBtn).toHaveAttribute('aria-pressed', 'false')
   })
+
+  describe('location check-in on show day', () => {
+    const venueCoords = { lat: -34.5453, lng: -58.4498 }
+
+    function mockGeolocation(impl: Partial<Geolocation>) {
+      Object.defineProperty(navigator, 'geolocation', {
+        configurable: true,
+        value: impl,
+      })
+    }
+
+    it('offers check-in on show day when venueCoords and geolocation are available', () => {
+      mockGeolocation({ getCurrentPosition: vi.fn() })
+      render(
+        <AttendanceStatusButtons
+          eventId="e1"
+          currentStatus="going"
+          eventDate={todayDateOnly()}
+          venueCoords={venueCoords}
+        />,
+      )
+      expect(screen.getByRole('button', { name: 'Check-in en el venue' })).toBeInTheDocument()
+    })
+
+    it('does not offer check-in on future or past days, or when already went', () => {
+      mockGeolocation({ getCurrentPosition: vi.fn() })
+      const { rerender } = render(
+        <AttendanceStatusButtons
+          eventId="e1"
+          currentStatus="going"
+          eventDate={FUTURE_DATE}
+          venueCoords={venueCoords}
+        />,
+      )
+      expect(screen.queryByRole('button', { name: 'Check-in en el venue' })).not.toBeInTheDocument()
+
+      rerender(
+        <AttendanceStatusButtons
+          eventId="e1"
+          currentStatus="went"
+          eventDate={todayDateOnly()}
+          venueCoords={venueCoords}
+        />,
+      )
+      expect(screen.queryByRole('button', { name: 'Check-in en el venue' })).not.toBeInTheDocument()
+    })
+
+    it('marks attendance as went when browser location is within venue radius', async () => {
+      mockSetAttendanceStatus.mockResolvedValue({})
+      mockGeolocation({
+        getCurrentPosition: (success) =>
+          success({ coords: { latitude: -34.5453, longitude: -58.4498 } } as GeolocationPosition),
+      })
+
+      render(
+        <AttendanceStatusButtons
+          eventId="e1"
+          currentStatus="going"
+          eventDate={todayDateOnly()}
+          venueCoords={venueCoords}
+        />,
+      )
+
+      await userEvent.click(screen.getByRole('button', { name: 'Check-in en el venue' }))
+
+      await waitFor(() => {
+        expect(mockSetAttendanceStatus).toHaveBeenCalledWith('e1', 'went')
+      })
+      expect(screen.getByRole('button', { name: 'Fui' })).toHaveAttribute('aria-pressed', 'true')
+    })
+
+    it('shows notice when outside venue radius and does not mark went', async () => {
+      mockGeolocation({
+        getCurrentPosition: (success) =>
+          success({ coords: { latitude: -34.6, longitude: -58.4498 } } as GeolocationPosition),
+      })
+
+      render(
+        <AttendanceStatusButtons
+          eventId="e1"
+          currentStatus="going"
+          eventDate={todayDateOnly()}
+          venueCoords={venueCoords}
+        />,
+      )
+
+      await userEvent.click(screen.getByRole('button', { name: 'Check-in en el venue' }))
+
+      expect(screen.getByRole('status')).toHaveTextContent(/cerca del venue/i)
+      expect(mockSetAttendanceStatus).not.toHaveBeenCalled()
+    })
+
+    it('shows notice when location permission is denied and keeps manual Fui working', async () => {
+      mockSetAttendanceStatus.mockResolvedValue({})
+      mockGeolocation({
+        getCurrentPosition: (_success, error) =>
+          error?.({ code: 1, message: 'Denied' } as GeolocationPositionError),
+      })
+
+      render(
+        <AttendanceStatusButtons
+          eventId="e1"
+          currentStatus="going"
+          eventDate={todayDateOnly()}
+          venueCoords={venueCoords}
+        />,
+      )
+
+      await userEvent.click(screen.getByRole('button', { name: 'Check-in en el venue' }))
+      expect(screen.getByRole('status')).toHaveTextContent(/No se pudo obtener tu ubicación/i)
+
+      await userEvent.click(screen.getByRole('button', { name: 'Fui' }))
+      await waitFor(() => {
+        expect(mockSetAttendanceStatus).toHaveBeenCalledWith('e1', 'went')
+      })
+    })
+  })
 })

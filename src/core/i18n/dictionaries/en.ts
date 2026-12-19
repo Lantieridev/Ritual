@@ -278,6 +278,12 @@ export const en: Dictionary = {
   },
   eventDetail: {
     directions: "Directions",
+    locationCheckin: {
+      button: "Check in at venue",
+      checking: "Checking location...",
+      outsideRadius: "You don't seem to be near the venue. You can mark \"Went\" manually.",
+      unavailable: "Couldn't get your location. You can mark \"Went\" manually.",
+    },
   },
   pwa: {
     installNudge: {
