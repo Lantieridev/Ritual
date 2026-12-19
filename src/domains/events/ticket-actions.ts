@@ -184,7 +184,7 @@ export async function uploadTicketPass(
     .from(BUCKET)
     .createSignedUrl(storagePath, SIGNED_URL_TTL_SECONDS)
 
-  revalidatePath(routes.event(eventId))
+  revalidatePath(routes.events.detail(eventId))
 
   return {
     ticket: {
@@ -250,7 +250,7 @@ export async function saveTicketDetails(
 
   if (error) return { error: sanitizeError(error) }
 
-  revalidatePath(routes.event(eventId))
+  revalidatePath(routes.events.detail(eventId))
   return {}
 }
 
@@ -284,6 +284,6 @@ export async function removeTicketPass(eventId: string): Promise<ActionResult> {
 
   if (error) return { error: sanitizeError(error) }
 
-  revalidatePath(routes.event(eventId))
+  revalidatePath(routes.events.detail(eventId))
   return {}
 }

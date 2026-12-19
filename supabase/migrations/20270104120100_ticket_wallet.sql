@@ -46,6 +46,15 @@ create policy "attendance_tickets_delete_own"
   to authenticated
   using (auth.uid() = user_id);
 
+drop policy if exists "Require second factor" on public.attendance_tickets;
+create policy "Require second factor"
+  on public.attendance_tickets
+  as restrictive
+  for all
+  to authenticated
+  using ((select public.mfa_satisfied()))
+  with check ((select public.mfa_satisfied()));
+
 -- Private storage bucket for ticket QR/barcode images and PDFs (never public).
 insert into storage.buckets (id, name, public)
 values ('tickets', 'tickets', false)

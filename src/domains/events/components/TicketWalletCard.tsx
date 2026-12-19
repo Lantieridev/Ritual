@@ -36,31 +36,32 @@ export function TicketWalletCard({
   initialTicket,
 }: TicketWalletCardProps) {
   const [ticket, setTicket] = useState<TicketPass | null>(initialTicket)
-  const [cachedOffline, setCachedOffline] = useState<CachedTicket | null>(null)
+  const [cachedOffline, setCachedOffline] = useState<CachedTicket | null>(() => {
+    if (typeof window === 'undefined') return null
+    try {
+      const raw = localStorage.getItem(`${CACHE_KEY_PREFIX}${eventId}`)
+      return raw ? (JSON.parse(raw) as CachedTicket) : null
+    } catch {
+      return null
+    }
+  })
   const [seatDetails, setSeatDetails] = useState(initialTicket?.seatDetails ?? '')
   const [fullscreenOpen, setFullscreenOpen] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [isPending, startTransition] = useTransition()
 
-  // Hydrate offline cache and keep it updated when a signed URL is available.
+  // Keep offline cache updated when a signed URL or QR payload is available.
   useEffect(() => {
+    if (!ticket?.signedUrl && !ticket?.qrPayload) return
     const key = `${CACHE_KEY_PREFIX}${eventId}`
     try {
-      if (ticket?.signedUrl || ticket?.qrPayload) {
-        const payload: CachedTicket = {
-          fileUrl: ticket.signedUrl,
-          mimeType: ticket.mimeType,
-          qrPayload: ticket.qrPayload,
-          seatDetails: ticket.seatDetails,
-        }
-        localStorage.setItem(key, JSON.stringify(payload))
-        setCachedOffline(payload)
-      } else {
-        const raw = localStorage.getItem(key)
-        if (raw) {
-          setCachedOffline(JSON.parse(raw) as CachedTicket)
-        }
+      const payload: CachedTicket = {
+        fileUrl: ticket.signedUrl,
+        mimeType: ticket.mimeType,
+        qrPayload: ticket.qrPayload,
+        seatDetails: ticket.seatDetails,
       }
+      localStorage.setItem(key, JSON.stringify(payload))
     } catch {
       // Ignore storage quota or private-browsing errors.
     }
