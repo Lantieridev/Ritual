@@ -25,6 +25,8 @@ export interface StatsData {
     /** The soonest upcoming "going" show. */
     nextShow: NextShow | null
     topArtists: Array<{ name: string; count: number }>
+    topCities: Array<{ name: string; count: number }>
+    artistDiscovery: { firstTime: number; repeat: number }
     /** Festival lineup artists the user marked as seen (#13); already counted in topArtists/uniqueArtists. */
     festivalSeenArtists?: FestivalSeenArtist[]
     topVenues: Array<{ name: string; city: string | null; count: number }>
@@ -218,6 +220,8 @@ export async function getPersonalStats(): Promise<StatsData> {
         upcomingByYear: upcoming.upcomingByYear,
         nextShow: upcoming.nextShow,
         topArtists,
+        topCities: agg.topCities,
+        artistDiscovery: agg.artistDiscovery,
         festivalSeenArtists,
         topVenues,
         averageRating: agg.averageRating,
@@ -245,6 +249,8 @@ function emptyStats(): StatsData {
         upcomingByYear: {},
         nextShow: null,
         topArtists: [],
+        topCities: [],
+        artistDiscovery: { firstTime: 0, repeat: 0 },
         festivalSeenArtists: [],
         topVenues: [],
         averageRating: null,

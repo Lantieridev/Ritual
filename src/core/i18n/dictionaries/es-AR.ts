@@ -253,6 +253,9 @@ export const esAR = {
       badgeWishlist: "Wishlist",
     },
   },
+  eventDetail: {
+    directions: "Cómo llegar",
+  },
 } as const;
 
 type DeepStringify<T> = {

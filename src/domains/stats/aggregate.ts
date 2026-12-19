@@ -64,6 +64,9 @@ export interface AggregatedEventStats {
     countries: Array<{ name: string; count: number; cities: string[] }>
     /** Ordenados de más a menos shows — el caller decide cuántos mostrar. */
     topArtists: Array<{ name: string; count: number }>
+    topCities: Array<{ name: string; count: number }>
+    /** Attended shows where every lineup artist was seen for the first time vs at least one repeat. */
+    artistDiscovery: { firstTime: number; repeat: number }
     topVenues: Array<{ name: string; city: string | null; count: number }>
     averageRating: number | null
     totalRated: number
@@ -87,18 +90,28 @@ export interface AggregatedEventStats {
 export function aggregateEventStats(events: AggregatableEvent[]): AggregatedEventStats {
     const artistSet = new Set<string>()
     const artistCount: Record<string, number> = {}
+    let firstTimeShows = 0
+    let repeatShows = 0
     for (const ev of events) {
+        const names: string[] = []
         for (const l of ev.lineups ?? []) {
             const name = l.artists?.name
             if (name) {
-                artistSet.add(name)
+                names.push(name)
                 artistCount[name] = (artistCount[name] ?? 0) + 1
             }
+        }
+        if (names.length > 0) {
+            const hasRepeat = names.some((name) => artistSet.has(name))
+            if (hasRepeat) repeatShows++
+            else firstTimeShows++
+            for (const name of names) artistSet.add(name)
         }
     }
 
     const venueMap: Record<string, { name: string; city: string | null; count: number }> = {}
     const citySet = new Set<string>()
+    const cityCount: Record<string, number> = {}
     const countrySet = new Set<string>()
     const countryMap: Record<string, { name: string; count: number; cities: Set<string> }> = {}
     for (const ev of events) {
@@ -106,7 +119,10 @@ export function aggregateEventStats(events: AggregatableEvent[]): AggregatedEven
         if (v?.name) {
             if (!venueMap[v.name]) venueMap[v.name] = { name: v.name, city: v.city ?? null, count: 0 }
             venueMap[v.name].count++
-            if (v.city) citySet.add(v.city)
+            if (v.city) {
+                citySet.add(v.city)
+                cityCount[v.city] = (cityCount[v.city] ?? 0) + 1
+            }
             if (v.country) {
                 countrySet.add(v.country)
                 const c = (countryMap[v.country] ??= { name: v.country, count: 0, cities: new Set() })
@@ -132,6 +148,10 @@ export function aggregateEventStats(events: AggregatableEvent[]): AggregatedEven
         .map(([name, count]) => ({ name, count }))
         .sort((a, b) => b.count - a.count)
 
+    const topCities = Object.entries(cityCount)
+        .map(([name, count]) => ({ name, count }))
+        .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name))
+
     const topVenues = Object.values(venueMap).sort((a, b) => b.count - a.count)
 
     const eventsWithWeather = events.filter((ev) => ev.weather != null)
@@ -147,6 +167,8 @@ export function aggregateEventStats(events: AggregatableEvent[]): AggregatedEven
         uniqueCountries: Array.from(countrySet),
         countries,
         topArtists,
+        topCities,
+        artistDiscovery: { firstTime: firstTimeShows, repeat: repeatShows },
         topVenues,
         averageRating,
         totalRated: ratings.length,

@@ -255,4 +255,7 @@ export const en: Dictionary = {
       badgeWishlist: "Wishlist",
     },
   },
+  eventDetail: {
+    directions: "Directions",
+  },
 };
