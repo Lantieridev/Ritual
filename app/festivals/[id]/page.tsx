@@ -17,6 +17,9 @@ import { FestivalAttendanceButton } from '@/src/domains/festivals/components/Fes
 import { FestivalDayAttendanceControl } from '@/src/domains/festivals/components/FestivalDayAttendanceControl'
 import { FestivalPassToggle } from '@/src/domains/festivals/components/FestivalPassToggle'
 import { deriveFestivalStatus } from '@/src/domains/festivals/derived-status'
+import { getLineupArtistBadge } from '@/src/domains/festivals/lineup-badges'
+import { getSeenArtistIds, getWishlistArtistIds } from '@/src/domains/artists/service'
+import { getServerDictionary } from '@/src/core/i18n/server'
 import type { AttendanceStatus } from '@/src/domains/events/attendance-actions'
 import { generateFestivalJsonLd } from '@/src/core/seo/jsonld'
 import { getAppBaseUrl } from '@/src/core/lib/app-url'
@@ -112,8 +115,19 @@ export async function generateMetadata({ params }: FestivalDetailPageProps): Pro
 
 export default async function FestivalDetailPage({ params }: FestivalDetailPageProps) {
     const { id } = await params
-    const [{ festival, expenses }, userId] = await Promise.all([fetchFestivalDetail(id), getCurrentUserId()])
+    const [{ festival, expenses }, userId, { dict }] = await Promise.all([
+        fetchFestivalDetail(id),
+        getCurrentUserId(),
+        getServerDictionary(),
+    ])
     if (!festival) notFound()
+
+    const isSignedIn = Boolean(userId)
+    const [attendedSeenList, wishlistList] = isSignedIn
+        ? await Promise.all([getSeenArtistIds(), getWishlistArtistIds()])
+        : [[], []]
+    const attendedSeenIds = new Set(attendedSeenList)
+    const wishlistArtistIds = new Set(wishlistList)
 
     const isDemo = isDemoId(festival.id)
     const attendance = festival.festivalAttendance?.[0]
@@ -291,9 +305,28 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
                                         </div>
                                         {lineup.length > 0 && (
                                             <ul className="mt-3 space-y-1">
-                                                {lineup.map((l, li) => (
+                                                {lineup.map((l, li) => {
+                                                    const badge = getLineupArtistBadge({
+                                                        artistId: l.artist.id,
+                                                        seenArtistIds: attendedSeenIds,
+                                                        wishlistArtistIds,
+                                                        isSignedIn,
+                                                    })
+                                                    return (
                                                     <li key={li} className="flex items-center justify-between font-label text-xs text-ritual-gray-text">
-                                                        <span>{l.artist.name}{l.stage && <span className="text-ritual-gray-text"> · {l.stage}</span>}</span>
+                                                        <span className="flex items-center gap-2">
+                                                            <span>{l.artist.name}{l.stage && <span className="text-ritual-gray-text"> · {l.stage}</span>}</span>
+                                                            {badge === 'seen' && (
+                                                                <span className="border border-ritual-border px-1.5 py-0.5 text-[11px] uppercase tracking-[0.1em] text-ritual-bone">
+                                                                    {dict.festivals.lineup.badgeSeen}
+                                                                </span>
+                                                            )}
+                                                            {badge === 'wishlist' && (
+                                                                <span className="border border-ritual-red/50 px-1.5 py-0.5 text-[11px] uppercase tracking-[0.1em] text-ritual-red">
+                                                                    {dict.festivals.lineup.badgeWishlist}
+                                                                </span>
+                                                            )}
+                                                        </span>
                                                         <span className="flex items-center gap-3">
                                                             {l.startTime && <span className="text-ritual-gray-text">{l.startTime}</span>}
                                                             {canMark && (
@@ -306,7 +339,8 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
                                                             )}
                                                         </span>
                                                     </li>
-                                                ))}
+                                                    )
+                                                })}
                                             </ul>
                                         )}
                                     </div>

@@ -15,6 +15,8 @@ function emptyLifetimeStats(showsByYear: Record<string, number> = {}): StatsData
     uniqueCountries: [],
     showsByYear,
     topArtists: [],
+    topCities: [],
+    artistDiscovery: { firstTime: 0, repeat: 0 },
     topVenues: [],
     averageRating: null,
     totalRated: 0,

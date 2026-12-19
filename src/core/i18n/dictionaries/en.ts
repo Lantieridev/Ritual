@@ -260,4 +260,22 @@ export const en: Dictionary = {
     yoyVenues: "Venues",
     yoyPrevious: "Previous year: {count}",
   },
+  festivals: {
+    lineup: {
+      badgeSeen: "Seen",
+      badgeWishlist: "Wishlist",
+    },
+  },
+  eventDetail: {
+    directions: "Directions",
+  },
+  pwa: {
+    installNudge: {
+      title: "Install RITUAL",
+      description: "Add it to your home screen for quick offline access at shows.",
+      iosHint: "Tap Share and then \"Add to Home Screen\".",
+      install: "Install",
+      dismiss: "Dismiss",
+    },
+  },
 };

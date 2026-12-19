@@ -138,6 +138,35 @@ export async function getWishlistArtistIds(): Promise<string[]> {
 }
 
 /**
+ * Returns artist IDs the current user has already seen (attended a show with status = 'went').
+ */
+export async function getSeenArtistIds(): Promise<string[]> {
+  const userId = await getCurrentUserId()
+  if (!userId) return []
+  const supabase = await createClient()
+  const { data, error } = await supabase
+    .from('attendance')
+    .select('events(lineups(artist_id))')
+    .eq('user_id', userId)
+    .eq('status', 'went')
+
+  if (error) {
+    console.error('[Artists] Error fetching seen artist IDs:', error)
+    return []
+  }
+
+  const ids = new Set<string>()
+  for (const row of (data ?? []) as unknown as Array<{
+    events: { lineups: Array<{ artist_id: string }> | null } | null
+  }>) {
+    for (const lineup of row.events?.lineups ?? []) {
+      ids.add(lineup.artist_id)
+    }
+  }
+  return [...ids]
+}
+
+/**
  * Los artistas de la wishlist, con su nombre, no sólo los ids.
  *
  * El home pedía `wishlistArtistIds` más el catálogo COMPLETO de artistas sólo
