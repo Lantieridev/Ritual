@@ -3,6 +3,7 @@ import { formatDate } from '@/src/core/lib/utils'
 import { aggregateEventStats, festivalSeenAsEvents } from '@/src/domains/stats/aggregate'
 import type { StatsData } from '@/src/domains/stats/data'
 import type { EventWithAttendance } from '@/src/domains/events/service'
+import type { CrewStat } from '@/src/domains/events/companions'
 
 export const SHOW_MILESTONE_THRESHOLDS = [10, 25, 50, 100] as const
 
@@ -47,6 +48,7 @@ export interface WrappedSummary {
     showMilestones: ShowMilestone[]
     mostSeenArtist: { name: string; count: number } | null
     yearOverYear: YearOverYearComparison
+    topCompanions?: CrewStat[]
 }
 
 /**

@@ -15,7 +15,12 @@ import { DeleteEventAction, EventWeather, EventChat } from '@/src/domains/events
 import { EventExpensesPanel } from '@/src/domains/expenses/components'
 import type { ExpenseWithSplits } from '@/src/domains/expenses/components'
 import { AttendanceStatusButtons } from '@/src/domains/events/components/AttendanceStatusButtons'
+import { TicketWalletCard } from '@/src/domains/events/components/TicketWalletCard'
+import { getTicketPass } from '@/src/domains/events/ticket-actions'
+import { parseVenueCoords } from '@/src/domains/events/location-checkin'
 import { RatingAndReviewForm } from '@/src/domains/events/components/RatingAndReviewForm'
+import { CompanionsSection } from '@/src/domains/events/components/CompanionsSection'
+import { getCompanionsForAttendance } from '@/src/domains/events/companions-data'
 import { PhotoGallery } from '@/src/domains/events/components/PhotoGallery'
 import { searchSpotifyArtist, getBestSpotifyImage, isSpotifyConfigured } from '@/src/core/lib/spotify'
 import { generateEventJsonLd } from '@/src/domains/events/jsonld'
@@ -30,6 +35,8 @@ import { getDemoArtwork, isDemoId } from '@/src/domains/demo/data'
 import { Poster, dateLines } from '@/src/core/components/ui/Poster'
 import { PhotoCredit } from '@/src/core/components/ui/PhotoCredit'
 import { pickHeroPicture } from '@/src/domains/events/hero-picture'
+import { getEventDiscoverySources } from '@/src/domains/events/discovery/event-source'
+import { createClient } from '@/src/core/lib/supabase/server'
 import { getServerDictionary } from '@/src/core/i18n/server'
 import { buildVenueDirectionsUrl } from '@/src/domains/venues/directions'
 import { getArtistImage } from '@/src/core/lib/artist-image'
@@ -124,13 +131,14 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
   const shareUrl = `${getAppBaseUrl()}${routes.events.detail(event.id)}`
   const mainArtist = event.lineups?.[0]?.artists
   // These four reads are independent of each other: run them together instead of one after another.
-  const [canEdit, { data }, artistImage, weather, { dict }] = await Promise.all([
+  const [canEdit, { data }, artistImage, weather, { dict }, ticketPass] = await Promise.all([
     isDemo ? Promise.resolve(false) : canEditEvent(event.id),
     getClient().query(EventDetailPageQuery, { eventId: id }).toPromise(),
     !isDemo && mainArtist ? getArtistImage(mainArtist.name) : Promise.resolve({ image: null, source: null }),
     // Clima exacto del show (issue #8); getEventWeather nunca lanza.
     getEventWeather({ date: event.date }, event.venues),
     getServerDictionary(),
+    !isDemo && attendance?.has_ticket ? getTicketPass(event.id) : Promise.resolve(null),
   ])
   const directionsUrl = buildVenueDirectionsUrl(event.venues)
   // GraphQL responde en camelCase (userId, eventId); EventExpensesPanel y
@@ -196,6 +204,9 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
   // Sample shows never happened: nothing about them goes to search engines.
   const jsonLd = isDemo ? null : generateEventJsonLd(event)
   const expensesDefaultDate = String(event.date).slice(0, 10)
+  const discoverySources = isDemo
+    ? []
+    : await getEventDiscoverySources(await createClient(), event.id)
 
   // Modo recital activo — issue #9. La ventana se resuelve contra el rango
   // real del show (el festival completo si el evento es un día de uno) y con
@@ -298,6 +309,38 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
           </p>
         )}
 
+        {discoverySources.length > 0 && (
+          <p className="font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text">
+            {dict.discoverySource.label}:{' '}
+            {discoverySources.map((src, idx) => {
+              const label =
+                src.source === 'linktree'
+                  ? dict.discoverySource.linktree
+                  : src.source === 'official_website'
+                    ? dict.discoverySource.officialWebsite
+                    : dict.discoverySource.externalSource
+              const href = safeHref(src.sourceUrl)
+              return (
+                <span key={src.sourceUrl}>
+                  {idx > 0 ? ' · ' : ''}
+                  {href ? (
+                    <a
+                      href={href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="underline hover:text-ritual-bone focus-visible:outline focus-visible:outline-2 focus-visible:outline-ritual-bone"
+                    >
+                      {label}
+                    </a>
+                  ) : (
+                    label
+                  )}
+                </span>
+              )
+            })}
+          </p>
+        )}
+
         {/* Modo recital activo — issue #9. Solo aparece dentro de la ventana. */}
         {userId && <ShowModeBanner window={showMode.window} phaseLabel={showMode.phaseLabel} />}
 
@@ -333,6 +376,17 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
               eventDate={event.date}
               hasTicket={attendance?.has_ticket ?? false}
               zone={attendance?.zone ?? null}
+              venueCoords={parseVenueCoords(event.venues)}
+            />
+          )}
+          {!isDemo && !isPast && attendance?.has_ticket && (
+            <TicketWalletCard
+              eventId={event.id}
+              eventName={event.name || mainArtist?.name || 'Recital'}
+              eventDate={formatDate(event.date)}
+              venueName={event.venues?.name ?? null}
+              zone={attendance.zone ?? null}
+              initialTicket={ticketPass}
             />
           )}
         </section>
@@ -507,6 +561,15 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
               initialUsedEarProtection={attendance?.used_ear_protection}
               initialZone={attendance?.zone}
             />
+            {attendance && userId && (
+              <div className="mt-6 border-t border-ritual-border-subtle pt-6">
+                <CompanionsSection
+                  attendanceId={attendance.id}
+                  initialCompanions={await getCompanionsForAttendance(attendance.id, userId)}
+                  canEdit={true}
+                />
+              </div>
+            )}
           </section>
         )}
 

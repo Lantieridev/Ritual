@@ -16,6 +16,7 @@ import {
     getEventMessages,
     addEventMessage,
 } from '@/src/domains/events/service'
+import { removeAttendance } from '@/src/domains/events/attendance-actions'
 import type { EventWithAttendance, EventMessage } from '@/src/domains/events/service'
 import type { EventWithRelations, LineupRow } from '@/src/core/types'
 import type { FutureEvent } from '@/src/core/types'
@@ -348,6 +349,17 @@ builder.mutationField('setAttendanceStatus', (t) =>
     })
 )
 
+builder.mutationField('removeAttendance', (t) =>
+    t.field({
+        type: MutationResultRef,
+        args: {
+            eventId: t.arg.id({ required: true }),
+        },
+        resolve: async (_root, args) =>
+            toMutationResult(await removeAttendance(String(args.eventId))),
+    })
+)
+
 builder.mutationField('setTicket', (t) =>
     t.field({
         type: MutationResultRef,
@@ -392,6 +404,8 @@ builder.mutationField('saveMemory', (t) =>
             rating: t.arg.int(),
             review: t.arg.string(),
             notes: t.arg.string(),
+            usedEarProtection: t.arg.boolean(),
+            zone: t.arg.string(),
         },
         resolve: async (_root, args) =>
             toMutationResult(
@@ -399,6 +413,8 @@ builder.mutationField('saveMemory', (t) =>
                     rating: args.rating ?? undefined,
                     review: args.review ?? undefined,
                     notes: args.notes ?? undefined,
+                    usedEarProtection: args.usedEarProtection ?? undefined,
+                    zone: args.zone ?? undefined,
                 })
             ),
     })

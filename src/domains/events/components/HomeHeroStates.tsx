@@ -1,7 +1,13 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { Suspense, use, useTransition, type ReactNode } from 'react'
-import { setAttendanceStatus } from '@/src/domains/events/attendance-actions'
+import { useMutation, gql } from 'urql'
+
+const SetAttendanceStatusMutation = gql`
+  mutation SetAttendanceStatus($eventId: ID!, $status: AttendanceStatus!) {
+    setAttendanceStatus(eventId: $eventId, status: $status) { error }
+  }
+`
 import { MobileHeroAction } from '@/src/core/components/layout/MobileAction'
 import { Container } from '@/src/core/components/layout/Container'
 import { PhotoCredit } from '@/src/core/components/ui/PhotoCredit'
@@ -427,6 +433,7 @@ export function InterestedOnlyHero({
 }) {
   const router = useRouter()
   const [isPending, startTransition] = useTransition()
+  const [, setAttendanceStatus] = useMutation(SetAttendanceStatusMutation)
   const place = [event.venues?.name, event.venues?.city].filter(Boolean).join(' · ')
   const headlinerArtist = event.lineups?.[0]?.artists
   const slideImage = headlinerArtist?.image_url ?? image
@@ -463,7 +470,7 @@ export function InterestedOnlyHero({
                 disabled={isPending}
                 onClick={() => {
                   startTransition(async () => {
-                    await setAttendanceStatus(event.id, 'going')
+                    await setAttendanceStatus({ eventId: event.id, status: 'going' })
                     router.refresh()
                   })
                 }}

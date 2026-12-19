@@ -5,11 +5,24 @@ import userEvent from '@testing-library/user-event'
 import { ArtistProfile } from '@/src/domains/artists/components/ArtistProfile'
 import type { ArtistWithEvents } from '@/src/domains/artists/service'
 import type { FutureEvent } from '@/src/core/types'
-import { setAttendanceStatus, removeAttendance } from '@/src/domains/events/attendance-actions'
-
-vi.mock('@/src/domains/events/attendance-actions', () => ({
-  setAttendanceStatus: vi.fn(), removeAttendance: vi.fn(), setTicket: vi.fn(),
+const { mockSetAttendanceStatus, mockRemoveAttendance, mockSetTicket } = vi.hoisted(() => ({
+  mockSetAttendanceStatus: vi.fn(),
+  mockRemoveAttendance: vi.fn(),
+  mockSetTicket: vi.fn(),
 }))
+
+vi.mock('urql', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('urql')>()
+  return {
+    ...actual,
+    useMutation: (query: { definitions?: Array<{ name?: { value?: string } }> }) => {
+      const opName = query?.definitions?.[0]?.name?.value
+      if (opName === 'RemoveAttendance') return [{ fetching: false }, mockRemoveAttendance]
+      if (opName === 'SetTicket') return [{ fetching: false }, mockSetTicket]
+      return [{ fetching: false }, mockSetAttendanceStatus]
+    },
+  }
+})
 
 beforeEach(() => { vi.clearAllMocks() })
 
@@ -110,19 +123,19 @@ describe('ArtistProfile', () => {
     const saved = { id: 'a1', status: 'interested' as const, rating: null, review: null, notes: null, used_ear_protection: null, zone: null }
 
     it('marks a show as interested', async () => {
-      vi.mocked(setAttendanceStatus).mockResolvedValue({})
+      mockSetAttendanceStatus.mockResolvedValue({ data: { setAttendanceStatus: { error: null } } })
       render(<ArtistProfile {...baseProps} internalUpcoming={[upcoming]} canMarkAttendance />)
       await userEvent.click(screen.getByRole('button', { name: 'Me interesa' }))
-      expect(setAttendanceStatus).toHaveBeenCalledWith('e2', 'interested')
+      expect(mockSetAttendanceStatus).toHaveBeenCalledWith({ eventId: 'e2', status: 'interested' })
     })
 
     it('removes the mark when it was already saved', async () => {
-      vi.mocked(removeAttendance).mockResolvedValue({})
+      mockRemoveAttendance.mockResolvedValue({ data: { removeAttendance: { error: null } } })
       render(<ArtistProfile {...baseProps} internalUpcoming={[upcoming]} canMarkAttendance attendanceByEvent={{ e2: saved }} />)
       const button = screen.getByRole('button', { name: 'Me interesa' })
       expect(button).toHaveAttribute('aria-pressed', 'true')
       await userEvent.click(button)
-      expect(removeAttendance).toHaveBeenCalledWith('e2')
+      expect(mockRemoveAttendance).toHaveBeenCalledWith({ eventId: 'e2' })
     })
 
     it('shows a saved "Voy" and its ticket', () => {
@@ -133,7 +146,7 @@ describe('ArtistProfile', () => {
     })
 
     it('shows the error when saving fails', async () => {
-      vi.mocked(setAttendanceStatus).mockResolvedValue({ error: 'No se pudo guardar' })
+      mockSetAttendanceStatus.mockResolvedValue({ data: { setAttendanceStatus: { error: 'No se pudo guardar' } } })
       render(<ArtistProfile {...baseProps} internalUpcoming={[upcoming]} canMarkAttendance />)
       await userEvent.click(screen.getByRole('button', { name: 'Me interesa' }))
       expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo guardar')

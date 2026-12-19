@@ -147,7 +147,7 @@ CI runs lint, `tsc --noEmit` and the unit suite, and runs the pgTAP suite agains
 
 ## Run it locally
 
-Requirements: a recent Node LTS (CI runs Node 26) and a [Supabase](https://supabase.com) project (free tier is enough) or the Supabase CLI with Docker.
+Requirements: Node `24.x` (see `package.json` `engines.node`) and a [Supabase](https://supabase.com) project (free tier is enough) or the Supabase CLI with Docker.
 
 ```bash
 git clone https://github.com/Lantieridev/Ritual.git
@@ -177,6 +177,8 @@ Apply the schema with `npx supabase db push` (or `supabase start` for a local st
 ```bash
 npm test               # unit + component
 npm run lint && npx tsc --noEmit
+npm run i18n:check     # verify en / es-AR dictionary parity
+npm run build          # production build + service worker publish
 supabase test db       # pgTAP (needs Docker)
 npm run test:e2e       # Playwright
 ```

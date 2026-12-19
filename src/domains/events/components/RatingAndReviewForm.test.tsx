@@ -5,16 +5,20 @@ import userEvent from '@testing-library/user-event'
 
 const mockSaveMemory = vi.fn()
 
-vi.mock('@/src/domains/events/attendance-actions', () => ({
-  saveMemory: (...args: unknown[]) => mockSaveMemory(...args),
-}))
+vi.mock('urql', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('urql')>()
+  return {
+    ...actual,
+    useMutation: () => [{ fetching: false }, mockSaveMemory],
+  }
+})
 
 import { RatingAndReviewForm } from '@/src/domains/events/components/RatingAndReviewForm'
 
 describe('RatingAndReviewForm', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    mockSaveMemory.mockResolvedValue({})
+    mockSaveMemory.mockResolvedValue({ data: { saveMemory: { error: null } } })
   })
 
   it('pre-fills the review/notes from the initial values', () => {
@@ -37,7 +41,14 @@ describe('RatingAndReviewForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Guardar memoria' }))
 
     await waitFor(() => {
-      expect(mockSaveMemory).toHaveBeenCalledWith('e1', { rating: 3, review: undefined, notes: undefined })
+      expect(mockSaveMemory).toHaveBeenCalledWith({
+        eventId: 'e1',
+        rating: 3,
+        review: undefined,
+        notes: undefined,
+        usedEarProtection: undefined,
+        zone: undefined,
+      })
     })
   })
 
@@ -57,10 +68,13 @@ describe('RatingAndReviewForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Guardar memoria' }))
 
     await waitFor(() => {
-      expect(mockSaveMemory).toHaveBeenCalledWith('e1', {
+      expect(mockSaveMemory).toHaveBeenCalledWith({
+        eventId: 'e1',
         rating: undefined,
         review: 'Buen show',
         notes: undefined,
+        usedEarProtection: undefined,
+        zone: undefined,
       })
     })
   })
@@ -76,7 +90,7 @@ describe('RatingAndReviewForm', () => {
   })
 
   it('shows the error message when saving fails', async () => {
-    mockSaveMemory.mockResolvedValue({ error: 'No se pudo guardar' })
+    mockSaveMemory.mockResolvedValue({ data: { saveMemory: { error: 'No se pudo guardar' } } })
     render(<RatingAndReviewForm eventId="e1" />)
 
     await userEvent.click(screen.getByRole('button', { name: 'Guardar memoria' }))
@@ -94,7 +108,7 @@ describe('RatingAndReviewForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Guardar memoria' }))
 
     await waitFor(() => {
-      expect(mockSaveMemory).toHaveBeenCalledWith('e1', expect.objectContaining({ usedEarProtection: true }))
+      expect(mockSaveMemory).toHaveBeenCalledWith(expect.objectContaining({ eventId: 'e1', usedEarProtection: true }))
     })
   })
 
@@ -105,7 +119,7 @@ describe('RatingAndReviewForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Guardar memoria' }))
 
     await waitFor(() => {
-      expect(mockSaveMemory).toHaveBeenCalledWith('e1', expect.objectContaining({ usedEarProtection: false }))
+      expect(mockSaveMemory).toHaveBeenCalledWith(expect.objectContaining({ eventId: 'e1', usedEarProtection: false }))
     })
   })
 
@@ -115,7 +129,7 @@ describe('RatingAndReviewForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Guardar memoria' }))
 
     await waitFor(() => {
-      expect(mockSaveMemory).toHaveBeenCalledWith('e1', expect.not.objectContaining({ usedEarProtection: expect.anything() }))
+      expect(mockSaveMemory).toHaveBeenCalledWith(expect.not.objectContaining({ usedEarProtection: expect.anything() }))
     })
   })
 
@@ -146,7 +160,7 @@ describe('RatingAndReviewForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Guardar memoria' }))
 
     await waitFor(() => {
-      expect(mockSaveMemory).toHaveBeenCalledWith('e1', expect.objectContaining({ zone: 'Campo General' }))
+      expect(mockSaveMemory).toHaveBeenCalledWith(expect.objectContaining({ eventId: 'e1', zone: 'Campo General' }))
     })
   })
 
@@ -156,7 +170,7 @@ describe('RatingAndReviewForm', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Guardar memoria' }))
 
     await waitFor(() => {
-      expect(mockSaveMemory).toHaveBeenCalledWith('e1', expect.not.objectContaining({ zone: expect.anything() }))
+      expect(mockSaveMemory).toHaveBeenCalledWith(expect.not.objectContaining({ zone: expect.anything() }))
     })
   })
 })

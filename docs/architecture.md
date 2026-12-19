@@ -58,3 +58,9 @@ No existe el concepto de "gira" (tour): se evaluó en el diseño original pero n
 **Nota histórica (2026-07-21):** el diseño original de este documento planteaba un modelo jerárquico con `tours` (giras) y `festival_editions` (ediciones anuales de festival) como "contenedores" de `events`, vía columnas `events.tour_id`/`events.festival_edition_id`/`events.is_child_event`. Ninguna de las dos tablas ni esas columnas llegaron a tener código de aplicación que las usara — se confirmó cero referencias reales en todo el repo. Se eliminaron en la migración `20260722000000_drop_dead_tour_columns.sql`. El modelo que sí se construyó y funciona es el descrito arriba: `festivals` + `festival_events` como tabla puente, plano y sin jerarquía de "ediciones".
 
 Además, en ese mismo momento se eliminó la tabla `memories` (que guardaba rating/review/notes en una fila 1:1 aparte de `attendance`, vía un `attendance_id` con constraint único) y se fusionaron sus columnas directamente en `attendance` — mismo razonamiento: era una relación forzada 1:1 sin ninguna razón de diseño viva, y `festival_attendance` ya modelaba lo mismo plano desde el principio. Migración: `20260722010000_fold_memories_into_attendance.sql`.
+
+---
+
+### Privacidad en Check-in por Ubicación (Show Day)
+
+El check-in por ubicación en el día del show solicita permiso de geolocalización del navegador únicamente cuando el usuario presiona el botón de check-in. La verificación de proximidad contra las coordenadas del venue (`500 m`) se realiza íntegramente en el cliente: las coordenadas del usuario nunca se envían al servidor ni se almacenan. Lo único que se persiste es el estado de asistencia (`went`) en `attendance`, que puede deshacerse manualmente en cualquier momento.

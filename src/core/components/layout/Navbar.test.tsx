@@ -11,10 +11,24 @@ vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: mockPush }),
 }))
 
-vi.mock('@/src/domains/search/actions', () => ({
-  searchOverlay: vi.fn().mockResolvedValue({ shows: [], artists: [], venues: [] }),
-  loadSearchSuggestions: vi.fn().mockResolvedValue({ artists: [], upcoming: [] }),
-}))
+const mockUrqlClient = {
+  query: () => ({
+    toPromise: vi.fn().mockResolvedValue({
+      data: {
+        searchSuggestions: { artists: [], upcoming: [] },
+        searchOverlay: { shows: [], artists: [], venues: [] },
+      },
+    }),
+  }),
+}
+
+vi.mock('urql', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('urql')>()
+  return {
+    ...actual,
+    useClient: () => mockUrqlClient,
+  }
+})
 
 import { Navbar } from '@/src/core/components/layout/Navbar'
 

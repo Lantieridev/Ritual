@@ -180,6 +180,13 @@ export const en: Dictionary = {
     ticketsOn: "Tickets on",
     edit: "Edit before approving",
     doneEditing: "Done",
+    matchConfidence: {
+      artistLinked: "Artist matched",
+      venueLinked: "Venue matched",
+      exact: "Exact match",
+      high: "High confidence",
+      medium: "Medium confidence",
+    },
     nav: {
       label: "Administration",
       menu: "Admin",
@@ -263,6 +270,16 @@ export const en: Dictionary = {
     yoyArtists: "Artists",
     yoyVenues: "Venues",
     yoyPrevious: "Previous year: {count}",
+    crewHeading: "Your crew",
+    crewShowCount: "{count} shows together",
+  },
+  companions: {
+    label: "Went with",
+    placeholder: "Name or @username",
+    add: "Add",
+    removeAria: "Remove {name}",
+    empty: "Solo show or no companions added yet.",
+    errorGeneric: "Could not update companions.",
   },
   venueSuggestions: {
     title: "At your venues",
@@ -278,6 +295,12 @@ export const en: Dictionary = {
   },
   eventDetail: {
     directions: "Directions",
+    locationCheckin: {
+      button: "Check in at venue",
+      checking: "Checking location...",
+      outsideRadius: "You don't seem to be near the venue. You can mark \"Went\" manually.",
+      unavailable: "Couldn't get your location. You can mark \"Went\" manually.",
+    },
   },
   pwa: {
     installNudge: {
@@ -303,5 +326,24 @@ export const en: Dictionary = {
     connectHint: "Connect Google Calendar in your profile",
     oauthConnected: "Google Calendar connected.",
     oauthError: "Could not connect Google Calendar. Please try again.",
+  },
+  tickets: {
+    statusLabel: "Ticket status",
+    toBuy: "To buy",
+    bought: "Bought",
+    soldOut: "Sold out",
+    onSaleDateLabel: "On-sale date (optional)",
+    nudgeTitle: "Ticket to buy",
+    saleOpenTitle: "Sale is open! Buy now",
+    buyNowCta: "Buy now",
+    markBought: "Mark as bought",
+    markSoldOut: "Mark sold out",
+    dismiss: "Dismiss",
+  },
+  discoverySource: {
+    label: "Discovered from",
+    officialWebsite: "Official website",
+    linktree: "Linktree",
+    externalSource: "External source",
   },
 };

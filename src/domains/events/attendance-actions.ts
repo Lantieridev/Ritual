@@ -139,6 +139,92 @@ async function markTicketFromFestivalPass(
         .eq('user_id', userId)
 }
 
+export type TicketStatus = 'none' | 'to_buy' | 'bought' | 'sold_out'
+
+const VALID_TICKET_STATUSES: TicketStatus[] = ['none', 'to_buy', 'bought', 'sold_out']
+
+function isValidTicketStatus(s: unknown): s is TicketStatus {
+    return typeof s === 'string' && VALID_TICKET_STATUSES.includes(s as TicketStatus)
+}
+
+function normalizeOnSaleAt(onSaleAt: string | null | undefined): string | null | undefined {
+    if (onSaleAt === undefined) return undefined
+    if (onSaleAt === null || onSaleAt.trim() === '') return null
+    const parsed = new Date(onSaleAt)
+    if (Number.isNaN(parsed.getTime())) return undefined
+    return parsed.toISOString()
+}
+
+/**
+ * Updates the user's ticket status (to_buy / bought / sold_out / none) and
+ * optional on-sale date for an attended or interested event.
+ */
+export async function setTicketStatus(
+    eventId: string,
+    ticketStatus: TicketStatus,
+    onSaleAt?: string | null,
+    zone?: string | null
+): Promise<ActionResult> {
+    const idErr = validateUUID(eventId, 'Evento')
+    if (idErr) return { error: idErr }
+
+    if (!isValidTicketStatus(ticketStatus)) {
+        return { error: 'Estado de entrada inválido.' }
+    }
+
+    const userId = await getCurrentUserId()
+    if (!userId) return { error: 'Usuario no autenticado' }
+
+    const supabase = await createClient()
+
+    const { data: existing } = await supabase
+        .from('attendance')
+        .select('id, status')
+        .eq('event_id', eventId)
+        .eq('user_id', userId)
+        .single()
+
+    if (!existing || existing.status === 'missed') {
+        return { error: 'Marcá "Me interesa" o "Voy" antes de cargar el estado de tu entrada.' }
+    }
+
+    if (ticketStatus === 'bought' && existing.status !== 'going' && existing.status !== 'went') {
+        return { error: 'Marcá "Voy" antes de cargar tu entrada.' }
+    }
+
+    const payload: {
+        ticket_status: TicketStatus
+        has_ticket: boolean
+        on_sale_at?: string | null
+        zone?: string | null
+    } = {
+        ticket_status: ticketStatus,
+        has_ticket: ticketStatus === 'bought',
+    }
+
+    const normalizedOnSale = normalizeOnSaleAt(onSaleAt)
+    if (onSaleAt !== undefined) {
+        if (normalizedOnSale === undefined) {
+            return { error: 'Fecha de venta inválida.' }
+        }
+        payload.on_sale_at = normalizedOnSale
+    } else if (ticketStatus !== 'to_buy') {
+        payload.on_sale_at = null
+    }
+
+    if (zone !== undefined) {
+        payload.zone = normalizeZone(zone)
+    }
+
+    const { error } = await supabase
+        .from('attendance')
+        .update(payload)
+        .eq('id', existing.id)
+    if (error) return { error: sanitizeError(error) }
+
+    return {}
+}
+
 /**
  * Marca o desmarca si el usuario tiene entrada para un show (solo si está en Voy o Fui).
  */

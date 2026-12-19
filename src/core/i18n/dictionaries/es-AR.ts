@@ -178,6 +178,13 @@ export const esAR = {
     ticketsOn: "Entradas en",
     edit: "Editar antes de aprobar",
     doneEditing: "Listo",
+    matchConfidence: {
+      artistLinked: "Artista vinculado",
+      venueLinked: "Sede vinculada",
+      exact: "Coincidencia exacta",
+      high: "Confianza alta",
+      medium: "Confianza media",
+    },
     nav: {
       label: "Administración",
       menu: "Admin",
@@ -261,6 +268,16 @@ export const esAR = {
     yoyArtists: "Artistas",
     yoyVenues: "Venues",
     yoyPrevious: "Año anterior: {count}",
+    crewHeading: "Tu banda",
+    crewShowCount: "{count} shows juntos",
+  },
+  companions: {
+    label: "Fuiste con",
+    placeholder: "Nombre o @usuario",
+    add: "Agregar",
+    removeAria: "Quitar a {name}",
+    empty: "Fuiste solo o todavía no agregaste acompañantes.",
+    errorGeneric: "No se pudieron actualizar los acompañantes.",
   },
   venueSuggestions: {
     title: "En tus salas",
@@ -276,6 +293,12 @@ export const esAR = {
   },
   eventDetail: {
     directions: "Cómo llegar",
+    locationCheckin: {
+      button: "Check-in en el venue",
+      checking: "Verificando ubicación...",
+      outsideRadius: "No parecés estar cerca del venue. Podés marcar «Fui» manualmente.",
+      unavailable: "No se pudo obtener tu ubicación. Podés marcar «Fui» manualmente.",
+    },
   },
   pwa: {
     installNudge: {
@@ -301,6 +324,25 @@ export const esAR = {
     connectHint: "Conectá Google Calendar en tu perfil",
     oauthConnected: "Google Calendar conectado.",
     oauthError: "No se pudo conectar Google Calendar. Intentá de nuevo.",
+  },
+  tickets: {
+    statusLabel: "Estado de la entrada",
+    toBuy: "Por comprar",
+    bought: "Comprada",
+    soldOut: "Agotada",
+    onSaleDateLabel: "Fecha de venta (opcional)",
+    nudgeTitle: "Entrada por comprar",
+    saleOpenTitle: "¡Ya abrió la venta! Comprá ahora",
+    buyNowCta: "Comprar ahora",
+    markBought: "Marcar comprada",
+    markSoldOut: "Marcar agotada",
+    dismiss: "Cerrar",
+  },
+  discoverySource: {
+    label: "Descubierto en",
+    officialWebsite: "Sitio oficial",
+    linktree: "Linktree",
+    externalSource: "Fuente externa",
   },
 } as const;
 
