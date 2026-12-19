@@ -286,6 +286,12 @@ export const esAR = {
       dismiss: "Cerrar",
     },
   },
+  discoverySource: {
+    label: "Descubierto en",
+    officialWebsite: "Sitio oficial",
+    linktree: "Linktree",
+    externalSource: "Fuente externa",
+  },
 } as const;
 
 type DeepStringify<T> = {
