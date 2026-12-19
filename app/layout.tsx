@@ -76,7 +76,9 @@ const DemoBar = dynamic(() =>
   import("@/src/core/components/layout/DemoBar").then((m) => m.DemoBar)
 );
 import { loadBandaAction } from "@/src/domains/events/show-tonight.server";
+import { hasUserAttendedShow } from "@/src/domains/events/attendance-data";
 import { countMyUnreadNotifications } from "@/src/domains/notifications/service";
+import { PwaInstallNudge } from "@/src/core/components/pwa/PwaInstallNudge";
 
 export default async function RootLayout({
   children,
@@ -95,10 +97,11 @@ export default async function RootLayout({
   // La banda de "Tu entrada de hoy" (issue #82) se resuelve en paralelo con
   // el mismo user.id ya validado más arriba — loadBandaAction nunca vuelve a
   // llamar a auth.getUser() (R1-002).
-  const [profile, bandaAction, unreadNotifications, locale] = await Promise.all([
+  const [profile, bandaAction, unreadNotifications, hasAttendedShow, locale] = await Promise.all([
     user ? findProfile(user.id) : Promise.resolve(null),
     loadBandaAction(user?.id ?? null),
     user ? countMyUnreadNotifications() : Promise.resolve(0),
+    user ? hasUserAttendedShow(user.id) : Promise.resolve(false),
     getLocale(),
   ]);
   const showOnboarding = shouldShowOnboarding(user, profile);
@@ -126,6 +129,7 @@ export default async function RootLayout({
               <MobileTabBar user={user} bandaAction={bandaAction} demo={isDemo} demoLogin={demoLogin} />
               </HideOnAdmin>
               {showOnboarding && <OnboardingTour />}
+              <PwaInstallNudge hasAttendedShow={hasAttendedShow} />
             </MobileActionProvider>
           </GraphQLProvider>
         </PwaProvider>
