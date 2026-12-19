@@ -1,11 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState, useTransition } from 'react'
-import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useDictionary, useLocale } from '@/src/core/i18n/client'
-import { routes } from '@/src/core/lib/routes'
-import { BottomSheet } from '@/src/core/components/ui/BottomSheet'
 import type { bulkApproveDiscoveredAction, reviewDiscoveredEventAction } from './actions'
 import {
   TIME_ZONE,
@@ -14,53 +11,22 @@ import {
   discoveryKey,
   draftFor,
   editsFor,
-  safeUrl,
-  searchUrl,
   sourceCount,
-  spotifyUrl,
-  venueLabel,
   type DiscoveredEventRow,
-  type MatchConfidence,
   type ReviewDraft,
 } from './review-data'
+import {
+  FOCUS,
+  matchesQuick,
+  type QuickFilter,
+  type SortOrder,
+  type StatusFilter,
+} from './discovered-styles'
+import { DiscoveredFiltersSidebar } from './DiscoveredFiltersSidebar'
+import { DiscoveredEventDetail } from './DiscoveredEventDetail'
+import { BulkApproveSheet } from './BulkApproveSheet'
 
 export type { DiscoveredEventRow }
-
-type QuickFilter = 'all' | 'cordoba' | 'month' | 'newArtist' | 'existingArtist'
-type SortOrder = 'date' | 'sources'
-type StatusFilter = 'pending' | 'matched'
-
-const FOCUS =
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ritual-red-hover focus-visible:ring-offset-2 focus-visible:ring-offset-ritual-panel'
-const MONO = 'font-label text-ritual-micro tracking-[0.18em] uppercase text-ritual-gray-light'
-const FIELD = `h-10 w-full min-w-0 px-3 bg-ritual-surface-high border border-ritual-gray-muted font-body text-sm normal-case tracking-normal text-ritual-bone placeholder:text-ritual-gray-text [color-scheme:dark] ${FOCUS}`
-const LINK = `inline-flex min-h-6 items-center font-body underline underline-offset-2 text-ritual-bone hover:text-ritual-white ${FOCUS}`
-
-const isCordoba = (row: DiscoveredEventRow) => discoveryKey(row.city) === 'cordoba'
-
-function matchesQuick(row: DiscoveredEventRow, quick: QuickFilter, month: string) {
-  if (quick === 'cordoba') return isCordoba(row)
-  if (quick === 'month') return row.event_day.startsWith(month)
-  if (quick === 'newArtist') return row.is_new_artist
-  if (quick === 'existingArtist') return !row.is_new_artist
-  return true
-}
-
-const CONFIDENCE_TONE: Record<MatchConfidence, string> = {
-  exact: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
-  high: 'border-sky-500/40 bg-sky-500/10 text-sky-300',
-  medium: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
-}
-
-function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
-  const newTab = useDictionary().adminDiscovered.check.newTab
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" className={LINK}>
-      {children}
-      <span className="sr-only"> ({newTab})</span>
-    </a>
-  )
-}
 
 export function DiscoveredEventsClient({
   initialEvents,
@@ -206,168 +172,35 @@ export function DiscoveredEventsClient({
   const detectedLabel = (iso: string) =>
     `${t.detected} ${argentinaDay(iso) === argentinaDay(now) ? t.today : shortDate(iso)} ${time(iso)}`
 
-  const chip = (active: boolean) =>
-    `shrink-0 min-h-9 md:min-h-8 px-3.5 md:px-3 rounded-full border font-body text-[13px] md:text-xs ${FOCUS} ${
-      active
-        ? 'border-ritual-red bg-ritual-red text-ritual-white font-bold'
-        : 'border-ritual-gray-muted text-ritual-bone font-medium hover:border-ritual-bone'
-    }`
-
-  const quickChip = (value: QuickFilter, label: React.ReactNode, className = '') => (
-    <button
-      type="button"
-      aria-pressed={quick === value}
-      onClick={() => setQuick(value !== 'all' && quick === value ? 'all' : value)}
-      className={`${chip(quick === value)} ${className}`}
-    >
-      {label}
-    </button>
-  )
-
-  const count = (value: QuickFilter) => pending.filter((e) => matchesQuick(e, value, month)).length
-
-  const searchField = (
-    <label className={`flex flex-col gap-1.5 ${MONO}`}>
-      {t.filters.searchLabel}
-      <input
-        type="search"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder={t.filters.searchPlaceholder}
-        className={FIELD}
-      />
-    </label>
-  )
-
-  const sourceUrl = safeUrl(current?.source_url)
-  const ticketUrl = safeUrl(current?.ticket_url)
-  const venueUrl = safeUrl(current?.venue_website)
-
   return (
     <div className="flex flex-1 flex-col md:grid md:grid-cols-[minmax(0,440px)_minmax(0,1fr)] md:grid-rows-[minmax(0,1fr)] md:flex-none md:h-[calc(100dvh-4.5rem-1px)] md:min-h-[36rem]">
-      <aside aria-label={t.queueLabel} className="flex flex-col md:min-h-0 md:border-r md:border-ritual-mobile-ghost">
-        <div className="flex flex-col gap-1.5 px-[18px] pt-[18px] pb-2 md:sr-only">
-          <p className="font-label text-ritual-micro tracking-[0.18em] uppercase text-ritual-red-hover">{t.eyebrow}</p>
-          <h1 className="font-display text-[40px] leading-none uppercase text-ritual-bone">{t.title}</h1>
-          <p className="font-body text-sm text-ritual-gray-light">
-            {pending.length} {t.subtitle}
-          </p>
-        </div>
-
-        <div className="flex flex-col md:gap-3 md:px-6 md:py-5 md:border-b md:border-ritual-mobile-ghost">
-          <div className="hidden md:block">{searchField}</div>
-          <div
-            role="group"
-            aria-label={t.filters.groupLabel}
-            className="flex gap-2 overflow-x-auto px-[18px] py-2.5 md:flex-wrap md:overflow-visible md:p-0"
-          >
-            {quickChip(
-              'all',
-              <>
-                <span className="md:hidden">{t.filters.all}</span>
-                <span className="hidden md:inline">{t.title}</span> · {count('all')}
-              </>
-            )}
-            {quickChip(
-              'cordoba',
-              <>
-                Córdoba<span className="md:hidden"> · {count('cordoba')}</span>
-              </>
-            )}
-            {quickChip(
-              'month',
-              <>
-                {t.filters.thisMonth}
-                <span className="md:hidden"> · {count('month')}</span>
-              </>
-            )}
-            {quickChip('existingArtist', t.filters.existingArtist)}
-            {quickChip('newArtist', t.newArtist)}
-            <button
-              type="button"
-              aria-expanded={showFilters}
-              onClick={() => setShowFilters((v) => !v)}
-              className={`${chip(showFilters)} md:hidden`}
-            >
-              {t.filters.more}
-            </button>
-          </div>
-          {showFilters && (
-            <div className="grid grid-cols-2 gap-3 px-[18px] pb-2 md:hidden">
-              <div className="col-span-2">{searchField}</div>
-              <label className={`flex flex-col gap-1.5 ${MONO}`}>
-                {t.filters.sourceLabel}
-                <select value={source} onChange={(e) => setSource(e.target.value)} className={FIELD}>
-                  <option value="all">{t.filters.allSources}</option>
-                  {sources.map((s) => (
-                    <option key={s} value={s}>
-                      {s}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className={`flex flex-col gap-1.5 ${MONO}`}>
-                {t.filters.cityLabel}
-                <select value={city} onChange={(e) => setCity(e.target.value)} className={FIELD}>
-                  <option value="all">{t.filters.allCities}</option>
-                  {cities.map((c) => (
-                    <option key={c} value={c}>
-                      {c}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className={`flex flex-col gap-1.5 ${MONO}`}>
-                {t.filters.statusLabel}
-                <select value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)} className={FIELD}>
-                  <option value="pending">{t.filters.statusPending}</option>
-                  <option value="matched">{t.filters.statusMatched}</option>
-                </select>
-              </label>
-            </div>
-          )}
-          <div className="flex flex-col gap-2.5 px-[18px] pb-2.5 md:p-0">
-            <label className={`flex flex-col gap-1.5 ${MONO}`}>
-              {t.sort.label}
-              <select value={sort} onChange={(e) => setSort(e.target.value as SortOrder)} className={FIELD}>
-                <option value="date">{t.sort.date}</option>
-                <option value="sources">{t.sort.sources}</option>
-              </select>
-            </label>
-            <button
-              type="button"
-              disabled={isPending || bulk.shows === 0}
-              onClick={() => setConfirmingBulk(true)}
-              className={`min-h-10 border border-ritual-bone px-3 py-2 font-body text-[13px] font-bold text-ritual-bone hover:bg-ritual-surface-high disabled:opacity-50 ${FOCUS}`}
-            >
-              {t.bulk.action}
-            </button>
-          </div>
-        </div>
-
-        <ul aria-label={t.queueLabel} className="hidden md:block md:flex-1 md:overflow-y-auto">
-          {visible.map((e) => {
-            const selected = e.id === current?.id
-            return (
-              <li key={e.id} className="border-b border-ritual-border">
-                <button
-                  type="button"
-                  aria-current={selected ? 'true' : undefined}
-                  onClick={() => setSelectedId(e.id)}
-                  className={`flex w-full flex-col gap-1 py-3.5 pr-6 pl-[21px] border-l-[3px] text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ritual-red-hover ${
-                    selected ? 'border-l-ritual-red bg-ritual-surface-high' : 'border-l-transparent hover:bg-ritual-surface'
-                  }`}
-                >
-                  <strong className="font-body text-[15px] font-bold text-ritual-bone">{e.artist_name}</strong>
-                  <span className="font-body text-[13px] text-ritual-gray-light">
-                    {shortDate(e.starts_at)} · {venueLabel(e.venue_name, e.city) || t.noVenue}
-                  </span>
-                </button>
-              </li>
-            )
-          })}
-        </ul>
-      </aside>
+      <DiscoveredFiltersSidebar
+        pending={pending}
+        visible={visible}
+        currentId={current?.id}
+        month={month}
+        search={search}
+        onSearchChange={setSearch}
+        quick={quick}
+        onQuickChange={setQuick}
+        status={status}
+        onStatusChange={setStatus}
+        source={source}
+        onSourceChange={setSource}
+        sources={sources}
+        city={city}
+        onCityChange={setCity}
+        cities={cities}
+        showFilters={showFilters}
+        onToggleFilters={() => setShowFilters((v) => !v)}
+        sort={sort}
+        onSortChange={setSort}
+        isPending={isPending}
+        bulkShowsCount={bulk.shows}
+        onOpenBulk={() => setConfirmingBulk(true)}
+        onSelect={setSelectedId}
+        shortDate={shortDate}
+      />
 
       <div className="flex flex-1 flex-col md:min-h-0">
         <div className="flex flex-1 flex-col gap-3 px-[18px] py-2.5 md:min-h-0 md:gap-6 md:overflow-y-auto md:px-12 md:py-8">
@@ -392,210 +225,19 @@ export function DiscoveredEventsClient({
               {t.empty}
             </p>
           ) : (
-            <>
-              <article
-                aria-labelledby="discovered-title"
-                className="flex flex-col gap-3 border border-ritual-gray-muted bg-ritual-surface-high p-[18px] md:gap-6 md:border-0 md:bg-transparent md:p-0"
-              >
-                <div className="flex items-center justify-between gap-3 md:justify-start">
-                  <span className={MONO}>
-                    <span className="md:hidden">
-                      {index + 1} {t.of} {visible.length} · {current.source}
-                    </span>
-                    <span className="hidden md:inline">
-                      {current.source} · {detectedLabel(current.first_seen_at)}
-                    </span>
-                  </span>
-                  {current.is_new_artist && (
-                    <span className="whitespace-nowrap border border-[#e5a52f] px-2 py-[3px] font-label text-ritual-micro uppercase text-[#e5a52f]">
-                      {t.newArtist}
-                    </span>
-                  )}
-                </div>
-
-                <h2
-                  id="discovered-title"
-                  ref={headingRef}
-                  tabIndex={-1}
-                  className={`font-display text-[30px] leading-[1.05] uppercase text-ritual-bone break-words md:text-[64px] md:leading-none ${FOCUS}`}
-                >
-                  {draft.artist || current.artist_name}
-                </h2>
-
-                {(current.matched_artist || current.matched_venue) && (
-                  <div className="flex flex-wrap gap-2" aria-label={t.matchConfidence.artistLinked}>
-                    {current.matched_artist && (
-                      <span
-                        className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-body text-xs ${CONFIDENCE_TONE[current.matched_artist.confidence]}`}
-                      >
-                        <span className="font-semibold">{t.matchConfidence.artistLinked}:</span>
-                        <span>{current.matched_artist.name}</span>
-                        <span aria-hidden>·</span>
-                        <span>{t.matchConfidence[current.matched_artist.confidence]}</span>
-                      </span>
-                    )}
-                    {current.matched_venue && (
-                      <span
-                        className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-body text-xs ${CONFIDENCE_TONE[current.matched_venue.confidence]}`}
-                      >
-                        <span className="font-semibold">{t.matchConfidence.venueLinked}:</span>
-                        <span>{current.matched_venue.name}</span>
-                        <span aria-hidden>·</span>
-                        <span>{t.matchConfidence[current.matched_venue.confidence]}</span>
-                      </span>
-                    )}
-                  </div>
-                )}
-
-                {!editing && (
-                  <dl className="grid grid-cols-[84px_minmax(0,1fr)] gap-y-1.5 font-body text-sm md:hidden">
-                    <dt className="text-ritual-gray-light">{t.fields.date}</dt>
-                    <dd className="text-ritual-bone">{longDate(`${draft.startsAt}:00-03:00`)}</dd>
-                    <dt className="text-ritual-gray-light">{t.fields.venue}</dt>
-                    <dd className="text-ritual-bone">{draft.venue || t.noVenue}</dd>
-                    <dt className="text-ritual-gray-light">{t.fields.title}</dt>
-                    <dd className="text-ritual-gray-light break-words">«{current.raw_title ?? current.artist_name}»</dd>
-                  </dl>
-                )}
-
-                <fieldset
-                  disabled={current.status !== 'pending' || isPending}
-                  className={`${editing ? 'grid' : 'hidden'} gap-4 md:grid md:grid-cols-3`}
-                >
-                  <legend className="sr-only">{t.fields.legend}</legend>
-                  <label className={`flex flex-col gap-1.5 ${MONO}`}>
-                    {t.fields.artist}
-                    <input
-                      value={draft.artist}
-                      maxLength={120}
-                      onChange={(e) => setDraft({ artist: e.target.value })}
-                      className={FIELD}
-                    />
-                  </label>
-                  <label className={`flex flex-col gap-1.5 ${MONO}`}>
-                    {t.fields.venue}
-                    <input
-                      value={draft.venue}
-                      maxLength={200}
-                      onChange={(e) => setDraft({ venue: e.target.value })}
-                      className={FIELD}
-                    />
-                  </label>
-                  <label className={`flex flex-col gap-1.5 ${MONO}`}>
-                    {t.fields.date}
-                    <input
-                      type="datetime-local"
-                      value={draft.startsAt}
-                      onChange={(e) => e.target.value && setDraft({ startsAt: e.target.value })}
-                      className={FIELD}
-                    />
-                  </label>
-                </fieldset>
-
-                <div className="flex flex-wrap items-center gap-x-2 text-[13px] md:hidden">
-                  {sourceUrl && <ExternalLink href={sourceUrl}>{t.sourceLink}</ExternalLink>}
-                  {ticketUrl && (
-                    <>
-                      <span aria-hidden className="text-ritual-gray-muted">·</span>
-                      <ExternalLink href={ticketUrl}>{t.ticketLink}</ExternalLink>
-                    </>
-                  )}
-                  {current.status === 'pending' && (
-                    <>
-                      <span aria-hidden className="text-ritual-gray-muted">·</span>
-                      <button
-                        type="button"
-                        aria-expanded={editing}
-                        onClick={() => setEditingId(editing ? null : current.id)}
-                        className={LINK}
-                      >
-                        {editing ? t.doneEditing : t.edit}
-                      </button>
-                    </>
-                  )}
-                </div>
-
-                <div className="hidden md:flex flex-col gap-2 border border-ritual-mobile-ghost px-5 py-4 text-sm">
-                  <span className={MONO}>{t.originalTitle}</span>
-                  <span className="font-body text-ritual-bone break-words">«{current.raw_title ?? current.artist_name}»</span>
-                  <div className="flex flex-wrap gap-4">
-                    {sourceUrl && <ExternalLink href={sourceUrl}>{t.sourceLink}</ExternalLink>}
-                    {ticketUrl && (
-                      <ExternalLink href={ticketUrl}>
-                        {t.ticketsOn} {current.source.charAt(0).toUpperCase() + current.source.slice(1)}
-                      </ExternalLink>
-                    )}
-                  </div>
-                </div>
-              </article>
-
-              <section
-                aria-labelledby="discovered-check"
-                className="flex flex-col gap-2 border border-ritual-mobile-ghost px-[18px] py-3.5 text-[13px] md:px-5 md:py-4 md:text-sm"
-              >
-                <h3 id="discovered-check" className={MONO}>
-                  {t.check.title}
-                </h3>
-                <ul className="flex flex-wrap gap-x-4 gap-y-1">
-                  {sourceUrl && (
-                    <li>
-                      <ExternalLink href={sourceUrl}>{t.check.originalPage}</ExternalLink>
-                    </li>
-                  )}
-                  {ticketUrl && (
-                    <li>
-                      <ExternalLink href={ticketUrl}>{t.check.ticketing}</ExternalLink>
-                    </li>
-                  )}
-                  <li>
-                    <ExternalLink href={searchUrl(draft)}>{t.check.google}</ExternalLink>
-                  </li>
-                  {current.spotify_id && (
-                    <li>
-                      <ExternalLink href={spotifyUrl(current.spotify_id)}>{t.check.spotify}</ExternalLink>
-                    </li>
-                  )}
-                  {venueUrl && (
-                    <li>
-                      <ExternalLink href={venueUrl}>{t.check.venueAgenda}</ExternalLink>
-                    </li>
-                  )}
-                </ul>
-                {current.other_sources.length > 0 && (
-                  <p className="font-body font-bold text-emerald-400">
-                    ✓ {t.check.confirmedBy.replace('{count}', String(current.other_sources.length + 1))}:{' '}
-                    {(current.sources && current.sources.length > 0
-                      ? current.sources
-                      : [
-                          { source: current.source, source_url: current.source_url },
-                          ...current.other_sources.map((s) => ({ source: s, source_url: '' })),
-                        ]
-                    ).map((s, idx) => {
-                      const url = safeUrl(s.source_url)
-                      return (
-                        <span key={`${s.source}-${idx}`}>
-                          {idx > 0 && ', '}
-                          {url ? <ExternalLink href={url}>{s.source}</ExternalLink> : s.source}
-                        </span>
-                      )
-                    })}
-                  </p>
-                )}
-              </section>
-
-              <p className="font-body text-xs text-ritual-gray-light md:text-sm">
-                {current.catalogue_event_id ? (
-                  <>
-                    {t.check.inCatalogue}{' '}
-                    <Link href={routes.events.detail(current.catalogue_event_id)} className={LINK}>
-                      {t.check.viewEvent}
-                    </Link>
-                  </>
-                ) : (
-                  t.check.noMatch
-                )}
-              </p>
-            </>
+            <DiscoveredEventDetail
+              current={current}
+              draft={draft}
+              index={index}
+              visibleCount={visible.length}
+              editing={editing}
+              isPending={isPending}
+              headingRef={headingRef}
+              detectedLabel={detectedLabel}
+              longDate={longDate}
+              onDraftChange={setDraft}
+              onToggleEdit={() => setEditingId(editing ? null : current.id)}
+            />
           )}
         </div>
 
@@ -635,25 +277,12 @@ export function DiscoveredEventsClient({
         )}
       </div>
 
-      <BottomSheet open={confirmingBulk} onClose={() => setConfirmingBulk(false)} title={t.bulk.title}>
-        <p className="mt-3 font-body text-sm text-ritual-bone">{t.bulk.body.replace('{count}', String(bulk.shows))}</p>
-        <div className="mt-5 grid grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onClick={() => setConfirmingBulk(false)}
-            className={`min-h-12 border border-ritual-bone font-body text-[15px] font-bold text-ritual-bone ${FOCUS}`}
-          >
-            {t.bulk.cancel}
-          </button>
-          <button
-            type="button"
-            onClick={approveConfirmed}
-            className={`min-h-12 bg-ritual-red font-body text-[15px] font-bold text-ritual-white ${FOCUS}`}
-          >
-            {t.bulk.confirm.replace('{count}', String(bulk.shows))}
-          </button>
-        </div>
-      </BottomSheet>
+      <BulkApproveSheet
+        open={confirmingBulk}
+        showsCount={bulk.shows}
+        onClose={() => setConfirmingBulk(false)}
+        onConfirm={approveConfirmed}
+      />
     </div>
   )
 }
