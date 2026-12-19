@@ -220,7 +220,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
       {isGuest && <HomeCommunitySection communityHighlights={communityHighlights} />}
 
       {hasArchive && (
-        <HomeArchiveSection byYear={byYear} years={years} archiveCount={archiveCount} userId={userId} />
+        <HomeArchiveSection byYear={byYear} years={years.map(Number)} archiveCount={archiveCount} userId={userId} />
       )}
     </main>
   )

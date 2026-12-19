@@ -8,7 +8,7 @@ import { SetlistResults } from '@/src/domains/events/components/SetlistResults'
 import { FutureEventsResults } from '@/src/domains/events/components/FutureEventsResults'
 import { QuickFilterChips } from '@/src/domains/search/components/QuickFilterChips'
 import type { UpcomingEvent } from '@/src/domains/search/service'
-import type { DateWindow } from '@/src/domains/search/dateWindow'
+import type { EventDateWindow } from '@/src/domains/search/dateWindow'
 import type { searchTicketmasterEvents } from '@/src/core/lib/ticketmaster'
 import type { getSetlistsByArtist } from '@/src/core/lib/setlistfm'
 
@@ -16,7 +16,7 @@ interface BuscarCarteleraTabProps {
   artist?: string
   location?: string
   source: 'future' | 'past'
-  dateWindow: DateWindow
+  dateWindow: EventDateWindow
   hasQuery: boolean
   profileLocation?: string
   upcoming: UpcomingEvent[]

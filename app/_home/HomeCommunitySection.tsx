@@ -2,7 +2,7 @@ import Link from 'next/link'
 import { Container } from '@/src/core/components/layout'
 import { routes } from '@/src/core/lib/routes'
 import type { EventWithAttendance } from '@/src/domains/events/service'
-import type { GuestCommunityHighlights } from '@/src/domains/events/community-highlights'
+import type { CommunityHighlights } from '@/src/domains/events/community-highlights'
 
 export function HomeGuestCatalogSection({ catalogUpcoming }: { catalogUpcoming: EventWithAttendance[] }) {
   if (catalogUpcoming.length === 0) return null
@@ -45,7 +45,7 @@ export function HomeGuestCatalogSection({ catalogUpcoming }: { catalogUpcoming: 
 export function HomeCommunitySection({
   communityHighlights,
 }: {
-  communityHighlights: GuestCommunityHighlights | null
+  communityHighlights: CommunityHighlights | null
 }) {
   if (
     !communityHighlights ||
