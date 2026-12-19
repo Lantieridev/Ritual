@@ -21,6 +21,8 @@ import { searchSpotifyArtist, getBestSpotifyImage, isSpotifyConfigured } from '@
 import { generateEventJsonLd } from '@/src/domains/events/jsonld'
 import { buildShowShareMessage } from '@/src/domains/events/share'
 import { ShareShowButton } from '@/src/domains/events/components/ShareShowButton'
+import { SyncToCalendarButton } from '@/src/domains/google-calendar/components/SyncToCalendarButton'
+import { getGoogleCalendarStatus } from '@/src/domains/google-calendar/service'
 import { getAppBaseUrl } from '@/src/core/lib/app-url'
 import { getEventWeather } from '@/src/domains/weather/weather-service'
 import { getClient } from '@/src/graphql/client'
@@ -110,6 +112,7 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
   }
   const uniquePartialLabels = Array.from(new Set(partialParts.map((part) => partialLabels[part])))
   const userId = await getCurrentUserId()
+  const gcalConnected = userId ? await getGoogleCalendarStatus() : false
   const [event, attendance, photos] = await Promise.all([
     findEventById(id),
     getAttendanceForEvent(id),
@@ -264,6 +267,9 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
                 url={shareUrl}
                 message={buildShowShareMessage(event, shareUrl)}
               />
+            )}
+            {!isDemo && userId && (
+              <SyncToCalendarButton eventId={event.id} isConnected={gcalConnected} />
             )}
             {canEdit && (
               <LinkButton href={routes.events.edit(event.id)} variant="secondary" className="px-4 py-1.5 bg-ritual-bg/40 backdrop-blur-sm">

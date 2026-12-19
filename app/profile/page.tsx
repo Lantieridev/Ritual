@@ -1,6 +1,8 @@
 import { redirect } from 'next/navigation'
 import { createClient } from '@/src/core/lib/supabase/server'
 import { SignOutButton, ProfileHubHeader, ProfileHubGrid, TwoFactorSection } from '@/src/domains/auth/components'
+import { GoogleCalendarSection } from '@/src/domains/google-calendar/components/GoogleCalendarSection'
+import { getGoogleCalendarStatus } from '@/src/domains/google-calendar/service'
 import { findProfile } from '@/src/domains/auth/service'
 import { listMyEvents } from '@/src/domains/events/service'
 import { getStats } from '@/src/domains/stats/service'
@@ -31,11 +33,12 @@ export default async function ProfilePage() {
         redirect('/login')
     }
 
-    const [profile, myEvents, stats, expensesSummary] = await Promise.all([
+    const [profile, myEvents, stats, expensesSummary, gcalConnected] = await Promise.all([
         findProfile(user.id),
         listMyEvents(),
         getStats(),
         summarizeExpenses(user.id),
+        getGoogleCalendarStatus(),
     ])
 
     // Sólo el conteo para el sello del carnet — la lista completa (con orden,
@@ -236,6 +239,10 @@ export default async function ProfilePage() {
                     <TwoFactorSection enabled={hasVerifiedFactor(user)} />
                 </div>
             )}
+
+            <div className="max-w-3xl mx-auto mt-8" data-testid="perfil-google-calendar">
+                <GoogleCalendarSection initialConnected={gcalConnected} />
+            </div>
         </PageShell>
     )
 }

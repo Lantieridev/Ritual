@@ -286,6 +286,22 @@ export const esAR = {
       dismiss: "Cerrar",
     },
   },
+  googleCalendar: {
+    title: "Google Calendar",
+    description: "Sincronizá tus shows en tu calendario personal de Google (solo escritura).",
+    connected: "Conectado",
+    notConnected: "No conectado",
+    connect: "Conectar Google Calendar",
+    disconnect: "Desconectar",
+    disconnecting: "Desconectando...",
+    syncButton: "Agregar a Google Calendar",
+    syncing: "Sincronizando...",
+    synced: "Sincronizado en Google Calendar",
+    syncError: "No se pudo sincronizar con Google Calendar",
+    connectHint: "Conectá Google Calendar en tu perfil",
+    oauthConnected: "Google Calendar conectado.",
+    oauthError: "No se pudo conectar Google Calendar. Intentá de nuevo.",
+  },
 } as const;
 
 type DeepStringify<T> = {
