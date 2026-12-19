@@ -193,7 +193,7 @@ export async function syncFollowedArtistSources(
             venueKey: d.venue_key,
             eventDay: d.event_day,
           })),
-          ...((existingLineups ?? []) as Array<{
+          ...((existingLineups ?? []) as unknown as Array<{
             events: { date: string; venues: { name: string } | null } | null
           }>)
             .filter((l) => l.events?.date)

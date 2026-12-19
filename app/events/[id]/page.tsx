@@ -29,8 +29,7 @@ import { Poster, dateLines } from '@/src/core/components/ui/Poster'
 import { PhotoCredit } from '@/src/core/components/ui/PhotoCredit'
 import { pickHeroPicture } from '@/src/domains/events/hero-picture'
 import { getEventDiscoverySources } from '@/src/domains/events/discovery/event-source'
-import { createClient } from '@/src/core/supabase/server'
-import { getDictionary } from '@/src/core/i18n/server'
+import { createClient } from '@/src/core/lib/supabase/server'
 import { getServerDictionary } from '@/src/core/i18n/server'
 import { buildVenueDirectionsUrl } from '@/src/domains/venues/directions'
 import { getArtistImage } from '@/src/core/lib/artist-image'
@@ -196,7 +195,6 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
   // Sample shows never happened: nothing about them goes to search engines.
   const jsonLd = isDemo ? null : generateEventJsonLd(event)
   const expensesDefaultDate = String(event.date).slice(0, 10)
-  const dict = await getDictionary()
   const discoverySources = isDemo
     ? []
     : await getEventDiscoverySources(await createClient(), event.id)
