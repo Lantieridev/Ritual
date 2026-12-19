@@ -247,6 +247,17 @@ export const esAR = {
   expenses: {
     offlineQueuedNotice: "Guardado en tu dispositivo. Se sincroniza cuando vuelva la señal.",
   },
+  wrapped: {
+    milestonesHeading: "Hitos",
+    nthShowLabel: "Show #{count}",
+    mostSeenArtistLabel: "Artista más visto de tu historial",
+    mostSeenArtistCount: "{count} shows en total",
+    yoyHeading: "Comparación vs {year}",
+    yoyShows: "Shows",
+    yoyArtists: "Artistas",
+    yoyVenues: "Venues",
+    yoyPrevious: "Año anterior: {count}",
+  },
   venueSuggestions: {
     title: "En tus salas",
     note: "Próximos shows en los lugares donde más fuiste",
