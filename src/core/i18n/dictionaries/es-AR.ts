@@ -256,6 +256,15 @@ export const esAR = {
   eventDetail: {
     directions: "Cómo llegar",
   },
+  pwa: {
+    installNudge: {
+      title: "Instalá RITUAL",
+      description: "Agregala a tu pantalla de inicio para acceder rápido y sin conexión en los recitales.",
+      iosHint: "Tocá Compartir y después \"Agregar a inicio\".",
+      install: "Instalar",
+      dismiss: "Cerrar",
+    },
+  },
 } as const;
 
 type DeepStringify<T> = {

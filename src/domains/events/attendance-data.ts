@@ -81,3 +81,16 @@ export async function getAttendanceForEventsBatch(
 
     return eventIds.map((id) => attendanceByEventId.get(id) ?? null)
 }
+
+export async function hasUserAttendedShow(userId: string): Promise<boolean> {
+    const supabase = await createClient()
+    const { data, error } = await supabase
+        .from('attendance')
+        .select('id')
+        .eq('user_id', userId)
+        .eq('status', 'went')
+        .limit(1)
+
+    if (error || !data) return false
+    return data.length > 0
+}
