@@ -9,6 +9,7 @@ import {
   safeHref,
   sanitizeError,
   sanitizeAuthError,
+  loginErrorMessage,
 } from '@/src/core/lib/validation'
 
 describe('isValidUUID', () => {
@@ -218,5 +219,24 @@ describe('sanitizeAuthError', () => {
   it('surfaces the raw message in development for debugging', () => {
     vi.stubEnv('NODE_ENV', 'development')
     expect(sanitizeAuthError({ message: 'some obscure auth error' })).toBe('some obscure auth error')
+  })
+})
+
+describe('loginErrorMessage', () => {
+  it('shows a message the auth callback produced', () => {
+    expect(loginErrorMessage(sanitizeAuthError({ message: 'Email not confirmed' }))).toBe('Confirmá tu email antes de iniciar sesión.')
+  })
+
+  it('maps the cancelled OAuth code to its message', () => {
+    expect(loginErrorMessage('oauth_cancelled')).toBe('Cancelaste el inicio de sesión. Podés intentar de nuevo cuando quieras.')
+  })
+
+  it('never echoes arbitrary text from the query string', () => {
+    expect(loginErrorMessage('Tu cuenta fue suspendida. Escribí a soporte@evil.example')).toBe('Ocurrió un error inesperado. Intentá de nuevo.')
+  })
+
+  it('shows nothing without an error', () => {
+    expect(loginErrorMessage(undefined)).toBeNull()
+    expect(loginErrorMessage('')).toBeNull()
   })
 })
