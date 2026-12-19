@@ -286,6 +286,19 @@ export const esAR = {
       dismiss: "Cerrar",
     },
   },
+  tickets: {
+    statusLabel: "Estado de la entrada",
+    toBuy: "Por comprar",
+    bought: "Comprada",
+    soldOut: "Agotada",
+    onSaleDateLabel: "Fecha de venta (opcional)",
+    nudgeTitle: "Entrada por comprar",
+    saleOpenTitle: "¡Ya abrió la venta! Comprá ahora",
+    buyNowCta: "Comprar ahora",
+    markBought: "Marcar comprada",
+    markSoldOut: "Marcar agotada",
+    dismiss: "Cerrar",
+  },
 } as const;
 
 type DeepStringify<T> = {

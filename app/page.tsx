@@ -11,7 +11,9 @@ import { getGuestCommunityHighlights } from '@/src/domains/events/community-high
 import { listActiveFeaturedEvents } from '@/src/domains/events/featured-events'
 import type { EventWithAttendance } from '@/src/domains/events/service'
 import { buildHomeFeed, buildHomeHeroState, guestHasSuggestions, heroEventOf, pickRecentSeen, resolveInitialOpen } from '@/src/domains/events/home-view'
+import { buildTicketNudges } from '@/src/domains/events/ticket-nudges'
 import { HomeHero } from '@/src/domains/events/components/HomeHero'
+import { TicketNudgeBanner } from '@/src/domains/events/components/TicketNudgeBanner'
 import { OnThisDayStrip } from '@/src/domains/events/components/OnThisDayStrip'
 import { pickOnThisDay } from '@/src/domains/events/on-this-day'
 import { getHeroVenueDetails } from '@/src/domains/events/hero-details'
@@ -176,6 +178,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
   const now = new Date()
 
   const { nextShow, byYear, years } = buildHomeFeed(allEvents, 'went', now)
+  const ticketNudges = userId ? buildTicketNudges(allEvents, now) : []
   const baseSliderEvents = featuredEvents.length > 0 ? featuredEvents : getDemoFeaturedEvents(now)
   const featuredIds = new Set(baseSliderEvents.map((e) => e.id))
   const sliderEvents = [
@@ -273,6 +276,11 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
         <React.Suspense fallback={null}>
           <HomeOnboardingSection userId={userId} />
         </React.Suspense>
+      )}
+      {userId && ticketNudges.length > 0 && (
+        <div className="mx-auto max-w-5xl px-4 pt-4">
+          <TicketNudgeBanner items={ticketNudges} />
+        </div>
       )}
       <React.Suspense
         fallback={
