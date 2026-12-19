@@ -100,7 +100,7 @@ describe('ticket-actions', () => {
       const formData = new FormData()
       formData.append('file', makePngFile())
       expect(await uploadTicketPass('not-a-uuid', formData)).toEqual({
-        error: 'Evento inválido',
+        error: 'Evento inválido.',
       })
       mockGetCurrentUserId.mockResolvedValueOnce(null)
       expect(await uploadTicketPass(VALID_EVENT_ID, formData)).toEqual({

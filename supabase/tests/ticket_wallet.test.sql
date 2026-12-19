@@ -21,7 +21,8 @@ select policies_are(
     'attendance_tickets_select_own',
     'attendance_tickets_insert_own',
     'attendance_tickets_update_own',
-    'attendance_tickets_delete_own'
+    'attendance_tickets_delete_own',
+    'Require second factor'
   ],
   'attendance_tickets has owner-only RLS policies'
 );
