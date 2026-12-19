@@ -57,7 +57,10 @@ describe('getOnboardingState', () => {
 
     expect(mock.from).toHaveBeenCalledWith('profiles')
     expect(mock.selectEq).toHaveBeenCalledWith('id', 'user-1')
-    expect(result).toEqual(createInitialOnboardingState())
+    expect(result).toEqual({
+      ...createInitialOnboardingState(),
+      updatedAt: expect.any(String),
+    })
   })
 
   it('returns persisted onboarding_state when present', async () => {
