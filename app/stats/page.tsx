@@ -49,6 +49,10 @@ export default async function StatsPage() {
         ? Math.round((stats.earProtectionShows / stats.totalWithEarProtectionAnswer) * 100)
         : null
 
+    const discoveryTotal = stats.artistDiscovery.firstTime + stats.artistDiscovery.repeat
+    const firstTimePct = discoveryTotal > 0 ? Math.round((stats.artistDiscovery.firstTime / discoveryTotal) * 100) : null
+    const repeatPct = firstTimePct !== null ? 100 - firstTimePct : null
+
     return (
         <main className="min-h-screen bg-ritual-bg text-ritual-bone pt-[calc(env(safe-area-inset-top)+1.5rem)] md:pt-20 pb-[var(--ritual-mobile-clearance)] md:pb-16">
             <Container>
@@ -217,6 +221,21 @@ export default async function StatsPage() {
                         <section className={`${SECTION} grid gap-10 md:gap-12 md:grid-cols-2`}>
                             <div>
                                 <h2 className={`${H2} mb-5`}>Top {TOP_LIMIT} artistas</h2>
+                                {firstTimePct !== null && repeatPct !== null && (
+                                    <div className="mb-6">
+                                        <div className="flex justify-between gap-4 text-sm text-ritual-gray-light-3 mb-2">
+                                            <span>{firstTimePct}% primera vez ({stats.artistDiscovery.firstTime})</span>
+                                            <span>{repeatPct}% repetidos ({stats.artistDiscovery.repeat})</span>
+                                        </div>
+                                        <div
+                                            role="img"
+                                            aria-label={`${firstTimePct}% primera vez, ${repeatPct}% repetidos`}
+                                            className="h-1.5 bg-ritual-border flex"
+                                        >
+                                            <div className="h-1.5 bg-ritual-bone" style={{ width: `${firstTimePct}%` }} />
+                                        </div>
+                                    </div>
+                                )}
                                 {stats.topArtists.length > 0 ? (
                                     <ol className="text-lg">
                                         {stats.topArtists.slice(0, TOP_LIMIT).map((a) => (
@@ -249,6 +268,21 @@ export default async function StatsPage() {
                                     </ul>
                                 ) : (
                                     <p className="text-ritual-gray-text">Sin país cargado en tus sedes todavía.</p>
+                                )}
+                                {stats.topCities.length > 0 && (
+                                    <div className="mt-8 pt-6 border-t border-ritual-border">
+                                        <p className="font-label text-[11px] tracking-[0.2em] uppercase text-ritual-gray-text mb-4">
+                                            Top {TOP_LIMIT} ciudades
+                                        </p>
+                                        <ol className="text-base">
+                                            {stats.topCities.slice(0, TOP_LIMIT).map((city) => (
+                                                <li key={city.name} className="flex justify-between gap-4 py-2 border-b border-ritual-border">
+                                                    <span className="min-w-0 truncate">{city.name}</span>
+                                                    <b className="tabular-nums">{city.count}</b>
+                                                </li>
+                                            ))}
+                                        </ol>
+                                    </div>
                                 )}
                             </div>
                         </section>
