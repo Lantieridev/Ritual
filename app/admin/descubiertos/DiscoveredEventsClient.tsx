@@ -20,6 +20,7 @@ import {
   spotifyUrl,
   venueLabel,
   type DiscoveredEventRow,
+  type MatchConfidence,
   type ReviewDraft,
 } from './review-data'
 
@@ -43,6 +44,12 @@ function matchesQuick(row: DiscoveredEventRow, quick: QuickFilter, month: string
   if (quick === 'newArtist') return row.is_new_artist
   if (quick === 'existingArtist') return !row.is_new_artist
   return true
+}
+
+const CONFIDENCE_TONE: Record<MatchConfidence, string> = {
+  exact: 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300',
+  high: 'border-sky-500/40 bg-sky-500/10 text-sky-300',
+  medium: 'border-amber-500/40 bg-amber-500/10 text-amber-300',
 }
 
 function ExternalLink({ href, children }: { href: string; children: React.ReactNode }) {
@@ -414,6 +421,31 @@ export function DiscoveredEventsClient({
                 >
                   {draft.artist || current.artist_name}
                 </h2>
+
+                {(current.matched_artist || current.matched_venue) && (
+                  <div className="flex flex-wrap gap-2" aria-label={t.matchConfidence.artistLinked}>
+                    {current.matched_artist && (
+                      <span
+                        className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-body text-xs ${CONFIDENCE_TONE[current.matched_artist.confidence]}`}
+                      >
+                        <span className="font-semibold">{t.matchConfidence.artistLinked}:</span>
+                        <span>{current.matched_artist.name}</span>
+                        <span aria-hidden>·</span>
+                        <span>{t.matchConfidence[current.matched_artist.confidence]}</span>
+                      </span>
+                    )}
+                    {current.matched_venue && (
+                      <span
+                        className={`inline-flex items-center gap-1.5 border px-2.5 py-1 font-body text-xs ${CONFIDENCE_TONE[current.matched_venue.confidence]}`}
+                      >
+                        <span className="font-semibold">{t.matchConfidence.venueLinked}:</span>
+                        <span>{current.matched_venue.name}</span>
+                        <span aria-hidden>·</span>
+                        <span>{t.matchConfidence[current.matched_venue.confidence]}</span>
+                      </span>
+                    )}
+                  </div>
+                )}
 
                 {!editing && (
                   <dl className="grid grid-cols-[84px_minmax(0,1fr)] gap-y-1.5 font-body text-sm md:hidden">
