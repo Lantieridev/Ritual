@@ -178,6 +178,13 @@ export const esAR = {
     ticketsOn: "Entradas en",
     edit: "Editar antes de aprobar",
     doneEditing: "Listo",
+    matchConfidence: {
+      artistLinked: "Artista vinculado",
+      venueLinked: "Sede vinculada",
+      exact: "Coincidencia exacta",
+      high: "Confianza alta",
+      medium: "Confianza media",
+    },
     nav: {
       label: "Administración",
       menu: "Admin",

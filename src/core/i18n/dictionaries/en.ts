@@ -180,6 +180,13 @@ export const en: Dictionary = {
     ticketsOn: "Tickets on",
     edit: "Edit before approving",
     doneEditing: "Done",
+    matchConfidence: {
+      artistLinked: "Artist matched",
+      venueLinked: "Venue matched",
+      exact: "Exact match",
+      high: "High confidence",
+      medium: "Medium confidence",
+    },
     nav: {
       label: "Administration",
       menu: "Admin",

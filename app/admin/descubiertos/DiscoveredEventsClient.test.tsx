@@ -30,6 +30,8 @@ function row(overrides: Partial<DiscoveredEventRow>): DiscoveredEventRow {
     venue_website: null,
     other_sources: [],
     catalogue_event_id: null,
+    matched_artist: null,
+    matched_venue: null,
     ...overrides,
   }
 }

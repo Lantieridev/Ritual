@@ -2,7 +2,14 @@
 
 import { useState, useTransition } from 'react'
 import { useRouter } from 'next/navigation'
-import { saveMemory } from '@/src/domains/events/attendance-actions'
+import { useMutation, gql } from 'urql'
+import { unwrapMutation } from '@/src/graphql/mutation-result'
+
+const SaveMemoryMutation = gql`
+  mutation SaveMemory($eventId: ID!, $rating: Int) {
+    saveMemory(eventId: $eventId, rating: $rating) { error }
+  }
+`
 
 const SCORES = [1, 2, 3, 4, 5] as const
 
@@ -17,13 +24,18 @@ export function MorningAfterScore({ eventId }: { eventId: string }) {
     const [picked, setPicked] = useState<number | null>(null)
     const [error, setError] = useState<string | null>(null)
     const [isPending, startTransition] = useTransition()
+    const [, saveMemory] = useMutation(SaveMemoryMutation)
 
     function rate(score: number) {
         setPicked(score)
         setError(null)
         startTransition(async () => {
-            const result = await saveMemory(eventId, { rating: score })
-            if ('error' in result && result.error) {
+            const result = unwrapMutation(
+                await saveMemory({ eventId, rating: score }),
+                'saveMemory',
+                'No se pudo guardar el puntaje.'
+            )
+            if (result.error) {
                 setError(result.error)
                 setPicked(null)
                 return

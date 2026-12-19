@@ -1,4 +1,5 @@
 import { toDateOnly, eventTimeOfDay } from '@/src/core/lib/dates'
+import { parseSetlistDate, type Setlist } from '@/src/core/lib/setlistfm'
 import type { FutureEvent } from '@/src/core/types'
 
 /** Lo que se sabe del show cargado a mano, lo mínimo para reconocerlo en Ticketmaster. */
@@ -50,4 +51,23 @@ export function findConfidentMatch(show: ShowToMatch, candidates: FutureEvent[])
 export function hasRealTime(candidate: FutureEvent): boolean {
   if (!candidate.datetime) return false
   return eventTimeOfDay(candidate.datetime) !== '00:00'
+}
+
+/**
+ * Matches a Setlist.fm candidate by exact local date and city/venue name.
+ * Returns null on zero or multiple matches to avoid false positives.
+ */
+export function findConfidentSetlistMatch(show: ShowToMatch, candidates: Setlist[]): Setlist | null {
+  const day = toDateOnly(show.date)
+  const city = normalize(show.venueCity)
+  const venue = normalize(show.venueName)
+
+  const matches = candidates.filter((candidate) => {
+    if (!candidate.eventDate || parseSetlistDate(candidate.eventDate) !== day) return false
+    const candidateCity = normalize(candidate.venue?.city?.name)
+    const sameCity = city !== '' && candidateCity !== '' && city === candidateCity
+    return sameCity || sameVenueName(venue, normalize(candidate.venue?.name))
+  })
+
+  return matches.length === 1 ? matches[0] : null
 }
