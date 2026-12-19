@@ -5,6 +5,7 @@ import { isPastEvent } from '@/src/core/lib/dates'
 import { allowedStatuses, statusLabel } from '@/src/domains/events/attendance-rules'
 import { setAttendanceStatus, removeAttendance, setTicket } from '@/src/domains/events/attendance-actions'
 import type { AttendanceStatus } from '@/src/domains/events/attendance-actions'
+import { LocationCheckinButton } from '@/src/domains/events/components/LocationCheckinButton'
 
 interface StatusButtonProps {
     eventId: string
@@ -12,6 +13,8 @@ interface StatusButtonProps {
     eventDate: string
     hasTicket?: boolean
     zone?: string | null
+    venueLat?: unknown
+    venueLng?: unknown
 }
 
 /**
@@ -26,6 +29,8 @@ export function AttendanceStatusButtons({
     eventDate,
     hasTicket = false,
     zone = null,
+    venueLat = null,
+    venueLng = null,
 }: StatusButtonProps) {
     const [activeStatus, setActiveStatus] = useState<AttendanceStatus | null>(currentStatus)
     const [ticketOwned, setTicketOwned] = useState<boolean>(hasTicket)
@@ -150,6 +155,15 @@ export function AttendanceStatusButtons({
                     )}
                 </div>
             )}
+
+            <LocationCheckinButton
+                eventId={eventId}
+                eventDate={eventDate}
+                venueLat={venueLat}
+                venueLng={venueLng}
+                currentStatus={activeStatus}
+                onStatusChange={setActiveStatus}
+            />
 
             {error && (
                 <p role="alert" className="mt-2 font-label text-xs text-ritual-red-hover">

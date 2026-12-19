@@ -327,6 +327,8 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
               eventDate={event.date}
               hasTicket={attendance?.has_ticket ?? false}
               zone={attendance?.zone ?? null}
+              venueLat={event.venues?.lat ?? null}
+              venueLng={event.venues?.lng ?? null}
             />
           )}
         </section>
