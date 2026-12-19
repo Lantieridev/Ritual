@@ -217,7 +217,7 @@ describe('BuscarPage — upcoming shows from the database', () => {
     render(await BuscarPage({ searchParams: Promise.resolve({ artist: 'Divididos' }) }))
     const desktop = within(screen.getByTestId('buscar-desktop'))
 
-    expect(searchUpcomingEvents).toHaveBeenCalledWith({ keyword: 'Divididos', city: undefined })
+    expect(searchUpcomingEvents).toHaveBeenCalledWith({ keyword: 'Divididos', city: undefined, window: 'upcoming' })
     expect(desktop.getAllByRole('link', { name: /Divididos en vivo/ }).some((link) => link.getAttribute('href') === '/events/e9')).toBe(true)
     expect(desktop.getAllByText('Sala B, Córdoba').length).toBeGreaterThan(0)
     expect(desktop.queryByText(/No se encontraron shows futuros/)).not.toBeInTheDocument()
@@ -229,7 +229,7 @@ describe('BuscarPage — upcoming shows from the database', () => {
     ])
     render(await BuscarPage({ searchParams: Promise.resolve({}) }))
     const desktop = within(screen.getByTestId('buscar-desktop'))
-    expect(searchUpcomingEvents).toHaveBeenCalledWith({})
+    expect(searchUpcomingEvents).toHaveBeenCalledWith({ window: 'upcoming' })
     expect(desktop.getAllByRole('link', { name: /Show futuro/ }).some((link) => link.getAttribute('href') === '/events/future-1')).toBe(true)
     expect(desktop.queryByText(/Show pasado/)).not.toBeInTheDocument()
   })
