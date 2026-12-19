@@ -317,12 +317,12 @@ export default async function FestivalDetailPage({ params }: FestivalDetailPageP
                                                         <span className="flex items-center gap-2">
                                                             <span>{l.artist.name}{l.stage && <span className="text-ritual-gray-text"> · {l.stage}</span>}</span>
                                                             {badge === 'seen' && (
-                                                                <span className="border border-ritual-border px-1.5 py-0.5 text-[10px] uppercase tracking-[0.1em] text-ritual-bone">
+                                                                <span className="border border-ritual-border px-1.5 py-0.5 text-[11px] uppercase tracking-[0.1em] text-ritual-bone">
                                                                     {dict.festivals.lineup.badgeSeen}
                                                                 </span>
                                                             )}
                                                             {badge === 'wishlist' && (
-                                                                <span className="border border-ritual-red/50 px-1.5 py-0.5 text-[10px] uppercase tracking-[0.1em] text-ritual-red">
+                                                                <span className="border border-ritual-red/50 px-1.5 py-0.5 text-[11px] uppercase tracking-[0.1em] text-ritual-red">
                                                                     {dict.festivals.lineup.badgeWishlist}
                                                                 </span>
                                                             )}
