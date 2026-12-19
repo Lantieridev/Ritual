@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach } from 'vitest'
 import { render, screen, fireEvent, waitFor } from '@testing-library/react'
 import { GoogleCalendarSection } from './GoogleCalendarSection'
@@ -5,7 +6,7 @@ import { SyncToCalendarButton } from './SyncToCalendarButton'
 import { en } from '@/src/core/i18n/dictionaries/en'
 
 vi.mock('@/src/core/i18n/client', () => ({
-    useI18n: () => ({ t: en, locale: 'en' }),
+    useDictionary: () => en,
 }))
 
 describe('GoogleCalendarSection', () => {
