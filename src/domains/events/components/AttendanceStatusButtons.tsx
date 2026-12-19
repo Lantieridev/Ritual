@@ -6,14 +6,16 @@ import { useDictionary } from '@/src/core/i18n'
 import type { LatLng } from '@/src/core/lib/geo'
 import { allowedStatuses, statusLabel } from '@/src/domains/events/attendance-rules'
 import { isShowDay, isWithinVenueRadius } from '@/src/domains/events/location-checkin'
-import { setAttendanceStatus, removeAttendance, setTicket } from '@/src/domains/events/attendance-actions'
-import type { AttendanceStatus } from '@/src/domains/events/attendance-actions'
+import { setAttendanceStatus, removeAttendance, setTicket, setTicketStatus } from '@/src/domains/events/attendance-actions'
+import type { AttendanceStatus, TicketStatus } from '@/src/domains/events/attendance-actions'
 
 interface StatusButtonProps {
     eventId: string
     currentStatus: AttendanceStatus | null
     eventDate: string
     hasTicket?: boolean
+    ticketStatus?: TicketStatus
+    onSaleAt?: string | null
     zone?: string | null
     venueCoords?: LatLng | null
 }
@@ -29,6 +31,8 @@ export function AttendanceStatusButtons({
     currentStatus,
     eventDate,
     hasTicket = false,
+    ticketStatus: initialTicketStatus,
+    onSaleAt: initialOnSaleAt = null,
     zone = null,
     venueCoords = null,
 }: StatusButtonProps) {
@@ -39,7 +43,11 @@ export function AttendanceStatusButtons({
         setPrevCurrentStatus(currentStatus)
         setActiveStatus(currentStatus)
     }
-    const [ticketOwned, setTicketOwned] = useState<boolean>(hasTicket)
+    const resolvedInitialTicketStatus: TicketStatus = initialTicketStatus ?? (hasTicket ? 'bought' : 'none')
+    const [ticketState, setTicketState] = useState<TicketStatus>(resolvedInitialTicketStatus)
+    const [onSaleInput, setOnSaleInput] = useState<string>(
+        initialOnSaleAt ? initialOnSaleAt.slice(0, 10) : ''
+    )
     const [zoneInput, setZoneInput] = useState<string>(zone ?? '')
     const [loadingStatus, setLoadingStatus] = useState<AttendanceStatus | null>(null)
     const [loadingTicket, setLoadingTicket] = useState(false)
@@ -73,18 +81,39 @@ export function AttendanceStatusButtons({
         })
     }
 
-    function handleTicketToggle() {
+    function handleTicketStatusSelect(nextStatus: TicketStatus) {
         if (loadingTicket) return
-        const previous = ticketOwned
-        const next = !ticketOwned
+        const previous = ticketState
+        const resolvedNext: TicketStatus = ticketState === nextStatus ? 'none' : nextStatus
         const normalizedZone = zoneInput.trim() || null
-        setTicketOwned(next)
+        setTicketState(resolvedNext)
         setLoadingTicket(true)
         setError(null)
         startTransition(async () => {
-            const result = await setTicket(eventId, next, normalizedZone)
+            const result = await setTicketStatus(
+                eventId,
+                resolvedNext,
+                resolvedNext === 'to_buy' ? (onSaleInput || null) : null,
+                normalizedZone
+            )
             if (result.error) {
-                setTicketOwned(previous)
+                setTicketState(previous)
+                setError(result.error)
+            }
+            setLoadingTicket(false)
+        })
+    }
+
+    function handleOnSaleBlur() {
+        if (ticketState !== 'to_buy' || loadingTicket) return
+        const nextVal = onSaleInput.trim() || null
+        const prevVal = initialOnSaleAt ? initialOnSaleAt.slice(0, 10) : null
+        if (nextVal === prevVal) return
+        setLoadingTicket(true)
+        setError(null)
+        startTransition(async () => {
+            const result = await setTicketStatus(eventId, 'to_buy', nextVal)
+            if (result.error) {
                 setError(result.error)
             }
             setLoadingTicket(false)
@@ -92,7 +121,7 @@ export function AttendanceStatusButtons({
     }
 
     function handleZoneBlur() {
-        if (!ticketOwned || loadingTicket) return
+        if (ticketState !== 'bought' || loadingTicket) return
         const normalizedZone = zoneInput.trim() || null
         if (normalizedZone === (zone ?? null)) return
         const previousZone = zone ?? ''
@@ -108,7 +137,8 @@ export function AttendanceStatusButtons({
         })
     }
 
-    const canHaveTicket = !isPast && (activeStatus === 'going' || activeStatus === 'went')
+    const canTrackTicket = !isPast && (activeStatus === 'interested' || activeStatus === 'going')
+    const canOwnTicket = activeStatus === 'going'
     const canLocationCheckin =
         isShowDay(eventDate) &&
         Boolean(venueCoords) &&
@@ -182,22 +212,61 @@ export function AttendanceStatusButtons({
                 })}
             </div>
 
-            {canHaveTicket && (
-                <div className="mt-3 flex flex-wrap items-center gap-3">
+            {canTrackTicket && (
+                <div className="mt-3 flex flex-wrap items-center gap-2">
                     <button
                         type="button"
                         disabled={loadingTicket}
-                        aria-pressed={ticketOwned}
+                        aria-pressed={ticketState === 'to_buy'}
                         aria-busy={loadingTicket}
-                        onClick={handleTicketToggle}
-                        className={`px-3 py-2 border font-label text-ritual-micro tracking-[0.14em] uppercase transition-colors disabled:cursor-not-allowed ${ticketOwned
+                        onClick={() => handleTicketStatusSelect('to_buy')}
+                        className={`px-3 py-2 border font-label text-ritual-micro tracking-[0.14em] uppercase transition-colors disabled:cursor-not-allowed ${ticketState === 'to_buy'
                                 ? 'border-ritual-red bg-ritual-red/15 text-ritual-bone'
                                 : 'border-ritual-border text-ritual-gray-text hover:text-ritual-bone'
                             }`}
                     >
-                        Tengo entrada
+                        Por comprar
                     </button>
-                    {ticketOwned && (
+                    {canOwnTicket && (
+                        <button
+                            type="button"
+                            disabled={loadingTicket}
+                            aria-pressed={ticketState === 'bought'}
+                            aria-busy={loadingTicket}
+                            onClick={() => handleTicketStatusSelect('bought')}
+                            className={`px-3 py-2 border font-label text-ritual-micro tracking-[0.14em] uppercase transition-colors disabled:cursor-not-allowed ${ticketState === 'bought'
+                                    ? 'border-ritual-red bg-ritual-red/15 text-ritual-bone'
+                                    : 'border-ritual-border text-ritual-gray-text hover:text-ritual-bone'
+                                }`}
+                        >
+                            Tengo entrada
+                        </button>
+                    )}
+                    <button
+                        type="button"
+                        disabled={loadingTicket}
+                        aria-pressed={ticketState === 'sold_out'}
+                        aria-busy={loadingTicket}
+                        onClick={() => handleTicketStatusSelect('sold_out')}
+                        className={`px-3 py-2 border font-label text-ritual-micro tracking-[0.14em] uppercase transition-colors disabled:cursor-not-allowed ${ticketState === 'sold_out'
+                                ? 'border-ritual-red bg-ritual-red/15 text-ritual-bone'
+                                : 'border-ritual-border text-ritual-gray-text hover:text-ritual-bone'
+                            }`}
+                    >
+                        Agotada
+                    </button>
+                    {ticketState === 'to_buy' && (
+                        <input
+                            type="date"
+                            aria-label="Fecha de venta"
+                            value={onSaleInput}
+                            disabled={loadingTicket}
+                            onChange={(e) => setOnSaleInput(e.target.value)}
+                            onBlur={handleOnSaleBlur}
+                            className="border border-ritual-border bg-ritual-black px-3 py-2 font-body text-xs text-ritual-bone focus:border-ritual-red focus:outline-none"
+                        />
+                    )}
+                    {ticketState === 'bought' && (
                         <input
                             type="text"
                             aria-label="Sector"
