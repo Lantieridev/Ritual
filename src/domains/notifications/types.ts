@@ -1,4 +1,4 @@
-export const NOTIFICATION_TYPES = ['moderation_rejected', 'post_show_reminder', 'admin_message', 'artist_event_announced'] as const
+export const NOTIFICATION_TYPES = ['moderation_rejected', 'post_show_reminder', 'day_before_reminder', 'admin_message', 'artist_event_announced'] as const
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
 
@@ -18,6 +18,10 @@ export const NOTIFICATION_TYPE_LABELS: Record<NotificationType, { label: string;
     post_show_reminder: {
         label: 'Recordatorio post-show',
         description: 'Un solo aviso con todo lo que falta cargar de un show.',
+    },
+    day_before_reminder: {
+        label: 'Recordatorio día previo',
+        description: 'Un aviso el día anterior con el lugar, la hora y el setlist esperado.',
     },
     admin_message: {
         label: 'Mensajes del equipo',
