@@ -258,6 +258,12 @@ export const esAR = {
     yoyVenues: "Venues",
     yoyPrevious: "Año anterior: {count}",
   },
+  venueSuggestions: {
+    title: "En tus salas",
+    note: "Próximos shows en los lugares donde más fuiste",
+    viewAll: "Ver todo",
+    visitsSuffix: "shows vistos",
+  },
   festivals: {
     lineup: {
       badgeSeen: "Visto",

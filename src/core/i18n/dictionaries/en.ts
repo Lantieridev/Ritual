@@ -260,6 +260,12 @@ export const en: Dictionary = {
     yoyVenues: "Venues",
     yoyPrevious: "Previous year: {count}",
   },
+  venueSuggestions: {
+    title: "At your venues",
+    note: "Upcoming shows at the venues you've visited most",
+    viewAll: "View all",
+    visitsSuffix: "shows attended",
+  },
   festivals: {
     lineup: {
       badgeSeen: "Seen",
