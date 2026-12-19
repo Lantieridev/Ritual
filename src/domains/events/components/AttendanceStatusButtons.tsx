@@ -34,6 +34,11 @@ export function AttendanceStatusButtons({
 }: StatusButtonProps) {
     const dict = useDictionary()
     const [activeStatus, setActiveStatus] = useState<AttendanceStatus | null>(currentStatus)
+    const [prevCurrentStatus, setPrevCurrentStatus] = useState<AttendanceStatus | null>(currentStatus)
+    if (currentStatus !== prevCurrentStatus) {
+        setPrevCurrentStatus(currentStatus)
+        setActiveStatus(currentStatus)
+    }
     const [ticketOwned, setTicketOwned] = useState<boolean>(hasTicket)
     const [zoneInput, setZoneInput] = useState<string>(zone ?? '')
     const [loadingStatus, setLoadingStatus] = useState<AttendanceStatus | null>(null)
