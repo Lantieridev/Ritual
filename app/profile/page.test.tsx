@@ -35,6 +35,10 @@ vi.mock('@/src/domains/expenses/service', () => ({
     summarizeExpenses: vi.fn(),
 }))
 
+vi.mock('@/src/domains/google-calendar/service', () => ({
+    getGoogleCalendarStatus: vi.fn().mockResolvedValue({ connected: false }),
+}))
+
 vi.mock('@/src/core/auth/actions', () => ({
     signout: vi.fn(),
 }))
