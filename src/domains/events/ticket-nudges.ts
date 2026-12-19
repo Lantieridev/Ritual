@@ -32,7 +32,7 @@ export function buildTicketNudges(
 
     items.push({
       id: ev.id,
-      name: ev.name,
+      name: ev.name ?? '',
       date: ev.date,
       ticketUrl: ev.ticket_url ?? null,
       onSaleAt,
