@@ -6,13 +6,31 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { routes } from '@/src/core/lib/routes'
 import { useDictionary } from '@/src/core/i18n'
-import {
-    loadSearchSuggestions,
-    searchOverlay,
-    type OverlayItem,
-    type OverlayResults,
-    type OverlaySuggestions,
+import { useClient, gql } from 'urql'
+import type {
+    OverlayItem,
+    OverlayResults,
+    OverlaySuggestions,
 } from '@/src/domains/search/actions'
+
+const SearchSuggestionsQuery = gql`
+  query SearchSuggestions {
+    searchSuggestions {
+      artists { id label meta href }
+      upcoming { id label meta href }
+    }
+  }
+`
+
+const SearchOverlayQuery = gql`
+  query SearchOverlay($query: String!) {
+    searchOverlay(query: $query) {
+      shows { id label meta href }
+      artists { id label meta href }
+      venues { id label meta href }
+    }
+  }
+`
 
 const RECENTS_KEY = 'ritual.recentSearches'
 const MAX_RECENTS = 5
@@ -61,6 +79,7 @@ function toEntries(prefix: string, items: OverlayItem[]): SearchEntry[] {
  */
 function useSearchModel(active: boolean) {
     const dict = useDictionary().layout.search
+    const client = useClient()
     const [query, setQuery] = useState('')
     const [results, setResults] = useState<OverlayResults | null>(null)
     const [loading, setLoading] = useState(false)
@@ -78,10 +97,12 @@ function useSearchModel(active: boolean) {
         setRecents(readRecents())
         if (suggestionsRequested.current) return
         suggestionsRequested.current = true
-        loadSearchSuggestions()
-            .then(setSuggestions)
+        client
+            .query<{ searchSuggestions: OverlaySuggestions }>(SearchSuggestionsQuery, {})
+            .toPromise()
+            .then((res) => setSuggestions(res.data?.searchSuggestions ?? { artists: [], upcoming: [] }))
             .catch(() => setSuggestions({ artists: [], upcoming: [] }))
-    }, [active])
+    }, [active, client])
 
     useEffect(() => {
         const id = ++requestId.current
@@ -93,9 +114,13 @@ function useSearchModel(active: boolean) {
         }
         setLoading(true)
         const timer = window.setTimeout(() => {
-            searchOverlay(term)
-                .then((r) => {
-                    if (id === requestId.current) setResults(r)
+            client
+                .query<{ searchOverlay: OverlayResults }>(SearchOverlayQuery, { query: term })
+                .toPromise()
+                .then((res) => {
+                    if (id === requestId.current) {
+                        setResults(res.data?.searchOverlay ?? { shows: [], artists: [], venues: [] })
+                    }
                 })
                 .catch(() => {
                     if (id === requestId.current) setResults({ shows: [], artists: [], venues: [] })
@@ -105,7 +130,7 @@ function useSearchModel(active: boolean) {
                 })
         }, DEBOUNCE_MS)
         return () => window.clearTimeout(timer)
-    }, [active, searching, term])
+    }, [active, searching, term, client])
 
     const groups = useMemo<SearchGroup[]>(() => {
         if (searching) {
@@ -309,6 +334,7 @@ function useIsDesktop() {
 export function GlobalSearch() {
     const dict = useDictionary().layout.search
     const router = useRouter()
+    const client = useClient()
     const isDesktop = useIsDesktop()
     const [desktopOpen, setDesktopOpen] = useState(false)
     const [mobileOpen, setMobileOpen] = useState(false)
