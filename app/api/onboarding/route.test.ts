@@ -74,4 +74,20 @@ describe('app/api/onboarding/route', () => {
     const res = await PATCH(new Request('http://localhost/api/onboarding', { method: 'PATCH', body: 'not-json' }))
     expect(res.status).toBe(400)
   })
+
+  it.each([
+    ['null body', 'null'],
+    ['array body', '[]'],
+    ['invalid step number', JSON.stringify({ type: 'set_step', step: 999 })],
+    ['non-number step', JSON.stringify({ type: 'set_step', step: '2' })],
+    ['null artists', JSON.stringify({ type: 'select_artists', artists: null })],
+    ['non-string artist item', JSON.stringify({ type: 'select_artists', artists: [123] })],
+    ['unknown stepId', JSON.stringify({ type: 'complete_step', stepId: 'invalid_step' })],
+    ['unknown hintId', JSON.stringify({ type: 'dismiss_hint', hintId: 'invalid_hint' })],
+  ])('PATCH returns 400 for %s', async (_label, body) => {
+    getUserMock.mockResolvedValue({ data: { user: { id: 'user-1' } } })
+    const { PATCH } = await import('./route')
+    const res = await PATCH(new Request('http://localhost/api/onboarding', { method: 'PATCH', body }))
+    expect(res.status).toBe(400)
+  })
 })

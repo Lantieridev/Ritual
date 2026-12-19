@@ -7,6 +7,7 @@ import { todayDateOnly } from '@/src/core/lib/dates'
 const mockSetAttendanceStatus = vi.fn()
 const mockRemoveAttendance = vi.fn()
 const mockSetTicket = vi.fn()
+const mockSetTicketStatus = vi.fn()
 
 vi.mock('urql', async (importOriginal) => {
   const actual = await importOriginal<typeof import('urql')>()
@@ -20,6 +21,10 @@ vi.mock('urql', async (importOriginal) => {
     },
   }
 })
+
+vi.mock('@/src/domains/events/attendance-actions', () => ({
+  setTicketStatus: (...args: unknown[]) => mockSetTicketStatus(...args),
+}))
 
 import { AttendanceStatusButtons } from '@/src/domains/events/components/AttendanceStatusButtons'
 
@@ -130,7 +135,7 @@ describe('AttendanceStatusButtons', () => {
   })
 
   it('shows "Tengo entrada" toggle only for going/went on non-past shows and calls setTicket', async () => {
-    mockSetTicket.mockResolvedValue({ data: { setTicket: { error: null } } })
+    mockSetTicketStatus.mockResolvedValue({})
     const { unmount } = render(
       <AttendanceStatusButtons eventId="e1" currentStatus="interested" eventDate={FUTURE_DATE} />,
     )
@@ -142,7 +147,7 @@ describe('AttendanceStatusButtons', () => {
     expect(ticketBtn).toHaveAttribute('aria-pressed', 'false')
 
     await userEvent.click(ticketBtn)
-    expect(mockSetTicket).toHaveBeenCalledWith({ eventId: 'e1', hasTicket: true, zone: null })
+    expect(mockSetTicketStatus).toHaveBeenCalledWith('e1', 'bought', null, null)
     await waitFor(() => {
       expect(ticketBtn).toHaveAttribute('aria-pressed', 'true')
     })
@@ -154,7 +159,7 @@ describe('AttendanceStatusButtons', () => {
   })
 
   it('rolls back "Tengo entrada" toggle on error', async () => {
-    mockSetTicket.mockResolvedValue({ data: { setTicket: { error: 'ticket error' } } })
+    mockSetTicketStatus.mockResolvedValue({ error: 'ticket error' })
     render(<AttendanceStatusButtons eventId="e1" currentStatus="going" eventDate={FUTURE_DATE} hasTicket={false} />)
 
     const ticketBtn = screen.getByRole('button', { name: /Tengo entrada/i })

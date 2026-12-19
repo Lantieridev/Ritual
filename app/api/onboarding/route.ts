@@ -16,11 +16,54 @@ import {
   startOnboarding,
 } from '../../../src/domains/onboarding/state';
 import { getOnboardingState, saveOnboardingState } from '../../../src/domains/onboarding/service';
-import type {
-  OnboardingChecklistStepId,
-  OnboardingHintId,
-  OnboardingStepNumber,
+import {
+  ONBOARDING_CHECKLIST_ORDER,
+  type OnboardingChecklistStepId,
+  type OnboardingHintId,
+  type OnboardingStepNumber,
 } from '../../../src/domains/onboarding/types';
+
+const VALID_STEP_NUMBERS = new Set<OnboardingStepNumber>([1, 2, 3, 4]);
+const VALID_HINT_IDS = new Set<OnboardingHintId>(['archive_talon', 'stats_logros', 'agenda_upcoming']);
+
+function parseOnboardingAction(raw: unknown): OnboardingAction | null {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return null;
+  }
+  const record = raw as Record<string, unknown>;
+  switch (record.type) {
+    case 'start':
+    case 'complete_welcome':
+    case 'skip':
+    case 'dismiss_checklist':
+      return { type: record.type };
+    case 'set_step':
+      if (typeof record.step !== 'number' || !VALID_STEP_NUMBERS.has(record.step as OnboardingStepNumber)) {
+        return null;
+      }
+      return { type: 'set_step', step: record.step as OnboardingStepNumber };
+    case 'select_artists':
+      if (!Array.isArray(record.artists) || !record.artists.every((item) => typeof item === 'string')) {
+        return null;
+      }
+      return { type: 'select_artists', artists: record.artists };
+    case 'complete_step':
+      if (
+        typeof record.stepId !== 'string' ||
+        !ONBOARDING_CHECKLIST_ORDER.includes(record.stepId as OnboardingChecklistStepId)
+      ) {
+        return null;
+      }
+      return { type: 'complete_step', stepId: record.stepId as OnboardingChecklistStepId };
+    case 'dismiss_hint':
+      if (typeof record.hintId !== 'string' || !VALID_HINT_IDS.has(record.hintId as OnboardingHintId)) {
+        return null;
+      }
+      return { type: 'dismiss_hint', hintId: record.hintId as OnboardingHintId };
+    default:
+      return null;
+  }
+}
 
 type OnboardingAction =
   | { type: 'start' }
@@ -72,11 +115,16 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: 'Demo accounts cannot update onboarding' }, { status: 403 });
   }
 
-  let action: OnboardingAction;
+  let rawBody: unknown;
   try {
-    action = (await request.json()) as OnboardingAction;
+    rawBody = await request.json();
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+  }
+
+  const action = parseOnboardingAction(rawBody);
+  if (!action) {
+    return NextResponse.json({ error: 'Invalid onboarding action' }, { status: 400 });
   }
 
   const current = (await getOnboardingState(supabase, user.id, false)) ?? createInitialOnboardingState();
