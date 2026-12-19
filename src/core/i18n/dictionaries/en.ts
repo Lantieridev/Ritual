@@ -311,4 +311,23 @@ export const en: Dictionary = {
       dismiss: "Dismiss",
     },
   },
+  tickets: {
+    statusLabel: "Ticket status",
+    toBuy: "To buy",
+    bought: "Bought",
+    soldOut: "Sold out",
+    onSaleDateLabel: "On-sale date (optional)",
+    nudgeTitle: "Ticket to buy",
+    saleOpenTitle: "Sale is open! Buy now",
+    buyNowCta: "Buy now",
+    markBought: "Mark as bought",
+    markSoldOut: "Mark sold out",
+    dismiss: "Dismiss",
+  },
+  discoverySource: {
+    label: "Discovered from",
+    officialWebsite: "Official website",
+    linktree: "Linktree",
+    externalSource: "External source",
+  },
 };

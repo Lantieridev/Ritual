@@ -30,7 +30,7 @@ export function NotificationList({ items }: NotificationListProps) {
             {items.map((item) => (
                 <li key={item.id} data-unread={item.readAt === null ? 'true' : 'false'} className="py-4 space-y-1">
                     <h3 className={item.readAt === null ? 'font-semibold text-ritual-bone' : 'text-ritual-gray-text'}>
-                        {item.type === 'artist_event_announced' && typeof item.payload.eventId === 'string' ? (
+                        {(item.type === 'artist_event_announced' || item.type === 'day_before_reminder') && typeof item.payload.eventId === 'string' ? (
                             <Link href={appRoutes.events.detail(item.payload.eventId)} className="hover:underline">{item.title}</Link>
                         ) : item.title}
                     </h3>
