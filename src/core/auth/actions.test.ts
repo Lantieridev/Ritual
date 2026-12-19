@@ -101,6 +101,33 @@ describe('login', () => {
     expect(mockRedirect).toHaveBeenCalledWith('/')
   })
 
+  it('goes to the validated next path on success', async () => {
+    const supabase = makeSupabase({})
+    mockCreateClient.mockReturnValue(Promise.resolve(supabase))
+
+    await login(null, makeFormData({ email: 'martin@example.com', password: 'secret123', next: '/profile?tab=stats' }))
+
+    expect(mockRedirect.mock.calls[0]).toEqual(['/profile?tab=stats'])
+  })
+
+  it('ignores an external next and goes home', async () => {
+    const supabase = makeSupabase({})
+    mockCreateClient.mockReturnValue(Promise.resolve(supabase))
+
+    await login(null, makeFormData({ email: 'martin@example.com', password: 'secret123', next: '//evil.example' }))
+
+    expect(mockRedirect.mock.calls[0]).toEqual(['/'])
+  })
+
+  it('carries next through the second-factor challenge', async () => {
+    const supabase = makeSupabase({ signInUser: { id: 'u1', app_metadata: {}, factors: [{ factor_type: 'totp', status: 'verified' }] } })
+    mockCreateClient.mockReturnValue(Promise.resolve(supabase))
+
+    await login(null, makeFormData({ email: 'martin@example.com', password: 'secret123', next: '/profile' }))
+
+    expect(mockRedirect.mock.calls[0]).toEqual(['/login/mfa?next=%2Fprofile'])
+  })
+
   it('returns a sanitized error and does not redirect on invalid credentials', async () => {
     const supabase = makeSupabase({ signInError: { message: 'Invalid login credentials' } })
     mockCreateClient.mockReturnValue(Promise.resolve(supabase))

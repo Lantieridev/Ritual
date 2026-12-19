@@ -2,17 +2,19 @@ import { redirect } from 'next/navigation'
 import { createClient } from '@/src/core/lib/supabase/server'
 import { LoginForm, DemoLoginButton, SocialLoginButtons } from '@/src/domains/auth/components'
 import { getDemoCredentials } from '@/src/core/auth/demo-account'
+import { safeNextPath } from '@/src/core/auth/mfa'
 
 export const metadata = { title: 'Ingresar | RITUAL' }
 
-export default async function LoginPage({ searchParams }: { searchParams?: Promise<{ demo?: string; error?: string }> }) {
+export default async function LoginPage({ searchParams }: { searchParams?: Promise<{ demo?: string; error?: string; next?: string }> }) {
     const params = searchParams ? await searchParams : {}
+    const next = safeNextPath(params.next)
     const demoAvailable = getDemoCredentials() !== null
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
     if (user) {
-        redirect('/')
+        redirect(next)
     }
 
     return (
@@ -42,9 +44,9 @@ export default async function LoginPage({ searchParams }: { searchParams?: Promi
                                 : params.error}
                         </p>
                     )}
-                    <LoginForm />
+                    <LoginForm next={next} />
                     <div className="mt-5">
-                        <SocialLoginButtons />
+                        <SocialLoginButtons nextPath={next} />
                     </div>
                 </div>
                 <div className="border-t border-dashed border-ritual-border mt-0" />

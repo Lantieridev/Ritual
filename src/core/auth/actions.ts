@@ -9,7 +9,7 @@ import { getAppBaseUrl } from '@/src/core/lib/app-url'
 import { routes } from '@/src/core/lib/routes'
 import { sanitizeAuthError } from '@/src/core/lib/validation'
 import { getDemoCredentials, isDemoAccount } from '@/src/core/auth/demo-account'
-import { MFA_CHALLENGE_PATH, requiresMfaChallenge } from '@/src/core/auth/mfa'
+import { MFA_CHALLENGE_PATH, requiresMfaChallenge, safeNextPath } from '@/src/core/auth/mfa'
 import { listGenres } from '@/src/domains/taste/service'
 import { parseSignupTaste } from '@/src/domains/taste/parseSignupTaste'
 
@@ -34,6 +34,7 @@ export async function login(prevState: AuthActionState, formData: FormData) {
 
     const email = formData.get('email') as string
     const password = formData.get('password') as string
+    const next = safeNextPath(formData.get('next'))
 
     const { data, error } = await supabase.auth.signInWithPassword({
         email,
@@ -48,9 +49,9 @@ export async function login(prevState: AuthActionState, formData: FormData) {
     // The password only earns an aal1 session; with a verified factor the
     // second step comes before anything else (the proxy enforces it too).
     if (requiresMfaChallenge(data?.user, 'aal1')) {
-        redirect(MFA_CHALLENGE_PATH)
+        redirect(next === '/' ? MFA_CHALLENGE_PATH : `${MFA_CHALLENGE_PATH}?next=${encodeURIComponent(next)}`)
     }
-    redirect(routes.home)
+    redirect(next)
 }
 
 const DEMO_LOCKED_MESSAGE = 'La cuenta demo es de solo lectura: no se puede cambiar su contraseña.'
