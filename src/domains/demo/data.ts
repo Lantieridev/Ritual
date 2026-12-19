@@ -508,6 +508,8 @@ export function getDemoStats(now: Date = new Date()): StatsData {
         upcomingByYear: upcoming.upcomingByYear,
         nextShow: upcoming.nextShow,
         topArtists: aggregate.topArtists,
+        topCities: aggregate.topCities,
+        artistDiscovery: aggregate.artistDiscovery,
         topVenues: aggregate.topVenues,
         averageRating: aggregate.averageRating,
         totalRated: aggregate.totalRated,

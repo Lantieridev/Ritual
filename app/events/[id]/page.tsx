@@ -28,6 +28,8 @@ import { getDemoArtwork, isDemoId } from '@/src/domains/demo/data'
 import { Poster, dateLines } from '@/src/core/components/ui/Poster'
 import { PhotoCredit } from '@/src/core/components/ui/PhotoCredit'
 import { pickHeroPicture } from '@/src/domains/events/hero-picture'
+import { getServerDictionary } from '@/src/core/i18n/server'
+import { buildVenueDirectionsUrl } from '@/src/domains/venues/directions'
 import { getArtistImage } from '@/src/core/lib/artist-image'
 import { gql } from 'urql'
 import {
@@ -119,13 +121,15 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
   const shareUrl = `${getAppBaseUrl()}${routes.events.detail(event.id)}`
   const mainArtist = event.lineups?.[0]?.artists
   // These four reads are independent of each other: run them together instead of one after another.
-  const [canEdit, { data }, artistImage, weather] = await Promise.all([
+  const [canEdit, { data }, artistImage, weather, { dict }] = await Promise.all([
     isDemo ? Promise.resolve(false) : canEditEvent(event.id),
     getClient().query(EventDetailPageQuery, { eventId: id }).toPromise(),
     !isDemo && mainArtist ? getArtistImage(mainArtist.name) : Promise.resolve({ image: null, source: null }),
     // Clima exacto del show (issue #8); getEventWeather nunca lanza.
     getEventWeather({ date: event.date }, event.venues),
+    getServerDictionary(),
   ])
+  const directionsUrl = buildVenueDirectionsUrl(event.venues)
   // GraphQL responde en camelCase (userId, eventId); EventExpensesPanel y
   // computeDebts esperan el shape de la fila de Postgres (user_id, event_id)
   // -sin este mapeo esos campos quedan undefined y "es mío"/las deudas
@@ -360,6 +364,16 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
             <p className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-1">Sede</p>
             <p className="font-subtitle font-black text-xl uppercase text-ritual-bone">{venueLabel}</p>
             {event.venues?.country && <p className="font-body text-sm text-ritual-gray-text mt-0.5">{event.venues.country}</p>}
+            {directionsUrl && (
+              <a
+                href={directionsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-block font-label text-ritual-micro tracking-[0.14em] uppercase text-ritual-gray-text hover:text-ritual-bone underline underline-offset-4 mt-2 transition-colors"
+              >
+                {dict.eventDetail.directions}
+              </a>
+            )}
           </div>
           <div>
             <p className="font-label text-ritual-micro tracking-[0.2em] uppercase text-ritual-gray-text mb-1">Fecha</p>

@@ -40,6 +40,8 @@ describe('aggregateEventStats', () => {
     expect(result.totalRated).toBe(0)
     expect(result.uniqueArtists).toBe(0)
     expect(result.topArtists).toEqual([])
+    expect(result.topCities).toEqual([])
+    expect(result.artistDiscovery).toEqual({ firstTime: 0, repeat: 0 })
   })
 
   it('ignores events with no venue/lineup instead of throwing', () => {
@@ -96,6 +98,38 @@ describe('aggregateEventStats', () => {
 
     expect(result.earProtectionShows).toBe(0)
     expect(result.totalWithEarProtectionAnswer).toBe(0)
+  })
+
+  it('computes first-time vs repeat artist ratio for one show and multiple shows', () => {
+    const single = aggregateEventStats([
+      { lineups: [{ artists: { name: 'Divididos' } }], venues: { name: 'Obras', city: 'CABA', country: 'AR' } },
+    ])
+    expect(single.artistDiscovery).toEqual({ firstTime: 1, repeat: 0 })
+
+    const multiple = aggregateEventStats([
+      { lineups: [{ artists: { name: 'Divididos' } }] },
+      { lineups: [{ artists: { name: 'Divididos' } }] },
+      { lineups: [{ artists: { name: 'Las Pelotas' } }] },
+      { lineups: [{ artists: { name: 'Divididos' } }] },
+    ])
+    expect(multiple.artistDiscovery).toEqual({ firstTime: 2, repeat: 2 })
+  })
+
+  it('computes topCities sorted by count desc with alphabetical tie-breaking and ignores missing cities', () => {
+    const result = aggregateEventStats([
+      { venues: { name: 'Niceto', city: 'CABA', country: 'AR' } },
+      { venues: { name: 'Groove', city: 'CABA', country: 'AR' } },
+      { venues: { name: 'Quality', city: 'Córdoba', country: 'AR' } },
+      { venues: { name: 'Teatro Opera', city: 'La Plata', country: 'AR' } },
+      { venues: { name: 'Unknown', city: null, country: 'AR' } },
+      { venues: { name: 'NoCity' } },
+    ])
+
+    expect(result.topCities).toEqual([
+      { name: 'CABA', count: 2 },
+      { name: 'Córdoba', count: 1 },
+      { name: 'La Plata', count: 1 },
+    ])
   })
 
   it('counts every artist in a B2B set for uniqueArtists/topArtists, not just one', () => {
