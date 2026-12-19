@@ -27,6 +27,14 @@ create unique index if not exists attendance_companions_unique_name_idx
 
 alter table public.attendance_companions enable row level security;
 
+create policy "Require second factor"
+    on public.attendance_companions
+    as restrictive
+    for all
+    to authenticated
+    using ((select public.mfa_satisfied()))
+    with check ((select public.mfa_satisfied()));
+
 create policy "attendance_companions_select_owner_or_tagged_or_public"
     on public.attendance_companions
     for select

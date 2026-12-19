@@ -2,7 +2,7 @@
 
 import { useState, useTransition } from 'react'
 import Link from 'next/link'
-import { useI18n } from '@/src/core/i18n/client'
+import { useDictionary } from '@/src/core/i18n/client'
 import type { AttendanceCompanion } from '@/src/domains/events/companions'
 
 interface CompanionsSectionProps {
@@ -34,7 +34,7 @@ export function CompanionsSection({
     initialCompanions,
     canEdit,
 }: CompanionsSectionProps) {
-    const { dict } = useI18n()
+    const dict = useDictionary()
     const [companions, setCompanions] = useState<AttendanceCompanion[]>(initialCompanions)
     const [input, setInput] = useState('')
     const [error, setError] = useState<string | null>(null)
