@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { setTicketStatus, type TicketStatus } from '@/src/domains/events/attendance-actions'
 import type { TicketNudgeItem } from '@/src/domains/events/ticket-nudges'
 import { useDictionary } from '@/src/core/i18n'
+import { safeHref } from '@/src/core/lib/validation'
 
 interface TicketNudgeBannerProps {
   items: TicketNudgeItem[]
@@ -54,6 +55,7 @@ export function TicketNudgeBanner({ items }: TicketNudgeBannerProps) {
   }
 
   const isPending = pendingId === activeItem.id
+  const safeTicketUrl = safeHref(activeItem.ticketUrl)
 
   return (
     <section
@@ -81,9 +83,9 @@ export function TicketNudgeBanner({ items }: TicketNudgeBannerProps) {
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        {activeItem.ticketUrl && (
+        {safeTicketUrl && (
           <a
-            href={activeItem.ticketUrl}
+            href={safeTicketUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="px-3 py-1.5 bg-ritual-red text-ritual-bone font-label text-ritual-micro tracking-[0.14em] uppercase hover:bg-ritual-red-hover transition-colors"

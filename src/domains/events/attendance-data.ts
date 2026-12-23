@@ -1,6 +1,6 @@
 import { createClient } from '@/src/core/lib/supabase/server'
 import { getCurrentUserId } from '@/src/core/auth/session'
-import type { AttendanceStatus } from './attendance-actions'
+import type { AttendanceStatus, TicketStatus } from './attendance-actions'
 
 export interface EventAttendance {
     id: string
@@ -13,6 +13,8 @@ export interface EventAttendance {
     /** Texto libre ("Campo General", "Platea Alta") — issue #28. */
     zone: string | null
     has_ticket?: boolean
+    ticket_status?: TicketStatus
+    on_sale_at?: string | null
 }
 
 /**
@@ -30,13 +32,14 @@ export async function getAttendanceForEvent(
     const supabase = await createClient()
     const { data, error } = await supabase
         .from('attendance')
-        .select('id, status, rating, review, notes, used_ear_protection, zone, has_ticket')
+        .select('id, status, rating, review, notes, used_ear_protection, zone, has_ticket, ticket_status, on_sale_at')
         .eq('event_id', eventId)
         .eq('user_id', userId)
         .single()
 
     if (error || !data) return null
 
+    const hasTicket = Boolean(data.has_ticket)
     return {
         id: data.id,
         status: data.status as AttendanceStatus,
@@ -45,7 +48,9 @@ export async function getAttendanceForEvent(
         notes: data.notes,
         used_ear_protection: data.used_ear_protection,
         zone: data.zone,
-        has_ticket: Boolean(data.has_ticket),
+        has_ticket: hasTicket,
+        ticket_status: (data.ticket_status as TicketStatus | undefined) ?? (hasTicket ? 'bought' : 'none'),
+        on_sale_at: data.on_sale_at ?? null,
     }
 }
 
@@ -58,25 +63,31 @@ export async function getAttendanceForEventsBatch(
     const supabase = await createClient()
     const { data, error } = await supabase
         .from('attendance')
-        .select('id, event_id, status, rating, review, notes, used_ear_protection, zone, has_ticket')
+        .select('id, event_id, status, rating, review, notes, used_ear_protection, zone, has_ticket, ticket_status, on_sale_at')
         .in('event_id', eventIds)
         .eq('user_id', userId)
 
     if (error || !data) return eventIds.map(() => null)
 
     const attendanceByEventId = new Map(
-        data.map((row) => [
-            row.event_id,
-            {
-                id: row.id,
-                status: row.status as AttendanceStatus,
-                rating: row.rating,
-                review: row.review,
-                notes: row.notes,
-                used_ear_protection: row.used_ear_protection,
-                zone: row.zone,
-            }
-        ])
+        data.map((row) => {
+            const hasTicket = Boolean(row.has_ticket)
+            return [
+                row.event_id,
+                {
+                    id: row.id,
+                    status: row.status as AttendanceStatus,
+                    rating: row.rating,
+                    review: row.review,
+                    notes: row.notes,
+                    used_ear_protection: row.used_ear_protection,
+                    zone: row.zone,
+                    has_ticket: hasTicket,
+                    ticket_status: (row.ticket_status as TicketStatus | undefined) ?? (hasTicket ? 'bought' : 'none'),
+                    on_sale_at: row.on_sale_at ?? null,
+                },
+            ]
+        })
     )
 
     return eventIds.map((id) => attendanceByEventId.get(id) ?? null)

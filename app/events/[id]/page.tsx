@@ -375,6 +375,8 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
               currentStatus={attendance?.status ?? null}
               eventDate={event.date}
               hasTicket={attendance?.has_ticket ?? false}
+              ticketStatus={attendance?.ticket_status}
+              onSaleAt={attendance?.on_sale_at ?? null}
               zone={attendance?.zone ?? null}
               venueCoords={parseVenueCoords(event.venues)}
             />
