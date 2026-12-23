@@ -4,6 +4,7 @@ import { getCurrentUserId } from '@/src/core/auth/session'
 import { combineDateAndTime, todayDateOnly } from '@/src/core/lib/dates'
 import { readError } from '@/src/core/lib/read-error'
 import { pickShowTonight, type ShowTonight, type ShowTonightRow } from './show-tonight'
+import type { TicketStatus } from './attendance-actions'
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000
 
@@ -41,6 +42,8 @@ const EVENTS_WITH_ATTENDANCE_SELECT = `
     rating,
     review,
     has_ticket,
+    ticket_status,
+    on_sale_at,
     zone
   )
 `
@@ -53,6 +56,8 @@ export interface EventWithAttendance extends EventWithRelations {
     rating: number | null
     review: string | null
     has_ticket?: boolean
+    ticket_status?: TicketStatus
+    on_sale_at?: string | null
     zone?: string | null
   }>
 }
@@ -199,7 +204,7 @@ export async function getMyEvents(): Promise<EventWithAttendance[]> {
   const { data, error } = await supabase
     .from('attendance')
     .select(`
-      id, status, user_id, rating, review, has_ticket, zone,
+      id, status, user_id, rating, review, has_ticket, ticket_status, on_sale_at, zone,
       events (
         *,
         venues ( name, city, country ),
@@ -219,18 +224,33 @@ export async function getMyEvents(): Promise<EventWithAttendance[]> {
     rating: number | null
     review: string | null
     has_ticket?: boolean
+    ticket_status?: TicketStatus
+    on_sale_at?: string | null
     zone?: string | null
     events: Omit<EventWithAttendance, 'attendance'> | null
   }
 
   return (data as unknown as Row[])
     .filter((row): row is Row & { events: Omit<EventWithAttendance, 'attendance'> } => row.events !== null)
-    .map((row) => ({
-      ...row.events,
-      attendance: [
-        { id: row.id, status: row.status, user_id: row.user_id, rating: row.rating, review: row.review, has_ticket: Boolean(row.has_ticket), zone: row.zone ?? null },
-      ],
-    })) as EventWithAttendance[]
+    .map((row) => {
+      const hasTicket = Boolean(row.has_ticket)
+      return {
+        ...row.events,
+        attendance: [
+          {
+            id: row.id,
+            status: row.status,
+            user_id: row.user_id,
+            rating: row.rating,
+            review: row.review,
+            has_ticket: hasTicket,
+            ticket_status: row.ticket_status ?? (hasTicket ? 'bought' : 'none'),
+            on_sale_at: row.on_sale_at ?? null,
+            zone: row.zone ?? null,
+          },
+        ],
+      }
+    }) as EventWithAttendance[]
 }
 
 const NEARBY_LIMIT = 6

@@ -10,7 +10,7 @@ vi.mock('@/src/core/auth/session', () => ({
   getCurrentUserId: vi.fn(),
 }))
 
-import { getEvents, getEventsWithAttendance, getEventIdsForSitemap, getShowTonight, MAX_EVENTS } from '@/src/domains/events/data'
+import { getEvents, getEventsWithAttendance, getEventIdsForSitemap, getMyEvents, getShowTonight, MAX_EVENTS } from '@/src/domains/events/data'
 import { getCurrentUserId } from '@/src/core/auth/session'
 
 function makeQueryBuilder(result: { data: unknown; error: unknown }) {
@@ -232,5 +232,42 @@ describe('getShowTonight', () => {
     mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
 
     await expect(getShowTonight('user-1')).rejects.toThrow('No pudimos cargar tu entrada de hoy')
+  })
+})
+
+describe('getMyEvents — ticket status fields (#435)', () => {
+  beforeEach(() => {
+    vi.clearAllMocks()
+    vi.mocked(getCurrentUserId).mockResolvedValue('user-1')
+  })
+
+  it('selects and maps ticket_status and on_sale_at so Home TicketNudgeBanner receives them', async () => {
+    const builder = makeQueryBuilder({
+      data: [
+        {
+          id: 'att-1',
+          status: 'interested',
+          user_id: 'user-1',
+          rating: null,
+          review: null,
+          has_ticket: false,
+          ticket_status: 'to_buy',
+          on_sale_at: '2027-05-10T12:00:00.000Z',
+          zone: null,
+          events: { id: 'ev-1', name: 'Show', date: '2027-06-20T21:00:00Z' },
+        },
+      ],
+      error: null,
+    })
+    mockCreateClient.mockReturnValue(Promise.resolve({ from: vi.fn(() => builder) }))
+
+    const events = await getMyEvents()
+
+    expect(builder.select).toHaveBeenCalledWith(expect.stringContaining('ticket_status'))
+    expect(builder.select).toHaveBeenCalledWith(expect.stringContaining('on_sale_at'))
+    expect(events[0].attendance?.[0]).toMatchObject({
+      ticket_status: 'to_buy',
+      on_sale_at: '2027-05-10T12:00:00.000Z',
+    })
   })
 })
