@@ -367,6 +367,57 @@ describe('HomePage integration — home states', () => {
 
     expect(getFirstTimeSeeds).not.toHaveBeenCalled()
   })
+
+  it('(n) renders VenueSuggestionsStrip for a signed-in user with attended shows at a venue that has upcoming shows (#434)', async () => {
+    vi.mocked(getCurrentUserId).mockResolvedValue('user-123')
+    const wentShow = {
+      id: 'went-1',
+      name: 'Show Visto',
+      date: '2026-08-01T21:00:00-03:00',
+      venue_id: 'v1',
+      venues: { name: 'Niceto Club', city: 'CABA', country: 'AR' },
+      lineups: [{ artists: { id: 'a1', name: 'Divididos', genre: 'Rock' }, is_headliner: true }],
+      attendance: [{ id: 'att-1', status: 'went', user_id: 'user-123', rating: 5, review: null }],
+    }
+    const upcomingAtSameVenue = {
+      id: 'up-niceto',
+      name: 'Bandalos Chinos en Niceto',
+      date: '2026-10-15T21:00:00-03:00',
+      venue_id: 'v1',
+      venues: { name: 'Niceto Club', city: 'CABA', country: 'AR' },
+      lineups: [{ artists: { id: 'a2', name: 'Bandalos Chinos', genre: 'Indie' }, is_headliner: true }],
+    }
+    vi.mocked(listMyEvents).mockResolvedValue([wentShow] as never)
+    vi.mocked(listUpcomingEvents).mockResolvedValue([upcomingAtSameVenue] as never)
+
+    const element = await HomePage()
+    render(element)
+
+    expect(screen.getByRole('link', { name: /Bandalos Chinos/i })).toHaveAttribute('href', '/events/up-niceto')
+  })
+
+  it('(o) renders DemoLoginButton in GuestValueProp when DEMO_USER_EMAIL and DEMO_USER_PASSWORD are configured (#434)', async () => {
+    vi.mocked(getCurrentUserId).mockResolvedValue(null)
+    vi.mocked(listUpcomingEvents).mockResolvedValue([])
+    const prevEmail = process.env.DEMO_USER_EMAIL
+    const prevPassword = process.env.DEMO_USER_PASSWORD
+    delete process.env.DEMO_EMAIL
+    delete process.env.DEMO_PASSWORD
+    process.env.DEMO_USER_EMAIL = 'demo@example.com'
+    process.env.DEMO_USER_PASSWORD = 'secret'
+
+    try {
+      const element = await HomePage()
+      render(element)
+
+      expect(screen.getByRole('button', { name: 'Entrar como demo' })).toBeInTheDocument()
+    } finally {
+      if (prevEmail === undefined) delete process.env.DEMO_USER_EMAIL
+      else process.env.DEMO_USER_EMAIL = prevEmail
+      if (prevPassword === undefined) delete process.env.DEMO_USER_PASSWORD
+      else process.env.DEMO_USER_PASSWORD = prevPassword
+    }
+  })
 })
 
 describe('HomePage landmarks', () => {

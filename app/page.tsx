@@ -24,6 +24,7 @@ import { isPastEvent } from '@/src/core/lib/dates'
 import { getArtistImage } from '@/src/core/lib/artist-image'
 import { findProfile } from '@/src/domains/auth/service'
 import { getCurrentUserId } from '@/src/core/auth/session'
+import { getDemoCredentials } from '@/src/core/auth/demo-account'
 import { getFirstTimeSeeds } from '@/src/domains/recommendations/service'
 import { pickVenueSuggestions } from '@/src/domains/recommendations/venue-suggestions'
 import { VenueSuggestionsStrip } from '@/src/domains/recommendations/components/VenueSuggestionsStrip'
@@ -163,7 +164,11 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
   const seedsPromise = heroState.kind === 'first-time' && userId ? getFirstTimeSeeds(userId) : undefined
   const locale = await getLocale()
   const dict = getDictionary(locale)
-  const venueSuggestions = !isGuest ? pickVenueSuggestions(allEvents, catalogUpcoming) : []
+  const hasVisitedVenues =
+    !isGuest &&
+    allEvents.some((e) => Boolean(e.venue_id) && (e.attendance ?? []).some((a) => a.status === 'went'))
+  const venueUpcoming = hasVisitedVenues ? await listUpcomingEvents(30) : []
+  const venueSuggestions = hasVisitedVenues ? pickVenueSuggestions(allEvents, venueUpcoming) : []
 
   return (
     <main>
@@ -206,7 +211,7 @@ export default async function HomePage({ searchParams }: HomePageProps = {}) {
         />
       </React.Suspense>
 
-      {isGuest && <GuestValueProp locale={locale === 'en' ? 'en' : 'es'} demoLogin={Boolean(process.env.DEMO_EMAIL && process.env.DEMO_PASSWORD)} />}
+      {isGuest && <GuestValueProp locale={locale === 'en' ? 'en' : 'es'} demoLogin={Boolean(getDemoCredentials())} />}
       {!isGuest && heroState.kind !== 'past-only' && heroState.kind !== 'first-time' && (
         <div className="px-5 md:px-10 py-4 bg-ritual-panel border-t border-dashed border-ritual-border-subtle">
           <Link
