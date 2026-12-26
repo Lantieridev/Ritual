@@ -133,6 +133,8 @@ export async function seedDemoUser(admin: SupabaseClient, creds: DemoCredentials
     await must('wipe attendance', admin.from('attendance').delete().eq('user_id', userId))
     await must('wipe festival_attendance', admin.from('festival_attendance').delete().eq('user_id', userId))
     await must('wipe wishlist', admin.from('wishlist').delete().eq('user_id', userId))
+    await must('wipe google_calendar_events', admin.from('google_calendar_events').delete().eq('user_id', userId))
+    await must('wipe google_calendar_links', admin.from('google_calendar_links').delete().eq('user_id', userId))
     await must('wipe festivals', admin.from('festivals').delete().eq('is_demo', true))
     // lineups -> events has no ON DELETE CASCADE, so clear the demo events' lineups first.
     const demoEvents = await admin.from('events').select('id').eq('is_demo', true)

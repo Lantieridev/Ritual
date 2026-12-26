@@ -1,6 +1,7 @@
 import crypto from 'node:crypto'
 import { NextResponse } from 'next/server'
-import { getCurrentUserId } from '@/src/core/auth/session'
+import { getViewer } from '@/src/core/auth/session'
+import { isDemoAccount } from '@/src/core/auth/demo-flag'
 import { getAppBaseUrl } from '@/src/core/lib/app-url'
 import { buildGoogleCalendarAuthUrl } from '@/src/domains/google-calendar/service'
 
@@ -8,9 +9,12 @@ export const GOOGLE_CALENDAR_STATE_COOKIE = 'google_calendar_oauth_state'
 
 export async function GET() {
     const baseUrl = getAppBaseUrl()
-    const userId = await getCurrentUserId()
-    if (!userId) {
+    const viewer = await getViewer()
+    if (viewer.kind !== 'authenticated') {
         return NextResponse.redirect(`${baseUrl}/login`)
+    }
+    if (isDemoAccount(viewer.user)) {
+        return NextResponse.redirect(`${baseUrl}/profile?gcal=error`)
     }
 
     const state = crypto.randomBytes(32).toString('hex')

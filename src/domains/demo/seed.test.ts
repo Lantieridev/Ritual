@@ -117,6 +117,8 @@ describe('seedDemoUser', () => {
     expect(calls.indexOf('delete events is_demo=true')).toBeLessThan(calls.findIndex((c) => c.startsWith('insert events')))
     expect(calls.findIndex((c) => c.startsWith('insert venues'))).toBeLessThan(calls.findIndex((c) => c.startsWith('insert events')))
     expect(calls.findIndex((c) => c.startsWith('insert events'))).toBeLessThan(calls.findIndex((c) => c.startsWith('insert attendance')))
+    expect(calls).toContain('delete google_calendar_events user_id=user')
+    expect(calls).toContain('delete google_calendar_links user_id=user')
     expect(result.userId).toBe(USER)
     expect(calls).toContain('delete lineups event_id in 2 demo')
     expect(calls.indexOf('delete lineups event_id in 2 demo')).toBeLessThan(calls.indexOf('delete events is_demo=true'))

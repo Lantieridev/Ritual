@@ -1,14 +1,59 @@
 import 'server-only'
 import crypto from 'node:crypto'
 import { createClient as createSupabaseClient } from '@supabase/supabase-js'
-import { getCurrentUserId } from '@/src/core/auth/session'
+import { getViewer } from '@/src/core/auth/session'
+import { isDemoAccount } from '@/src/core/auth/demo-flag'
 import { getAppBaseUrl } from '@/src/core/lib/app-url'
+import { hasTimeOfDay, isTimeKnown, toDateOnly } from '@/src/core/lib/dates'
 import type { ActionResult } from '@/src/core/types'
 import { findEventById } from '@/src/domains/events/service'
-import { googleCalendarClient } from './client'
+import {
+    googleCalendarClient,
+    GoogleOAuthTokenRevokedError,
+    type GoogleCalendarEventPayload,
+} from './client'
 
 const ALGORITHM = 'aes-256-gcm'
 const GOOGLE_CALENDAR_SCOPE = 'https://www.googleapis.com/auth/calendar.events'
+const DAY_MS = 24 * 60 * 60 * 1000
+
+type CalendarUser =
+    | { kind: 'ok'; userId: string }
+    | { kind: 'anonymous' }
+    | { kind: 'demo' }
+
+async function resolveCalendarUser(): Promise<CalendarUser> {
+    const viewer = await getViewer()
+    if (viewer.kind === 'unavailable') {
+        throw new Error('No pudimos validar tu sesión. Revisá tu conexión e intentá de nuevo.')
+    }
+    if (viewer.kind !== 'authenticated') return { kind: 'anonymous' }
+    if (isDemoAccount(viewer.user)) return { kind: 'demo' }
+    return { kind: 'ok', userId: viewer.userId }
+}
+
+function nextDateOnly(dateOnly: string): string {
+    const [y, m, d] = dateOnly.split('-').map(Number)
+    return new Date(Date.UTC(y, m - 1, d) + DAY_MS).toISOString().slice(0, 10)
+}
+
+function buildCalendarTimeRange(
+    eventDate: string,
+    timeKnown?: boolean | null
+): Pick<GoogleCalendarEventPayload, 'start' | 'end'> {
+    const isBareDate = /^\d{4}-\d{2}-\d{2}$/.test(eventDate)
+    const allDay = isBareDate || !hasTimeOfDay(eventDate) || !isTimeKnown(timeKnown)
+    if (allDay) {
+        const day = toDateOnly(eventDate)
+        return { start: { date: day }, end: { date: nextDateOnly(day) } }
+    }
+    const startTime = new Date(eventDate)
+    const endTime = new Date(startTime.getTime() + 3 * 60 * 60 * 1000)
+    return {
+        start: { dateTime: startTime.toISOString() },
+        end: { dateTime: endTime.toISOString() },
+    }
+}
 
 function getEncryptionKey(): Buffer {
     const key = process.env.GOOGLE_CALENDAR_ENCRYPTION_KEY
@@ -60,14 +105,14 @@ export function buildGoogleCalendarAuthUrl(redirectUri: string, state: string): 
 }
 
 export async function getGoogleCalendarStatus(): Promise<boolean> {
-    const userId = await getCurrentUserId()
-    if (!userId) return false
+    const caller = await resolveCalendarUser()
+    if (caller.kind !== 'ok') return false
 
     const supabase = getServiceSupabase()
     const { data, error } = await supabase
         .from('google_calendar_links')
         .select('user_id')
-        .eq('user_id', userId)
+        .eq('user_id', caller.userId)
         .single()
 
     if (error || !data) return false
@@ -75,8 +120,10 @@ export async function getGoogleCalendarStatus(): Promise<boolean> {
 }
 
 export async function disconnectGoogleCalendar(): Promise<ActionResult> {
-    const userId = await getCurrentUserId()
-    if (!userId) return { error: 'Not authenticated' }
+    const caller = await resolveCalendarUser()
+    if (caller.kind === 'anonymous') return { error: 'Not authenticated' }
+    if (caller.kind === 'demo') return { error: 'Demo account cannot modify Google Calendar' }
+    const userId = caller.userId
 
     const supabase = getServiceSupabase()
 
@@ -108,8 +155,10 @@ export async function disconnectGoogleCalendar(): Promise<ActionResult> {
 }
 
 export async function connectGoogleCalendar(code: string, redirectUri: string): Promise<ActionResult> {
-    const userId = await getCurrentUserId()
-    if (!userId) return { error: 'Not authenticated' }
+    const caller = await resolveCalendarUser()
+    if (caller.kind === 'anonymous') return { error: 'Not authenticated' }
+    if (caller.kind === 'demo') return { error: 'Demo account cannot connect Google Calendar' }
+    const userId = caller.userId
 
     try {
         const tokens = await googleCalendarClient.exchangeCodeForTokens(code, redirectUri)
@@ -139,8 +188,10 @@ export async function connectGoogleCalendar(code: string, redirectUri: string): 
 }
 
 export async function syncEventToGoogleCalendar(eventId: string): Promise<ActionResult> {
-    const userId = await getCurrentUserId()
-    if (!userId) return { error: 'Not authenticated' }
+    const caller = await resolveCalendarUser()
+    if (caller.kind === 'anonymous') return { error: 'Not authenticated' }
+    if (caller.kind === 'demo') return { error: 'Demo account cannot sync to Google Calendar' }
+    const userId = caller.userId
 
     const supabase = getServiceSupabase()
     const { data: linkData, error: linkError } = await supabase
@@ -150,24 +201,22 @@ export async function syncEventToGoogleCalendar(eventId: string): Promise<Action
         .single()
 
     if (linkError || !linkData) {
-        return {}
+        return { error: 'Google Calendar is not connected' }
     }
 
     const event = await findEventById(eventId)
     if (!event) return { error: 'Event not found' }
 
-    const startTime = new Date(event.date)
-    const endTime = new Date(startTime.getTime() + 3 * 60 * 60 * 1000)
     const mainArtist = event.lineups?.[0]?.artists?.name
     const summary = event.name || mainArtist || 'Show'
     const venueLabel = event.venues?.name || 'TBA'
     const eventUrl = `${getAppBaseUrl()}/events/${eventId}`
+    const timeRange = buildCalendarTimeRange(event.date, event.time_known)
 
-    const eventPayload = {
+    const eventPayload: GoogleCalendarEventPayload = {
         summary,
         description: `Show: ${summary}\nVenue: ${venueLabel}\n${eventUrl}`,
-        start: { dateTime: startTime.toISOString() },
-        end: { dateTime: endTime.toISOString() },
+        ...timeRange,
     }
 
     const refreshToken = decryptToken(linkData.refresh_token)
@@ -176,9 +225,16 @@ export async function syncEventToGoogleCalendar(eventId: string): Promise<Action
     try {
         newAccessToken = await googleCalendarClient.refreshAccessToken(refreshToken)
     } catch (err) {
-        console.error('Failed to refresh Google Calendar token, removing link', err)
-        await supabase.from('google_calendar_links').delete().eq('user_id', userId)
-        return { error: 'Google Calendar connection expired or was revoked. Please reconnect.' }
+        const isRevoked =
+            err instanceof GoogleOAuthTokenRevokedError ||
+            (err instanceof Error && /invalid_grant/i.test(err.message))
+        if (isRevoked) {
+            console.error('Google Calendar refresh token revoked, removing link', err)
+            await supabase.from('google_calendar_links').delete().eq('user_id', userId)
+            return { error: 'Google Calendar connection expired or was revoked. Please reconnect.' }
+        }
+        console.error('Transient failure refreshing Google Calendar token', err)
+        return { error: 'Could not reach Google Calendar right now. Please try again.' }
     }
 
     const { data: existingMapping } = await supabase
