@@ -16,11 +16,14 @@ export function parseRobotsTxt(content: string, userAgent = 'RitualBot'): Robots
   const wildcardRules: RobotsRules = { allow: [], disallow: [], crawlDelaySeconds: null }
 
   let activeAgents: string[] = []
+  let seenRuleInGroup = false
+  let matchedSpecificAgent = false
 
   for (const rawLine of lines) {
     const line = rawLine.replace(/#.*$/, '').trim()
     if (!line) {
       activeAgents = []
+      seenRuleInGroup = false
       continue
     }
 
@@ -31,10 +34,19 @@ export function parseRobotsTxt(content: string, userAgent = 'RitualBot'): Robots
     const value = line.slice(colonIdx + 1).trim()
 
     if (directive === 'user-agent') {
-      activeAgents.push(value.toLowerCase())
+      if (seenRuleInGroup) {
+        activeAgents = []
+        seenRuleInGroup = false
+      }
+      const agent = value.toLowerCase()
+      activeAgents.push(agent)
+      if (agent && agent !== '*' && targetAgent.includes(agent)) {
+        matchedSpecificAgent = true
+      }
       continue
     }
 
+    seenRuleInGroup = true
     const matchesAgent = activeAgents.some((a) => a !== '*' && targetAgent.includes(a))
     const matchesWildcard = activeAgents.includes('*')
     if (!matchesAgent && !matchesWildcard) continue
@@ -52,12 +64,7 @@ export function parseRobotsTxt(content: string, userAgent = 'RitualBot'): Robots
     }
   }
 
-  const hasSpecific =
-    agentRules.allow.length > 0 ||
-    agentRules.disallow.length > 0 ||
-    agentRules.crawlDelaySeconds !== null
-
-  return hasSpecific ? agentRules : wildcardRules
+  return matchedSpecificAgent ? agentRules : wildcardRules
 }
 
 /**
@@ -115,6 +122,7 @@ export async function fetchRobotsTxt(
   try {
     const res = await fetchFn(`${origin}/robots.txt`, {
       headers: { 'User-Agent': 'RitualBot/1.0 (+https://ritual.ar)' },
+      signal: AbortSignal.timeout(10_000),
     })
     if (!res.ok) return ''
     return await res.text()
