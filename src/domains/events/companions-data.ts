@@ -1,5 +1,6 @@
 import { createClient } from '@/src/core/lib/supabase/server'
 import { getCurrentUserId } from '@/src/core/auth/session'
+import { escapeLikeWildcards, sanitizeError, validateUUID } from '@/src/core/lib/validation'
 import {
     normalizeCompanionName,
     sanitizeCompanionForViewer,
@@ -88,6 +89,9 @@ export async function addCompanionToAttendance(
     const userId = await getCurrentUserId()
     if (!userId) return { error: 'Not authenticated' }
 
+    const idErr = validateUUID(attendanceId, 'Asistencia')
+    if (idErr) return { error: idErr }
+
     const normalized = normalizeCompanionName(rawInput)
     if (!normalized) return { error: 'Companion name is required' }
 
@@ -113,18 +117,20 @@ export async function addCompanionToAttendance(
     // If input starts with @, attempt to resolve a public profile by username
     if (normalized.startsWith('@') && normalized.length > 1) {
         const handle = normalized.slice(1).trim().toLowerCase()
-        const { data: profile } = await supabase
-            .from('profiles')
-            .select('id, username, display_name, is_public')
-            .ilike('username', handle)
-            .eq('is_public', true)
-            .maybeSingle()
+        if (handle) {
+            const { data: profile } = await supabase
+                .from('profiles')
+                .select('id, username, display_name, is_public')
+                .ilike('username', escapeLikeWildcards(handle))
+                .eq('is_public', true)
+                .maybeSingle()
 
-        if (profile) {
-            companionUserId = profile.id
-            displayName = profile.display_name?.trim() || `@${profile.username}`
-            username = profile.username
-            isPublicProfile = Boolean(profile.is_public)
+            if (profile) {
+                companionUserId = profile.id
+                displayName = profile.display_name?.trim() || `@${profile.username}`
+                username = profile.username
+                isPublicProfile = Boolean(profile.is_public)
+            }
         }
     }
 
@@ -139,7 +145,7 @@ export async function addCompanionToAttendance(
         .single()
 
     if (insertError || !inserted) {
-        return { error: insertError?.message ?? 'Could not add companion' }
+        return { error: sanitizeError(insertError) }
     }
 
     return {
@@ -160,12 +166,19 @@ export async function removeCompanionFromAttendance(
     const userId = await getCurrentUserId()
     if (!userId) return { ok: false, error: 'Not authenticated' }
 
+    const idErr = validateUUID(companionId, 'Acompañante')
+    if (idErr) return { ok: false, error: idErr }
+
     const supabase = await createClient()
-    const { error } = await supabase
+    const { data, error } = await supabase
         .from('attendance_companions')
         .delete()
         .eq('id', companionId)
+        .select('id')
 
-    if (error) return { ok: false, error: error.message }
+    if (error) return { ok: false, error: sanitizeError(error) }
+    if (!data || data.length === 0) {
+        return { ok: false, error: 'Companion not found' }
+    }
     return { ok: true }
 }
