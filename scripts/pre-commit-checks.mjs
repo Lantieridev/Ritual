@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { resolve } from 'node:path'
 
 const JS_TS_FILE_RE = /\.(ts|tsx|js|jsx|mjs)$/
 
@@ -25,29 +26,44 @@ export function getStagedFiles() {
   return out.split('\0').filter(Boolean)
 }
 
+// Local tool entry points, run with the current Node binary. No shell is
+// involved, so staged paths with spaces or brackets reach each tool intact
+// on every platform.
+const BIN_PATHS = {
+  eslint: 'node_modules/eslint/bin/eslint.js',
+  tsc: 'node_modules/typescript/bin/tsc',
+  vitest: 'node_modules/vitest/vitest.mjs',
+}
+
 /**
- * @param {string} cmd
+ * Runs a Node script with the current Node binary and no shell.
+ * @param {string} script
+ * @param {string[]} args
+ * @param {import('node:child_process').ExecFileSyncOptions} [options]
+ */
+export function runNodeBin(script, args, options = { stdio: 'inherit' }) {
+  return execFileSync(process.execPath, [script, ...args], options)
+}
+
+/**
+ * @param {keyof typeof BIN_PATHS} bin
  * @param {string[]} args
  */
-function defaultExec(cmd, args) {
-  const isWin = process.platform === 'win32'
-  execFileSync(isWin ? `${cmd}.cmd` : cmd, args, {
-    stdio: 'inherit',
-    shell: isWin,
-  })
+function defaultExec(bin, args) {
+  runNodeBin(resolve(BIN_PATHS[bin]), args)
 }
 
 /**
  * Runs lint, typecheck, and related unit tests for staged JS/TS files.
- * @param {{ stagedFiles: readonly string[]; exec?: (cmd: string, args: string[]) => void }} opts
+ * @param {{ stagedFiles: readonly string[]; exec?: (bin: keyof typeof BIN_PATHS, args: string[]) => void }} opts
  */
 export function runPreCommitChecks({ stagedFiles, exec = defaultExec }) {
   const jsTsFiles = filterJsTsFiles(stagedFiles)
   if (jsTsFiles.length === 0) return
 
-  exec('npm', ['run', 'lint', '--silent'])
-  exec('npx', ['tsc', '--noEmit'])
-  exec('npx', ['vitest', 'related', '--run', '--passWithNoTests', ...jsTsFiles])
+  exec('eslint', [])
+  exec('tsc', ['--noEmit'])
+  exec('vitest', ['related', '--run', '--passWithNoTests', ...jsTsFiles])
 }
 
 if (
