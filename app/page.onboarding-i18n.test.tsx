@@ -54,7 +54,7 @@ describe('HomeOnboardingSection i18n', () => {
   })
 
   it('passes English onboarding and checklist dictionaries when EN locale is active', async () => {
-    const { HomeOnboardingSection } = await import('./page')
+    const { HomeOnboardingSection } = await import('./_home/HomeOnboardingSection')
     const element = await HomeOnboardingSection({ userId: 'user-1' })
     render(element as React.ReactElement)
 
