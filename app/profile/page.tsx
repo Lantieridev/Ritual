@@ -11,6 +11,7 @@ import { buildProfileHub } from '@/src/domains/auth/profile-hub-view'
 import { safeHref } from '@/src/core/lib/validation'
 import { routes } from '@/src/core/lib/routes'
 import { canManageMfa, hasVerifiedFactor } from '@/src/core/auth/mfa'
+import { isDemoAccount } from '@/src/core/auth/demo-flag'
 import { LinkButton } from '@/src/core/components/ui'
 import { PageShell, LanguageSwitcher } from '@/src/core/components/layout'
 
@@ -25,7 +26,11 @@ function monogram(name: string | null | undefined, fallback: string): string {
     return source.slice(0, 2).toUpperCase()
 }
 
-export default async function ProfilePage() {
+interface ProfilePageProps {
+    searchParams?: Promise<{ gcal?: string | string[] }>
+}
+
+export default async function ProfilePage({ searchParams }: ProfilePageProps = {}) {
     const supabase = await createClient()
     const { data: { user } } = await supabase.auth.getUser()
 
@@ -33,12 +38,17 @@ export default async function ProfilePage() {
         redirect('/login')
     }
 
+    const params = searchParams ? await searchParams : {}
+    const rawGcal = Array.isArray(params.gcal) ? params.gcal[0] : params.gcal
+    const oauthStatus = rawGcal === 'connected' || rawGcal === 'error' ? rawGcal : undefined
+    const isDemo = isDemoAccount(user)
+
     const [profile, myEvents, stats, expensesSummary, gcalConnected] = await Promise.all([
         findProfile(user.id),
         listMyEvents(),
         getStats(),
         summarizeExpenses(user.id),
-        getGoogleCalendarStatus(),
+        isDemo ? Promise.resolve(false) : getGoogleCalendarStatus(),
     ])
 
     // Sólo el conteo para el sello del carnet — la lista completa (con orden,
@@ -240,9 +250,11 @@ export default async function ProfilePage() {
                 </div>
             )}
 
-            <div className="max-w-3xl mx-auto mt-8" data-testid="perfil-google-calendar">
-                <GoogleCalendarSection initialConnected={gcalConnected} />
-            </div>
+            {!isDemo && (
+                <div className="max-w-3xl mx-auto mt-8" data-testid="perfil-google-calendar">
+                    <GoogleCalendarSection initialConnected={gcalConnected} oauthStatus={oauthStatus} />
+                </div>
+            )}
         </PageShell>
     )
 }

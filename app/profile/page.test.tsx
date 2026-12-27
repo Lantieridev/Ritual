@@ -36,7 +36,7 @@ vi.mock('@/src/domains/expenses/service', () => ({
 }))
 
 vi.mock('@/src/domains/google-calendar/service', () => ({
-    getGoogleCalendarStatus: vi.fn().mockResolvedValue({ connected: false }),
+    getGoogleCalendarStatus: vi.fn().mockResolvedValue(false),
 }))
 
 vi.mock('@/src/core/auth/actions', () => ({
@@ -221,5 +221,22 @@ describe('ProfilePage — verificación en dos pasos', () => {
         mockGetUser.mockResolvedValue({ data: { user: { ...BASE_USER, app_metadata: { is_demo: true }, factors: [] } } })
 
         expect(findByTestId(await ProfilePage(), 'perfil-mfa')).toBeNull()
+        expect(findByTestId(await ProfilePage(), 'perfil-google-calendar')).toBeNull()
+    })
+
+    it('pasa ?gcal=connected|error como oauthStatus a GoogleCalendarSection y descarta valores arbitrarios (#436)', async () => {
+        mockGetUser.mockResolvedValue({ data: { user: { ...BASE_USER, app_metadata: {}, factors: [] } } })
+
+        const connectedSection = findByTestId(
+            await ProfilePage({ searchParams: Promise.resolve({ gcal: 'connected' }) }),
+            'perfil-google-calendar'
+        )
+        expect((connectedSection!.props.children as ReactElement<{ oauthStatus?: string }>).props.oauthStatus).toBe('connected')
+
+        const invalidSection = findByTestId(
+            await ProfilePage({ searchParams: Promise.resolve({ gcal: 'arbitrary' }) }),
+            'perfil-google-calendar'
+        )
+        expect((invalidSection!.props.children as ReactElement<{ oauthStatus?: string }>).props.oauthStatus).toBeUndefined()
     })
 })

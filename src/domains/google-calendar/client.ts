@@ -1,8 +1,18 @@
+export type GoogleCalendarEventTime = { dateTime: string } | { date: string }
+
 export interface GoogleCalendarEventPayload {
     summary: string
     description: string
-    start: { dateTime: string }
-    end: { dateTime: string }
+    start: GoogleCalendarEventTime
+    end: GoogleCalendarEventTime
+}
+
+/** Thrown when Google OAuth explicitly rejects a refresh token as revoked/expired (`invalid_grant`). */
+export class GoogleOAuthTokenRevokedError extends Error {
+    constructor(message: string) {
+        super(message)
+        this.name = 'GoogleOAuthTokenRevokedError'
+    }
 }
 
 export interface GoogleCalendarClient {
@@ -59,7 +69,11 @@ class RealGoogleCalendarClient implements GoogleCalendarClient {
             }),
         })
         if (!res.ok) {
-            throw new Error(`Google OAuth refresh failed: ${await res.text()}`)
+            const body = await res.text()
+            if (res.status === 400 && /invalid_grant/i.test(body)) {
+                throw new GoogleOAuthTokenRevokedError(`Google OAuth refresh failed: ${body}`)
+            }
+            throw new Error(`Google OAuth refresh failed: ${body}`)
         }
         const data = await res.json()
         return data.access_token
@@ -82,7 +96,9 @@ class RealGoogleCalendarClient implements GoogleCalendarClient {
     }
 
     async updateEvent(accessToken: string, eventId: string, payload: GoogleCalendarEventPayload) {
-        const res = await fetch(`https://www.googleapis.com/calendar/v3/calendars/primary/events/${eventId}`, {
+        const res = await fetch(
+            `https://www.googleapis.com/calendar/v3/calendars/primary/events/${encodeURIComponent(eventId)}`,
+            {
             method: 'PUT',
             headers: {
                 Authorization: `Bearer ${accessToken}`,

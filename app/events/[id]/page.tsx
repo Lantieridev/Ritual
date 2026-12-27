@@ -5,7 +5,8 @@ import { DemoPhotoStrip } from '@/src/domains/events/components/DemoPhotoStrip'
 import type { Metadata } from 'next'
 import { canEditEvent, findEventById, getAttendanceForEvent, getEventPhotos } from '@/src/domains/events/service'
 import { groupLineupForDisplay } from '@/src/domains/events/lineup-b2b'
-import { getCurrentUserId } from '@/src/core/auth/session'
+import { getViewer } from '@/src/core/auth/session'
+import { isDemoAccount } from '@/src/core/auth/demo-flag'
 import { routes } from '@/src/core/lib/routes'
 import { isPastEvent } from '@/src/core/lib/dates'
 import { formatDate } from '@/src/core/lib/utils'
@@ -118,8 +119,13 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
     expense: 'gasto',
   }
   const uniquePartialLabels = Array.from(new Set(partialParts.map((part) => partialLabels[part])))
-  const userId = await getCurrentUserId()
-  const gcalConnected = userId ? await getGoogleCalendarStatus() : false
+  const viewer = await getViewer()
+  if (viewer.kind === 'unavailable') {
+    throw new Error('No pudimos validar tu sesión. Revisá tu conexión e intentá de nuevo.')
+  }
+  const userId = viewer.userId
+  const isDemoUser = viewer.kind === 'authenticated' && isDemoAccount(viewer.user)
+  const gcalConnected = userId && !isDemoUser ? await getGoogleCalendarStatus() : false
   const [event, attendance, photos] = await Promise.all([
     findEventById(id),
     getAttendanceForEvent(id),
@@ -279,7 +285,7 @@ export default async function EventDetailPage({ params, searchParams }: EventDet
                 message={buildShowShareMessage(event, shareUrl)}
               />
             )}
-            {!isDemo && userId && (
+            {!isDemo && userId && !isDemoUser && (
               <SyncToCalendarButton eventId={event.id} isConnected={gcalConnected} />
             )}
             {canEdit && (
