@@ -123,6 +123,22 @@ const nextConfig: NextConfig = {
         source: '/expenses/:path*',
         headers: noIndexHeaders,
       },
+      {
+        source: '/login/:path*',
+        headers: noIndexHeaders,
+      },
+      {
+        source: '/signup',
+        headers: noIndexHeaders,
+      },
+      {
+        source: '/forgot-password',
+        headers: noIndexHeaders,
+      },
+      {
+        source: '/reset-password',
+        headers: noIndexHeaders,
+      },
     ]
   },
 }
