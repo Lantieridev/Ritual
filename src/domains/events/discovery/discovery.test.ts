@@ -6,7 +6,12 @@ import {
 } from './robots'
 import { extractShowsFromHtml } from './extract'
 import { normalizeDiscoveryKey, dedupeDiscoveredShows } from './normalize'
-import { syncFollowedArtistSources } from './sync'
+import {
+  createPinnedFetch,
+  createPublicOnlyLookup,
+  syncFollowedArtistSources,
+  UnsafeUrlError,
+} from './sync'
 
 const ROBOTS_FIXTURE = `
 User-agent: *
@@ -361,5 +366,45 @@ describe('syncFollowedArtistSources hardening (#438)', () => {
     expect(result.ok).toBe(false)
     expect(result.details.errors).toBe(1)
     expect(updates.at(-1)).toMatchObject({ last_status: 'blocked_url' })
+  })
+})
+
+describe('connection-time DNS pinning (DNS rebinding)', () => {
+  type LookupResult = { err: Error | null; address: unknown; family?: number }
+  function runLookup(lookupFn: (h: string) => Promise<string[]>, all: boolean) {
+    const lookup = createPublicOnlyLookup(lookupFn)
+    return new Promise<LookupResult>((resolve) => {
+      lookup('shows.example', { all }, (err, address, family) => resolve({ err, address, family }))
+    })
+  }
+
+  it('refuses the connection when the host resolves to a private address', async () => {
+    const result = await runLookup(async () => ['93.184.216.34', '10.0.0.5'], false)
+    expect(result.err).toBeInstanceOf(UnsafeUrlError)
+  })
+
+  it('connects to the validated public address, in both lookup forms', async () => {
+    const one = await runLookup(async () => ['93.184.216.34'], false)
+    expect(one).toEqual({ err: null, address: '93.184.216.34', family: 4 })
+
+    const all = await runLookup(async () => ['93.184.216.34', '2606:2800:220:1::'], true)
+    expect(all.err).toBeNull()
+    expect(all.address).toEqual([
+      { address: '93.184.216.34', family: 4 },
+      { address: '2606:2800:220:1::', family: 6 },
+    ])
+  })
+
+  it('blocks a real fetch whose host resolves to loopback at connect time', async () => {
+    const { createServer } = await import('node:http')
+    const server = createServer((_req, res) => res.end('internal'))
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve))
+    const { port } = server.address() as { port: number }
+    const pinnedFetch = createPinnedFetch(async () => ['127.0.0.1'])
+    try {
+      await expect(pinnedFetch(`http://shows.example:${port}/`)).rejects.toThrow()
+    } finally {
+      server.close()
+    }
   })
 })

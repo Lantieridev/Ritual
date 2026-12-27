@@ -1,5 +1,6 @@
 import { lookup } from 'node:dns/promises'
-import { isIP } from 'node:net'
+import { isIP, type LookupFunction } from 'node:net'
+import { Agent, fetch as undiciFetch } from 'undici'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { extractShowsFromHtml, type OfficialSourceType } from './extract'
 import { dedupeDiscoveredShows, normalizeDiscoveryKey, type ExistingEventRef } from './normalize'
@@ -111,6 +112,48 @@ export function isSafePublicUrl(rawUrl: string): boolean {
   return !isPrivateAddress(rawHost)
 }
 
+function isUnsafeUrlError(err: unknown): boolean {
+  return (
+    err instanceof UnsafeUrlError ||
+    (err instanceof Error && err.cause instanceof UnsafeUrlError)
+  )
+}
+
+/**
+ * Builds a socket `lookup` that resolves with lookupFn and refuses any private
+ * address. The connection then uses exactly the address checked here, so a
+ * DNS answer that changes after an earlier check cannot reach an internal host.
+ */
+export function createPublicOnlyLookup(lookupFn: LookupFn): LookupFunction {
+  const publicOnlyLookup = (
+    hostname: string,
+    options: { all?: boolean },
+    callback: (err: Error | null, address?: unknown, family?: number) => void
+  ) => {
+    lookupFn(hostname).then(
+      (addresses) => {
+        if (addresses.length === 0 || addresses.some(isPrivateAddress)) {
+          callback(new UnsafeUrlError(hostname))
+          return
+        }
+        const entries = addresses.map((address) => ({ address, family: isIP(address) }))
+        if (options.all) callback(null, entries)
+        else callback(null, entries[0].address, entries[0].family)
+      },
+      (err: Error) => callback(err)
+    )
+  }
+  return publicOnlyLookup as unknown as LookupFunction
+}
+
+/** A fetch whose connections only open to public addresses. */
+export function createPinnedFetch(lookupFn: LookupFn = defaultLookup): typeof fetch {
+  const dispatcher = new Agent({ connect: { lookup: createPublicOnlyLookup(lookupFn) } })
+  const pinnedFetch = (input: Parameters<typeof fetch>[0], init?: RequestInit) =>
+    undiciFetch(input as never, { ...(init as object), dispatcher } as never)
+  return pinnedFetch as unknown as typeof fetch
+}
+
 /**
  * Throws UnsafeUrlError unless the URL passes isSafePublicUrl and every
  * address its hostname resolves to is public.
@@ -128,8 +171,8 @@ async function assertPublicUrl(url: string, lookupFn: LookupFn): Promise<void> {
 /**
  * Fetches a URL without letting redirects or DNS reach internal hosts: every
  * hop is checked before it is requested, and at most MAX_REDIRECTS are
- * followed. A host whose DNS changes between the check and the connection
- * (DNS rebinding) is not covered; that needs connection-level pinning.
+ * followed. The default fetch also pins each connection to a checked address
+ * (createPinnedFetch), which closes the DNS rebinding gap.
  */
 export async function fetchPublicUrl(
   url: string,
@@ -156,12 +199,12 @@ export async function syncFollowedArtistSources(
   supabase: SupabaseClient,
   options: SyncOptions = {}
 ): Promise<SyncResult> {
-  const fetchFn = options.fetchFn ?? fetch
+  const lookupFn = options.lookupFn ?? defaultLookup
+  const fetchFn = options.fetchFn ?? createPinnedFetch(lookupFn)
   const sleepFn = options.sleepFn ?? defaultSleep
   const now = options.now ?? new Date()
   const maxSources = options.maxSources ?? DEFAULT_MAX_SOURCES
   const minIntervalMs = options.minIntervalMs ?? DEFAULT_MIN_INTERVAL_MS
-  const lookupFn = options.lookupFn ?? defaultLookup
   const safeFetch: typeof fetch = (input, init) =>
     fetchPublicUrl(String(input), init ?? {}, fetchFn, lookupFn)
 
@@ -371,7 +414,7 @@ export async function syncFollowedArtistSources(
         .from('artist_official_sources')
         .update({
           last_checked_at: now.toISOString(),
-          last_status: err instanceof UnsafeUrlError ? 'blocked_url' : 'error',
+          last_status: isUnsafeUrlError(err) ? 'blocked_url' : 'error',
         })
         .eq('id', row.id)
     }
