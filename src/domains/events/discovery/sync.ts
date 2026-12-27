@@ -1,3 +1,5 @@
+import { lookup } from 'node:dns/promises'
+import { isIP } from 'node:net'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { extractShowsFromHtml, type OfficialSourceType } from './extract'
 import { dedupeDiscoveredShows, normalizeDiscoveryKey, type ExistingEventRef } from './normalize'
@@ -19,7 +21,11 @@ export interface SyncOptions {
   now?: Date
   maxSources?: number
   minIntervalMs?: number
+  lookupFn?: LookupFn
 }
+
+/** Resolves a hostname to every address it points at. */
+export type LookupFn = (hostname: string) => Promise<string[]>
 
 export interface SyncResult {
   ok: boolean
@@ -36,6 +42,45 @@ export interface SyncResult {
 const DEFAULT_MIN_INTERVAL_MS = 24 * 60 * 60 * 1000
 const DEFAULT_MAX_SOURCES = 25
 const FETCH_TIMEOUT_MS = 10_000
+const MAX_REDIRECTS = 3
+
+const defaultLookup: LookupFn = async (hostname) =>
+  (await lookup(hostname, { all: true, verbatim: true })).map((entry) => entry.address)
+
+/** Raised when a source URL, a redirect target, or a resolved address is not public. */
+export class UnsafeUrlError extends Error {
+  constructor(url: string) {
+    super(`Refusing to fetch non-public URL: ${url}`)
+    this.name = 'UnsafeUrlError'
+  }
+}
+
+/**
+ * True for loopback, unspecified, private, link-local, CGNAT, ULA, and
+ * IPv4-mapped addresses. Non-IP input returns false.
+ */
+export function isPrivateAddress(rawAddress: string): boolean {
+  const address = rawAddress.toLowerCase().replace(/^\[|\]$/g, '')
+  if (address.includes(':')) {
+    return (
+      address === '::' ||
+      address === '::1' ||
+      address.startsWith('fe80:') ||
+      address.startsWith('fc') ||
+      address.startsWith('fd') ||
+      address.startsWith('::ffff:')
+    )
+  }
+  const ipv4Match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(address)
+  if (!ipv4Match) return false
+  const [a, b] = [Number(ipv4Match[1]), Number(ipv4Match[2])]
+  if (a === 0 || a === 10 || a === 127) return true
+  if (a === 169 && b === 254) return true
+  if (a === 172 && b >= 16 && b <= 31) return true
+  if (a === 192 && b === 168) return true
+  if (a === 100 && b >= 64 && b <= 127) return true
+  return false
+}
 
 /**
  * Rejects non-http(s) URLs, embedded credentials, and loopback/private/link-local
@@ -63,33 +108,44 @@ export function isSafePublicUrl(rawUrl: string): boolean {
     return false
   }
 
-  // IPv6 loopback / unspecified / link-local / ULA / IPv4-mapped
-  if (rawHost.includes(':')) {
-    if (
-      rawHost === '::' ||
-      rawHost === '::1' ||
-      rawHost.startsWith('fe80:') ||
-      rawHost.startsWith('fc') ||
-      rawHost.startsWith('fd') ||
-      rawHost.startsWith('::ffff:')
-    ) {
-      return false
-    }
-    return true
-  }
+  return !isPrivateAddress(rawHost)
+}
 
-  // IPv4 dotted-quad check
-  const ipv4Match = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(rawHost)
-  if (ipv4Match) {
-    const [a, b] = [Number(ipv4Match[1]), Number(ipv4Match[2])]
-    if (a === 0 || a === 10 || a === 127) return false
-    if (a === 169 && b === 254) return false
-    if (a === 172 && b >= 16 && b <= 31) return false
-    if (a === 192 && b === 168) return false
-    if (a === 100 && b >= 64 && b <= 127) return false
+/**
+ * Throws UnsafeUrlError unless the URL passes isSafePublicUrl and every
+ * address its hostname resolves to is public.
+ */
+async function assertPublicUrl(url: string, lookupFn: LookupFn): Promise<void> {
+  if (!isSafePublicUrl(url)) throw new UnsafeUrlError(url)
+  const host = new URL(url).hostname.replace(/^\[|\]$/g, '')
+  if (isIP(host)) return
+  const addresses = await lookupFn(host)
+  if (addresses.length === 0 || addresses.some(isPrivateAddress)) {
+    throw new UnsafeUrlError(url)
   }
+}
 
-  return true
+/**
+ * Fetches a URL without letting redirects or DNS reach internal hosts: every
+ * hop is checked before it is requested, and at most MAX_REDIRECTS are
+ * followed. A host whose DNS changes between the check and the connection
+ * (DNS rebinding) is not covered; that needs connection-level pinning.
+ */
+export async function fetchPublicUrl(
+  url: string,
+  init: RequestInit,
+  fetchFn: typeof fetch,
+  lookupFn: LookupFn = defaultLookup
+): Promise<Response> {
+  let current = url
+  for (let hop = 0; ; hop += 1) {
+    await assertPublicUrl(current, lookupFn)
+    const res = await fetchFn(current, { ...init, redirect: 'manual' })
+    const location = res.headers.get('location')
+    if (res.status < 300 || res.status >= 400 || res.status === 304 || !location) return res
+    if (hop >= MAX_REDIRECTS) throw new UnsafeUrlError(current)
+    current = new URL(location, current).toString()
+  }
 }
 
 function defaultSleep(ms: number): Promise<void> {
@@ -105,6 +161,9 @@ export async function syncFollowedArtistSources(
   const now = options.now ?? new Date()
   const maxSources = options.maxSources ?? DEFAULT_MAX_SOURCES
   const minIntervalMs = options.minIntervalMs ?? DEFAULT_MIN_INTERVAL_MS
+  const lookupFn = options.lookupFn ?? defaultLookup
+  const safeFetch: typeof fetch = (input, init) =>
+    fetchPublicUrl(String(input), init ?? {}, fetchFn, lookupFn)
 
   const cutoffIso = new Date(now.getTime() - minIntervalMs).toISOString()
 
@@ -180,7 +239,7 @@ export async function syncFollowedArtistSources(
 
     let robotsTxt = robotsCache.get(origin)
     if (robotsTxt === undefined) {
-      robotsTxt = await fetchRobotsTxt(origin, fetchFn)
+      robotsTxt = await fetchRobotsTxt(origin, safeFetch)
       robotsCache.set(origin, robotsTxt)
     }
 
@@ -210,7 +269,7 @@ export async function syncFollowedArtistSources(
       }
       if (row.etag) headers['If-None-Match'] = row.etag
 
-      const res = await fetchFn(row.url, {
+      const res = await safeFetch(row.url, {
         headers,
         signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
       })
@@ -306,11 +365,14 @@ export async function syncFollowedArtistSources(
           etag,
         })
         .eq('id', row.id)
-    } catch {
+    } catch (err) {
       errors += 1
       await supabase
         .from('artist_official_sources')
-        .update({ last_checked_at: now.toISOString(), last_status: 'error' })
+        .update({
+          last_checked_at: now.toISOString(),
+          last_status: err instanceof UnsafeUrlError ? 'blocked_url' : 'error',
+        })
         .eq('id', row.id)
     }
   }
