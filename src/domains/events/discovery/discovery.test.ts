@@ -201,6 +201,17 @@ describe('normalizeDiscoveryKey & dedupeDiscoveredShows', () => {
 })
 
 describe('syncFollowedArtistSources hardening (#438)', () => {
+  const publicLookup = async () => ['93.184.216.34']
+  const wosSource = {
+    id: 'src-1',
+    artist_id: 'art-1',
+    source_type: 'website',
+    url: 'https://wos.com.ar/tour',
+    last_checked_at: null,
+    etag: null,
+    artists: { id: 'art-1', name: 'WOS' },
+  }
+
   function makeSyncSupabase(sources: unknown[], insertError: { message: string } | null = null) {
     const updates: Array<Record<string, unknown>> = []
     const client = {
@@ -300,10 +311,55 @@ describe('syncFollowedArtistSources hardening (#438)', () => {
     const result = await syncFollowedArtistSources(client as never, {
       fetchFn: fetchFn as unknown as typeof fetch,
       sleepFn: async () => {},
+      lookupFn: publicLookup,
     })
 
     expect(result.ok).toBe(false)
     expect(result.details.inserted).toBe(0)
     expect(result.details.errors).toBe(1)
+  })
+
+  it('does not follow a redirect to a private or metadata address (SSRF)', async () => {
+    const fetchFn = vi.fn().mockImplementation((url: string) => {
+      if (url.endsWith('/robots.txt')) return Promise.resolve(new Response('', { status: 200 }))
+      if (url === 'https://wos.com.ar/tour') {
+        return Promise.resolve(
+          new Response(null, {
+            status: 302,
+            headers: { location: 'http://169.254.169.254/latest/meta-data/' },
+          })
+        )
+      }
+      return Promise.resolve(new Response('secret', { status: 200 }))
+    })
+    const { client, updates } = makeSyncSupabase([wosSource])
+
+    const result = await syncFollowedArtistSources(client as never, {
+      fetchFn: fetchFn as unknown as typeof fetch,
+      sleepFn: async () => {},
+      lookupFn: publicLookup,
+    })
+
+    const fetched = fetchFn.mock.calls.map((call) => call[0])
+    expect(fetched).not.toContain('http://169.254.169.254/latest/meta-data/')
+    expect(result.ok).toBe(false)
+    expect(result.details.errors).toBe(1)
+    expect(updates.at(-1)).toMatchObject({ last_status: 'blocked_url' })
+  })
+
+  it('blocks a public hostname that resolves to a private address (SSRF)', async () => {
+    const fetchFn = vi.fn().mockResolvedValue(new Response('', { status: 200 }))
+    const { client, updates } = makeSyncSupabase([wosSource])
+
+    const result = await syncFollowedArtistSources(client as never, {
+      fetchFn: fetchFn as unknown as typeof fetch,
+      sleepFn: async () => {},
+      lookupFn: async () => ['10.0.0.5'],
+    })
+
+    expect(fetchFn).not.toHaveBeenCalled()
+    expect(result.ok).toBe(false)
+    expect(result.details.errors).toBe(1)
+    expect(updates.at(-1)).toMatchObject({ last_status: 'blocked_url' })
   })
 })
