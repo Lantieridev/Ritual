@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest'
+import { describe, it, expect, vi } from 'vitest'
 import {
   parseRobotsTxt,
   isUrlAllowedByRobots,
@@ -6,6 +6,7 @@ import {
 } from './robots'
 import { extractShowsFromHtml } from './extract'
 import { normalizeDiscoveryKey, dedupeDiscoveredShows } from './normalize'
+import { syncFollowedArtistSources } from './sync'
 
 const ROBOTS_FIXTURE = `
 User-agent: *
@@ -83,6 +84,32 @@ describe('robots.txt parser', () => {
     expect(parsed.disallow).toContain('/checkout/')
     expect(parsed.allow).toContain('/tour')
   })
+
+  it('starts a new group on User-agent even without a blank line (RFC 9309) (#438)', () => {
+    const compactRobots = [
+      'User-agent: RitualBot',
+      'Allow: /tour',
+      'User-agent: BadBot',
+      'Disallow: /',
+    ].join('\n')
+
+    expect(isUrlAllowedByRobots(compactRobots, 'https://artist.com/tour/2027', 'RitualBot')).toBe(true)
+    expect(isUrlAllowedByRobots(compactRobots, 'https://artist.com/shows', 'RitualBot')).toBe(true)
+    expect(isUrlAllowedByRobots(compactRobots, 'https://artist.com/tour/2027', 'BadBot')).toBe(false)
+  })
+
+  it('honors an explicit empty Disallow for RitualBot over wildcard Disallow: / (#438)', () => {
+    const robots = [
+      'User-agent: *',
+      'Disallow: /',
+      '',
+      'User-agent: RitualBot',
+      'Disallow:',
+    ].join('\n')
+
+    expect(isUrlAllowedByRobots(robots, 'https://artist.com/tour', 'RitualBot')).toBe(true)
+    expect(isUrlAllowedByRobots(robots, 'https://artist.com/tour', 'OtherBot')).toBe(false)
+  })
 })
 
 describe('extractShowsFromHtml', () => {
@@ -129,6 +156,22 @@ describe('extractShowsFromHtml', () => {
       ticketUrl: 'https://www.passline.com/eventos/dillom-cordoba',
     })
   })
+
+  it('rejects non-http(s) ticketUrl values in JSON-LD (#438)', () => {
+    const html = `
+      <script type="application/ld+json">
+      {
+        "@type": "MusicEvent",
+        "startDate": "2027-08-01T21:00:00-03:00",
+        "location": { "name": "Obras" },
+        "offers": { "url": "javascript:alert(1)" }
+      }
+      </script>
+    `
+    const shows = extractShowsFromHtml(html, 'https://artist.com/tour', 'website', 'Band')
+    expect(shows).toHaveLength(1)
+    expect(shows[0].ticketUrl).toBeNull()
+  })
 })
 
 describe('normalizeDiscoveryKey & dedupeDiscoveredShows', () => {
@@ -154,5 +197,113 @@ describe('normalizeDiscoveryKey & dedupeDiscoveredShows', () => {
     expect(duplicates).toBe(1)
     expect(unique).toHaveLength(1)
     expect(unique[0].eventDay).toBe('2027-07-04')
+  })
+})
+
+describe('syncFollowedArtistSources hardening (#438)', () => {
+  function makeSyncSupabase(sources: unknown[], insertError: { message: string } | null = null) {
+    const updates: Array<Record<string, unknown>> = []
+    const client = {
+      from: (table: string) => {
+        if (table === 'wishlist') {
+          return {
+            select: () => ({
+              limit: () => Promise.resolve({ data: [{ artist_id: 'art-1' }], error: null }),
+            }),
+          }
+        }
+        if (table === 'artist_official_sources') {
+          return {
+            select: () => ({
+              in: () => ({
+                or: () => ({
+                  order: () => ({
+                    limit: () => Promise.resolve({ data: sources, error: null }),
+                  }),
+                }),
+              }),
+            }),
+            update: (payload: Record<string, unknown>) => {
+              updates.push(payload)
+              return { eq: () => Promise.resolve({ error: null }) }
+            },
+          }
+        }
+        if (table === 'discovered_events') {
+          return {
+            select: () => ({
+              eq: () => Promise.resolve({ data: [], error: null }),
+            }),
+            insert: () => Promise.resolve({ error: insertError }),
+          }
+        }
+        if (table === 'lineups') {
+          return {
+            select: () => ({
+              eq: () => Promise.resolve({ data: [], error: null }),
+            }),
+          }
+        }
+        throw new Error(`Unexpected table ${table}`)
+      },
+    }
+    return { client, updates }
+  }
+
+  it('blocks private/loopback/metadata source URLs without issuing any fetch (SSRF)', async () => {
+    const fetchFn = vi.fn()
+    const { client, updates } = makeSyncSupabase([
+      {
+        id: 'src-ssrf',
+        artist_id: 'art-1',
+        source_type: 'website',
+        url: 'http://169.254.169.254/latest/meta-data/',
+        last_checked_at: null,
+        etag: null,
+        artists: { id: 'art-1', name: 'WOS' },
+      },
+    ])
+
+    const result = await syncFollowedArtistSources(client as never, {
+      fetchFn: fetchFn as unknown as typeof fetch,
+      sleepFn: async () => {},
+    })
+
+    expect(fetchFn).not.toHaveBeenCalled()
+    expect(result.ok).toBe(false)
+    expect(result.details.errors).toBe(1)
+    expect(updates[0]).toMatchObject({ last_status: 'blocked_url' })
+  })
+
+  it('counts discovered_events insert errors instead of reporting ok: true', async () => {
+    const fetchFn = vi.fn().mockImplementation((url: string) => {
+      if (url.endsWith('/robots.txt')) {
+        return Promise.resolve(new Response('', { status: 200 }))
+      }
+      return Promise.resolve(new Response(WEBSITE_JSONLD_FIXTURE, { status: 200 }))
+    })
+    const { client } = makeSyncSupabase(
+      [
+        {
+          id: 'src-1',
+          artist_id: 'art-1',
+          source_type: 'website',
+          url: 'https://wos.com.ar/tour',
+          last_checked_at: null,
+          etag: null,
+          artists: { id: 'art-1', name: 'WOS' },
+        },
+      ],
+      { message: 'db insert failed' }
+    )
+
+    const result = await syncFollowedArtistSources(client as never, {
+      fetchFn: fetchFn as unknown as typeof fetch,
+      sleepFn: async () => {},
+    })
+
+    expect(result.ok).toBe(false)
+    expect(result.details.inserted).toBe(0)
+    expect(result.details.errors).toBe(1)
   })
 })

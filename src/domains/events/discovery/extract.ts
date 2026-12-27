@@ -1,3 +1,5 @@
+import { safeHref } from '@/src/core/lib/validation'
+
 export type OfficialSourceType = 'website' | 'linktree'
 
 export interface ExtractedShow {
@@ -73,9 +75,9 @@ function extractFromJsonLd(
 
       const offers = Array.isArray(obj.offers) ? obj.offers[0] : obj.offers
       const offerUrl = offers && typeof offers === 'object' && typeof (offers as Record<string, unknown>).url === 'string'
-        ? String((offers as Record<string, unknown>).url).trim()
+        ? safeHref(String((offers as Record<string, unknown>).url))
         : null
-      const ticketUrl = offerUrl ?? (typeof obj.url === 'string' ? obj.url.trim() : null)
+      const ticketUrl = offerUrl ?? (typeof obj.url === 'string' ? safeHref(obj.url) : null)
 
       results.push({
         artistName,
