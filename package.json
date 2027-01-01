@@ -28,15 +28,12 @@
     "postcss": "^8.5.18",
     "sharp": "^0.35.4",
     "browserslist": "^4.29.0",
-    "baseline-browser-mapping": "^2.11.0",
-    "@sentry/bundler-plugin-core": {
-      "glob": "^14.0.8"
-    }
+    "baseline-browser-mapping": "^2.11.0"
   },
   "dependencies": {
     "@pothos/core": "^4.13.1",
     "@pothos/plugin-relay": "^4.7.1",
-    "@sentry/nextjs": "^10.70.0",
+    "@sentry/nextjs": "^11.30.0",
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.95.3",
     "@urql/next": "^2.0.1",

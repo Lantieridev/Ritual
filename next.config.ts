@@ -1,5 +1,5 @@
 import type { NextConfig } from 'next'
-import { withSentryConfig } from '@sentry/nextjs'
+import { withSentryConfig } from '@sentry/nextjs/config'
 import { validateEnv } from './src/core/lib/env'
 
 // Fail fast at build/start time if required env vars are missing
