@@ -1,4 +1,5 @@
 import * as Sentry from '@sentry/nextjs'
+import { SENTRY_DATA_COLLECTION } from '@/src/core/lib/sentry-data'
 
 Sentry.init({
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN || process.env.SENTRY_DSN,
@@ -8,4 +9,6 @@ Sentry.init({
 
   // Setting this option to true will print useful information to the console while debugging
   debug: false,
+
+  dataCollection: SENTRY_DATA_COLLECTION,
 })

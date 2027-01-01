@@ -1,5 +1,5 @@
 import type { NextConfig } from 'next'
-import { withSentryConfig } from '@sentry/nextjs'
+import { withSentryConfig } from '@sentry/nextjs/config'
 import { validateEnv } from './src/core/lib/env'
 
 // Fail fast at build/start time if required env vars are missing
@@ -149,4 +149,6 @@ export default withSentryConfig(nextConfig, {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
   widenClientFileUpload: true,
+  // Ritual never turns on the SDK debug log, so its messages stay out of the browser bundle.
+  bundleSizeOptimizations: { excludeDebugStatements: true },
 })

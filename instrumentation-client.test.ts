@@ -42,4 +42,19 @@ describe('instrumentation-client', () => {
       })
     )
   })
+
+  it('does not send user info, cookies or bodies to Sentry', async () => {
+    await import('./instrumentation-client')
+
+    expect(initMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        dataCollection: expect.objectContaining({
+          userInfo: false,
+          cookies: false,
+          httpBodies: [],
+          databaseQueryData: false,
+        }),
+      })
+    )
+  })
 })
