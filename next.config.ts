@@ -149,4 +149,6 @@ export default withSentryConfig(nextConfig, {
   org: process.env.SENTRY_ORG,
   project: process.env.SENTRY_PROJECT,
   widenClientFileUpload: true,
+  // Ritual never turns on the SDK debug log, so its messages stay out of the browser bundle.
+  bundleSizeOptimizations: { excludeDebugStatements: true },
 })
