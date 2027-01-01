@@ -32,8 +32,9 @@ export function canManageMfa(user: MfaUser | null | undefined): boolean {
  * from the signed JWT claim: never from the session cookie's user object,
  * which the client can edit. The demo account is exempt on purpose, so a
  * factor planted on it through the raw Auth API cannot lock the showcase.
+ * Supabase types the level as an open string: anything other than `aal2` still gets the challenge.
  */
-export function requiresMfaChallenge(user: MfaUser | null | undefined, currentLevel: AssuranceLevel | null | undefined): boolean {
+export function requiresMfaChallenge(user: MfaUser | null | undefined, currentLevel: string | null | undefined): boolean {
     if (!user || isDemoAccount(user)) return false
     return hasVerifiedFactor(user) && currentLevel !== 'aal2'
 }
