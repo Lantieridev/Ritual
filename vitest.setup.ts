@@ -3,6 +3,14 @@ import React from 'react'
 import { afterEach, vi } from 'vitest'
 import { cleanup } from '@testing-library/react'
 
+// jsdom has no AnimationEvent. Without it React listens for the prefixed event name and never
+// sees `animationend`. React reads this while it loads, so it has to exist before the imports.
+vi.hoisted(() => {
+  if (typeof window !== 'undefined' && !('AnimationEvent' in window)) {
+    Object.defineProperty(window, 'AnimationEvent', { value: Event, configurable: true })
+  }
+})
+
 afterEach(() => {
   cleanup()
 })

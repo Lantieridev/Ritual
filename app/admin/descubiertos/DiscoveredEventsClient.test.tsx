@@ -103,7 +103,7 @@ describe('DiscoveredEventsClient', () => {
 
   it('filters by chip and search', () => {
     renderClient()
-    fireEvent.click(screen.getByRole('button', { name: /córdoba · 1/i }))
+    fireEvent.click(screen.getByRole('button', { name: /córdoba\s*· 1/i }))
     expect(title()).toHaveTextContent('Babasónicos')
     fireEvent.change(screen.getByRole('searchbox'), { target: { value: 'nadie' } })
     expect(screen.getByText(/no hay fechas/i)).toBeInTheDocument()
