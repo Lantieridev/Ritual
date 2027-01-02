@@ -87,6 +87,8 @@ describe('validateDate', () => {
     expect(validateDate('')).toBeTruthy()
     expect(validateDate(12345)).toBeTruthy()
     expect(validateDate('not-a-date')).toBeTruthy()
+    expect(validateDate('2024-02-30')).toBeTruthy()
+    expect(validateDate('1')).toBeTruthy()
   })
 })
 
