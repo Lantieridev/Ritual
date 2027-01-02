@@ -9,6 +9,7 @@ import { Container } from '@/src/core/components/layout/Container'
 import { MobileHeroAction } from '@/src/core/components/layout/MobileAction'
 import { routes } from '@/src/core/lib/routes'
 import { formatDate } from '@/src/core/lib/utils'
+import { toDateOnly } from '@/src/core/lib/dates'
 import { safeHref } from '@/src/core/lib/validation'
 import { useMutation, gql } from 'urql'
 
@@ -322,7 +323,7 @@ export function HomeHero({
                   venue={venueName || 'A confirmar'}
                   address={venueLocation}
                   when={formatDate(event.date, { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase()}
-                  date={event.date.slice(0, 10)}
+                  date={toDateOnly(event.date)}
                   seat={zone ?? undefined}
                   seatShort={zone ?? undefined}
                   className="w-full h-full"
