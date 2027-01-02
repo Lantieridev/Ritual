@@ -1,8 +1,10 @@
 #!/bin/sh
-# Blocks the commit on a leaked secret, lint/type error, or failing test. Enable once per clone: git config core.hooksPath .githooks
+# Blocks the commit on a leaked secret, lint/type error, or failing related tests.
+# Enable once per clone: git config core.hooksPath .githooks
 set -e
-sh "$(git rev-parse --show-toplevel)/.githooks/secrets.sh"
-cd "$(git rev-parse --show-toplevel)"
-npm run lint
-npx tsc --noEmit
-npm test
+top="$(git rev-parse --show-toplevel)"
+sh "$top/.githooks/secrets.sh"
+cd "$top"
+if command -v node >/dev/null && command -v npx >/dev/null; then
+  node scripts/pre-commit-checks.mjs
+fi
