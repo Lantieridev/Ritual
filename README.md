@@ -153,6 +153,7 @@ Requirements: a recent Node LTS (CI runs Node 26) and a [Supabase](https://supab
 git clone https://github.com/Lantieridev/Ritual.git
 cd Ritual
 npm install
+git config core.hooksPath .githooks   # enable the versioned pre-commit hook
 cp .env.example .env.local   # fill in the values below
 npm run dev                  # http://localhost:3000
 ```
