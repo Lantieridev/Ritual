@@ -123,7 +123,8 @@ describe('DiscoveredEventsClient', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Aprobar' }))
     await waitFor(() => expect(title()).toHaveTextContent('Babasónicos'))
     expect(reviewAction).toHaveBeenCalledWith('disc-1', true, undefined)
-    expect(title()).toHaveFocus()
+    // The effect that moves focus runs after the new title is painted.
+    await waitFor(() => expect(title()).toHaveFocus())
     expect(mockRefresh).toHaveBeenCalled()
   })
 
