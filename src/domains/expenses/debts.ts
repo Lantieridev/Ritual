@@ -24,12 +24,15 @@ export function computeDebts(expenses: ExpenseForDebt[]): Debt[] {
     const totals = new Map<string, number>()
 
     for (const expense of expenses) {
-        if (expense.splits.length === 0) continue
-        const participants = expense.splits.length + 1
+        const debtors = Array.from(
+            new Set(expense.splits.map((s) => s.user_id).filter((id) => id !== expense.user_id))
+        )
+        if (debtors.length === 0) continue
+        const participants = debtors.length + 1
         const perPerson = expense.amount / participants
 
-        for (const split of expense.splits) {
-            const key = `${split.user_id}|${expense.user_id}`
+        for (const debtorId of debtors) {
+            const key = `${debtorId}|${expense.user_id}`
             totals.set(key, (totals.get(key) ?? 0) + perPerson)
         }
     }

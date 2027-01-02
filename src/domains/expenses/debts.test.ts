@@ -57,4 +57,11 @@ describe('computeDebts', () => {
         // 100 / 3 = 33.333... -> 33.33
         expect(result.find((d) => d.from_user_id === 'u2')?.amount).toBe(33.33)
     })
+
+    it('ignora al pagador y duplicados en splits', () => {
+        const result = computeDebts([
+            { user_id: 'u1', amount: 100, splits: [{ user_id: 'u1' }, { user_id: 'u2' }, { user_id: 'u2' }] },
+        ])
+        expect(result).toEqual([{ from_user_id: 'u2', to_user_id: 'u1', amount: 50 }])
+    })
 })
