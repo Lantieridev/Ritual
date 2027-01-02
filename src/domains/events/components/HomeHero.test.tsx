@@ -414,11 +414,22 @@ describe('HomeHero — ticket ownership & attendance states (S1)', () => {
 
     const todayWithTicket = {
       ...event,
-      attendance: [{ id: 'a1', status: 'going', user_id: 'u1', rating: null, review: null, has_ticket: true, zone: 'Campo' }],
+      attendance: [{ id: 'a1', status: 'going', user_id: 'u1', rating: null, review: null, has_ticket: true, zone: null }],
     } as unknown as EventWithAttendance
     render(<HomeHero state={{ kind: 'show-today', event: todayWithTicket }} backgroundImage={null} />)
     expect(screen.getByTitle('Entrada — Divididos')).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'ABRIR MI ENTRADA' })).toBeInTheDocument()
+  })
+
+  it('passes Argentina calendar date (not UTC date) to TicketEmbed for late-night shows', () => {
+    const lateNightEvent = {
+      ...event,
+      date: '2026-09-15T01:00:00Z', // 2026-09-14 22:00 ART
+      attendance: [{ id: 'a1', status: 'going', user_id: 'u1', rating: null, review: null, has_ticket: true, zone: null }],
+    } as unknown as EventWithAttendance
+    render(<HomeHero state={{ kind: 'normal', nextShow: lateNightEvent, daysUntil: 5 }} backgroundImage={null} />)
+    fireEvent.click(screen.getByRole('button', { name: 'ABRIR MI ENTRADA' }))
+    expect(screen.getByText('2026-09-14')).toBeInTheDocument()
+    expect(screen.queryByText('2026-09-15')).not.toBeInTheDocument()
   })
 
   it('keeps existing festival, morning-after, past-only, and first-time states working', () => {
