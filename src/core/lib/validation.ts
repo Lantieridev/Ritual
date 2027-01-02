@@ -50,8 +50,20 @@ export function validateRating(value: unknown): string | null {
  */
 export function validateDate(value: unknown): string | null {
     if (!value || typeof value !== 'string') return 'La fecha es obligatoria.'
-    const d = new Date(value)
+    const trimmed = value.trim()
+    const ymd = /^(\d{4})-(\d{2})-(\d{2})$/.exec(trimmed)
+    const d = new Date(trimmed)
     if (isNaN(d.getTime())) return 'La fecha no es válida.'
+    if (ymd) {
+        const year = Number(ymd[1])
+        const month = Number(ymd[2])
+        const day = Number(ymd[3])
+        if (d.getUTCFullYear() !== year || d.getUTCMonth() + 1 !== month || d.getUTCDate() !== day) {
+            return 'La fecha no es válida.'
+        }
+        return null
+    }
+    if (!/^\d{4}-\d{2}-\d{2}T/.test(trimmed)) return 'La fecha no es válida.'
     return null
 }
 
